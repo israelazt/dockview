@@ -11,6 +11,7 @@ use std::sync::Arc;
 use crate::audio_status::AudioStatus;
 use crate::device::{AudioDevice, DeviceLists};
 use crate::frame::FrameSlot;
+use crate::frame_feed::FrameFeed;
 use crate::pcm::AudioTap;
 use crate::recording::{
     RecorderStatus, RecordingInfo, RecordingOutcome, ReplaySettings, SaveHandle,
@@ -36,6 +37,8 @@ pub trait ReplayBuffer {
     fn recording(&self) -> RecordingInfo;
     fn start_recording(&self, path: PathBuf) -> Result<(), String>;
     fn stop_recording(&self);
+    /// Reads other pictures from now on, without starting over.
+    fn set_feed(&self, feed: FrameFeed);
     /// How a recording (or one of its files) ended, once, in order.
     fn take_recording_result(&self) -> Option<RecordingOutcome>;
 
@@ -67,9 +70,8 @@ pub trait ReplayHotkeys {
 
 /// Everything the replay needs from the machine.
 pub trait ReplayMachine {
-    /// Starts the buffer over the pictures published to `slot`.
-    fn start_buffer(&self, slot: Arc<FrameSlot>, settings: ReplaySettings)
-        -> Box<dyn ReplayBuffer>;
+    /// Starts the buffer over the pictures of `feed`.
+    fn start_buffer(&self, feed: FrameFeed, settings: ReplaySettings) -> Box<dyn ReplayBuffer>;
     /// Opens a microphone (`None` is the Windows default input) feeding `tap`.
     fn open_mic(&self, device: Option<String>, tap: Arc<AudioTap>) -> Box<dyn MicInput>;
     /// Registers the global hotkeys. One that another program has is only

@@ -1,5 +1,6 @@
 //! The service tested with fakes: no capture card, no GPU, no disk, no hotkeys.
 
+use dockview_domain::frame_feed::FrameFeed;
 use dockview_domain::recording::{EndReason, RecordingOutcome, SavedClip};
 
 use super::*;
@@ -13,7 +14,10 @@ fn service() -> (ReplayService, Shared) {
 /// A service whose buffer is already running.
 fn running() -> (ReplayService, Shared) {
     let (mut s, w) = service();
-    s.start_buffer(Arc::new(FrameSlot::new()), ReplaySettings::default());
+    s.start_buffer(
+        FrameFeed::Output(Arc::new(FrameSlot::new())),
+        ReplaySettings::default(),
+    );
     (s, w)
 }
 
@@ -314,7 +318,10 @@ fn the_hotkeys_are_read_once() {
 fn starting_the_buffer_closes_a_microphone_left_over() {
     let (mut s, w) = running();
     s.open_mic(None);
-    s.start_buffer(Arc::new(FrameSlot::new()), ReplaySettings::default());
+    s.start_buffer(
+        FrameFeed::Output(Arc::new(FrameSlot::new())),
+        ReplaySettings::default(),
+    );
     assert!(!s.mic_on());
     assert_eq!(w.lock().unwrap().buffers_started, 2);
 }

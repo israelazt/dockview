@@ -199,6 +199,8 @@ struct ViewState {
     /// The active scene is stopped to show the main source clean (see
     /// `follow_mode`).
     scene_paused: bool,
+    /// The buffer reads the source alone, not the output (R11).
+    clean_feed: bool,
     /// The layer of the active scene the editor works on.
     layer_selected: Option<usize>,
     /// The layer editor is on, over the picture.

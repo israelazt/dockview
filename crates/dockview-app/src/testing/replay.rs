@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 use dockview_domain::audio_status::AudioStatus;
-use dockview_domain::frame::FrameSlot;
+use dockview_domain::frame_feed::FrameFeed;
 use dockview_domain::pcm::AudioTap;
 use dockview_domain::ports::{MicInput, ReplayBuffer, ReplayHotkeys, ReplayMachine};
 use dockview_domain::recording::{
@@ -39,6 +39,9 @@ pub struct World {
     pub folder_ok: bool,
     pub shown: Vec<(Option<PathBuf>, PathBuf)>,
     pub buffers_started: u32,
+    /// The pictures the buffer was given, at start and at each change: `true`
+    /// for the clean source.
+    pub feeds: Vec<bool>,
     /// The queues the buffer hands out (made on first use, then the same).
     pub game_tap: Option<Arc<AudioTap>>,
     /// What the machine says about its encoder.
@@ -75,8 +78,11 @@ pub struct FakeMic(Shared);
 pub struct FakeHotkeys(Shared);
 
 impl ReplayMachine for FakeMachine {
-    fn start_buffer(&self, _: Arc<FrameSlot>, _: ReplaySettings) -> Box<dyn ReplayBuffer> {
-        self.0.lock().unwrap().buffers_started += 1;
+    fn start_buffer(&self, feed: FrameFeed, _: ReplaySettings) -> Box<dyn ReplayBuffer> {
+        let mut world = self.0.lock().unwrap();
+        world.buffers_started += 1;
+        world.feeds.push(matches!(feed, FrameFeed::Clean(_)));
+        drop(world);
         Box::new(FakeBuffer(Arc::clone(&self.0)))
     }
     fn open_mic(&self, device: Option<String>, _: Arc<AudioTap>) -> Box<dyn MicInput> {
@@ -150,6 +156,10 @@ impl ReplayBuffer for FakeBuffer {
     }
     fn stop_recording(&self) {
         self.0.lock().unwrap().stops += 1;
+    }
+    fn set_feed(&self, feed: FrameFeed) {
+        let clean = matches!(feed, FrameFeed::Clean(_));
+        self.0.lock().unwrap().feeds.push(clean);
     }
     fn take_recording_result(&self) -> Option<RecordingOutcome> {
         self.0.lock().unwrap().outcomes.pop_front()

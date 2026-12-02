@@ -199,6 +199,9 @@ pub struct FrameSlot {
     slots: Mutex<Slots>,
     arrived: Condvar,
     tap: Mutex<Option<Arc<FrameTap>>>,
+    /// Sees what this slot is given, before it is forwarded anywhere: the
+    /// source alone, without what a scene draws over it.
+    clean_tap: Mutex<Option<Arc<FrameTap>>>,
     /// A second consumer, for going live while the replay keeps recording.
     stream_tap: Mutex<Option<Arc<FrameTap>>>,
     /// While set, frames published here go to this slot instead.
@@ -230,11 +233,19 @@ impl FrameSlot {
 
     /// Stores `frame` as the latest one, dropping any unconsumed predecessor.
     pub fn publish(&self, mut frame: Frame) {
+        frame.arrived = Instant::now();
+        let clean_tap = self
+            .clean_tap
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone();
+        if let Some(tap) = clean_tap {
+            tap.offer(&frame);
+        }
         if let Some(target) = self.forward_target() {
             target.publish(frame);
             return;
         }
-        frame.arrived = Instant::now();
         let tap = self.tap.lock().unwrap_or_else(|e| e.into_inner()).clone();
         if let Some(tap) = tap {
             tap.offer(&frame);
@@ -261,6 +272,12 @@ impl FrameSlot {
     /// Starts (or with `None`, stops) feeding every published frame to `tap`.
     pub fn set_tap(&self, tap: Option<Arc<FrameTap>>) {
         *self.tap.lock().unwrap_or_else(|e| e.into_inner()) = tap;
+    }
+
+    /// Starts (or with `None`, stops) feeding `tap` every frame given to this
+    /// slot, whether it keeps it or forwards it.
+    pub fn set_clean_tap(&self, tap: Option<Arc<FrameTap>>) {
+        *self.clean_tap.lock().unwrap_or_else(|e| e.into_inner()) = tap;
     }
 
     /// Starts (or with `None`, stops) feeding every published frame to the

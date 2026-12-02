@@ -4,6 +4,7 @@
 //! replay runs for the modes that record, not for the viewer.
 
 use super::*;
+use dockview_domain::frame_feed::FrameFeed;
 
 /// Whether the replay buffer should run (R3, R4): when the user wants it, in
 /// every base mode but the viewer, where it only stays on if it already was
@@ -39,6 +40,7 @@ impl Core {
         }
         self.sync_scene_to_mode();
         // After the scene: the buffer reads the picture the mode shows.
+        self.sync_feed_to_mode();
         self.sync_replay();
     }
 
@@ -68,6 +70,33 @@ impl Core {
             self.pause_scene();
         } else if !clean && self.view.scene_paused {
             self.restore_scene();
+        }
+    }
+
+    /// The buffer reads the source alone in the Creator and the output in the
+    /// other modes (R11), changing without starting over.
+    fn sync_feed_to_mode(&mut self) {
+        if self.output_in_use() {
+            return;
+        }
+        let clean = self.base_mode() == AppMode::Creator;
+        if clean != self.view.clean_feed {
+            self.set_clean_feed(clean);
+        }
+    }
+
+    fn set_clean_feed(&mut self, clean: bool) {
+        self.view.clean_feed = clean;
+        self.replay.set_feed(self.replay_feed());
+        self.route_audio();
+    }
+
+    /// The pictures the replay buffer reads.
+    pub(super) fn replay_feed(&self) -> FrameFeed {
+        if self.view.clean_feed {
+            FrameFeed::Clean(Arc::clone(&self.sources.input_slot))
+        } else {
+            FrameFeed::Output(Arc::clone(&self.slot))
         }
     }
 

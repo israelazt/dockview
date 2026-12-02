@@ -141,6 +141,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - 2026-12-02 (planificador): **PAUSA A cerrada, el autor lo revisó y todo bien.** El desvío de A-5 se acepta: la lista de seis teclas solo existe en el Estudio; B-0 añade la prueba de ventana estrecha del Creador. El aviso de «guardada» perdido es real, y cambiar solo el orden en `session.rs` no basta: lo arregla B-0. **Siguiente: B-0.** La sonda 0-2a se hace después de B-8.
 - 2026-12-02: B-0 hecho. Pruebas nuevas: `stopping_the_buffer_still_reports_the_recording_that_just_ended`, `the_creators_strip_also_drops_what_does_not_fit` (anchos 1400, 600 y 330: la tira del Creador es más corta). Siguiente: B-1.
 - 2026-12-02: B-1 hecho. Pruebas nuevas (`take.rs`): `a_take_names_its_files_inside_its_folder`, `the_manifest_is_written_as_the_contract_says`, `a_manifest_is_read_back_the_same`, `fields_that_are_unknown_are_ignored_on_reading`, `the_time_left_counts_video_and_both_sounds_and_never_goes_below_zero`. Siguiente: B-2.
+- 2026-12-02: B-2 hecho. Pruebas nuevas: `a_clean_tap_sees_the_source_even_when_the_slot_forwards`, `a_clean_tap_does_not_see_what_the_compositor_draws`, `a_detached_feed_gets_nothing`, `the_creator_records_the_clean_source_and_the_studio_the_output`, `the_feed_does_not_change_while_live_or_recording`. Cambiadas solo en la llamada a `start_buffer` (`replay_service/tests.rs`). Siguiente: B-3.
 
 ## Bloque 0 — Antes de empezar
 
@@ -314,7 +315,7 @@ Primero, un commit solo con los documentos ya cambiados (`CREATOR_PLAN.md`, `ROA
 
 **Pruebas nuevas:** `a_take_names_its_files_inside_its_folder`, `the_manifest_is_written_as_the_contract_says` (compara con el JSON de arriba, en un `include_str!` de `crates/dockview-domain/tests/data/toma.json`), `a_manifest_is_read_back_the_same`, `fields_that_are_unknown_are_ignored_on_reading`, `the_time_left_counts_video_and_both_sounds_and_never_goes_below_zero`.
 
-### B-2 El búfer puede leer la fuente limpia (R11)
+### B-2 ✅ El búfer puede leer la fuente limpia (R11)
 
 **Archivos:** `dockview-domain/src/frame.rs`; nuevo `dockview-domain/src/frame_feed.rs`; `ports.rs`; `recorder/mod.rs`; `replay_machine.rs`; `testing/replay.rs`; `replay_service/mod.rs`; `core/{mod,replay,follow_mode}.rs`.
 

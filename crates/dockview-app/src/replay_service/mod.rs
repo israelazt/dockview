@@ -13,7 +13,9 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use dockview_domain::events::AppEvent;
+#[cfg(test)]
 use dockview_domain::frame::FrameSlot;
+use dockview_domain::frame_feed::FrameFeed;
 use dockview_domain::pcm::AudioTap;
 use dockview_domain::ports::{MicInput, ReplayBuffer, ReplayHotkeys, ReplayMachine};
 use dockview_domain::recording::{RecorderStatus, RecordingState, ReplaySettings, SaveHandle};
@@ -190,11 +192,11 @@ impl ReplayService {
         self.recorder.is_some()
     }
 
-    /// Starts the buffer over `slot`. The microphone rides on the recorder, so
+    /// Starts the buffer over the pictures of `feed`. The microphone rides on the recorder, so
     /// it closes first and the app reopens it if it wants it.
-    pub fn start_buffer(&mut self, slot: Arc<FrameSlot>, settings: ReplaySettings) {
+    pub fn start_buffer(&mut self, feed: FrameFeed, settings: ReplaySettings) {
         self.forget_mic();
-        self.recorder = Some(self.machine.start_buffer(slot, settings));
+        self.recorder = Some(self.machine.start_buffer(feed, settings));
     }
 
     /// Stops the buffer (and the microphone that rides on it). What a
@@ -203,6 +205,13 @@ impl ReplayService {
         self.forget_mic();
         self.collect_outcomes();
         self.recorder = None;
+    }
+
+    /// Gives the buffer other pictures, if it is on.
+    pub fn set_feed(&self, feed: FrameFeed) {
+        if let Some(recorder) = &self.recorder {
+            recorder.set_feed(feed);
+        }
     }
 
     /// Where the game's sound goes to be recorded.

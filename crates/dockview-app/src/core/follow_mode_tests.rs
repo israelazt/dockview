@@ -324,3 +324,31 @@ fn between_the_creator_and_the_studio_the_buffer_is_not_restarted() {
     go(&mut rig, AppMode::Creator);
     assert_eq!(rig.replay.lock().unwrap().buffers_started, 1);
 }
+
+// -- Which pictures the buffer reads (R11) ------------------------------------
+
+#[test]
+fn the_creator_records_the_clean_source_and_the_studio_the_output() {
+    let mut rig = rig_with_scene();
+    go(&mut rig, AppMode::Creator);
+    go(&mut rig, AppMode::Studio);
+    go(&mut rig, AppMode::Creator);
+    let world = rig.replay.lock().unwrap();
+    assert_eq!(world.feeds, [true, false, true]);
+    assert_eq!(world.buffers_started, 1, "the buffer goes on");
+}
+
+#[test]
+fn the_feed_does_not_change_while_live_or_recording() {
+    let mut rig = rig_recording();
+    go(&mut rig, AppMode::Studio);
+    rig.advance(Duration::from_millis(100));
+    assert_eq!(rig.replay.lock().unwrap().feeds, [true]);
+    rig.replay.lock().unwrap().info = Some(idle_info());
+    rig.advance(Duration::from_millis(100));
+    assert_eq!(rig.replay.lock().unwrap().feeds, [true, false]);
+
+    go_live(&mut rig);
+    go(&mut rig, AppMode::Creator);
+    assert_eq!(rig.replay.lock().unwrap().feeds, [true, false]);
+}

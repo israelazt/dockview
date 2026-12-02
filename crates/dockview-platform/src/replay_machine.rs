@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use dockview_domain::audio_status::AudioStatus;
-use dockview_domain::frame::FrameSlot;
+use dockview_domain::frame_feed::FrameFeed;
 use dockview_domain::pcm::AudioTap;
 use dockview_domain::ports::{MicInput, ReplayBuffer, ReplayHotkeys, ReplayMachine};
 use dockview_domain::recording::{
@@ -44,12 +44,8 @@ fn encoder_lookup() -> &'static std::sync::Mutex<Option<Vec<String>>> {
 pub struct PlatformReplay;
 
 impl ReplayMachine for PlatformReplay {
-    fn start_buffer(
-        &self,
-        slot: Arc<FrameSlot>,
-        settings: ReplaySettings,
-    ) -> Box<dyn ReplayBuffer> {
-        Box::new(ReplayRecorder::start(slot, settings))
+    fn start_buffer(&self, feed: FrameFeed, settings: ReplaySettings) -> Box<dyn ReplayBuffer> {
+        Box::new(ReplayRecorder::start_on(feed, settings))
     }
 
     fn open_mic(&self, device: Option<String>, tap: Arc<AudioTap>) -> Box<dyn MicInput> {
@@ -154,6 +150,10 @@ impl ReplayBuffer for ReplayRecorder {
 
     fn stop_recording(&self) {
         ReplayRecorder::stop_recording(self);
+    }
+
+    fn set_feed(&self, feed: FrameFeed) {
+        ReplayRecorder::set_feed(self, feed);
     }
 
     fn take_recording_result(&self) -> Option<RecordingOutcome> {

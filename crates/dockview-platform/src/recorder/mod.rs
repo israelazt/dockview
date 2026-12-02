@@ -28,6 +28,7 @@ use crate::recording::{disk_free_bytes, ActiveRecording};
 use crate::worker::Worker;
 use dockview_domain::encoded::EncodedFrame;
 use dockview_domain::frame::{Frame, FrameSlot, FrameTap, PixelFormat};
+use dockview_domain::frame_feed::FrameFeed;
 use dockview_domain::pcm::{frames_to_ticks, AudioTap, PcmRing};
 use dockview_domain::recording::{
     audio_track_count, disk_level, part_path, DiskLevel, EndReason, RecordingInfo,
@@ -69,7 +70,8 @@ impl SaveHandleExt for SaveHandle {
 
 /// Records the newest footage while it is alive. Dropping it stops recording.
 pub struct ReplayRecorder {
-    slot: Arc<FrameSlot>,
+    /// Where the pictures come from.
+    feed: Mutex<FrameFeed>,
     tap: Arc<FrameTap>,
     audio_tap: Arc<AudioTap>,
     mic_tap: Arc<AudioTap>,
@@ -81,6 +83,11 @@ pub struct ReplayRecorder {
 impl ReplayRecorder {
     /// Starts recording every frame published to `slot`.
     pub fn start(slot: Arc<FrameSlot>, settings: ReplaySettings) -> Self {
+        Self::start_on(FrameFeed::Output(slot), settings)
+    }
+
+    /// Starts recording every frame of `feed`.
+    pub fn start_on(feed: FrameFeed, settings: ReplaySettings) -> Self {
         let tap = Arc::new(FrameTap::new(TAP_CAPACITY));
         let audio_tap = Arc::new(AudioTap::new(AUDIO_TAP_CAPACITY));
         let mic_tap = Arc::new(AudioTap::new(AUDIO_TAP_CAPACITY));
@@ -110,20 +117,28 @@ impl ReplayRecorder {
             );
         });
         if started {
-            slot.set_tap(Some(Arc::clone(&tap)));
+            feed.attach(Arc::clone(&tap));
         } else {
             shared.set_status(RecorderStatus::Failed(
                 "could not start the recorder".into(),
             ));
         }
         Self {
-            slot,
+            feed: Mutex::new(feed),
             tap,
             audio_tap,
             mic_tap,
             shared,
             _worker: worker,
         }
+    }
+
+    /// Reads other pictures from now on; what is held and recorded goes on.
+    pub fn set_feed(&self, feed: FrameFeed) {
+        let mut current = self.feed.lock().unwrap_or_else(|e| e.into_inner());
+        current.detach();
+        feed.attach(Arc::clone(&self.tap));
+        *current = feed;
     }
 
     pub fn status(&self) -> RecorderStatus {
@@ -371,6 +386,6 @@ impl Drop for ReplayRecorder {
     fn drop(&mut self) {
         // No more frames for the thread; then the worker (dropped right after)
         // raises the stop flag and waits for it.
-        self.slot.set_tap(None);
+        self.feed.lock().unwrap_or_else(|e| e.into_inner()).detach();
     }
 }

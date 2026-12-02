@@ -66,6 +66,7 @@ impl Core {
                 player,
                 before_settings: dockview_domain::navigation::AppMode::Viewer,
                 scene_paused: false,
+                clean_feed: start_mode == AppMode::Creator,
                 layer_selected: cli.edit_layers.then_some(1),
                 scene_editing: cli.edit_layers,
                 window_hidden: false,

@@ -39,7 +39,7 @@ impl Core {
         }
         if wanted {
             self.replay.start_buffer(
-                Arc::clone(&self.slot),
+                self.replay_feed(),
                 ReplaySettings {
                     // A little extra so a clip of the chosen length always fits
                     // (it starts at the keyframe before the cut).
