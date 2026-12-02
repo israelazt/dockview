@@ -36,6 +36,10 @@ impl Core {
             self.emit(AppEvent::StreamStopped);
             return;
         }
+        // A take and a stream do not run together yet (R12).
+        if self.replay.take_active() {
+            return self.emit(AppEvent::FinishTakeFirst);
+        }
         match self
             .stream
             .start(Arc::clone(&self.slot), &self.settings.stream)

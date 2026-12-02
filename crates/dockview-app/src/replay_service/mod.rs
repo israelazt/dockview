@@ -19,6 +19,7 @@ use dockview_domain::frame_feed::FrameFeed;
 use dockview_domain::pcm::AudioTap;
 use dockview_domain::ports::{MicInput, ReplayBuffer, ReplayHotkeys, ReplayMachine};
 use dockview_domain::recording::{RecorderStatus, RecordingState, ReplaySettings, SaveHandle};
+use dockview_domain::take::RecordKind;
 
 mod mic;
 mod recording;
@@ -98,6 +99,8 @@ pub struct ReplayService {
     mic: Option<Box<dyn MicInput>>,
     /// Recording was asked for while the buffer was still starting.
     record_when_ready: bool,
+    /// What the recording asked for last is: it is kept until the next one.
+    record_kind: RecordKind,
     /// The newest clip or recording saved this session, to show in Explorer.
     last_saved: Option<PathBuf>,
     low_disk: LowDiskWarning,
@@ -124,6 +127,7 @@ impl ReplayService {
             hotkeys: None,
             mic: None,
             record_when_ready: false,
+            record_kind: RecordKind::Movie,
             last_saved: None,
             low_disk: LowDiskWarning::default(),
             mic_level: 0.0,

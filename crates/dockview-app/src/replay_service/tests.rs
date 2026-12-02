@@ -2,6 +2,7 @@
 
 use dockview_domain::frame_feed::FrameFeed;
 use dockview_domain::recording::{EndReason, RecordingOutcome, SavedClip};
+use dockview_domain::take::RecordKind;
 
 use super::*;
 use crate::testing::replay::{idle_info, world, FakeMachine, Shared};
@@ -99,15 +100,21 @@ fn the_buffer_reports_what_it_holds() {
 #[test]
 fn recording_without_a_buffer_asks_the_app_to_turn_it_on_then_waits() {
     let (mut s, _) = service();
-    assert_eq!(s.toggle_record(), RecordToggle::NeedsBuffer);
+    assert_eq!(
+        s.toggle_record(RecordKind::Movie),
+        RecordToggle::NeedsBuffer
+    );
     assert!(
         !s.waiting_to_record(),
         "the app switches the buffer on first"
     );
-    s.wait_for_buffer();
+    s.wait_for_buffer(RecordKind::Movie);
     assert!(s.waiting_to_record());
     // A second press cancels the wait.
-    assert_eq!(s.toggle_record(), RecordToggle::WaitCancelled);
+    assert_eq!(
+        s.toggle_record(RecordKind::Movie),
+        RecordToggle::WaitCancelled
+    );
     assert!(!s.waiting_to_record());
 }
 
@@ -115,7 +122,7 @@ fn recording_without_a_buffer_asks_the_app_to_turn_it_on_then_waits() {
 fn a_recording_waits_for_the_buffer_then_opens_its_file() {
     let (mut s, w) = running();
     w.lock().unwrap().status = Some(RecorderStatus::Starting);
-    assert_eq!(s.toggle_record(), RecordToggle::Waiting);
+    assert_eq!(s.toggle_record(RecordKind::Movie), RecordToggle::Waiting);
     s.poll(folder());
     assert!(w.lock().unwrap().started.is_empty(), "still starting");
     assert!(s.waiting_to_record());
@@ -134,14 +141,14 @@ fn a_recording_waits_for_the_buffer_then_opens_its_file() {
 fn a_recording_is_refused_when_the_buffer_cannot_record_or_the_disk_is_full() {
     let (mut s, w) = running();
     w.lock().unwrap().status = Some(RecorderStatus::Failed("no encoder".into()));
-    s.toggle_record();
+    s.toggle_record(RecordKind::Movie);
     s.poll(folder());
     assert_eq!(s.take_events(), vec![AppEvent::RecordingFailed]);
     assert!(!s.waiting_to_record());
 
     w.lock().unwrap().status = Some(RecorderStatus::Recording);
     w.lock().unwrap().free_bytes = Some(1 << 30); // less than the 2 GB needed
-    s.toggle_record();
+    s.toggle_record(RecordKind::Movie);
     s.poll(folder());
     assert_eq!(s.take_events(), vec![AppEvent::RecordingNoSpace]);
     assert!(w.lock().unwrap().started.is_empty());
@@ -151,7 +158,7 @@ fn a_recording_is_refused_when_the_buffer_cannot_record_or_the_disk_is_full() {
 fn a_start_the_recorder_refuses_is_reported() {
     let (mut s, w) = running();
     w.lock().unwrap().start_error = Some("disk".into());
-    s.toggle_record();
+    s.toggle_record(RecordKind::Movie);
     s.poll(folder());
     assert_eq!(s.take_events(), vec![AppEvent::RecordingFailed]);
 }
@@ -164,7 +171,7 @@ fn pressing_record_while_recording_stops_it() {
         ..idle_info()
     });
     assert!(s.recording_active());
-    assert_eq!(s.toggle_record(), RecordToggle::Stopped);
+    assert_eq!(s.toggle_record(RecordKind::Movie), RecordToggle::Stopped);
     assert_eq!(w.lock().unwrap().stops, 1);
 }
 

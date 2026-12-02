@@ -85,7 +85,7 @@ impl Core {
         }
     }
 
-    fn set_clean_feed(&mut self, clean: bool) {
+    pub(super) fn set_clean_feed(&mut self, clean: bool) {
         self.view.clean_feed = clean;
         self.replay.set_feed(self.replay_feed());
         self.route_audio();

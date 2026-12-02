@@ -4,6 +4,7 @@
 use super::follow_mode::replay_should_run;
 use super::*;
 use dockview_domain::scene::scene_for_slot;
+use dockview_domain::take::RecordKind;
 use dockview_domain::view::SceneAction;
 
 impl Core {
@@ -85,22 +86,38 @@ impl Core {
     /// Starts or stops recording the session.
     pub(super) fn toggle_record(&mut self) {
         // Stopping is always possible; starting depends on the mode (R7, R8).
-        if !self.replay.recording_active() && !self.replay.waiting_to_record() {
-            match self.base_mode() {
-                AppMode::Viewer => return self.emit(AppEvent::RecordInCreator),
-                AppMode::Creator if self.stream.is_active() => {
-                    return self.emit(AppEvent::NoTakeWhileLive)
-                }
-                _ => {}
-            }
+        if self.replay.recording_active() || self.replay.waiting_to_record() {
+            self.replay.toggle_record(RecordKind::Movie);
+            return;
         }
-        // Recording rides on the replay buffer's encoder: switch it on if the
-        // user had turned it off, and start once it is running.
-        if self.replay.toggle_record() == RecordToggle::NeedsBuffer {
+        match self.base_mode() {
+            AppMode::Viewer => self.emit(AppEvent::RecordInCreator),
+            AppMode::Creator if self.stream.is_active() => self.emit(AppEvent::NoTakeWhileLive),
+            AppMode::Creator => self.start_take(),
+            _ => self.start_recording(RecordKind::Movie),
+        }
+    }
+
+    /// Records a take, of the source alone even if the mode could not give it
+    /// to the buffer yet (a clip was being saved).
+    fn start_take(&mut self) {
+        if !self.view.clean_feed {
+            self.set_clean_feed(true);
+        }
+        self.start_recording(RecordKind::Take);
+        if !self.replay.mic_on() {
+            self.emit(AppEvent::TakeWithoutMic);
+        }
+    }
+
+    /// Recording rides on the replay buffer's encoder: it is switched on if
+    /// the user had turned it off, and the recording starts once it runs.
+    fn start_recording(&mut self, kind: RecordKind) {
+        if self.replay.toggle_record(kind) == RecordToggle::NeedsBuffer {
             self.settings.replay_enabled = true;
             self.sync_replay();
             self.settings_changed();
-            self.replay.wait_for_buffer();
+            self.replay.wait_for_buffer(kind);
         }
     }
 

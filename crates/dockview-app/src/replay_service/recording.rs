@@ -7,7 +7,7 @@ use dockview_domain::events::{outcome_event, AppEvent};
 use dockview_domain::recording::{
     RecorderStatus, RecordingInfo, RecordingState, DISK_START_MIN_BYTES,
 };
-use dockview_domain::take::RecordTarget;
+use dockview_domain::take::{RecordKind, RecordTarget};
 
 use super::{decide_toggle, RecordToggle, ReplayService};
 
@@ -28,8 +28,15 @@ impl ReplayService {
         self.record_when_ready
     }
 
-    /// Starts or stops recording the session. See [`RecordToggle`].
-    pub fn toggle_record(&mut self) -> RecordToggle {
+    /// Whether a take is being recorded, or waiting to be.
+    pub fn take_active(&self) -> bool {
+        self.record_kind == RecordKind::Take
+            && (self.recording_active() || self.waiting_to_record())
+    }
+
+    /// Starts or stops recording the session; `kind` is what a start makes.
+    /// See [`RecordToggle`].
+    pub fn toggle_record(&mut self, kind: RecordKind) -> RecordToggle {
         let decision = decide_toggle(
             self.recording_active(),
             self.record_when_ready,
@@ -42,15 +49,16 @@ impl ReplayService {
                 }
             }
             RecordToggle::WaitCancelled => self.record_when_ready = false,
-            RecordToggle::Waiting => self.record_when_ready = true,
+            RecordToggle::Waiting => self.wait_for_buffer(kind),
             RecordToggle::NeedsBuffer => {}
         }
         decision
     }
 
     /// Recording starts as soon as the buffer is running.
-    pub fn wait_for_buffer(&mut self) {
+    pub fn wait_for_buffer(&mut self, kind: RecordKind) {
         self.record_when_ready = true;
+        self.record_kind = kind;
     }
 
     /// Opens the file once the recorder is running.
@@ -77,11 +85,8 @@ impl ReplayService {
             self.emit(AppEvent::RecordingNoSpace);
             return;
         }
-        let path = self.machine.new_recording_path(folder);
-        let started = self
-            .recorder
-            .as_ref()
-            .map(|r| r.start_recording(RecordTarget::Movie(path)));
+        let target = self.new_target(folder);
+        let started = self.recorder.as_ref().map(|r| r.start_recording(target));
         match started {
             Some(Ok(())) => self.emit(AppEvent::RecordingStarted),
             Some(Err(e)) => {
@@ -89,6 +94,14 @@ impl ReplayService {
                 self.emit(AppEvent::RecordingFailed);
             }
             None => {}
+        }
+    }
+
+    /// A new place in `folder` for what was asked for.
+    fn new_target(&self, folder: &Path) -> RecordTarget {
+        match self.record_kind {
+            RecordKind::Movie => RecordTarget::Movie(self.machine.new_recording_path(folder)),
+            RecordKind::Take => RecordTarget::Take(self.machine.new_take_folder(folder)),
         }
     }
 

@@ -101,6 +101,8 @@ pub fn toast_for(event: AppEvent) -> (Key, ToastKind) {
         AppEvent::RecordInCreator => (Key::ToastRecordInCreator, ToastKind::Info),
         AppEvent::NoTakeWhileLive => (Key::ToastNoTakeWhileLive, ToastKind::Info),
         AppEvent::MicStillOpen => (Key::ToastMicStillOpen, ToastKind::Info),
+        AppEvent::TakeWithoutMic => (Key::ToastTakeWithoutMic, ToastKind::Info),
+        AppEvent::FinishTakeFirst => (Key::ToastFinishTakeFirst, ToastKind::Info),
     }
 }
 
@@ -171,6 +173,8 @@ mod tests {
             RecordInCreator,
             NoTakeWhileLive,
             MicStillOpen,
+            TakeWithoutMic,
+            FinishTakeFirst,
         ] {
             let (key, _) = toast_for(event);
             assert!(!i18n::tr(i18n::Lang::En, key).is_empty(), "{event:?}");

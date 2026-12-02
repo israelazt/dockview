@@ -237,6 +237,8 @@ strings! {
     ToastRecordInCreator => "Recording and clips are in the Creator", "Las grabaciones y los clips se hacen en el Creador";
     ToastNoTakeWhileLive => "You cannot start a recording here while live", "Aquí no se puede empezar a grabar mientras emites";
     ToastMicStillOpen => "The microphone is still open", "El micrófono sigue abierto";
+    ToastTakeWithoutMic => "Recording without your voice: the microphone is off", "Grabando sin tu voz: el micrófono está apagado";
+    ToastFinishTakeFirst => "Finish the take before going live", "Termina la toma antes de emitir";
     NavViewer => "Live view", "Visor directo";
     NavCreator => "Creator", "Creador";
     NavStudio => "Studio mode", "Modo Estudio";

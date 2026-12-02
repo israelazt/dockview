@@ -50,6 +50,8 @@ mod stream;
 #[cfg(test)]
 mod stream_tests;
 #[cfg(test)]
+mod take_tests;
+#[cfg(test)]
 mod tests;
 
 use std::sync::Arc;

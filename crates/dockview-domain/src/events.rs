@@ -90,6 +90,10 @@ pub enum AppEvent {
     NoTakeWhileLive,
     /// The viewer was entered with the microphone still open.
     MicStillOpen,
+    /// A take started with the microphone off.
+    TakeWithoutMic,
+    /// Going live waits for the take to end.
+    FinishTakeFirst,
 }
 
 /// What to tell the user when a recording (or one of its files) ends, if
