@@ -117,9 +117,29 @@ Hoy: solo Windows; el binario se niega a compilar en otro sistema. Hecho: la reg
 
 | # | Qué |
 |---|---|
-| F-1 | Instalar de verdad: ya está hecho y probado en el CI; falta la firma (D5) y, con S-C, el inicio con Windows |
+| F-1 | Instalar de verdad: con el **CLI de Fexarium**, no con el instalador de Inno Setup (ver «Distribución»). Siguen pendientes la firma (D5) y, con S-C, el inicio con Windows |
 | F-2 | Renombrar a **Luminifex** (decidir qué pasa con `%APPDATA%\Dockview` y el alcance del cambio) |
 | F-3 | Versión 1.0: congelar el formato de ajustes, notas de versión, primer release público |
+
+### Distribución (decidido por el autor el 2026-12-02; por detallar, no empezar)
+
+**Se instala con `fexarium install luminifex`.** El CLI tiene su propio repo y su plan (`DEV\fexarium\fexarium\docs\PLAN.md`), que es dueño del contrato `fexarium.json`; a 2026-12-02 está el plan, sin código. Inno Setup se retira cuando la instalación por el CLI funcione, no antes.
+
+**El paquete tiene que ser muy compacto.** Un solo `.exe` sin DLL propias, más los textos del contrato. Ya se compila con `lto = "fat"`, `codegen-units = 1`, `panic = "abort"`, `strip` y `crt-static`, y las fuentes incrustadas van recortadas (unos 490 KB). El tamaño en release está **sin medir**.
+
+| # | Qué | Listo cuando |
+|---|---|---|
+| I-1 | Medir: tamaño del `.exe` en release y del zip, y qué crates y recursos pesan más (`cargo bloat`). El autor fija el tope con ese número | Tabla en este documento |
+| I-2 | Adelgazar, de una medida en una: features de `windows` y dependencias sin usar, fuentes, y `opt-level` `"s"` **solo** en los crates que no tocan vídeo ni audio. Sin UPX ni otros compresores de `.exe`: suelen dar falsos positivos en los antivirus y gastan memoria al arrancar | Cada cambio con su antes y después; `tools/measure.ps1` sin perder fps ni latencia |
+| I-3 | Una guarda en la CI que falla si el zip pasa del tope | Vista fallar con un tope falso |
+| I-4 | Cumplir el contrato: `fexarium.json` con la versión del `Cargo.toml`; `--version` escribe exactamente `luminifex <versión>` y sale sin abrir ventana; funciona desde cualquier carpeta y por un *junction*; `WM_CLOSE` cierra en menos de 10 s, también con una toma en marcha | Una prueba por garantía |
+| I-5 | Datos en `%LOCALAPPDATA%\Fexarium\Luminifex`, con traslado de `%APPDATA%\Dockview` (ajustes, secretos, log). Va con F-2. Las tomas y los clips se quedan en la carpeta del usuario: `--purge` nunca los toca | Pruebas del traslado, también a medias |
+| I-6 | La Release: `luminifex-<versión>-windows-x86_64.zip` sin carpeta raíz y su `.sha256`; una línea en `catalog.json` del CLI; retirar `installer/`, `build_installer.ps1`, `test_installer.ps1` e `installer.yml` | Instalar, actualizar, volver atrás y desinstalar con el CLI |
+
+**Por resolver con el plan del CLI antes de detallarlas:**
+- El contrato pide que la app solo escriba en sus `data_dirs`, y Luminifex también guarda grabaciones en la carpeta que elige el usuario. Hay que aclararlo allí.
+- El contrato usa etiquetas `v<versión>`, una app por repo. El monorepo de `FEXARIUM_PLAN.md` (5-1) propone `luminifex-v…` y `capifex-v…`: no encajan.
+- El inicio con Windows escribe en el registro: lo tiene que poder deshacer `uninstall`.
 
 ## Orden propuesto
 

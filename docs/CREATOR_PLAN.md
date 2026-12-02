@@ -60,8 +60,8 @@ Cómo está hoy el código, según la fuente principal:
 
 Qué hace el Creador:
 - Con una **capturadora o una ventana** graba como hoy.
-- Con un **monitor** no usa el sonido de todo el PC: pide elegir el programa del juego y graba solo ese (loopback del proceso). Si no se elige, la toma va sin sonido del juego y lo dice, en vez de grabar el podcast.
-- El **micrófono** no puede distinguir: si el podcast suena por altavoces, lo oye. El Creador avisa (una vez) de usar auriculares cuando hay micrófono y la salida no lo es, si Windows lo sabe decir.
+- Con un **monitor** no usa el sonido de todo el PC: va sin sonido del juego y avisa de que se capture la ventana del juego (D11).
+- El **micrófono** no puede distinguir: si el podcast suena por altavoces, lo oye. El aviso de usar auriculares, si Windows sabe decir que la salida no lo es, va en el bloque E.
 
 ## Decisiones (cerradas el 2026-11-25)
 
@@ -75,19 +75,22 @@ Qué hace el Creador:
 | D6 ✅ | ¿La grabación del Estudio se queda? | Sí: graba la imagen compuesta, como hoy |
 | D7 ✅ | ¿El Creador muestra las escenas del Estudio? | No: muestra la fuente principal limpia; las escenas son del Estudio |
 | D8 ✅ (2026-12-02) | ¿Emitir en directo y guardar la toma por partes a la vez? | **Sí, pero más adelante (bloque F).** Ahora el autor solo hará vídeo corto vertical. Los bloques A-D no lo construyen, pero tampoco pueden impedirlo: ver la sección siguiente |
+| D9 ✅ (2026-12-02) | ¿Grabar en el Creador con el micrófono apagado? | Graba y avisa. Se puede encender a mitad: su archivo sigue sincronizado |
+| D10 ✅ (2026-12-02) | ¿Y si la fuente se cae a media toma? | La toma sigue: los audios continúan y el vídeo queda congelado hasta que vuelve la imagen |
+| D11 ✅ (2026-12-02) | ¿Sonido con un monitor como fuente? | La toma va sin sonido del juego y un aviso propone capturar la ventana del juego, que ya graba solo ese programa. El selector de programa queda para cuando haga falta |
 
 ## Preparado para emitir y grabar a la vez (D8)
 
 El caso: en un directo sale un buen momento y el autor lo quiere ya en partes (juego, cámara, audios), sin recortar el vídeo compuesto. Para no rehacer nada al llegar al bloque F, desde el principio:
 
 1. **La toma es un servicio de `Core`, no del modo.** El Creador la empieza y la muestra; cambiar de modo no la para. En el bloque F se podrá pedir también desde el Estudio.
-2. **La toma lee de las fuentes, nunca de la salida.** `juego.mp4` sale de un tap propio del slot de entrada (B-2), aunque en la primera versión la salida también esté limpia.
+2. **La toma lee de las fuentes, nunca de la salida.** `juego.mp4` sale de un tap propio del slot de entrada (B-2), aunque la salida también esté limpia.
 3. **Una fuente se abre una vez y la leen varios.** La cámara puede ser capa de una escena y fuente de la toma a la vez: una capturadora no se abre dos veces (C-1).
-4. **El audio se reparte a varios destinos** (replay, emisión, toma). El micrófono deja de depender del búfer del replay (B-4).
+4. **Un solo codificador para el juego.** La toma se escribe con los frames que ya comprime el búfer del replay, que en el Creador lee el slot de entrada. El micrófono puede seguir montado en él: que el audio llegue a varios grabadores solo hace falta con dos a la vez, y pasa a F.
 
 Hasta el bloque F, **mientras se emite el Creador no empieza una toma** y lo dice. Tampoco toca la escena que está saliendo.
 
-## Reglas al cambiar de modo (R1-R10)
+## Reglas al cambiar de modo (R1-R12)
 
 Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan por número.
 
@@ -102,23 +105,27 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - **R9 · Pantalla completa.** Se conserva al pasar entre modos de juego, con el **siempre encima** (autor: funciona de maravilla; juega mientras trabaja en otras cosas). Se mantiene sin el foco.
 - **R10 · Entrar y salir.** `Esc` en el Creador sale de la pantalla completa y nada más, como en el visor: no cambia de modo. `Tab` abre el Estudio; `Tab` o `Esc` en el Estudio vuelven al **último modo de juego**. Al abrir la app se recuerda el Estudio como hoy, pero nunca el Creador: se abre en el visor.
 
+- **R11 · Alimentación del búfer.** El búfer lee la **fuente limpia** (slot de entrada) si el modo base es el Creador, y la **salida** en los demás. Se cambia sin reiniciarlo, y nunca con la salida en uso (R3).
+- **R12 · Toma y directo.** Como R8 al revés: con una toma en marcha no se empieza a emitir hasta el bloque F, y un aviso lo dice. Grabar en el Creador hace una **toma**; en el Estudio, el MP4 de siempre. Lo que se pidió no cambia al cambiar de modo.
+
 ## Cómo se trabaja
 
 **Opus planifica, Sonnet programa** (autor, 2026-12-02). Este plan es la orden de trabajo.
 
 ### Para quien programa (léelo entero antes de la primera tarea)
 
-1. Lee la skill `fexarium-rust`, `ARCHITECTURE.md` y las reglas R1-R10. Para Rust idiomático, `rust-best-practices`; si chocan, gana `fexarium-rust`.
-2. Al empezar cada sesión: `git status`, `git log --oneline -15` y la sección «Estado». La siguiente tarea es la primera sin marcar. **Solo están listos 0-1 y el bloque A.** 0-2 y los bloques B-F no se empiezan: los detalla antes el planificador.
+1. Lee la skill `fexarium-rust`, `ARCHITECTURE.md` y las reglas R1-R12. Para Rust idiomático, `rust-best-practices`; si chocan, gana `fexarium-rust`.
+2. Al empezar cada sesión: `git status`, `git log --oneline -15` y la sección «Estado». La siguiente tarea es la primera sin marcar, salvo 0-2a, que va después de B-8 (0-2b la hace el autor). **Están listos 0-2 y el bloque B.** Los bloques C-F no se empiezan: los detalla antes el planificador.
 3. **Una tarea = un commit + push** a `migration/rust`, en orden. Mensajes en inglés, con el estilo de `git log`, y la línea `Co-Authored-By` que te dé el sistema. Al commit se añaden los archivos por su nombre, nunca `git add -A`. Purifex tiene su propio repositorio: aquí no se planifica nada suyo.
 4. Antes de cada commit, en verde: `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings` y `cargo test --workspace`. Siempre con `DOCKVIEW_NO_HARDWARE=1` y `-j 4` en `clippy` y `test`: el autor suele estar jugando.
 5. **No abras la app, ni `ui_shots.ps1`, ni las capturadoras.** Lo que haya que ver lo mira el autor en la pausa; se apunta en «Estado» como `pendiente de ver`.
 6. **Las decisiones están tomadas: no las cambies.** Si un paso es imposible, contradice el código o falla dos veces igual, para y escribe en «Estado» `Bloqueo (fecha, tarea): qué se intentó, qué salió, opciones`. Avisa al autor.
 7. **No relajes ni borres una prueba para que pase.** La única excepción es la que escribe cada tarea en «Pruebas que cambian».
 8. Sin dependencias nuevas. Textos en `i18n.rs`, en inglés y español. Nada de lógica en `main.rs`.
-9. Límite de 400 líneas de código por archivo (lo vigila `architecture.rs`). Van justos `core/actions.rs`, `shell/mod.rs`, `shell/window.rs` e `i18n.rs`: lo nuevo va en archivos nuevos, no ahí.
+9. Límite de 400 líneas de código por archivo (lo vigila `architecture.rs`). Van justos (2026-12-02) `shell/mod.rs` 390, `shell/window.rs` 386, `core/actions.rs` 380, `replay_service/mod.rs` 348, `recorder/mod.rs` 344, `view.rs` 343, `ports.rs` e `i18n.rs` 337: lo nuevo va en archivos nuevos, no ahí.
 10. Los nombres de archivo y función de las tareas se comprobaron el 2026-12-02. Si uno se movió, búscalo; si ya no existe, es un bloqueo.
-11. Al terminar una tarea, en el mismo commit: márcala ✅ y anota en «Estado» las pruebas nuevas. Al terminar el bloque, **para** y resume en 5 líneas qué se hizo y qué tiene que mirar el autor.
+11. **🖥** marca las pruebas que usan el codificador de la GPU. Con `DOCKVIEW_NO_HARDWARE=1` se saltan solas, así que en verde **no las prueba**. Pide permiso al autor para correrlas en la pausa sin esa variable (`cargo test -p dockview-platform -j 4 recorder`). Hasta entonces, en «Estado»: `pendiente 🖥: <prueba>`.
+12. Al terminar una tarea, en el mismo commit: márcala ✅ y anota en «Estado» las pruebas nuevas. Al terminar el bloque, **para** y resume en 5 líneas qué se hizo y qué tiene que mirar el autor.
 
 ### Estado
 
@@ -131,6 +138,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - 2026-12-02: A-4 hecho. Pruebas nuevas: la tabla de `replay_should_run` (`the_replay_runs_when_wanted_and_in_the_viewer_only_while_in_use`), `the_viewer_does_not_run_the_replay_and_the_creator_does`, `going_to_the_viewer_keeps_the_choice_of_the_replay`, `a_recording_survives_the_change_to_the_viewer_and_the_buffer_stops_after_it`, `the_streams_microphone_survives_the_change_to_the_viewer`, `the_microphone_comes_back_with_the_creator`, `the_record_hotkey_in_the_viewer_starts_nothing_but_stops_a_recording`, `the_clip_hotkey_in_the_viewer_says_where_clips_are_made`, `no_recording_starts_in_the_creator_while_live`, `between_the_creator_and_the_studio_the_buffer_is_not_restarted` y, además, `a_new_encoder_while_live_keeps_the_buffer_and_opens_the_microphone_once` (`restart_recorder` decide con el búfer que había antes de apagarlo: si no, cambiar la calidad en el visor mientras se emite lo dejaba apagado). Cambiadas, solo con el paso al Creador al principio: `the_encoder_is_unknown_until_the_machine_says_and_then_ready`, `no_encoder_or_a_replay_that_cannot_record_says_so`, `the_sound_goes_to_the_replay_and_also_to_the_stream`, `an_unchosen_microphone_moves_to_the_new_default_input`, `capturing_a_monitor_listens_to_the_sound_of_the_pc`, `lost_sound_is_started_again_after_a_pause_and_the_user_is_told`, `the_replay_cannot_be_turned_off_while_recording`. Para el planificador: el grabador pone `Idle` justo antes de entregar el resultado (`recorder/session.rs`); en el visor, si el tick cae en ese hueco, el búfer se apaga y se pierde el aviso de «guardada» (no el archivo). Pendiente de ver: micrófono y búfer reales al cambiar de modo. Siguiente: A-5.
 - 2026-12-02: A-5 hecho. Pruebas nuevas: `the_viewers_bar_only_has_what_playing_needs`, `the_creators_bar_has_everything_to_record`, `both_bars_hide_after_the_same_time`, `going_to_the_viewer_closes_the_length_selector`, `the_viewers_readouts_say_nothing_of_the_replay`, `each_mode_lists_the_keys_it_uses`. Cambiadas al Creador, sin tocar comprobaciones (con `Rig::creator`): `the_record_button_emits_its_action_in_every_state`, `the_pill_save_button_emits_a_save_even_when_the_buffer_is_off`, `the_record_button_blinks_while_starting_and_is_steady_while_recording`, `the_capture_the_microphone_and_the_readouts_buttons_emit_their_actions`, `the_bar_has_the_clip_first_and_full_screen_last_inside_the_bar`, `a_bar_that_does_not_fit_the_video_area_drops_the_hotkeys_and_shrinks_the_buttons`, `the_chip_sits_between_the_save_and_record_buttons_and_opens_the_selector`, `the_selector_buttons_ask_for_a_step_shorter_or_longer_and_stay_open`, `a_press_anywhere_else_closes_the_selector_and_asks_for_nothing`, `hiding_the_controls_closes_the_selector` y `the_cards_say_what_the_app_measures`. Desvío: las dos pruebas de la tira que miran las seis teclas (`it_lists_the_real_shortcuts_with_the_machines_own_hotkeys`, `a_narrow_window_drops_the_version_first_and_then_the_last_shortcuts`) pasan al **Estudio**, no al Creador: la tira del Creador no tiene escenas y habría que cambiar lo que comprueban. Pendiente de ver: las dos barras, las lecturas y la tira. Siguiente: A-6.
 - 2026-12-02: A-6 hecho, sin pruebas nuevas. **Bloque A completo: en la PAUSA A, esperando la revisión del autor.** Los bloques B-F y 0-2 no se empiezan.
+- 2026-12-02 (planificador): **PAUSA A cerrada, el autor lo revisó y todo bien.** El desvío de A-5 se acepta: la lista de seis teclas solo existe en el Estudio; B-0 añade la prueba de ventana estrecha del Creador. El aviso de «guardada» perdido es real, y cambiar solo el orden en `session.rs` no basta: lo arregla B-0. **Siguiente: B-0.** La sonda 0-2a se hace después de B-8.
 
 ## Bloque 0 — Antes de empezar
 
@@ -144,13 +152,32 @@ Tres commits, en este orden. Revisa cada diff antes; si hay algo más que lo des
 
 **Hecho cuando:** `git status` solo muestra `docs/PURIFEX_PLAN.md` y los tres commits están subidos.
 
-### 0-2 Medir los codificadores (por detallar, no empezar)
+### 0-2 Medir los codificadores
 
-Sonda desechable en `examples/`, con el juego en marcha y el autor presente: uno, dos (juego y cámara) y tres codificadores (además la emisión, por D8). Fps mostrados, pérdidas y GPU. No bloquea A; **bloquea B**.
+El bloque B usa **un** codificador, como hoy: 0-2 **ya no lo bloquea**. Bloquea C (dos) y F (tres). El juego corre en la consola, así que el PC solo carga con el visor, los codificadores y lo que el autor tenga abierto.
+
+#### 0-2a La sonda y el guion (Sonnet)
+
+**Archivos:** nuevos `crates/dockview-platform/examples/load_encoders.rs` y `tools/measure_encoders.ps1`.
+
+- `load_encoders <segundos> <ancho>x<alto>@<fps>:<mbps> [otro…]`: un hilo por codificador, cada uno con su `MfSession` y su `H264Encoder::new`, alimentado con `testsrc::nv12_bars` y `overlay_stripe`. No abre capturadoras ni escribe archivos: descarta lo comprimido.
+- Cada hilo envía el frame `i` en `inicio + i/fps` (`thread::sleep` hasta esa hora, sin espera activa). Si va más de un periodo tarde, se salta ese frame y lo cuenta.
+- Al acabar, una línea por codificador: frames enviados y saltados, % entregado, y ms de `encode` (mediana y p95). Si un codificador no se abre, lo dice y sale con código 1.
+- `measure_encoders.ps1 [-Minutes 2] [-Video UGREEN]`: copia la forma de `measure.ps1` (`Invoke-Run`, `stats_summary.py`, carpeta en `measurements\`). Tres pasadas de la app con `--video $Video --record --log-stats <csv>`: `uno` (sola), `dos` (sonda `1920x1080@50:12`) y `tres` (además `1920x1080@60:6`). La sonda empieza 10 s después de la app y acaba antes que ella. Si `nvidia-smi` está en el PATH, `nvidia-smi dmon -s u` a un archivo por pasada; si no, lo dice y sigue.
+- La cabecera del guion avisa: abre la app con la capturadora y deja tres grabaciones en la carpeta de clips, que el autor puede borrar.
+
+**Pruebas nuevas:** en el ejemplo, la lectura de `1920x1080@50:12` y sus errores, en un `mod tests` (`cargo test -p dockview-platform --example load_encoders`).
+**Hecho cuando:** compila en release y las pruebas pasan. **No la ejecutes:** eso es 0-2b.
+
+#### 0-2b La medida (👤 con el autor)
+
+El autor cierra la app, enciende la consola y corre `cargo build --release -p dockview`, `cargo build --release -p dockview-platform --example load_encoders` y `tools\measure_encoders.ps1`. Los números van a «Estado».
+
+**Puerta**, comparando `dos` y `tres` con `uno`: mediana de fps mostrados no más de un 1 % por debajo; saltados/s como mucho 0,1 más; latencia p95 como mucho 1 ms más; cada codificador de la sonda entrega al menos el 99 %. Si `dos` no la pasa, C no se empieza y decide el planificador. Si solo falla `tres`, afecta a F.
 
 ## Bloque A — El modo existe y el visor se aligera
 
-Hasta el bloque B, Grabar en el Creador usa el grabador de hoy: un solo MP4, con el juego limpio. Con un monitor como fuente sigue entrando el sonido de todo el PC: lo arregla B-4b.
+Hasta el bloque B, Grabar en el Creador usa el grabador de hoy: un solo MP4, con el juego limpio. Con un monitor como fuente sigue entrando el sonido de todo el PC: lo arregla B-6.
 
 ### A-1 ✅ El modo Creador y la navegación
 
@@ -236,20 +263,154 @@ El corte de las guardas es solo `mod tests { … }`, no la declaración `mod tes
 - la imagen y el sonido no se cortan al cambiar de modo;
 - las cuatro pestañas y las dos barras, en claro y oscuro.
 
-> **Los bloques B-F son el esquema, no órdenes de trabajo.** El planificador los detalla como el bloque A antes de que se empiecen.
-
 ## Bloque B — La toma por separado: juego y audios
 
-| Tarea | Qué | Listo cuando |
-|---|---|---|
-| B-1 | `domain`: `Take` (carpeta, nombres, `toma.json`) y sus reglas: nombre de la carpeta, archivos según lo que hay, partes si cambia la resolución | Tests puros |
-| B-2 | Un tap del **vídeo limpio**: los frames de la fuente principal antes de componerla. Hoy `FrameSlot::publish` reenvía (`forward`) antes de dar a los taps, así que el slot de entrada no los ve: hay que darle un tap propio que funcione con el reenvío. Se hace aunque el Creador pare las escenas: es lo que permite D8 | Test: con una escena activa, el tap ve el frame de la fuente y no el compuesto |
-| B-3 | `platform`: grabar `juego.mp4` desde ese tap (reutiliza el codificador y el MP4 fragmentado de `recording.rs`) | Test con el patrón de prueba: el archivo dura lo grabado y es legible |
-| B-4 | El audio llega a varios destinos a la vez y el micrófono se abre sin el búfer del replay. `platform`: `audio-juego.wav` y `audio-mic.wav` del mismo reloj que el vídeo; el WAV se cierra bien aunque la app se cierre (cabecera reescrita al final y cada pocos segundos) | Tests: duraciones iguales a ±1 frame; parar el replay no corta el micrófono de la toma ni el de la emisión |
-| B-4b | La regla del sonido: con un monitor, el sonido del juego sale de un programa elegido y nunca del loopback del sistema; sin programa elegido, sin sonido del juego y con aviso | Tests del arnés: con un monitor, el Creador no abre `Loopback::System` |
-| B-5 | `Core` (servicio de la toma, sin modo) + Creador: Grabar empieza y para la toma; cambiar de modo no la corta; mientras se emite no empieza y lo dice (hasta F); el estado de la toma (tiempo, archivos, espacio) y los avisos | Tests del arnés con la máquina falsa |
+**Qué queda al terminar:** Grabar en el Creador escribe una carpeta con `juego.mp4` (sin audio), `audio-juego.wav`, `audio-mic.wav` y `toma.json`. Guardar clip sigue siendo el MP4 de siempre hasta el bloque D. El Estudio no cambia.
 
-Pausa: el autor graba una toma y la abre en su editor.
+**Cómo:** el hilo del grabador ya comprime cada frame y guarda el audio en dos `PcmRing` con el mismo reloj. La toma es otra forma de escribir eso; no hay un segundo codificador.
+
+### B-0 El aviso de «guardada» no se pierde, y sitio para lo nuevo
+
+Primero, un commit solo con los documentos ya cambiados (`CREATOR_PLAN.md`, `ROADMAP.md` y `FEXARIUM_PLAN.md`). Después, la tarea.
+
+**Archivos:** `recorder/session.rs`; `replay_service/mod.rs` y nuevo `replay_service/recording.rs`; `replay_service/tests.rs`; `core/follow_mode_tests.rs`; `dockview-ui/src/strip.rs` (solo la prueba).
+
+- **La causa:** en un tick, `poll_replay` recoge los resultados y *después* `follow_mode` mira si la salida está libre. Si el hilo termina justo entre los dos, `follow_mode` ve `Idle`, apaga el búfer y el resultado se va con él. Hacen falta los dos arreglos:
+  1. `rec_end` pone el resultado en `rec_result` **antes** de cambiar `rec_state`. Un comentario dice por qué.
+  2. `ReplayService::stop_buffer` recoge los resultados pendientes antes de soltar el grabador. Saca ese trozo de `poll` a `fn collect_outcomes(&mut self)` y llámala desde los dos sitios. Los eventos salen en el siguiente `take_events`, aunque el búfer ya esté apagado.
+- Mueve a `replay_service/recording.rs` la sección «recording» del servicio y `collect_outcomes`, sin cambiar comportamiento.
+
+**Pruebas nuevas:** `stopping_the_buffer_still_reports_the_recording_that_just_ended` (servicio: `outcomes` con uno y `stop_buffer` sin `poll`; sale `RecordingSaved` y `show_saved` recibe el archivo). `the_creators_strip_also_drops_what_does_not_fit` (`strip.rs`, como la del Estudio, en `AppMode::Creator`).
+
+### B-1 Las reglas de la toma (`domain`)
+
+**Archivos:** nuevo `dockview-domain/src/take.rs`; `lib.rs`.
+
+- `enum RecordTarget { Movie(PathBuf), Take(PathBuf) }`: el archivo, o la carpeta de la toma. `fn video_path(&self) -> PathBuf`: el archivo, o `carpeta/juego.mp4`. `fn is_take(&self) -> bool`.
+- `enum RecordKind { Movie, Take }` (`Copy`), lo que se pide antes de tener ruta.
+- Constantes: `GAME_VIDEO = "juego.mp4"`, `GAME_AUDIO = "audio-juego.wav"`, `MIC_AUDIO = "audio-mic.wav"`, `MANIFEST = "toma.json"`, `FORMAT = "luminifex-take"`, `VERSION = 1`. Las partes de más de un vídeo usan `recording::part_path` (`juego (part 2).mp4`).
+- `TakeManifest` y `TakeTrack`, con `serde`, que escriben exactamente esto (claves en inglés, tiempos en ms desde el inicio de la toma):
+
+```json
+{
+  "format": "luminifex-take",
+  "version": 1,
+  "app_version": "0.1.0",
+  "started": "2026-12-05T14:30:12",
+  "closed": true,
+  "duration_ms": 61500,
+  "tracks": [
+    { "kind": "game_video", "file": "juego.mp4", "start_ms": 0, "duration_ms": 61500, "offset_ms": 0, "width": 1920, "height": 1080, "fps": 60, "bitrate_mbps": 40 },
+    { "kind": "game_audio", "file": "audio-juego.wav", "start_ms": 0, "duration_ms": 61500, "offset_ms": 0, "sample_rate": 48000, "channels": 2 },
+    { "kind": "mic_audio", "file": "audio-mic.wav", "start_ms": 0, "duration_ms": 61500, "offset_ms": 0, "sample_rate": 48000, "channels": 2 }
+  ]
+}
+```
+
+  - `started` es la hora local. `closed` es `false` mientras se graba: si queda así, la app se cerró a mitad. `offset_ms` es el ajuste que el editor debe aplicar; en el bloque B siempre 0 (C-4 lo usa). Los campos que no son de una pista no se escriben (`skip_serializing_if`). `TakeManifest::to_json` y `from_json`.
+- `fn minutes_left(free_bytes: u64, video_mbps: u32) -> u64`: `(libre − DISK_STOP_BYTES)`, sin bajar de 0, entre los bytes por minuto del vídeo más dos WAV (48000 × 4 bytes/s cada uno).
+
+**Pruebas nuevas:** `a_take_names_its_files_inside_its_folder`, `the_manifest_is_written_as_the_contract_says` (compara con el JSON de arriba, en un `include_str!` de `crates/dockview-domain/tests/data/toma.json`), `a_manifest_is_read_back_the_same`, `fields_that_are_unknown_are_ignored_on_reading`, `the_time_left_counts_video_and_both_sounds_and_never_goes_below_zero`.
+
+### B-2 El búfer puede leer la fuente limpia (R11)
+
+**Archivos:** `dockview-domain/src/frame.rs`; nuevo `dockview-domain/src/frame_feed.rs`; `ports.rs`; `recorder/mod.rs`; `replay_machine.rs`; `testing/replay.rs`; `replay_service/mod.rs`; `core/{mod,replay,follow_mode}.rs`.
+
+- `FrameSlot` gana `clean_tap` y `set_clean_tap`. `publish` le ofrece el frame **lo primero, antes de mirar `forward`**, con `arrived` ya puesto. Las escenas y el reenvío no cambian.
+- `frame_feed.rs`: `enum FrameFeed { Output(Arc<FrameSlot>), Clean(Arc<FrameSlot>) }`, con `attach(&self, Arc<FrameTap>)` y `detach(&self)`, que usan `set_tap` o `set_clean_tap`.
+- `ReplayRecorder::start_on(feed, settings)` hace lo que hoy `start`; `start(slot, settings)` queda como `start_on(FrameFeed::Output(slot), settings)`, para no tocar ejemplos ni pruebas. `set_feed(&self, feed)` suelta el tap del anterior y lo engancha al nuevo. `Drop` suelta el actual.
+- Puertos: `ReplayMachine::start_buffer(feed, settings)` y `ReplayBuffer::set_feed(feed)`. El doble guarda en `World` `feeds: Vec<bool>` (`true` = limpia), al empezar y en cada cambio.
+- `ViewState` gana `clean_feed: bool` (empieza en `false`). En `follow_mode`, entre la escena y `sync_replay`: `fn sync_feed_to_mode` no hace nada con la salida en uso; si `clean_feed` es distinto de `base_mode() == Creator`, lo cambia, llama a `replay.set_feed` y a `route_audio`. Al encender el búfer se usa la alimentación de `clean_feed`.
+- **Cuidado:** al arrancar en el Creador (`--record`, `--mic`), `start_replay_services` corre antes que `follow_mode`. Deja `clean_feed` bien puesto desde `startup.rs`, según el modo inicial.
+
+**Pruebas nuevas:** en `frame_feed.rs`, `a_clean_tap_sees_the_source_even_when_the_slot_forwards`, `a_clean_tap_does_not_see_what_the_compositor_draws`, `a_detached_feed_gets_nothing`. En `follow_mode_tests.rs`, `the_creator_records_the_clean_source_and_the_studio_the_output` (sin reiniciar el búfer: `buffers_started == 1`), `the_feed_does_not_change_while_live_or_recording`.
+**Pruebas que cambian:** las llamadas a `start_buffer` de `replay_service/tests.rs` pasan `FrameFeed::Output(...)`. Nada más.
+
+### B-3 Los WAV de la toma (sin GPU)
+
+**Archivos:** nuevos `dockview-platform/src/wav.rs` y `dockview-platform/src/take_audio.rs`; `lib.rs`.
+
+- `WavWriter` (solo `std::fs`): PCM de 16 bits, 48 kHz, estéreo, cabecera de 44 bytes. `create(path)`, `write(&[i16])`, `frames() -> u64`, `sync()` (reescribe los tamaños de la cabecera y vuelve al final), `finish(total_frames)` (rellena con silencio o recorta con `set_len`, reescribe la cabecera y cierra). Entre `BufWriter` y `seek`, vacía el búfer antes.
+- `WAV_MAX_BYTES = 4_000_000_000` de datos (unas 5,8 horas): `is_full()`.
+- `TakeAudio`: dos pistas (juego y micrófono), cada una con su `WavWriter`, **su propio cursor** y si se ha oído algo. `begin(folder, origin)`, `pump(&game, &mic)`, `sync()`, `finish(end, &game, &mic) -> Result<TakeAudioEnd, String>`, que dice qué pistas quedan y cuánto duran.
+- `pump` escribe cada pista **hasta donde llegó su propio audio** (`PcmRing::end_ts`), en bloques de 1024 frames con `extract`. No mira el vídeo ni la otra pista: así el audio sigue si se cae la imagen (D10), y la pista más lenta no se llena de silencio por adelantado. El hueco de un micrófono apagado se rellena solo: `extract` da silencio donde no hay datos. El cursor se calcula desde el número de frames escritos y `origin`, sin sumar ticks redondeados.
+- `finish` lleva las dos pistas a la misma duración, `end − origin`. Una pista que nunca sonó se borra y no sale en el resultado.
+
+**Pruebas nuevas** (en una carpeta temporal propia, que se borra): `a_wav_has_a_valid_header_after_every_sync`, `finishing_pads_or_cuts_to_the_length_asked`, `both_tracks_end_at_the_same_frame`, `a_microphone_turned_on_halfway_keeps_its_place` (silencio hasta su instante, ±1 frame), `the_sound_goes_on_while_there_is_no_video`, `a_track_that_never_sounded_leaves_no_file`, `an_hour_of_blocks_does_not_drift` (sin escribir una hora: prueba la cuenta de ticks a frames con números).
+
+### B-4 El grabador escribe la toma
+
+**Archivos:** nuevo `recorder/take.rs`; `recorder/{mod,session,runner,shared}.rs`; `clips.rs`; `ports.rs`; `replay_machine.rs`; `testing/replay.rs`; `replay_service/recording.rs`.
+
+- `recorder/take.rs`: `ActiveTake { folder, origin, audio: TakeAudio, manifest: TakeManifest, last_sync }`. Guarda las partes de vídeo con su `start_ms`, tamaño, fps y bitrate.
+- `RecCommand::Start(RecordTarget)`. `RecCtx` gana `target: Option<RecordTarget>` y `take: Option<ActiveTake>`; `base` es `target.video_path()`.
+- Al llegar el primer keyframe de una toma: `ActiveRecording::begin` con **0 pistas de audio** (ya lo admite) y, si `take` es `None`, se crea con `origin` = el timestamp de ese frame. Si la toma ya existía (parte 2), solo se añade la parte.
+- En `rec_pump`, **antes** de mirar `rec.active`: si hay toma, `audio.pump`; cada 5 s, `audio.sync()` y `toma.json` (escrito en `toma.json.tmp` y renombrado). Si un WAV está lleno, la toma termina con `EndReason::Stopped` y se anota en el registro.
+- **Cerrar:** `rec_end` y `rec_finish` reciben `&mut RecCtx` (o lo que haga falta de él) y, cuando `continues` es `false`, cierran la toma **antes** de poner el resultado: `audio.finish` y `toma.json` con `closed: true`. Vale para todos los finales: parar, disco lleno, sin señal, fallo y cerrar la app. Si cerrar falla, el resultado es `Err` y los archivos se quedan.
+- **Fin de la toma:** si el último frame de vídeo tiene menos de 1 s, el fin es el del vídeo; si no, el del audio más largo. En ese caso `duration_ms` de la toma es el del audio y el vídeo dura menos: lo dice su pista.
+- El disco se vigila también cuando la imagen está parada (hoy va detrás de `rec.active`, que sigue vivo en ese caso: compruébalo).
+- `SavedClip.path` de una toma es `juego.mp4`, para que «Abrir carpeta» lo señale.
+- `ReplayRecorder::start_recording(path)` se queda como está por fuera; nuevo `start_take(folder)`. Comparten el código. Puerto: `ReplayBuffer::start_recording(RecordTarget)`. `ReplayMachine::new_take_folder(&Path) -> PathBuf`, con `clips::take_folder_name`: `2026-12-05 14-30-12 Toma`, única con `unique_path`.
+- El doble: `World.started` guarda `target.video_path()` y el nuevo `World.targets`, el `RecordTarget`.
+
+**Pruebas nuevas:** en `clips.rs`, el nombre de la carpeta. En `recorder/take.rs`, sin GPU: `the_manifest_says_it_is_open_until_the_take_ends` y la regla del fin. 🖥 en un archivo nuevo, `recorder/take_tests.rs`: `a_take_has_its_video_both_sounds_and_its_manifest` (duraciones iguales a ±1 frame de vídeo), `a_take_whose_signal_drops_keeps_the_sound_and_the_time`, `a_take_that_changes_resolution_has_two_videos_and_one_sound` (`start_ms` de la segunda parte), `a_take_is_closed_when_the_recorder_is_dropped`.
+**Pruebas que cambian:** ninguna de `recorder/tests.rs`. Si una necesita cambiar, es un bloqueo.
+
+### B-5 Grabar en el Creador hace una toma (R8, R12, D9)
+
+**Archivos:** `replay_service/{mod,recording}.rs`; `core/{replay,stream}.rs`; `events.rs`, `i18n.rs`, `shell/present.rs`.
+
+- El servicio recuerda qué se pidió: `record_when_ready` pasa a acompañarse de `record_kind: RecordKind`. `toggle_record(kind)` y `wait_for_buffer(kind)` lo fijan **solo al empezar**; parar no lo cambia. `begin_recording` usa `new_take_folder` o `new_recording_path` según él. `fn take_active(&self) -> bool`: hay grabación activa o esperando y es `Take`.
+- `Core::toggle_record`: `Take` si `base_mode()` es el Creador; si no, `Movie`. R7 y R8 siguen igual.
+- Al empezar una toma con `clean_feed` en `false` (solo pasa si se entró en el Creador mientras se guardaba un clip), se pone la alimentación limpia en ese momento, aunque la salida esté en uso. Comparte el código con `sync_feed_to_mode`.
+- Al empezar una toma con el micrófono cerrado: evento `TakeWithoutMic`. Empieza igual (D9).
+- `toggle_stream`: si no se emite y `take_active()`, evento `FinishTakeFirst` y vuelve (R12).
+- Textos: `TakeWithoutMic` «Recording without your voice: the microphone is off» / «Grabando sin tu voz: el micrófono está apagado»; `FinishTakeFirst` «Finish the take before going live» / «Termina la toma antes de emitir».
+- `--record` en el Creador hace una toma.
+
+**Pruebas nuevas:** `recording_in_the_creator_makes_a_take_and_in_the_studio_a_movie`, `a_take_asked_for_stays_a_take_when_the_mode_changes_before_it_starts`, `a_take_goes_on_in_the_studio_and_stops_from_there`, `a_take_without_microphone_starts_and_says_so`, `going_live_waits_for_the_take_to_end`, `a_take_started_while_a_clip_is_saved_reads_the_clean_source`.
+**Pruebas que cambian:** las llamadas a `toggle_record()` y `wait_for_buffer()` del servicio ganan `RecordKind::Movie`. Si una prueba empieza a emitir con una grabación hecha en el Creador, empieza la grabación en el Estudio, sin tocar comprobaciones; apúntala en «Estado».
+
+### B-6 El sonido del PC no entra en el Creador (D11)
+
+**Archivos:** `sources_service/{mod,audio}.rs`; `core/{sources,replay}.rs`; `events.rs`, `i18n.rs`, `shell/present.rs`.
+
+- `SourcesService` gana `pc_sound: bool` (empieza en `true`). En `route_audio`, con `AudioRoute::System` y `pc_sound` en `false`, no se abre ningún loopback. `Core::route_audio` lo pone a `!view.clean_feed` antes de llamar. Así sigue a R11: no cambia con la salida en uso, y elegir un monitor a mitad de una toma tampoco mete el sonido del PC.
+- La capturadora y la ventana no cambian.
+- Al empezar una toma con un monitor: evento `TakeWithoutGameSound`. Texto: «No game sound from a whole monitor: capture the game's window instead» / «Un monitor entero va sin sonido del juego: captura la ventana del juego».
+
+**Pruebas nuevas:** `the_creator_never_listens_to_the_whole_pc` (monitor antes de entrar, elegido dentro, y elegido a media toma), `a_window_keeps_its_own_sound_in_the_creator`, `leaving_the_creator_brings_the_sound_of_the_pc_back`, `a_stream_of_a_monitor_keeps_its_sound_when_the_creator_is_entered`, `a_take_of_a_monitor_says_it_has_no_game_sound`.
+**Pruebas que cambian:** `capturing_a_monitor_listens_to_the_sound_of_the_pc` pasa de `Creator` a `Studio`, sin tocar comprobaciones.
+
+### B-7 Los medidores y el espacio, sobre la barra del Creador
+
+**Archivos:** `dockview-domain/src/{pcm,take,view}.rs`; `replay_service/mic.rs` y nuevo `replay_service/take.rs`; nuevo `core/take_view.rs`; `core/actions.rs` (una línea en `model()`); nuevo `dockview-ui/src/controls/take_strip.rs`; `controls.rs`, `controls/{pill,interaction,tooltip}.rs`; `test_model.rs` y el modelo de prueba de `view.rs`; `i18n.rs`.
+
+- `AudioTap::take_peak(&self) -> f32`: el pico (0-1) de lo ofrecido desde la última llamada, y lo pone a 0. `offer` lo apunta aunque la cola esté llena. Sin bloqueos nuevos: un `AtomicU32` con los bits del `f32`.
+- El servicio suaviza el pico del juego con `smooth_level`, como el del micrófono, en `poll`. Mira el espacio libre de la carpeta cada 2 s y solo con el búfer encendido.
+- `TakeView { game_level: f32, game_sound: bool, minutes_left: Option<u64> }` en `take.rs`, con `Default`. `Model` gana `take: TakeView`. `game_sound` es `false` con un monitor y la alimentación limpia. `minutes_left` usa `minutes_left(libre, replay_bitrate_mbps)`.
+- `take_strip.rs`: una franja de 30 px de alto, centrada, 8 px por encima de la barra, con el panel de la barra (`surface`, `border`). Solo en el Creador y con `m.replay.is_on()`. Se dibuja dentro de `draw_pill`, así que aparece y se esconde con ella. Con el selector de duración abierto no se dibuja.
+  - De izquierda a derecha: «Juego» y su medidor, «Micrófono» y su medidor, y «Quedan 3 h 20 min».
+  - Medidor: 72 × 6 px, fondo `track`, relleno `brand`; desde 0,9, `warn`.
+  - Sin sonido del juego: «Sin sonido del juego» en `warn` en lugar del medidor. Micrófono apagado: «Micrófono apagado», en `warn` si se está grabando y en `text_dim` si no.
+  - Si no cabe en `screen_w − 16`, se quita el tiempo restante. El ancho no cambia con los números: se mide con el texto más largo (`999 h 59 min`).
+  - `Hit::TakeStrip` la registra para que el puntero no atraviese; no es un botón (`is_widget` la excluye, `activate` no hace nada, sin tooltip).
+- El tiempo grabado ya lo enseña `rec`: no se repite.
+
+**Pruebas nuevas:** `a_peak_is_read_once_and_then_forgotten`, `the_game_meter_follows_the_sound_and_falls` (arnés, con `World.game_tap`), `the_strip_shows_in_the_creator_and_not_in_the_viewer`, `the_strip_hides_with_the_bar`, `the_strip_fits_the_smallest_window_in_both_languages`, `the_strip_does_not_change_its_width_with_the_numbers`, `the_open_length_selector_takes_the_place_of_the_strip`, `the_strip_is_not_a_button`.
+
+### B-8 Documentos
+
+`ARCHITECTURE.md`: la toma en «Cómo se reparte el trabajo» y los archivos nuevos en «Dónde va cada cosa». `README.md`: qué deja una toma y que el sonido del PC nunca entra. `FEXARIUM_PLAN.md`: una línea en Motifex que apunta a `take.rs` y a B-1 como contrato.
+
+**PAUSA B.** Resume y pide al autor permiso para las pruebas 🖥 pendientes. Después, que el autor:
+- grabe una toma de unos 3 minutos con la capturadora y el micrófono, y la abra en un editor: los tres archivos alineados al inicio, la voz y el juego a tiempo también al final;
+- encienda el micrófono a mitad de otra toma;
+- apague la consola unos segundos a media toma y siga;
+- mire los medidores y la franja, en claro y oscuro;
+- compruebe que jugar grabando se siente igual que en el visor.
+
+> **Los bloques C-F son el esquema, no órdenes de trabajo.** El planificador los detalla antes de que se empiecen.
 
 ## Bloque C — La cámara
 
@@ -257,7 +418,7 @@ Pausa: el autor graba una toma y la abre en su editor.
 |---|---|---|
 | C-1 | La cámara como **fuente propia del Creador** (no una capa de escena): elegirla y abrirla, según D3. Si una escena usa la misma capturadora, se comparte la que ya está abierta | Tests de elección, de reconexión y de que no se abre dos veces |
 | C-2 | La vista pequeña de control, que se oculta, nunca entra en `juego.mp4` | Tests de la vista; la guarda lo comprueba |
-| C-3 | `camara.mp4`: un segundo codificador. Repetir la medición de 0-2 con el código real | Medición escrita en este plan |
+| C-3 | `camara.mp4`: un segundo codificador, con **el mismo cero de tiempo** (`epoch`) que el del juego; hoy cada grabador tiene el suyo. Necesita 0-2b. Repetir la medición con el código real | Medición escrita en este plan |
 | C-4 | Ajuste de sincronía de la cámara (ms, como el del audio), guardado en `toma.json` | Tests puros del ajuste |
 
 Pausa: el autor revisa la cámara y la sincronía.
@@ -275,8 +436,8 @@ Pausa: el autor prueba un clip de un momento inesperado.
 
 | Tarea | Qué | Listo cuando |
 |---|---|---|
-| E-1 | Avisos claros: una fuente que se cae a media toma, poco disco, la cámara sin señal | Tests de cada aviso |
-| E-2 | Documentar el formato de la toma (`toma.json`) como contrato de Motifex, con su versión | Sección en `FEXARIUM_PLAN.md` y un test que lee una toma de ejemplo |
+| E-1 | Avisos claros: una fuente que se cae a media toma, poco disco, la cámara sin señal, y usar auriculares con el micrófono abierto si Windows sabe decir que la salida no lo es | Tests de cada aviso |
+| E-2 | Completar el contrato de `toma.json` (B-1) con la cámara y los clips, y subir su versión si cambia | Sección en `FEXARIUM_PLAN.md` y el test que lee una toma de ejemplo |
 | E-3 | Capturas finales y revisión del autor | Visto bueno |
 
 ## Bloque F — Emitir y grabar por partes a la vez (D8, más adelante)
@@ -285,6 +446,7 @@ No se empieza hasta que el autor lo pida. Depende de B y C (y de D para los clip
 
 | Tarea | Qué | Listo cuando |
 |---|---|---|
+| F-0 | El audio del juego y el micrófono llegan a dos grabadores a la vez (hoy `AudioTap` tiene un solo espejo) y el micrófono se abre sin el búfer del replay. Se quitan R8 y la espera de R12 | Tests del arnés: parar un grabador no corta el micrófono del otro |
 | F-1 | Empezar y parar una toma mientras se emite, desde el Creador y el Estudio | Tests del arnés: la emisión sigue igual y la toma tiene el juego limpio |
 | F-2 | El Creador muestra el juego limpio aunque la salida sea la escena que se emite | Tests del arnés; captura |
 | F-3 | Guardar clip por partes durante el directo. El replay compuesto se puede apagar para ahorrar un codificador | Medición con todo en marcha escrita aquí |
@@ -292,14 +454,18 @@ No se empieza hasta que el autor lo pida. Depende de B y C (y de D para los clip
 
 Pausa: el autor hace un directo de prueba con toma.
 
+## Instalación y tamaño
+
+Luminifex se instala con el **CLI de Fexarium** y su paquete tiene que ser muy compacto (autor, 2026-12-02). Las tareas están en «Distribución» de `ROADMAP.md`, en la etapa final: **nada de eso se hace en este plan**. Aquí solo obliga a una cosa: los bloques B-F no añaden dependencias, DLL ni recursos incrustados que el plan no nombre.
+
 ## Pendientes menores (se deciden en su bloque)
 
-- **B, C y D se detallan al llegar a cada uno.** En B, antes de B-1: los campos de `toma.json` y qué pasa con el audio si la fuente se cae a media toma.
+- **C y D se detallan al llegar a cada uno.**
 - **Audio de la cámara** (bloque C): la M50 manda el sonido de su micrófono por HDMI. ¿Pista propia (`audio-camara.wav`) o se descarta? ¿Qué micrófono es el de la voz?
 - **Guías 9:16** (bloque A o C): un recuadro sobre el juego y la cámara que solo se ve, para saber qué cabrá en vertical.
 - **Calidad de la cámara** (bloque C): propuesta, lo que mande la capturadora a unos 12 Mbps.
 
 ## Costes que hay que vigilar
 
-- **Rendimiento:** la cámara es un segundo vídeo que comprimir (0-2 lo mide antes del bloque B y C-3 lo repite); con D8 son tres o más. El bloque D además guarda en memoria los segundos de dos vídeos.
+- **Rendimiento:** la cámara es un segundo vídeo que comprimir (0-2 lo mide antes del bloque C y C-3 lo repite); con D8 son tres o más. El bloque D además guarda en memoria los segundos de dos vídeos.
 - **Disco:** a 40 Mbps el juego son unos 18 GB por hora; una cámara a 12 Mbps unos 5 GB más; cada WAV unos 0,7 GB por hora.

@@ -119,7 +119,7 @@ Se saca de los crates de Luminifex lo que Capifex también va a necesitar, **sin
 
 | Tarea | Qué | Listo cuando |
 |---|---|---|
-| 5-1 | CI y publicación por app: etiquetas `luminifex-v…` y `capifex-v…`, un artefacto por app | Una etiqueta de prueba produce los dos |
+| 5-1 | CI y publicación por app: etiquetas `luminifex-v…` y `capifex-v…`, un artefacto por app | Una etiqueta de prueba produce los dos. **Ojo:** el CLI de Fexarium pide etiquetas `v<versión>`; ver «Distribución» en `ROADMAP.md` |
 | 5-2 | `apps/motifex/README.md`: qué será, qué formatos de Luminifex leerá (pistas de audio separadas, archivo lateral con marcas de escena y clips) | El contrato escrito |
 | 5-3 | `README.md` raíz, `ARCHITECTURE.md` y la memoria del proyecto al día | Docs sin referencias a `dockview` ni a `rust/` |
 
