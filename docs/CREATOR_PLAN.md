@@ -123,10 +123,11 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 ### Estado
 
 - 2026-12-02: plan listo para el bloque A. Siguiente: 0-1.
+- 2026-12-02: 0-1 hecho (prueba nueva: `nv12_chroma_sits_on_the_first_pixel_of_each_pair`). Pendiente de ver: el color NV12 alineado, en la imagen y en la foto. Siguiente: A-1.
 
 ## Bloque 0 — Antes de empezar
 
-### 0-1 Cerrar lo que está sin commit
+### 0-1 ✅ Cerrar lo que está sin commit
 
 Tres commits, en este orden. Revisa cada diff antes; si hay algo más que lo descrito, es un bloqueo.
 

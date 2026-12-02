@@ -73,19 +73,30 @@ pub fn image_of(frame: &Frame) -> Option<Image> {
     for row in 0..height {
         for x in (0..width).step_by(2) {
             // Two pixels side by side share one U and one V.
-            let (y0, y1, u, v) = match frame.format {
+            let (y0, y1, first, second) = match frame.format {
                 PixelFormat::Nv12 => {
                     let luma = row * stride + x;
                     let chroma = (height + row / 2) * stride + x;
-                    (data[luma], data[luma + 1], data[chroma], data[chroma + 1])
+                    let here = (data[chroma], data[chroma + 1]);
+                    // The sample sits on the first pixel: the second one is
+                    // half way to the next sample, if the row has one.
+                    let next = if x + 2 < width {
+                        (data[chroma + 2], data[chroma + 3])
+                    } else {
+                        here
+                    };
+                    let half = |a: u8, b: u8| (u16::from(a) + u16::from(b)).div_ceil(2) as u8;
+                    let between = (half(here.0, next.0), half(here.1, next.1));
+                    (data[luma], data[luma + 1], here, between)
                 }
                 PixelFormat::Yuy2 => {
                     let at = row * stride + x * 2;
-                    (data[at], data[at + 2], data[at + 1], data[at + 3])
+                    let both = (data[at + 1], data[at + 3]);
+                    (data[at], data[at + 2], both, both)
                 }
             };
-            bgra.extend_from_slice(&convert.bgra(y0, u, v));
-            bgra.extend_from_slice(&convert.bgra(y1, u, v));
+            bgra.extend_from_slice(&convert.bgra(y0, first.0, first.1));
+            bgra.extend_from_slice(&convert.bgra(y1, second.0, second.1));
         }
     }
     Some(Image {
@@ -123,6 +134,26 @@ mod tests {
         assert!(image.is_valid());
         assert_eq!(image.pixel(0, 0), Some([0, 0, 0, 255]));
         assert_eq!(image.pixel(1, 1), Some([255, 255, 255, 255]));
+    }
+
+    #[test]
+    fn nv12_chroma_sits_on_the_first_pixel_of_each_pair() {
+        // 4x2 of one grey with two chroma samples: neutral, then reddish. The
+        // two bytes after each row are padding and must not be read.
+        let data = vec![
+            126, 126, 126, 126, 0, 0, //
+            126, 126, 126, 126, 0, 0, //
+            128, 128, 128, 200, 0, 0,
+        ];
+        let image = image_of(&frame(PixelFormat::Nv12, (4, 2), 6, data)).unwrap();
+        let red: Vec<u8> = image.bgra.chunks(4).take(4).map(|p| p[2]).collect();
+        let (neutral, between, full) = (red[0], red[1], red[2]);
+        assert!(neutral < between && between < full, "{red:?}");
+        assert!(
+            (i16::from(between) * 2 - i16::from(neutral) - i16::from(full)).abs() <= 2,
+            "{red:?}"
+        );
+        assert_eq!(red[3], full, "the last pixel has no next sample");
     }
 
     #[test]

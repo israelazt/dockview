@@ -40,10 +40,22 @@ float3 yuv_to_rgb(float y, float u, float v) {
     return float3(y + 1.402 * v, y - 0.3441 * u - 0.7141 * v, y + 1.772 * u);
 }
 
+// Where to read the NV12 chroma for the luma position `uv`. Its samples sit on
+// the first pixel of each horizontal pair (as in MPEG-2 and H.264, and as
+// measured on a capture card), and between the two rows vertically. A plain
+// read at `uv` would take them as centred and draw the colour half a pixel to
+// the right: hence a quarter of a chroma texel more. The end of each row can be
+// padding, so the read stops at the last visible texel.
+float2 chroma_uv(float2 uv) {
+    float2 size;
+    tex_uv.GetDimensions(size.x, size.y);
+    return float2(min(uv.x + 0.25 / size.x, uv_scale.x - 0.5 / size.x), uv.y);
+}
+
 float4 ps_nv12(VsOut i) : SV_Target {
     float2 uv = i.uv * uv_scale;
     float y = tex_y.Sample(samp, uv).r;
-    float2 c = tex_uv.Sample(samp, uv).rg;
+    float2 c = tex_uv.Sample(samp, chroma_uv(uv)).rg;
     return float4(saturate(yuv_to_rgb(y, c.x, c.y)), 1.0);
 }
 
@@ -83,7 +95,7 @@ float4 sample_catmull_rom(Texture2D tex, float2 uv) {
 float4 ps_nv12_bicubic(VsOut i) : SV_Target {
     float2 uv = i.uv * uv_scale;
     float y = sample_catmull_rom(tex_y, uv).r;
-    float2 c = sample_catmull_rom(tex_uv, uv).rg;
+    float2 c = sample_catmull_rom(tex_uv, chroma_uv(uv)).rg;
     return float4(saturate(yuv_to_rgb(y, c.x, c.y)), 1.0);
 }
 
