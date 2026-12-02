@@ -143,6 +143,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - 2026-12-02: B-1 hecho. Pruebas nuevas (`take.rs`): `a_take_names_its_files_inside_its_folder`, `the_manifest_is_written_as_the_contract_says`, `a_manifest_is_read_back_the_same`, `fields_that_are_unknown_are_ignored_on_reading`, `the_time_left_counts_video_and_both_sounds_and_never_goes_below_zero`. Siguiente: B-2.
 - 2026-12-02: B-2 hecho. Pruebas nuevas: `a_clean_tap_sees_the_source_even_when_the_slot_forwards`, `a_clean_tap_does_not_see_what_the_compositor_draws`, `a_detached_feed_gets_nothing`, `the_creator_records_the_clean_source_and_the_studio_the_output`, `the_feed_does_not_change_while_live_or_recording`. Cambiadas solo en la llamada a `start_buffer` (`replay_service/tests.rs`). Siguiente: B-3.
 - 2026-12-02: B-3 hecho. Pruebas nuevas: `a_wav_has_a_valid_header_after_every_sync`, `finishing_pads_or_cuts_to_the_length_asked`, `both_tracks_end_at_the_same_frame`, `a_microphone_turned_on_halfway_keeps_its_place`, `the_sound_goes_on_while_there_is_no_video`, `a_track_that_never_sounded_leaves_no_file`, `an_hour_of_blocks_does_not_drift`. `wav.rs` y `take_audio.rs` no son solo de Windows; la carpeta temporal de las pruebas está en `scratch.rs`. Siguiente: B-4.
+- 2026-12-02: B-4 hecho. Pruebas nuevas: `a_takes_folder_is_named_by_its_time_and_the_manifest_writes_it_too`, `the_manifest_says_it_is_open_until_the_take_ends`, `a_take_ends_with_its_video_unless_the_picture_has_been_gone_a_second`. **pendiente 🖥:** `a_take_has_its_video_both_sounds_and_its_manifest`, `a_take_whose_signal_drops_keeps_the_sound_and_the_time`, `a_take_that_changes_resolution_has_two_videos_and_one_sound`, `a_take_is_closed_when_the_recorder_is_dropped` (`recorder/take_tests.rs`), y repetir las de `recorder/tests.rs` porque cambió cómo termina una grabación. En `recorder/tests.rs` solo cuatro ayudas pasan a `pub(super)`; ninguna prueba cambia. Añadido: el tiempo en pantalla de una toma no vuelve a cero al cambiar de resolución, y parar entre sus dos vídeos la cierra bien. Siguiente: B-5.
 
 ## Bloque 0 — Antes de empezar
 
@@ -342,7 +343,7 @@ Primero, un commit solo con los documentos ya cambiados (`CREATOR_PLAN.md`, `ROA
 
 **Pruebas nuevas** (en una carpeta temporal propia, que se borra): `a_wav_has_a_valid_header_after_every_sync`, `finishing_pads_or_cuts_to_the_length_asked`, `both_tracks_end_at_the_same_frame`, `a_microphone_turned_on_halfway_keeps_its_place` (silencio hasta su instante, ±1 frame), `the_sound_goes_on_while_there_is_no_video`, `a_track_that_never_sounded_leaves_no_file`, `an_hour_of_blocks_does_not_drift` (sin escribir una hora: prueba la cuenta de ticks a frames con números).
 
-### B-4 El grabador escribe la toma
+### B-4 ✅ El grabador escribe la toma
 
 **Archivos:** nuevo `recorder/take.rs`; `recorder/{mod,session,runner,shared}.rs`; `clips.rs`; `ports.rs`; `replay_machine.rs`; `testing/replay.rs`; `replay_service/recording.rs`.
 

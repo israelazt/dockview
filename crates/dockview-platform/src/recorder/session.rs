@@ -2,6 +2,7 @@
 //! for a keyframe, writing the file, splitting it when the picture changes size
 //! and ending it cleanly.
 
+use super::take::ActiveTake;
 use super::*;
 
 /// How often the free disk space is checked while recording.
@@ -9,14 +10,16 @@ pub(super) const DISK_CHECK_EVERY: Duration = Duration::from_secs(2);
 
 /// The recording's state on the recorder thread.
 pub(super) struct RecCtx {
-    /// Asked to start; waiting for a keyframe.
+    /// The file to start, waiting for a keyframe.
     pub(super) pending: Option<PathBuf>,
     /// When the wait began, to give up if no video arrives.
     pub(super) pending_since: Option<Instant>,
     pub(super) active: Option<ActiveRecording>,
-    /// The path the user asked for; later parts are named after it.
-    pub(super) base: Option<PathBuf>,
-    /// Which file of the recording is being written (1 is the first).
+    /// What the user asked for; later videos are named after it.
+    pub(super) target: Option<RecordTarget>,
+    /// The take being recorded, from its first frame to its end.
+    pub(super) take: Option<ActiveTake>,
+    /// Which video of the recording is being written (1 is the first).
     pub(super) part: u32,
     pub(super) last_disk_check: Instant,
 }
@@ -27,21 +30,34 @@ impl Default for RecCtx {
             pending: None,
             pending_since: None,
             active: None,
-            base: None,
+            target: None,
+            take: None,
             part: 1,
             last_disk_check: Instant::now(),
         }
     }
 }
 
-/// Ends the recording (or one of its files). With `continues`, the next file is
-/// already waiting, so the state goes back to "starting" instead of idle.
+/// Ends the recording (or one of its videos). With `continues`, the next one
+/// is already waiting, so the state goes back to "starting" instead of idle.
+/// Without it, a take is closed before anything is said.
 pub(super) fn rec_end(
+    rec: &mut RecCtx,
     shared: &Shared,
-    result: Result<SavedClip, String>,
-    reason: EndReason,
+    mut result: Result<SavedClip, String>,
+    mut reason: EndReason,
     continues: bool,
 ) {
+    if continues {
+        if let (Some(take), Ok(clip)) = (&rec.take, &mut result) {
+            clip.path = take.video_file();
+        }
+    } else if let Some(take) = rec.take.take() {
+        match close_take(take, shared) {
+            Ok(whole) => result = result.map(|_| whole),
+            Err(e) => (result, reason) = (Err(e), EndReason::Failed),
+        }
+    }
     // The result goes first: whoever sees the state idle may drop the
     // recorder at once, and must find the result already there.
     shared
@@ -61,7 +77,15 @@ pub(super) fn rec_end(
     };
 }
 
+fn close_take(take: ActiveTake, shared: &Shared) -> Result<SavedClip, String> {
+    let game = shared.pcm.lock().unwrap_or_else(|e| e.into_inner());
+    let mic = shared.mic_pcm.lock().unwrap_or_else(|e| e.into_inner());
+    take.finish(shared.now(), &game, &mic)
+}
+
+/// Closes the video being written and reports it.
 pub(super) fn rec_finish(
+    rec: &mut RecCtx,
     active: ActiveRecording,
     shared: &Shared,
     reason: EndReason,
@@ -77,7 +101,39 @@ pub(super) fn rec_finish(
     } else {
         reason
     };
-    rec_end(shared, result, reason, continues);
+    rec_end(rec, shared, result, reason, continues);
+}
+
+/// Ends whatever is being recorded or waited for.
+pub(super) fn rec_stop(rec: &mut RecCtx, shared: &Shared, reason: EndReason) {
+    let waiting = rec.pending.take().is_some();
+    if let Some(active) = rec.active.take() {
+        rec_finish(rec, active, shared, reason, false);
+    } else if rec.take.is_some() {
+        // Between two videos: the take itself is whole, and says what it is.
+        let whole = SavedClip {
+            path: PathBuf::new(),
+            frames: 0,
+            seconds: 0.0,
+            bytes: 0,
+        };
+        rec_end(rec, shared, Ok(whole), reason, false);
+    } else if waiting {
+        rec_end(
+            rec,
+            shared,
+            Err("stopped before the first frame".into()),
+            EndReason::Cancelled,
+            false,
+        );
+    }
+}
+
+/// Gives the recording up after an error. What was written stays.
+fn rec_fail(rec: &mut RecCtx, shared: &Shared, why: String) {
+    rec.active = None;
+    rec.pending = None;
+    rec_end(rec, shared, Err(why), EndReason::Failed, false);
 }
 
 /// Applies the start and stop requests, in order.
@@ -90,75 +146,87 @@ pub(super) fn rec_commands(rec: &mut RecCtx, shared: &Shared) {
         .collect();
     for command in queued {
         match command {
-            RecCommand::Start(path) if rec.active.is_none() && rec.pending.is_none() => {
-                rec.base = Some(path.clone());
+            RecCommand::Start(target)
+                if rec.active.is_none() && rec.pending.is_none() && rec.take.is_none() =>
+            {
+                rec.pending = Some(target.video_path());
+                rec.target = Some(target);
                 rec.part = 1;
-                rec.pending = Some(path);
                 rec.pending_since = Some(Instant::now());
             }
             RecCommand::Start(_) => {}
-            RecCommand::Stop => {
-                if let Some(active) = rec.active.take() {
-                    rec_finish(active, shared, EndReason::Stopped, false);
-                } else if rec.pending.take().is_some() {
-                    rec_end(
-                        shared,
-                        Err("stopped before the first frame".into()),
-                        EndReason::Cancelled,
-                        false,
-                    );
-                }
-            }
+            RecCommand::Stop => rec_stop(rec, shared, EndReason::Stopped),
         }
     }
 }
 
-/// Writes the audio that has arrived to the recording, and watches the disk
+/// Writes the sound that has arrived to the recording, and watches the disk
 /// and the video signal.
 pub(super) fn rec_pump(rec: &mut RecCtx, shared: &Shared) {
-    // Give up on a start that never gets video.
-    if let (Some(_), Some(since)) = (&rec.pending, rec.pending_since) {
-        let wait = Duration::from_millis(shared.no_signal_ms.load(Ordering::Relaxed));
-        if since.elapsed() > wait {
-            rec.pending = None;
-            rec_end(
-                shared,
-                Err("no video signal arrived".into()),
-                EndReason::NoSignal,
-                false,
-            );
-        }
+    give_up_without_video(rec, shared);
+    if let Err(e) = write_sound(rec, shared) {
+        // The files stay valid up to what was written; just stop writing.
+        return rec_fail(rec, shared, e);
     }
-    let Some(active) = rec.active.as_mut() else {
+    if rec.take.as_ref().is_some_and(ActiveTake::is_full) {
+        dockview_domain::log_info!("the take's sound files are full: the take ends");
+        return rec_stop(rec, shared, EndReason::Stopped);
+    }
+    watch_disk(rec, shared);
+}
+
+/// Gives up on a start that never gets video. A take that has begun does not:
+/// it goes on with its sound until the picture is back.
+fn give_up_without_video(rec: &mut RecCtx, shared: &Shared) {
+    let (Some(_), Some(since), None) = (&rec.pending, rec.pending_since, &rec.take) else {
         return;
     };
-    let result = {
-        let game = shared.pcm.lock().unwrap_or_else(|e| e.into_inner());
-        let mic = shared.mic_pcm.lock().unwrap_or_else(|e| e.into_inner());
-        active.pump_audio(&game, &mic, false)
-    };
-    if let Err(e) = result {
-        // The file stays valid up to the last fragment; just stop writing.
-        rec.active = None;
-        rec_end(shared, Err(e), EndReason::Failed, false);
-        return;
-    }
-    if rec.last_disk_check.elapsed() >= DISK_CHECK_EVERY {
-        rec.last_disk_check = Instant::now();
-        let stop = shared.disk_stop_bytes.load(Ordering::Relaxed);
-        match disk_free_bytes(active.path()).map(|free| disk_level(free, stop)) {
-            Some(DiskLevel::Full) => {
-                if let Some(active) = rec.active.take() {
-                    rec_finish(active, shared, EndReason::DiskFull, false);
-                }
-            }
-            Some(DiskLevel::Low) => shared.rec_low_disk.store(true, Ordering::Relaxed),
-            _ => {}
-        }
+    let wait = Duration::from_millis(shared.no_signal_ms.load(Ordering::Relaxed));
+    if since.elapsed() > wait {
+        rec.pending = None;
+        rec_end(
+            rec,
+            shared,
+            Err("no video signal arrived".into()),
+            EndReason::NoSignal,
+            false,
+        );
     }
 }
 
-/// Gives a freshly compressed frame to the recording: starts the file at the
+fn write_sound(rec: &mut RecCtx, shared: &Shared) -> Result<(), String> {
+    let game = shared.pcm.lock().unwrap_or_else(|e| e.into_inner());
+    let mic = shared.mic_pcm.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(take) = rec.take.as_mut() {
+        take.pump(&game, &mic)?;
+    }
+    match rec.active.as_mut() {
+        Some(active) => active.pump_audio(&game, &mic, false),
+        None => Ok(()),
+    }
+}
+
+/// Stops the recording before the disk fills up, with or without picture.
+fn watch_disk(rec: &mut RecCtx, shared: &Shared) {
+    if rec.last_disk_check.elapsed() < DISK_CHECK_EVERY {
+        return;
+    }
+    let path = match (&rec.active, &rec.take) {
+        (Some(active), _) => active.path(),
+        (None, Some(take)) => take.folder(),
+        (None, None) => return,
+    };
+    let free = disk_free_bytes(path);
+    rec.last_disk_check = Instant::now();
+    let stop = shared.disk_stop_bytes.load(Ordering::Relaxed);
+    match free.map(|free| disk_level(free, stop)) {
+        Some(DiskLevel::Full) => rec_stop(rec, shared, EndReason::DiskFull),
+        Some(DiskLevel::Low) => shared.rec_low_disk.store(true, Ordering::Relaxed),
+        _ => {}
+    }
+}
+
+/// Gives a freshly compressed frame to the recording: starts a video at the
 /// first keyframe after the request, then writes every frame.
 pub(super) fn rec_on_frame(
     rec: &mut RecCtx,
@@ -167,31 +235,13 @@ pub(super) fn rec_on_frame(
     settings: &EncodeSettings,
     encoded: &EncodedFrame,
 ) {
-    if let Some(active) = rec.active.as_mut() {
-        match active.write_frame(encoded) {
-            Ok(()) => shared
-                .rec_seconds
-                .store(active.seconds().to_bits(), Ordering::Relaxed),
-            Err(e) => {
-                rec.active = None;
-                rec_end(shared, Err(e), EndReason::Failed, false);
-            }
-        }
-    } else if rec.pending.is_some() && encoded.keyframe {
+    if rec.active.is_some() {
+        write_video(rec, shared, encoded);
+    } else if encoded.keyframe {
         let Some(path) = rec.pending.take() else {
             return;
         };
-        let header = shared
-            .header
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-            .clone();
-        let tracks = {
-            let game = shared.pcm.lock().unwrap_or_else(|e| e.into_inner());
-            let mic = shared.mic_pcm.lock().unwrap_or_else(|e| e.into_inner());
-            audio_track_count(!game.is_empty(), !mic.is_empty())
-        };
-        match ActiveRecording::begin(session, &path, settings, header.as_deref(), tracks, encoded) {
+        match begin_video(rec, shared, session, &path, settings, encoded) {
             Ok(active) => {
                 *shared.rec_path.lock().unwrap_or_else(|e| e.into_inner()) =
                     Some(active.path().to_owned());
@@ -200,7 +250,70 @@ pub(super) fn rec_on_frame(
                 rec.pending_since = None;
                 rec.active = Some(active);
             }
-            Err(e) => rec_end(shared, Err(e), EndReason::Failed, false),
+            Err(e) => rec_fail(rec, shared, e),
         }
     }
+}
+
+fn write_video(rec: &mut RecCtx, shared: &Shared, encoded: &EncodedFrame) {
+    let Some(active) = rec.active.as_mut() else {
+        return;
+    };
+    if let Err(e) = active.write_frame(encoded) {
+        return rec_fail(rec, shared, e);
+    }
+    // A take counts from its start, across all its videos.
+    let seconds = match rec.take.as_mut() {
+        Some(take) => {
+            take.video_wrote(active.video_end());
+            take.video_seconds()
+        }
+        None => active.seconds(),
+    };
+    shared
+        .rec_seconds
+        .store(seconds.to_bits(), Ordering::Relaxed);
+}
+
+/// Starts the video file at `first`. A take's has no sound of its own, and
+/// its first one opens the take.
+fn begin_video(
+    rec: &mut RecCtx,
+    shared: &Shared,
+    session: &MfSession,
+    path: &Path,
+    settings: &EncodeSettings,
+    first: &EncodedFrame,
+) -> Result<ActiveRecording, String> {
+    let folder = match &rec.target {
+        Some(RecordTarget::Take(folder)) => Some(folder.clone()),
+        _ => None,
+    };
+    let tracks = match folder {
+        Some(_) => 0,
+        None => movie_tracks(shared),
+    };
+    let header = shared
+        .header
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .clone();
+    let active = ActiveRecording::begin(session, path, settings, header.as_deref(), tracks, first)?;
+    if let Some(folder) = folder {
+        let take = match rec.take.take() {
+            Some(take) => take,
+            None => ActiveTake::begin(&folder, first.timestamp, clips::now_stamp())?,
+        };
+        let take = rec.take.insert(take);
+        take.add_video(path, first.timestamp, settings)?;
+        take.video_wrote(active.video_end());
+    }
+    Ok(active)
+}
+
+/// How many audio tracks a movie gets, by what has been heard.
+fn movie_tracks(shared: &Shared) -> usize {
+    let game = shared.pcm.lock().unwrap_or_else(|e| e.into_inner());
+    let mic = shared.mic_pcm.lock().unwrap_or_else(|e| e.into_inner());
+    audio_track_count(!game.is_empty(), !mic.is_empty())
 }

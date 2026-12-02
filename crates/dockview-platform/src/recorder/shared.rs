@@ -13,10 +13,11 @@ use dockview_domain::recording::{
     RecorderStatus, RecordingOutcome, RecordingState, DISK_STOP_BYTES,
 };
 use dockview_domain::replay::ReplayRing;
+use dockview_domain::take::RecordTarget;
 
 /// A request for the recording, picked up by the recorder thread.
 pub(super) enum RecCommand {
-    Start(PathBuf),
+    Start(RecordTarget),
     Stop,
 }
 
@@ -76,6 +77,11 @@ impl Default for Shared {
 }
 
 impl Shared {
+    /// This instant on the shared timeline, in 100 ns units.
+    pub(super) fn now(&self) -> i64 {
+        (self.epoch.elapsed().as_nanos() / 100) as i64
+    }
+
     pub(super) fn set_status(&self, status: RecorderStatus) {
         *self.status.lock().unwrap_or_else(|e| e.into_inner()) = Some(status);
     }

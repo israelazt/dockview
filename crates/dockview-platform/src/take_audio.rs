@@ -63,6 +63,11 @@ impl Track {
             .write(&ring.extract(from, from + ticks_holding(frames)))
     }
 
+    /// How long the file lasts so far, if it has had sound.
+    fn written_ms(&self) -> Option<u64> {
+        self.heard.then(|| millis(self.wav.frames()))
+    }
+
     /// Writes the whole blocks that have arrived.
     fn pump(&mut self, ring: &PcmRing, origin: i64) -> Result<(), String> {
         let Some(end) = self.listen(ring, origin) else {
@@ -124,6 +129,14 @@ impl TakeAudio {
     pub fn pump(&mut self, game: &PcmRing, mic: &PcmRing) -> Result<(), String> {
         self.game.pump(game, self.origin)?;
         self.mic.pump(mic, self.origin)
+    }
+
+    /// The sounds heard so far, and how long each has been written.
+    pub fn written(&self) -> TakeAudioEnd {
+        TakeAudioEnd {
+            game_ms: self.game.written_ms(),
+            mic_ms: self.mic.written_ms(),
+        }
     }
 
     pub fn sync(&mut self) -> Result<(), String> {

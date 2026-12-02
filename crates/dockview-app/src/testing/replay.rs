@@ -14,6 +14,7 @@ use dockview_domain::recording::{
     RecorderStatus, RecordingInfo, RecordingOutcome, RecordingState, ReplaySettings, SaveHandle,
     SavedClip,
 };
+use dockview_domain::take::RecordTarget;
 
 /// What the fakes share with the test: the test sets it up and reads it back.
 #[derive(Default)]
@@ -21,7 +22,10 @@ pub struct World {
     pub status: Option<RecorderStatus>,
     pub info: Option<RecordingInfo>,
     pub outcomes: VecDeque<RecordingOutcome>,
+    /// The video file of each recording asked for.
     pub started: Vec<PathBuf>,
+    /// Where each of them was asked to go.
+    pub targets: Vec<RecordTarget>,
     pub start_error: Option<String>,
     pub stops: u32,
     pub saves: Vec<(f64, PathBuf)>,
@@ -101,6 +105,9 @@ impl ReplayMachine for FakeMachine {
     fn new_recording_path(&self, folder: &Path) -> PathBuf {
         folder.join("recording.mp4")
     }
+    fn new_take_folder(&self, folder: &Path) -> PathBuf {
+        folder.join("take")
+    }
     fn create_folder(&self, _: &Path) -> bool {
         self.0.lock().unwrap().folder_ok
     }
@@ -146,12 +153,13 @@ impl ReplayBuffer for FakeBuffer {
     fn recording(&self) -> RecordingInfo {
         self.0.lock().unwrap().info.unwrap()
     }
-    fn start_recording(&self, path: PathBuf) -> Result<(), String> {
+    fn start_recording(&self, target: RecordTarget) -> Result<(), String> {
         let mut w = self.0.lock().unwrap();
         if let Some(e) = w.start_error.clone() {
             return Err(e);
         }
-        w.started.push(path);
+        w.started.push(target.video_path());
+        w.targets.push(target);
         Ok(())
     }
     fn stop_recording(&self) {

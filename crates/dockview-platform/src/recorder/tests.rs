@@ -184,7 +184,7 @@ fn a_saved_clip_carries_the_recorded_audio_at_the_right_length_and_level() {
 }
 
 /// Feeds a sine of the given amplitude and pitch into `tap` in real time.
-fn feed_sine(
+pub(super) fn feed_sine(
     tap: Arc<AudioTap>,
     amplitude: f32,
     hz: f32,
@@ -261,7 +261,7 @@ fn a_clip_with_a_microphone_has_mix_game_and_mic_tracks() {
     assert!(second.is_none(), "no microphone, no second audio track");
 }
 
-fn wait_for_outcome(recorder: &ReplayRecorder) -> RecordingOutcome {
+pub(super) fn wait_for_outcome(recorder: &ReplayRecorder) -> RecordingOutcome {
     let deadline = Instant::now() + Duration::from_secs(25);
     loop {
         if let Some(outcome) = recorder.take_recording_result() {
@@ -278,7 +278,7 @@ fn wait_for_recording_result(recorder: &ReplayRecorder) -> Result<SavedClip, Str
 
 /// A recorder fed by a test source, keeping the slot so the source can be
 /// swapped for another (to simulate a signal that drops or changes size).
-fn recorder_with_slot() -> Option<(ReplayRecorder, Arc<FrameSlot>, TestSource)> {
+pub(super) fn recorder_with_slot() -> Option<(ReplayRecorder, Arc<FrameSlot>, TestSource)> {
     if !hardware_or_skip("a hardware H.264 encoder") {
         return None;
     }
@@ -306,7 +306,7 @@ fn recorder_with_slot() -> Option<(ReplayRecorder, Arc<FrameSlot>, TestSource)> 
 }
 
 /// Number of video samples a file holds and where the last one ends.
-fn video_samples(path: &Path) -> Option<(u64, f64)> {
+pub(super) fn video_samples(path: &Path) -> Option<(u64, f64)> {
     use windows::core::HSTRING;
     use windows::Win32::Media::MediaFoundation::{
         IMFAttributes, IMFSample, MFCreateSourceReaderFromURL, MF_SOURCE_READERF_ENDOFSTREAM,

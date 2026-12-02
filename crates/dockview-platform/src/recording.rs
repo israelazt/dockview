@@ -97,6 +97,11 @@ impl ActiveRecording {
         (self.video_end - self.origin) as f64 / 1e7
     }
 
+    /// End of the newest video frame written, on the shared timeline.
+    pub fn video_end(&self) -> i64 {
+        self.video_end
+    }
+
     pub fn path(&self) -> &Path {
         &self.path
     }

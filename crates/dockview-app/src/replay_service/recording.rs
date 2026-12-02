@@ -7,6 +7,7 @@ use dockview_domain::events::{outcome_event, AppEvent};
 use dockview_domain::recording::{
     RecorderStatus, RecordingInfo, RecordingState, DISK_START_MIN_BYTES,
 };
+use dockview_domain::take::RecordTarget;
 
 use super::{decide_toggle, RecordToggle, ReplayService};
 
@@ -77,7 +78,10 @@ impl ReplayService {
             return;
         }
         let path = self.machine.new_recording_path(folder);
-        let started = self.recorder.as_ref().map(|r| r.start_recording(path));
+        let started = self
+            .recorder
+            .as_ref()
+            .map(|r| r.start_recording(RecordTarget::Movie(path)));
         match started {
             Some(Ok(())) => self.emit(AppEvent::RecordingStarted),
             Some(Err(e)) => {

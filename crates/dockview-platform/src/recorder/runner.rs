@@ -51,10 +51,10 @@ pub(super) fn run(
             // A new stream (first frame, or the resolution changed). A file
             // cannot change size halfway, so a running recording ends here.
             if let Some(active) = rec.active.take() {
-                rec_finish(active, shared, EndReason::ResolutionChanged, true);
+                rec_finish(&mut rec, active, shared, EndReason::ResolutionChanged, true);
                 rec.part += 1;
-                if let Some(base) = &rec.base {
-                    rec.pending = Some(part_path(base, rec.part));
+                if let Some(base) = rec.target.as_ref().map(RecordTarget::video_path) {
+                    rec.pending = Some(part_path(&base, rec.part));
                     rec.pending_since = Some(Instant::now());
                 }
             }
@@ -120,17 +120,8 @@ pub(super) fn run(
         }
         tap.recycle(frame);
     }
-    // Closing the program while recording still finishes the file.
-    if let Some(active) = rec.active.take() {
-        rec_finish(active, shared, EndReason::Stopped, false);
-    } else if rec.pending.take().is_some() {
-        rec_end(
-            shared,
-            Err("stopped before the first frame".into()),
-            EndReason::Cancelled,
-            false,
-        );
-    }
+    // Closing the program while recording still finishes the files.
+    rec_stop(&mut rec, shared, EndReason::Stopped);
     if let Some((mut encoder, _)) = encoder {
         let _ = encoder.flush();
     }

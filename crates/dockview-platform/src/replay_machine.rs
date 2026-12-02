@@ -12,6 +12,7 @@ use dockview_domain::ports::{MicInput, ReplayBuffer, ReplayHotkeys, ReplayMachin
 use dockview_domain::recording::{
     RecorderStatus, RecordingInfo, RecordingOutcome, ReplaySettings, SaveHandle,
 };
+use dockview_domain::take::RecordTarget;
 
 use crate::clips;
 use crate::hotkey::{self, Hotkey};
@@ -83,6 +84,11 @@ impl ReplayMachine for PlatformReplay {
         clips::unique_path(folder, &name)
     }
 
+    fn new_take_folder(&self, folder: &Path) -> PathBuf {
+        let name = clips::take_folder_name(clips::local_time_now());
+        clips::unique_path(folder, &name)
+    }
+
     fn create_folder(&self, folder: &Path) -> bool {
         std::fs::create_dir_all(folder).is_ok()
     }
@@ -144,8 +150,11 @@ impl ReplayBuffer for ReplayRecorder {
         ReplayRecorder::recording(self)
     }
 
-    fn start_recording(&self, path: PathBuf) -> Result<(), String> {
-        ReplayRecorder::start_recording(self, path)
+    fn start_recording(&self, target: RecordTarget) -> Result<(), String> {
+        match target {
+            RecordTarget::Movie(file) => ReplayRecorder::start_recording(self, file),
+            RecordTarget::Take(folder) => ReplayRecorder::start_take(self, folder),
+        }
     }
 
     fn stop_recording(&self) {

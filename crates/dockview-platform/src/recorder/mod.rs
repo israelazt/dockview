@@ -9,6 +9,9 @@ mod clip;
 mod runner;
 mod session;
 mod shared;
+mod take;
+#[cfg(test)]
+mod take_tests;
 #[cfg(test)]
 mod tests;
 
@@ -22,6 +25,7 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use crate::clips;
 use crate::encode::{sequence_header, EncodeSettings, H264Encoder, Mp4Remuxer};
 use crate::mf::MfSession;
 use crate::recording::{disk_free_bytes, ActiveRecording};
@@ -36,6 +40,7 @@ use dockview_domain::recording::{
 };
 use dockview_domain::recording::{RecorderStatus, ReplaySettings, SaveHandle, SavedClip};
 use dockview_domain::replay::ReplayRing;
+use dockview_domain::take::RecordTarget;
 
 /// Frames the tap may hold before it starts dropping (about 130 ms at 60 fps).
 const TAP_CAPACITY: usize = 8;
@@ -232,10 +237,20 @@ impl ReplayRecorder {
     /// Starts recording the whole session to `path` (a fragmented MP4). The
     /// file begins at the next keyframe, within about a second.
     pub fn start_recording(&self, path: PathBuf) -> Result<(), String> {
+        self.record(RecordTarget::Movie(path))
+    }
+
+    /// Starts a take in `folder`: the video without sound, each sound in a
+    /// file of its own and the manifest. It begins like a recording.
+    pub fn start_take(&self, folder: PathBuf) -> Result<(), String> {
+        self.record(RecordTarget::Take(folder))
+    }
+
+    fn record(&self, target: RecordTarget) -> Result<(), String> {
         if self.status() != RecorderStatus::Recording {
             return Err("the recorder is not running yet".into());
         }
-        if disk_free_bytes(&path).is_some_and(|free| free < DISK_START_MIN_BYTES) {
+        if disk_free_bytes(&target.video_path()).is_some_and(|free| free < DISK_START_MIN_BYTES) {
             return Err("not enough free disk space to record".into());
         }
         let mut state = self
@@ -257,7 +272,7 @@ impl ReplayRecorder {
             .rec_commands
             .lock()
             .unwrap_or_else(|e| e.into_inner())
-            .push_back(RecCommand::Start(path));
+            .push_back(RecCommand::Start(target));
         Ok(())
     }
 

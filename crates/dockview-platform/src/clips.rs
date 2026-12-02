@@ -55,6 +55,26 @@ pub fn recording_file_name(t: LocalTime) -> String {
     )
 }
 
+/// The folder of a take, e.g. `2026-11-05 09-04-03 Toma`.
+pub fn take_folder_name(t: LocalTime) -> String {
+    format!(
+        "{:04}-{:02}-{:02} {:02}-{:02}-{:02} Toma",
+        t.year, t.month, t.day, t.hour, t.minute, t.second
+    )
+}
+
+/// The local time now as a manifest writes it, e.g. `2026-11-05T09:04:03`.
+pub fn now_stamp() -> String {
+    stamp(local_time_now())
+}
+
+fn stamp(t: LocalTime) -> String {
+    format!(
+        "{:04}-{:02}-{:02}T{:02}:{:02}:{:02}",
+        t.year, t.month, t.day, t.hour, t.minute, t.second
+    )
+}
+
 /// `dir/name`, or `dir/name (2)`, `(3)`… when that file already exists.
 pub fn unique_path(dir: &Path, name: &str) -> PathBuf {
     let first = dir.join(name);
@@ -185,6 +205,14 @@ mod tests {
             ..time()
         });
         assert!(later > name);
+    }
+
+    #[test]
+    fn a_takes_folder_is_named_by_its_time_and_the_manifest_writes_it_too() {
+        let name = take_folder_name(time());
+        assert_eq!(name, "2026-11-05 09-04-03 Toma");
+        assert!(!name.contains([':', '/', '\\', '*', '?', '"', '<', '>', '|', '.']));
+        assert_eq!(stamp(time()), "2026-11-05T09:04:03");
     }
 
     #[test]

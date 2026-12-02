@@ -22,6 +22,7 @@ use crate::sources::{
     WindowInfo,
 };
 use crate::stats::{ProcessUsage, Stats};
+use crate::take::RecordTarget;
 
 /// The replay buffer while it runs, and the recording that rides on it.
 pub trait ReplayBuffer {
@@ -35,7 +36,7 @@ pub trait ReplayBuffer {
     fn save(&self, seconds: f64, path: PathBuf) -> SaveHandle;
 
     fn recording(&self) -> RecordingInfo;
-    fn start_recording(&self, path: PathBuf) -> Result<(), String>;
+    fn start_recording(&self, target: RecordTarget) -> Result<(), String>;
     fn stop_recording(&self);
     /// Reads other pictures from now on, without starting over.
     fn set_feed(&self, feed: FrameFeed);
@@ -84,6 +85,8 @@ pub trait ReplayMachine {
     fn new_clip_path(&self, folder: &Path) -> PathBuf;
     /// A name for a new recording in `folder` that no existing file has.
     fn new_recording_path(&self, folder: &Path) -> PathBuf;
+    /// A name for the folder of a new take in `folder` that nothing has.
+    fn new_take_folder(&self, folder: &Path) -> PathBuf;
     /// Makes sure `folder` exists; whether it does.
     fn create_folder(&self, folder: &Path) -> bool;
     /// Shows the newest saved file (if it still exists), else opens `folder`.
