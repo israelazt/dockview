@@ -2,7 +2,7 @@
 
 A family of Windows apps for people who play, stream and record:
 
-- **Luminifex** — live viewer and Studio mode (capture, scenes, recording, replay, streaming).
+- **Luminifex** — live viewer, Creator and Studio modes (capture, scenes, recording, replay, streaming).
 - **Capifex** — screenshots (a replacement for the Snipping Tool). Being split out of Luminifex.
 - **Motifex** — video editor. Reserved; not started.
 
@@ -10,6 +10,18 @@ This repository is a Rust workspace (a monorepo). The plan to split the app into
 [`docs/FEXARIUM_PLAN.md`](docs/FEXARIUM_PLAN.md). The old C#/WPF viewer was removed from this
 branch; it is still in `main`. Until the split is done, the code still uses the old name
 (`dockview-*` crates, `dockview.exe`).
+
+## Modes
+
+| Mode | For | Recording |
+|---|---|---|
+| **Live view** | Playing: the picture, full screen, volume, readouts, a picture of the game (`C`) | Nothing runs in the background; clips and recordings are made in the Creator |
+| **Creator** | Playing while recording: the same, plus *Save clip*, *Record* and the microphone, showing the main source clean (no scene) | One MP4 of the clean game; separate files per source come later (`docs/CREATOR_PLAN.md`) |
+| **Studio** | Producing: scenes, layers, transitions, streaming | The composed picture |
+| **Settings** | Setting the app up | — |
+
+`Tab` opens the Studio and goes back to the mode you were playing in. Whatever is
+being streamed, recorded or saved goes on when you change mode.
 
 ## Layout
 

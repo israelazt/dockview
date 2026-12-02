@@ -1,5 +1,7 @@
 # Luminifex: cada modo hace lo suyo (2026-11-16)
 
+> **Nota (2026-12-02):** hay un cuarto modo, el Creador. Lo que son y hacen el visor directo y el Creador lo rige `docs/CREATOR_PLAN.md`; donde este plan diga otra cosa sobre el visor, manda aquel.
+
 ## Por qué
 
 Luminifex tiene tres modos: **Visor directo**, **Modo Estudio** y **Ajustes**. Hoy se mezclan: Ajustes no es un sitio propio (abre el panel de Estudio en su sección «Ajustes»), la transición Suave/Corte está en Ajustes y en la barra del Estudio, las estadísticas están en el visor y en el Estudio, el visor puede cambiar de fuente, y una sola `Model` y una sola `Action` (unas 50 variantes planas) sirven a todas las pantallas, así que cualquiera puede leer y pedir cualquier cosa.

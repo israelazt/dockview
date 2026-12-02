@@ -37,17 +37,24 @@ Las flechas solo van hacia abajo. `ui`, `app` y `platform` no se ven entre sí: 
 - **Lo que `Core` pide a la ventana lo pide por un puerto**, `Host`: pantalla completa, excluir la ventana de las capturas, elegir una carpeta. El binario lo implementa con winit y Windows.
 - **El binario no decide nada**: cada vuelta del bucle es «leer entrada → `Core::tick` → `Core::model` → `ui.frame(model)` → dibujar → `Core::apply(acciones)`».
 
-## Los tres modos de Luminifex
+## Los cuatro modos de Luminifex
 
-La ventana tiene tres modos, y cada uno hace lo suyo (ver `docs/MODES_PLAN.md`):
+La ventana tiene cuatro modos, y cada uno hace lo suyo (ver `docs/CREATOR_PLAN.md`; el Estudio y Ajustes, además, `docs/MODES_PLAN.md`):
 
 | Modo | Es | Vive en |
 |---|---|---|
-| **Visor directo** | Mirar: la imagen, la píldora de acciones rápidas (guardar clip, grabar, volumen, micrófono), las lecturas del HUD | `ui`: `controls`, `hud`, `hud_cards`, `rec` |
+| **Visor directo** | Jugar: la imagen, la píldora (volumen, foto, lecturas, pantalla completa) y las lecturas del HUD. No graba | `ui`: `controls`, `hud`, `hud_cards`, `rec`, `source_picker` |
+| **Creador** | Jugar grabando: lo mismo que el visor, más guardar clip, grabar y micrófono, con la fuente principal limpia | los mismos módulos que el visor; lo propio (cámara, medidores) llegará con sus bloques |
 | **Modo Estudio** | Producir: escenas, capas y fuentes, transición y lienzo, audio (con sincronía), grabación y replay, **emisión**, estadísticas | `ui`: `studio/`, `studio_status`, `canvas_bar`, `scene_editor`, `rail` |
 | **Ajustes** | Configurar la app: calidad de imagen, modo de vídeo, tema, idioma, bandeja. Vista propia que reemplaza el contenido | `ui`: `settings/`; `domain`: `settings_view`; `app`: `core/settings_actions.rs` |
 
-El modo es **un solo valor** (`AppMode`, en `domain::navigation`) en el modelo y en `Core`. Lo compartido (el motor de interfaz, el texto, las opciones, el marco de la ventana) no es de ningún modo. **Una guarda** (`architecture.rs`, `a_mode_of_the_interface_never_reaches_into_another`) falla si un archivo de un modo nombra un módulo de otro.
+El modo es **un solo valor** (`AppMode`, en `domain::navigation`) en el modelo y en `Core`. El visor y el Creador son los *modos de juego* (`AppMode::is_player`). Al cambiar de modo (R1-R3 de `docs/CREATOR_PLAN.md`):
+
+- **R1:** los dos modos de juego comparten barra, lecturas, lista de fuentes y pantalla completa: es el mismo código, no una copia.
+- **R2:** en Ajustes mandan las reglas del modo del que se vino; en los demás, las del propio modo.
+- **R3:** mientras la salida está en uso (emisión, grabación en marcha o esperando, clip guardándose), cambiar de modo no apaga el búfer ni cambia la imagen; al quedar libre se aplican las reglas del modo.
+
+Esto vive en `dockview-app/src/core/follow_mode.rs`. Lo compartido (el motor de interfaz, el texto, las opciones, el marco de la ventana) no es de ningún modo. **Una guarda** (`architecture.rs`, `a_mode_of_the_interface_never_reaches_into_another`) falla si un archivo de un modo nombra un módulo de otro.
 
 Pendiente de este diseño: que `Model` y `Action` también se partan por modo (`ViewerView`/`ViewerAction`, `StudioView`/`StudioAction`); hoy solo Ajustes tiene los suyos.
 
@@ -79,6 +86,7 @@ Pendiente de este diseño: que `Model` y `Action` también se partan por modo (`
 | Un tipo que cruza capas (`Action`, `AppEvent`, `Model`, un puerto) | `domain` |
 | Leer un dispositivo, un archivo o la GPU | `platform`, tras un puerto de `domain` |
 | Coordinar varias cosas con estado (grabar, escenas, medidas) | un servicio en `app` |
+| Lo que un cambio de modo hace con lo que está corriendo (escena, replay, micrófono) | `app`: `core/follow_mode.rs` |
 | Convertir datos del servicio en lo que muestra la pantalla | una función `*_view` en `app` |
 | Dibujar o reaccionar al ratón | `ui` |
 | Algo de la ventana (cursor, pantalla completa, foco) | el binario, tras el puerto `Host` |
