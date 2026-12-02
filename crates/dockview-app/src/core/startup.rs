@@ -65,6 +65,7 @@ impl Core {
                 mode: start_mode,
                 player,
                 before_settings: dockview_domain::navigation::AppMode::Viewer,
+                scene_paused: false,
                 layer_selected: cli.edit_layers.then_some(1),
                 scene_editing: cli.edit_layers,
                 window_hidden: false,
@@ -142,6 +143,7 @@ impl Core {
     /// microphone and the recording if the command line asked for them.
     fn finish_startup(&mut self) {
         self.start_replay_services();
+        self.follow_mode();
         self.maintain_resident();
         if self.cli.mic {
             self.set_mic(true);

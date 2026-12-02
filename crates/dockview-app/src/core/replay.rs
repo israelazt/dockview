@@ -249,7 +249,11 @@ impl Core {
         if record {
             self.toggle_record();
         }
-        if let Some(slot) = self.replay.take_scene_hotkey() {
+        // Read even when it is ignored, so it is not left pending. In the
+        // Creator it only counts while live (R7).
+        let scene_slot = self.replay.take_scene_hotkey();
+        let ignored = self.base_mode() == AppMode::Creator && !self.stream.is_active();
+        if let Some(slot) = scene_slot.filter(|_| !ignored) {
             let scenes = self.settings.scenes.len();
             if let Some(scene) = scene_for_slot(slot, scenes) {
                 self.apply_scene_action(SceneAction::Activate(scene));

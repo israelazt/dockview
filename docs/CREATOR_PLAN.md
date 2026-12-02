@@ -127,6 +127,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - 2026-12-02: A-1 hecho. Pruebas nuevas: `the_viewer_and_the_creator_are_the_modes_to_play_in`, `the_four_tabs_fit_in_the_smallest_window_in_both_languages`, `full_screen_stays_between_the_viewer_and_the_creator`, `escape_does_not_leave_the_creator`, `the_studio_goes_back_to_the_creator_it_was_opened_from`, `settings_go_back_to_the_creator`, `the_creator_is_not_remembered`. Cambiadas: la lista de pestañas de `navbar.rs` (cuatro), `the_volume_keys_work_in_every_mode` (recorre `AppMode::ALL`). Pendiente de ver: las cuatro pestañas. Siguiente: A-2.
 - **Bloqueo (2026-12-02, A-2):** el «Hecho cuando» no se cumple. La guarda de modos corta cada archivo en el primer `#[cfg(test)]` seguido de `mod tests`, también si es la declaración `mod tests;`. En `controls.rs` está en la línea 17, así que casi todo su código queda sin mirar. Qué se intentó: `use crate::studio;` debajo de los `mod` → la guarda sigue en verde; encima del `#[cfg(test)]` → falla como debe. Con la guarda cortando solo en `mod tests {` (prueba temporal, deshecha): la de modos y la de `println!` siguen en verde; la de tamaño falla en `dockview-app/src/replay_service/mod.rs` (431 líneas) y `dockview-platform/src/recorder/mod.rs` (406). Opciones: (a) corregir la guarda y partir esos dos archivos en una tarea previa a A-2 (recomendada: A-3 y A-4 tocan el replay); (b) corregir solo la guarda de modos y dejar la de tamaño para otra tarea; (c) aceptar A-2 así y anotar el hueco. Los cambios de A-2 (nombre en `MODE_MODULES` y comentarios) están hechos, en verde y subidos; la tarea sigue sin marcar hasta decidir.
 - 2026-12-02: bloqueo resuelto con la opción (a). A-2a hecho (prueba nueva: `a_declared_tests_module_does_not_end_the_production_code`; las existentes pasan sin tocarse). A-2 hecho: comprobado a mano que la guarda falla con `use crate::studio;` en `controls.rs`, y deshecho. El micrófono del replay vive ahora en `replay_service/mic.rs`. Siguiente: A-3.
+- 2026-12-02: A-3 hecho. Pruebas nuevas (`core/follow_mode_tests.rs`): `the_creator_shows_the_main_source_and_leaving_it_brings_the_scene_back`, `pausing_and_restoring_a_scene_does_not_reopen_the_main_card`, `settings_opened_from_the_creator_keep_the_clean_picture`, `a_live_scene_is_left_alone_until_the_stream_ends`, `a_recording_made_in_the_creator_stays_clean_in_the_studio`, `the_scene_hotkey_does_nothing_in_the_creator`, `an_empty_scene_gives_way_to_the_main_source_in_the_creator`. Además de `activate_scene`, `run_scene` quita `scene_paused` (una escena que corre no está parada). `CreatorShowsOutput` sale al cambiar el modo base al Creador: volver de Ajustes no lo repite. Pendiente de ver: la imagen limpia con la capturadora real. Siguiente: A-4.
 
 ## Bloque 0 — Antes de empezar
 
@@ -175,7 +176,7 @@ El corte de las guardas es solo `mod tests { … }`, no la declaración `mod tes
 
 **Hecho cuando:** la guarda sigue en verde y sigue fallando si `controls` nombra `studio` (compruébalo a mano y deshazlo).
 
-### A-3 La imagen limpia en el Creador (R2, R3, R6)
+### A-3 ✅ La imagen limpia en el Creador (R2, R3, R6)
 
 **Archivos:** nuevo `dockview-app/src/core/follow_mode.rs` y `core/follow_mode_tests.rs`; `core/{mod,nav,api,startup,scene_runtime,replay}.rs`; `dockview-domain/src/{events,i18n}.rs`; `shell/present.rs` (`toast_for`).
 

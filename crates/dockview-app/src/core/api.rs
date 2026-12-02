@@ -37,6 +37,7 @@ impl Core {
         self.poll_still(now);
         self.follow_default_mic(now);
         self.poll_stream(now);
+        self.follow_mode();
         self.maintain_resident();
         self.flush_settings(now);
     }

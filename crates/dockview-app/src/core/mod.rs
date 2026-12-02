@@ -17,6 +17,9 @@ macro_rules! scene_env {
 mod actions;
 mod api;
 mod devices;
+mod follow_mode;
+#[cfg(test)]
+mod follow_mode_tests;
 mod helpers;
 mod nav;
 #[cfg(test)]
@@ -190,6 +193,9 @@ struct ViewState {
     player: dockview_domain::navigation::AppMode,
     /// Where Settings was opened from (it goes back there when it is left).
     before_settings: dockview_domain::navigation::AppMode,
+    /// The active scene is stopped to show the main source clean (see
+    /// `follow_mode`).
+    scene_paused: bool,
     /// The layer of the active scene the editor works on.
     layer_selected: Option<usize>,
     /// The layer editor is on, over the picture.

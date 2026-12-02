@@ -84,6 +84,7 @@ impl Core {
     /// Runs `scene`: starts its overlays and the compositor. The main source
     /// is left as it is (see [`Core::activate_scene`] to change it too).
     pub(super) fn run_scene(&mut self, scene: &Scene) {
+        self.view.scene_paused = false;
         self.stop_scene();
         let Some(base) = scene.layers.first().cloned() else {
             return;
@@ -120,6 +121,7 @@ impl Core {
 
     /// Switches to scene `index` (or, with `None`, to the plain main source).
     pub fn activate_scene(&mut self, index: Option<usize>) {
+        self.view.scene_paused = false;
         self.finish_transition();
         self.forget_layer_edits();
         // What is on screen now, before the main source is switched.

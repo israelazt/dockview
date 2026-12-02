@@ -97,6 +97,7 @@ pub fn toast_for(event: AppEvent) -> (Key, ToastKind) {
         AppEvent::StreamStartFailed => (Key::ToastStreamStartFailed, ToastKind::Error),
         AppEvent::StreamStopped => (Key::ToastStreamStopped, ToastKind::Info),
         AppEvent::StreamPoor => (Key::ToastStreamPoor, ToastKind::Error),
+        AppEvent::CreatorShowsOutput => (Key::ToastCreatorShowsOutput, ToastKind::Info),
     }
 }
 
@@ -163,6 +164,7 @@ mod tests {
             StreamStartFailed,
             StreamStopped,
             StreamPoor,
+            CreatorShowsOutput,
         ] {
             let (key, _) = toast_for(event);
             assert!(!i18n::tr(i18n::Lang::En, key).is_empty(), "{event:?}");

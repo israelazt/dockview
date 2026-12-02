@@ -11,6 +11,7 @@ impl Core {
     /// mode that was on; Settings remembers where it came from so that leaving
     /// it goes back there.
     pub(super) fn set_mode(&mut self, mode: AppMode) {
+        let before = self.base_mode();
         if mode == AppMode::Settings && self.view.mode != AppMode::Settings {
             self.view.before_settings = self.view.mode;
         }
@@ -27,6 +28,8 @@ impl Core {
             self.settings.studio_open = studio;
             self.settings_changed();
         }
+        self.follow_mode();
+        self.announce_mode(before);
     }
 
     /// Opens the Studio, or goes back to the mode it was playing in if it is

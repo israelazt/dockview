@@ -81,6 +81,9 @@ pub enum AppEvent {
     StreamStopped,
     /// The connection is losing many pictures: viewers see stutter.
     StreamPoor,
+    /// The Creator was entered while a scene is being streamed or recorded:
+    /// it is what shows.
+    CreatorShowsOutput,
 }
 
 /// What to tell the user when a recording (or one of its files) ends, if

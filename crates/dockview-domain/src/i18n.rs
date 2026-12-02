@@ -233,6 +233,7 @@ strings! {
     ToastStreamStartFailed => "The stream could not be started", "No se pudo iniciar la emisión";
     ToastStreamPoor => "The connection is losing many pictures: lower the bitrate or check your network", "La conexión pierde muchas imágenes: baja el bitrate o revisa tu red";
     ToastStreamStopped => "Stream ended", "Emisión terminada";
+    ToastCreatorShowsOutput => "You see what is being streamed or recorded", "Ves lo que se está emitiendo o grabando";
     NavViewer => "Live view", "Visor directo";
     NavCreator => "Creator", "Creador";
     NavStudio => "Studio mode", "Modo Estudio";
