@@ -79,6 +79,8 @@ pub struct Shell {
     /// The window was maximized when it went to full screen: it is maximized
     /// again when it leaves.
     maximized_before_fullscreen: bool,
+    /// When full screen last put itself above the other windows.
+    last_on_top: Instant,
     /// Going to full screen and back, in motion (see `fs_motion`).
     motion: fs_motion::FullscreenMotion,
     /// Where the picture was on the desktop in the last frame at rest (physical
@@ -168,6 +170,7 @@ impl Shell {
             last_video_shown: Instant::now(),
             last_graphics_try: Instant::now(),
             maximized_before_fullscreen: false,
+            last_on_top: Instant::now(),
             motion: fs_motion::FullscreenMotion::default(),
             video_desktop: dockview_domain::layout::Rect {
                 x: 0.0,

@@ -26,6 +26,8 @@ pub fn style_window(attributes: WindowAttributes) -> WindowAttributes {
 
 pub fn set_window_frame(_: &Window, _fullscreen: bool) {}
 
+pub fn keep_on_top(_: &Window) {}
+
 pub fn renderer_name() -> &'static str {
     ""
 }

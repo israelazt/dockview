@@ -12,12 +12,12 @@ use dockview_platform::{clips, log_file};
 use windows::core::{BOOL, HSTRING};
 use windows::Win32::Foundation::HWND;
 use windows::Win32::UI::WindowsAndMessaging::{
-    MessageBoxW, SetWindowDisplayAffinity, SystemParametersInfoW, MB_ICONERROR, MB_OK,
-    SPI_GETCLIENTAREAANIMATION, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, WDA_EXCLUDEFROMCAPTURE,
-    WDA_NONE,
+    MessageBoxW, SetWindowDisplayAffinity, SetWindowPos, SystemParametersInfoW, HWND_TOPMOST,
+    MB_ICONERROR, MB_OK, SPI_GETCLIENTAREAANIMATION, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOOWNERZORDER,
+    SWP_NOSIZE, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, WDA_EXCLUDEFROMCAPTURE, WDA_NONE,
 };
 use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
-use winit::window::{Window, WindowAttributes};
+use winit::window::{Window, WindowAttributes, WindowLevel};
 
 use super::NativeWindow;
 
@@ -55,7 +55,8 @@ pub fn style_window(attributes: WindowAttributes) -> WindowAttributes {
 /// The frame Windows puts around the window. In a window: rounded corners, the
 /// thin border and the shadow. In full screen: none of it, so the picture covers
 /// the screen to the last pixel (the shadow of an undecorated window moves the
-/// drawing area one pixel down, and the desktop shows through).
+/// drawing area one pixel down, and the desktop shows through). Full screen also
+/// stays on top of the other windows (see [`keep_on_top`]).
 pub fn set_window_frame(window: &Window, fullscreen: bool) {
     use windows::Win32::Graphics::Dwm::{
         DWMWA_BORDER_COLOR, DWMWA_COLOR_DEFAULT, DWMWA_COLOR_NONE, DWMWA_WINDOW_CORNER_PREFERENCE,
@@ -64,6 +65,11 @@ pub fn set_window_frame(window: &Window, fullscreen: bool) {
     use winit::platform::windows::WindowExtWindows;
 
     window.set_undecorated_shadow(!fullscreen);
+    window.set_window_level(if fullscreen {
+        WindowLevel::AlwaysOnTop
+    } else {
+        WindowLevel::Normal
+    });
     let Some(native) = native_window(window) else {
         return;
     };
@@ -75,6 +81,27 @@ pub fn set_window_frame(window: &Window, fullscreen: bool) {
     };
     set_dwm_attribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, &corners);
     set_dwm_attribute(hwnd, DWMWA_BORDER_COLOR, &border);
+}
+
+/// Puts the window back above every other one, without giving it the focus: a
+/// topmost window opened later goes above it. winit only applies a level that
+/// changes, so this asks Windows itself.
+pub fn keep_on_top(window: &Window) {
+    let Some(native) = native_window(window) else {
+        return;
+    };
+    // SAFETY: a plain call on our own live window; it only changes its z-order.
+    unsafe {
+        let _ = SetWindowPos(
+            hwnd_of(native),
+            Some(HWND_TOPMOST),
+            0,
+            0,
+            0,
+            0,
+            SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER,
+        );
+    }
 }
 
 fn set_dwm_attribute<T>(

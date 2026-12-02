@@ -11,6 +11,9 @@ use super::keys::{command_with, text_key_for};
 use super::present::StartupFailure;
 use super::*;
 
+/// How often full screen puts itself back above the other windows.
+const ON_TOP_EVERY: Duration = Duration::from_millis(250);
+
 impl ApplicationHandler for Shell {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         if self.window.is_some() {
@@ -213,6 +216,7 @@ impl ApplicationHandler for Shell {
             event_loop.set_control_flow(ControlFlow::WaitUntil(Instant::now() + HIDDEN_TICK));
             return;
         }
+        self.hold_on_top();
         event_loop.set_control_flow(ControlFlow::Poll);
         // Redraw for new video, for input, and while the controls are on
         // screen (hover, drag and fade animations need steady frames).
@@ -237,6 +241,19 @@ impl ApplicationHandler for Shell {
             if let Some(window) = &self.window {
                 window.request_redraw();
             }
+        }
+    }
+}
+
+impl Shell {
+    /// In full screen nothing may stay above the picture.
+    fn hold_on_top(&mut self) {
+        if !self.motion.layout_fullscreen() || self.last_on_top.elapsed() < ON_TOP_EVERY {
+            return;
+        }
+        if let Some(window) = &self.window {
+            crate::os::keep_on_top(window);
+            self.last_on_top = Instant::now();
         }
     }
 }
