@@ -110,7 +110,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 
 1. Lee la skill `fexarium-rust`, `ARCHITECTURE.md` y las reglas R1-R10. Para Rust idiomático, `rust-best-practices`; si chocan, gana `fexarium-rust`.
 2. Al empezar cada sesión: `git status`, `git log --oneline -15` y la sección «Estado». La siguiente tarea es la primera sin marcar. **Solo están listos 0-1 y el bloque A.** 0-2 y los bloques B-F no se empiezan: los detalla antes el planificador.
-3. **Una tarea = un commit + push** a `migration/rust`, en orden. Mensajes en inglés, con el estilo de `git log`, y la línea `Co-Authored-By` que te dé el sistema. Al commit se añaden los archivos por su nombre, nunca `git add -A`. `docs/PURIFEX_PLAN.md` no es de este trabajo: no se toca ni se sube.
+3. **Una tarea = un commit + push** a `migration/rust`, en orden. Mensajes en inglés, con el estilo de `git log`, y la línea `Co-Authored-By` que te dé el sistema. Al commit se añaden los archivos por su nombre, nunca `git add -A`. Purifex tiene su propio repositorio: aquí no se planifica nada suyo.
 4. Antes de cada commit, en verde: `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings` y `cargo test --workspace`. Siempre con `DOCKVIEW_NO_HARDWARE=1` y `-j 4` en `clippy` y `test`: el autor suele estar jugando.
 5. **No abras la app, ni `ui_shots.ps1`, ni las capturadoras.** Lo que haya que ver lo mira el autor en la pausa; se apunta en «Estado» como `pendiente de ver`.
 6. **Las decisiones están tomadas: no las cambies.** Si un paso es imposible, contradice el código o falla dos veces igual, para y escribe en «Estado» `Bloqueo (fecha, tarea): qué se intentó, qué salió, opciones`. Avisa al autor.
