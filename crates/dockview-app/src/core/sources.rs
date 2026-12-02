@@ -6,6 +6,8 @@ use super::*;
 impl Core {
     /// Points the recorder's game-sound input at the right place.
     pub(super) fn route_audio(&mut self) {
+        // What the Creator records never carries the whole PC (D11, R11).
+        self.sources.pc_sound = !self.view.clean_feed;
         let tap = self.audio_destination();
         self.sources.route_audio(tap);
     }

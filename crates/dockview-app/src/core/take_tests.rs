@@ -4,7 +4,9 @@ use std::time::Duration;
 
 use dockview_domain::events::AppEvent;
 use dockview_domain::navigation::AppMode;
+use dockview_domain::ports::Loopback;
 use dockview_domain::recording::{RecorderStatus, RecordingInfo, RecordingState};
+use dockview_domain::sources::{MonitorInfo, WindowInfo};
 use dockview_domain::take::RecordTarget;
 use dockview_domain::view::Action;
 
@@ -130,4 +132,103 @@ fn a_take_started_while_a_clip_is_saved_reads_the_clean_source() {
     record(&mut rig);
     assert_eq!(rig.replay.lock().unwrap().feeds, [false, true]);
     assert_eq!(takes(&rig), [true]);
+}
+
+// -- The sound of a screen (D11) ----------------------------------------------
+
+/// A rig in `mode` with a monitor and a window to capture.
+fn with_screens(mode: AppMode) -> Rig {
+    let mut rig = rig_in(mode);
+    {
+        let mut sources = rig.sources.lock().unwrap();
+        sources.monitors = vec![MonitorInfo {
+            handle: 7,
+            device_name: r"\\.\DISPLAY1".into(),
+            width: 1920,
+            height: 1080,
+            primary: true,
+        }];
+        sources.windows = vec![WindowInfo {
+            handle: 9,
+            title: "A game".into(),
+            process_id: 4242,
+        }];
+    }
+    rig.core.refresh_sources();
+    rig
+}
+
+/// What is being listened to right now.
+fn listening(rig: &Rig) -> Vec<Loopback> {
+    let sources = rig.sources.lock().unwrap();
+    sources
+        .loopbacks
+        .iter()
+        .map(|l| l.lock().unwrap())
+        .filter(|l| l.alive)
+        .map(|l| l.source)
+        .collect()
+}
+
+#[test]
+fn the_creator_never_listens_to_the_whole_pc() {
+    // Chosen before entering.
+    let mut rig = with_screens(AppMode::Studio);
+    rig.core.apply(Action::SelectMonitor(0));
+    assert_eq!(listening(&rig), [Loopback::System]);
+    go(&mut rig, AppMode::Creator);
+    assert_eq!(listening(&rig), []);
+
+    // Chosen inside.
+    let mut rig = with_screens(AppMode::Creator);
+    rig.core.apply(Action::SelectMonitor(0));
+    assert_eq!(listening(&rig), []);
+
+    // Chosen halfway through a take.
+    let mut rig = with_screens(AppMode::Creator);
+    rig.core.apply(Action::SelectWindow(0));
+    record(&mut rig);
+    says(&mut rig, RecordingState::Recording);
+    rig.core.apply(Action::SelectMonitor(0));
+    assert_eq!(listening(&rig), []);
+}
+
+#[test]
+fn a_window_keeps_its_own_sound_in_the_creator() {
+    let mut rig = with_screens(AppMode::Creator);
+    rig.core.apply(Action::SelectWindow(0));
+    assert_eq!(listening(&rig), [Loopback::Process(4242)]);
+}
+
+#[test]
+fn leaving_the_creator_brings_the_sound_of_the_pc_back() {
+    let mut rig = with_screens(AppMode::Creator);
+    rig.core.apply(Action::SelectMonitor(0));
+    go(&mut rig, AppMode::Studio);
+    assert_eq!(listening(&rig), [Loopback::System]);
+}
+
+#[test]
+fn a_stream_of_a_monitor_keeps_its_sound_when_the_creator_is_entered() {
+    let mut rig = with_screens(AppMode::Studio);
+    rig.core.apply(Action::SelectMonitor(0));
+    set_up_a_stream(&mut rig);
+    rig.core.apply(Action::ToggleStream);
+    go(&mut rig, AppMode::Creator);
+    assert_eq!(listening(&rig), [Loopback::System]);
+}
+
+#[test]
+fn a_take_of_a_monitor_says_it_has_no_game_sound() {
+    for (action, told) in [
+        (Action::SelectMonitor(0), true),
+        (Action::SelectWindow(0), false),
+    ] {
+        let mut rig = with_screens(AppMode::Creator);
+        rig.core.apply(action);
+        rig.core.take_events();
+        record(&mut rig);
+        let events = rig.core.take_events();
+        assert_eq!(events.contains(&AppEvent::TakeWithoutGameSound), told);
+    }
 }

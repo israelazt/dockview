@@ -26,7 +26,8 @@ pub struct AudioCheck {
 impl SourcesService {
     /// Points the recorder's game-sound input at the right place: the capture
     /// card's audio (fed to `tap`), or the loopback of the PC (a monitor) or of
-    /// one program (a window). Neither is played back by Dockview.
+    /// one program (a window). Neither is played back by Dockview. With
+    /// `pc_sound` off, a monitor has no sound.
     pub fn route_audio(&mut self, tap: Option<Arc<AudioTap>>) {
         self.loopback = None;
         match self.source_kind.audio_route() {
@@ -35,6 +36,7 @@ impl SourcesService {
                     audio.set_tap(tap);
                 }
             }
+            AudioRoute::System if !self.pc_sound => {}
             route => {
                 let source = match route {
                     AudioRoute::Process(pid) => Loopback::Process(pid),

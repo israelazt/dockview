@@ -3,6 +3,7 @@
 
 use super::follow_mode::replay_should_run;
 use super::*;
+use crate::sources::AudioRoute;
 use dockview_domain::scene::scene_for_slot;
 use dockview_domain::take::RecordKind;
 use dockview_domain::view::SceneAction;
@@ -107,6 +108,9 @@ impl Core {
         self.start_recording(RecordKind::Take);
         if !self.replay.mic_on() {
             self.emit(AppEvent::TakeWithoutMic);
+        }
+        if self.sources.source_kind.audio_route() == AudioRoute::System {
+            self.emit(AppEvent::TakeWithoutGameSound);
         }
     }
 

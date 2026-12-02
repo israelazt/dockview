@@ -94,6 +94,8 @@ pub enum AppEvent {
     TakeWithoutMic,
     /// Going live waits for the take to end.
     FinishTakeFirst,
+    /// A take of a whole monitor started: it has no sound of the game.
+    TakeWithoutGameSound,
 }
 
 /// What to tell the user when a recording (or one of its files) ends, if

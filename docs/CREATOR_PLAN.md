@@ -145,6 +145,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - 2026-12-02: B-3 hecho. Pruebas nuevas: `a_wav_has_a_valid_header_after_every_sync`, `finishing_pads_or_cuts_to_the_length_asked`, `both_tracks_end_at_the_same_frame`, `a_microphone_turned_on_halfway_keeps_its_place`, `the_sound_goes_on_while_there_is_no_video`, `a_track_that_never_sounded_leaves_no_file`, `an_hour_of_blocks_does_not_drift`. `wav.rs` y `take_audio.rs` no son solo de Windows; la carpeta temporal de las pruebas está en `scratch.rs`. Siguiente: B-4.
 - 2026-12-02: B-4 hecho. Pruebas nuevas: `a_takes_folder_is_named_by_its_time_and_the_manifest_writes_it_too`, `the_manifest_says_it_is_open_until_the_take_ends`, `a_take_ends_with_its_video_unless_the_picture_has_been_gone_a_second`. **pendiente 🖥:** `a_take_has_its_video_both_sounds_and_its_manifest`, `a_take_whose_signal_drops_keeps_the_sound_and_the_time`, `a_take_that_changes_resolution_has_two_videos_and_one_sound`, `a_take_is_closed_when_the_recorder_is_dropped` (`recorder/take_tests.rs`), y repetir las de `recorder/tests.rs` porque cambió cómo termina una grabación. En `recorder/tests.rs` solo cuatro ayudas pasan a `pub(super)`; ninguna prueba cambia. Añadido: el tiempo en pantalla de una toma no vuelve a cero al cambiar de resolución, y parar entre sus dos vídeos la cierra bien. Siguiente: B-5.
 - 2026-12-02: B-5 hecho. Pruebas nuevas (`core/take_tests.rs`): `recording_in_the_creator_makes_a_take_and_in_the_studio_a_movie`, `a_take_asked_for_stays_a_take_when_the_mode_changes_before_it_starts`, `a_take_goes_on_in_the_studio_and_stops_from_there`, `a_take_without_microphone_starts_and_says_so`, `going_live_waits_for_the_take_to_end`, `a_take_started_while_a_clip_is_saved_reads_the_clean_source`. Cambiadas solo en las llamadas del servicio, que ganan `RecordKind::Movie`; ninguna prueba de emisión necesitó cambiar. Siguiente: B-6.
+- 2026-12-02: B-6 hecho. Pruebas nuevas (`core/take_tests.rs`): `the_creator_never_listens_to_the_whole_pc`, `a_window_keeps_its_own_sound_in_the_creator`, `leaving_the_creator_brings_the_sound_of_the_pc_back`, `a_stream_of_a_monitor_keeps_its_sound_when_the_creator_is_entered`, `a_take_of_a_monitor_says_it_has_no_game_sound`. Cambiada: `capturing_a_monitor_listens_to_the_sound_of_the_pc` pasa al Estudio. Siguiente: B-7.
 
 ## Bloque 0 — Antes de empezar
 
@@ -377,7 +378,7 @@ Primero, un commit solo con los documentos ya cambiados (`CREATOR_PLAN.md`, `ROA
 **Pruebas nuevas:** `recording_in_the_creator_makes_a_take_and_in_the_studio_a_movie`, `a_take_asked_for_stays_a_take_when_the_mode_changes_before_it_starts`, `a_take_goes_on_in_the_studio_and_stops_from_there`, `a_take_without_microphone_starts_and_says_so`, `going_live_waits_for_the_take_to_end`, `a_take_started_while_a_clip_is_saved_reads_the_clean_source`.
 **Pruebas que cambian:** las llamadas a `toggle_record()` y `wait_for_buffer()` del servicio ganan `RecordKind::Movie`. Si una prueba empieza a emitir con una grabación hecha en el Creador, empieza la grabación en el Estudio, sin tocar comprobaciones; apúntala en «Estado».
 
-### B-6 El sonido del PC no entra en el Creador (D11)
+### B-6 ✅ El sonido del PC no entra en el Creador (D11)
 
 **Archivos:** `sources_service/{mod,audio}.rs`; `core/{sources,replay}.rs`; `events.rs`, `i18n.rs`, `shell/present.rs`.
 

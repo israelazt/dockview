@@ -280,7 +280,7 @@ fn capturing_a_monitor_listens_to_the_sound_of_the_pc() {
     use dockview_domain::sources::CaptureTarget;
     let mut rig = Rig::new();
     rig.core
-        .apply(Action::GoTo(dockview_domain::navigation::AppMode::Creator));
+        .apply(Action::GoTo(dockview_domain::navigation::AppMode::Studio));
     rig.sources.lock().unwrap().monitors = vec![MonitorInfo {
         handle: 7,
         device_name: r"\\.\DISPLAY1".into(),

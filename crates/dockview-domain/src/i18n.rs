@@ -239,6 +239,7 @@ strings! {
     ToastMicStillOpen => "The microphone is still open", "El micrófono sigue abierto";
     ToastTakeWithoutMic => "Recording without your voice: the microphone is off", "Grabando sin tu voz: el micrófono está apagado";
     ToastFinishTakeFirst => "Finish the take before going live", "Termina la toma antes de emitir";
+    ToastTakeWithoutGameSound => "No game sound from a whole monitor: capture the game's window instead", "Un monitor entero va sin sonido del juego: captura la ventana del juego";
     NavViewer => "Live view", "Visor directo";
     NavCreator => "Creator", "Creador";
     NavStudio => "Studio mode", "Modo Estudio";

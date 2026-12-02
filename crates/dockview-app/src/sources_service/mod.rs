@@ -96,6 +96,9 @@ pub struct SourcesService {
     audio: Option<Box<dyn AudioPlayback>>,
     /// The sound of the PC or of one program, while a screen is captured.
     loopback: Option<Box<dyn MicInput>>,
+    /// Whether the sound of the whole PC may be listened to: not while the
+    /// source is recorded clean (D11).
+    pub(crate) pc_sound: bool,
     /// When to start the card's sound again after it was lost.
     audio_reconnect: Reconnect,
     /// Whether the user was told the sound was lost (so the return is told too).
@@ -124,6 +127,7 @@ impl SourcesService {
             input_slot,
             audio: None,
             loopback: None,
+            pc_sound: true,
             audio_reconnect: Reconnect::new(),
             audio_lost: false,
         }
