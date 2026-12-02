@@ -174,15 +174,18 @@ fn no_source_file_is_too_big() {
     );
 }
 
-/// The part of a file before its `#[cfg(test)] mod tests`. Other items marked
-/// `#[cfg(test)]` (a helper module declared in `lib.rs`, say) do not end the
-/// production code.
+/// The part of a file before its `#[cfg(test)] mod tests { … }`. Other items
+/// marked `#[cfg(test)]` do not end the production code, and neither does the
+/// declaration `mod tests;`, whose code is in a file of its own.
 fn before_the_tests_module(text: &str) -> &str {
     let mut from = 0;
     while let Some(found) = text[from..].find("#[cfg(test)]") {
         let at = from + found;
         let after = text[at + "#[cfg(test)]".len()..].trim_start();
-        if after.starts_with("mod tests") {
+        let inline = after
+            .strip_prefix("mod tests")
+            .is_some_and(|rest| rest.trim_start().starts_with('{'));
+        if inline {
             return &text[..at];
         }
         from = at + 1;
@@ -250,6 +253,16 @@ fn production_code_logs_instead_of_printing() {
         "use log_info!/log_warn!/log_error! instead of printing (or add an exception with its reason):\n{}",
         offenders.join("\n")
     );
+}
+
+#[test]
+fn a_declared_tests_module_does_not_end_the_production_code() {
+    let file = "mod a;
+#[cfg(test)]
+mod tests;
+use crate::studio;
+";
+    assert_eq!(before_the_tests_module(file), file);
 }
 
 #[test]

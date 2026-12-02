@@ -126,6 +126,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - 2026-12-02: 0-1 hecho (prueba nueva: `nv12_chroma_sits_on_the_first_pixel_of_each_pair`). Pendiente de ver: el color NV12 alineado, en la imagen y en la foto. Siguiente: A-1.
 - 2026-12-02: A-1 hecho. Pruebas nuevas: `the_viewer_and_the_creator_are_the_modes_to_play_in`, `the_four_tabs_fit_in_the_smallest_window_in_both_languages`, `full_screen_stays_between_the_viewer_and_the_creator`, `escape_does_not_leave_the_creator`, `the_studio_goes_back_to_the_creator_it_was_opened_from`, `settings_go_back_to_the_creator`, `the_creator_is_not_remembered`. Cambiadas: la lista de pestañas de `navbar.rs` (cuatro), `the_volume_keys_work_in_every_mode` (recorre `AppMode::ALL`). Pendiente de ver: las cuatro pestañas. Siguiente: A-2.
 - **Bloqueo (2026-12-02, A-2):** el «Hecho cuando» no se cumple. La guarda de modos corta cada archivo en el primer `#[cfg(test)]` seguido de `mod tests`, también si es la declaración `mod tests;`. En `controls.rs` está en la línea 17, así que casi todo su código queda sin mirar. Qué se intentó: `use crate::studio;` debajo de los `mod` → la guarda sigue en verde; encima del `#[cfg(test)]` → falla como debe. Con la guarda cortando solo en `mod tests {` (prueba temporal, deshecha): la de modos y la de `println!` siguen en verde; la de tamaño falla en `dockview-app/src/replay_service/mod.rs` (431 líneas) y `dockview-platform/src/recorder/mod.rs` (406). Opciones: (a) corregir la guarda y partir esos dos archivos en una tarea previa a A-2 (recomendada: A-3 y A-4 tocan el replay); (b) corregir solo la guarda de modos y dejar la de tamaño para otra tarea; (c) aceptar A-2 así y anotar el hueco. Los cambios de A-2 (nombre en `MODE_MODULES` y comentarios) están hechos, en verde y subidos; la tarea sigue sin marcar hasta decidir.
+- 2026-12-02: bloqueo resuelto con la opción (a). A-2a hecho (prueba nueva: `a_declared_tests_module_does_not_end_the_production_code`; las existentes pasan sin tocarse). A-2 hecho: comprobado a mano que la guarda falla con `use crate::studio;` en `controls.rs`, y deshecho. El micrófono del replay vive ahora en `replay_service/mic.rs`. Siguiente: A-3.
 
 ## Bloque 0 — Antes de empezar
 
@@ -161,7 +162,11 @@ Hasta el bloque B, Grabar en el Creador usa el grabador de hoy: un solo MP4, con
 **Pruebas nuevas:** en `navigation.rs`, los cuatro modos y `is_player`. En `core/nav_tests.rs`: `full_screen_stays_between_the_viewer_and_the_creator`, `escape_does_not_leave_the_creator`, `the_studio_goes_back_to_the_creator_it_was_opened_from`, `settings_go_back_to_the_creator`, `the_creator_is_not_remembered`. En `navbar.rs`: en `MIN_WINDOW` (960 de ancho), en los dos idiomas, las cuatro pestañas caben enteras en la ventana.
 **Pruebas que cambian:** la lista de pestañas de `navbar.rs` y las que recorren todos los modos, que ganan el Creador.
 
-### A-2 La barra y las lecturas son del juego, no del visor
+### A-2a ✅ La guarda lee el archivo entero (decidido por el autor, 2026-12-02)
+
+El corte de las guardas es solo `mod tests { … }`, no la declaración `mod tests;`. Los dos archivos que así superaban las 400 líneas se partieron sin cambiar comportamiento: `replay_service/mic.rs` (el micrófono) y `recorder/shared.rs` (lo que comparten el hilo y su manejador).
+
+### A-2 ✅ La barra y las lecturas son del juego, no del visor
 
 **Archivos:** `crates/dockview-domain/tests/architecture.rs`; comentarios de cabecera de `controls.rs`, `controls/pill.rs` y `hud.rs`.
 

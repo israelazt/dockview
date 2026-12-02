@@ -8,15 +8,16 @@
 mod clip;
 mod runner;
 mod session;
+mod shared;
 #[cfg(test)]
 mod tests;
 
 use clip::{audio_tracks, write_clip};
 use runner::run;
+use shared::{RecCommand, Shared};
 
-use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -30,7 +31,7 @@ use dockview_domain::frame::{Frame, FrameSlot, FrameTap, PixelFormat};
 use dockview_domain::pcm::{frames_to_ticks, AudioTap, PcmRing};
 use dockview_domain::recording::{
     audio_track_count, disk_level, part_path, DiskLevel, EndReason, RecordingInfo,
-    RecordingOutcome, RecordingState, DISK_START_MIN_BYTES, DISK_STOP_BYTES,
+    RecordingOutcome, RecordingState, DISK_START_MIN_BYTES,
 };
 use dockview_domain::recording::{RecorderStatus, ReplaySettings, SaveHandle, SavedClip};
 use dockview_domain::replay::ReplayRing;
@@ -43,73 +44,6 @@ const AUDIO_TAP_CAPACITY: usize = 64;
 const POLL: Duration = Duration::from_millis(100);
 /// How long `Drop` waits for the recorder thread.
 const STOP_TIMEOUT: Duration = Duration::from_secs(3);
-
-/// A request for the recording, picked up by the recorder thread.
-enum RecCommand {
-    Start(PathBuf),
-    Stop,
-}
-
-struct Shared {
-    /// Requests in order, so a quick start-then-stop is not lost.
-    rec_commands: Mutex<VecDeque<RecCommand>>,
-    rec_state: Mutex<RecordingState>,
-    /// Footage written to the recording, as `f64` bits.
-    rec_seconds: AtomicU64,
-    rec_path: Mutex<Option<PathBuf>>,
-    /// Outcome of the last recording, until the interface collects it.
-    rec_result: Mutex<VecDeque<RecordingOutcome>>,
-    /// The disk is running low (set by the recorder thread).
-    rec_low_disk: AtomicBool,
-    /// Free space below which a recording stops.
-    disk_stop_bytes: AtomicU64,
-    /// How long a start request waits for video, in milliseconds.
-    no_signal_ms: AtomicU64,
-    /// The zero of the shared timeline: video and audio are both stamped
-    /// relative to this instant.
-    epoch: Instant,
-    pcm: Mutex<PcmRing>,
-    /// The microphone, on the same timeline; empty while it is off.
-    mic_pcm: Mutex<PcmRing>,
-    audio_offset_ms: AtomicI32,
-    ring: Mutex<Option<ReplayRing>>,
-    status: Mutex<Option<RecorderStatus>>,
-    /// SPS/PPS of the stream, needed to build the MP4.
-    header: Mutex<Option<Vec<u8>>>,
-    /// Size and nominal settings of the stream being recorded.
-    stream: Mutex<Option<EncodeSettings>>,
-    encoded_frames: AtomicU64,
-}
-
-impl Default for Shared {
-    fn default() -> Self {
-        Self {
-            rec_commands: Mutex::new(VecDeque::new()),
-            rec_state: Mutex::new(RecordingState::Idle),
-            rec_seconds: AtomicU64::new(0),
-            rec_path: Mutex::new(None),
-            rec_result: Mutex::new(VecDeque::new()),
-            rec_low_disk: AtomicBool::new(false),
-            disk_stop_bytes: AtomicU64::new(DISK_STOP_BYTES),
-            no_signal_ms: AtomicU64::new(10_000),
-            epoch: Instant::now(),
-            pcm: Mutex::new(PcmRing::new(0.0)),
-            mic_pcm: Mutex::new(PcmRing::new(0.0)),
-            audio_offset_ms: AtomicI32::new(0),
-            ring: Mutex::new(None),
-            status: Mutex::new(None),
-            header: Mutex::new(None),
-            stream: Mutex::new(None),
-            encoded_frames: AtomicU64::new(0),
-        }
-    }
-}
-
-impl Shared {
-    fn set_status(&self, status: RecorderStatus) {
-        *self.status.lock().unwrap_or_else(|e| e.into_inner()) = Some(status);
-    }
-}
 
 /// Waiting for a save, which blocks the thread: for tests and tools, never for
 /// the interface.
