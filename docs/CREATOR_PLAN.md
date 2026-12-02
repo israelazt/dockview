@@ -150,6 +150,8 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - 2026-12-02: B-8 hecho, sin pruebas nuevas. **Bloque B completo: en la PAUSA B.** Falta el permiso del autor para las pruebas 🖥 (`cargo test -p dockview-platform -j 4 recorder`, sin `DOCKVIEW_NO_HARDWARE`) y su prueba con la app real. Después va la sonda 0-2a. Los bloques C-F no se empiezan.
 - 2026-12-02: **pruebas 🖥 pasadas** por el autor (`cargo test -p dockview-platform -j 4 recorder`, con GPU): 20 de 20, incluidas las cuatro de la toma y las del grabador que ya había. No queda ninguna pendiente 🖥. Falta su prueba con la app real (PAUSA B).
 - 2026-12-02: cambio del autor en la PAUSA B: **el visor no sabe de escenas** (salía «Una parte de la escena no está disponible ahora» al volver del Creador). R6, R7 y D7 actualizadas; la tira de atajos del visor ya no lista las escenas. Pruebas nuevas: `opening_the_app_in_the_viewer_says_nothing_of_the_saved_scene`, `a_scene_whose_main_source_appears_later_gets_it_in_the_studio`. Cambiadas: `the_creator_shows_the_main_source_and_leaving_it_brings_the_scene_back`, `pausing_and_restoring_a_scene_does_not_reopen_the_main_card`, `the_scene_hotkey_does_nothing_in_the_modes_to_play_in` y `an_empty_scene_gives_way_to_the_main_source_outside_the_studio` (renombradas), las demás con escena (arrancan en el Estudio), `the_creator_records_the_clean_source_and_the_studio_the_output`, `the_scene_hotkeys_pick_a_scene_the_plain_source_or_nothing`, `a_scene_hotkey_is_a_scene_change_and_gets_saved`, `each_mode_lists_the_keys_it_uses` y `a_hotkey_the_machine_did_not_give_is_not_listed`.
+- 2026-12-02: **PAUSA B cerrada** (autor: «todo funciona bien»).
+- 2026-12-02: 0-2a hecho. `load_encoders` compila en release; pruebas nuevas: `an_encoder_is_written_as_size_rate_and_megabits`, `what_is_not_an_encoder_is_refused`, `it_needs_a_duration_and_at_least_one_encoder`, `the_report_says_what_share_was_delivered`. **No se ha ejecutado**, ni el guion (solo se comprobó su sintaxis). Desde B-5, `--record` abre en el Creador: las tres pasadas dejan **tomas**, no MP4 sueltos (si el Estudio quedó abierto, graban un MP4 desde él). **Siguiente: 0-2b (👤 el autor).**
 
 ## Bloque 0 — Antes de empezar
 
@@ -167,7 +169,7 @@ Tres commits, en este orden. Revisa cada diff antes; si hay algo más que lo des
 
 El bloque B usa **un** codificador, como hoy: 0-2 **ya no lo bloquea**. Bloquea C (dos) y F (tres). El juego corre en la consola, así que el PC solo carga con el visor, los codificadores y lo que el autor tenga abierto.
 
-#### 0-2a La sonda y el guion (Sonnet)
+#### 0-2a ✅ La sonda y el guion (Sonnet)
 
 **Archivos:** nuevos `crates/dockview-platform/examples/load_encoders.rs` y `tools/measure_encoders.ps1`.
 
