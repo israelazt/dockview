@@ -280,6 +280,18 @@ mod tests {
     }
 
     #[test]
+    fn the_creators_strip_also_drops_what_does_not_fit() {
+        let mut m = model();
+        m.mode = AppMode::Creator;
+        m.replay.hotkey = "Ctrl+Alt+S".into();
+        m.replay.record_hotkey = "Ctrl+Alt+R".into();
+        let wide = draw(&m, 1400).vertices().len();
+        let medium = draw(&m, 600).vertices().len();
+        let narrow = draw(&m, 330).vertices().len();
+        assert!(wide > medium && medium > narrow, "{wide} {medium} {narrow}");
+    }
+
+    #[test]
     fn the_fit_rule_counts_gaps_between_items() {
         assert_eq!(how_many_fit(&[50.0, 50.0, 50.0], 150.0), 2); // 50+14+50 = 114, +14+50 = 178
         assert_eq!(how_many_fit(&[50.0, 50.0, 50.0], 178.0), 3);

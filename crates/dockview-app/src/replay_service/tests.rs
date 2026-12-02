@@ -190,6 +190,23 @@ fn how_a_recording_ended_is_reported_and_its_file_remembered() {
 }
 
 #[test]
+fn stopping_the_buffer_still_reports_the_recording_that_just_ended() {
+    let (mut s, w) = running();
+    w.lock().unwrap().outcomes.push_back(RecordingOutcome {
+        result: Ok(clip("clips/a.mp4")),
+        reason: EndReason::Stopped,
+        continues: false,
+    });
+    s.stop_buffer();
+    assert_eq!(s.take_events(), vec![AppEvent::RecordingSaved]);
+    s.show_saved(folder());
+    assert_eq!(
+        w.lock().unwrap().shown,
+        vec![(Some(PathBuf::from("clips/a.mp4")), folder().to_owned())]
+    );
+}
+
+#[test]
 fn the_low_disk_warning_is_given_once_while_recording() {
     let (mut s, w) = running();
     w.lock().unwrap().info = Some(RecordingInfo {

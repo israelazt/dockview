@@ -12,20 +12,21 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use dockview_domain::events::{outcome_event, AppEvent};
+use dockview_domain::events::AppEvent;
 use dockview_domain::frame::FrameSlot;
 use dockview_domain::pcm::AudioTap;
 use dockview_domain::ports::{MicInput, ReplayBuffer, ReplayHotkeys, ReplayMachine};
-use dockview_domain::recording::{
-    RecorderStatus, RecordingInfo, RecordingState, ReplaySettings, SaveHandle, DISK_START_MIN_BYTES,
-};
+use dockview_domain::recording::{RecorderStatus, RecordingState, ReplaySettings, SaveHandle};
 
 mod mic;
+mod recording;
 #[cfg(test)]
 mod tests;
 
 #[cfg(test)]
 use dockview_domain::audio_status::AudioStatus;
+#[cfg(test)]
+use dockview_domain::recording::RecordingInfo;
 use mic::{smooth_level, MIC_RETRY_EVERY};
 
 /// What pressing "record" means right now.
@@ -196,9 +197,11 @@ impl ReplayService {
         self.recorder = Some(self.machine.start_buffer(slot, settings));
     }
 
-    /// Stops the buffer (and the microphone that rides on it).
+    /// Stops the buffer (and the microphone that rides on it). What a
+    /// recording left to say is collected first: it would go with the buffer.
     pub fn stop_buffer(&mut self) {
         self.forget_mic();
+        self.collect_outcomes();
         self.recorder = None;
     }
 
@@ -225,85 +228,6 @@ impl ReplayService {
             buffered_seconds: r.buffered_seconds(),
             buffered_bytes: r.buffered_bytes(),
         })
-    }
-
-    // -- recording ------------------------------------------------------
-
-    /// What the recording is doing, or `None` while the buffer is off.
-    pub fn recording_info(&self) -> Option<RecordingInfo> {
-        self.recorder.as_ref().map(|r| r.recording())
-    }
-
-    /// Whether a recording is running (or starting).
-    pub fn recording_active(&self) -> bool {
-        self.recording_info()
-            .is_some_and(|info| info.state != RecordingState::Idle)
-    }
-
-    /// Whether recording was asked for and is waiting for the buffer.
-    pub fn waiting_to_record(&self) -> bool {
-        self.record_when_ready
-    }
-
-    /// Starts or stops recording the session. See [`RecordToggle`].
-    pub fn toggle_record(&mut self) -> RecordToggle {
-        let decision = decide_toggle(
-            self.recording_active(),
-            self.record_when_ready,
-            self.is_on(),
-        );
-        match decision {
-            RecordToggle::Stopped => {
-                if let Some(recorder) = &self.recorder {
-                    recorder.stop_recording();
-                }
-            }
-            RecordToggle::WaitCancelled => self.record_when_ready = false,
-            RecordToggle::Waiting => self.record_when_ready = true,
-            RecordToggle::NeedsBuffer => {}
-        }
-        decision
-    }
-
-    /// Recording starts as soon as the buffer is running.
-    pub fn wait_for_buffer(&mut self) {
-        self.record_when_ready = true;
-    }
-
-    /// Opens the file once the recorder is running.
-    fn begin_recording(&mut self, folder: &Path) {
-        let Some(recorder) = &self.recorder else {
-            self.record_when_ready = false;
-            return;
-        };
-        match recorder.status() {
-            RecorderStatus::Recording => {}
-            RecorderStatus::Starting => return, // keep waiting
-            RecorderStatus::Unsupported(_) | RecorderStatus::Failed(_) => {
-                self.record_when_ready = false;
-                self.emit(AppEvent::RecordingFailed);
-                return;
-            }
-        }
-        self.record_when_ready = false;
-        if self
-            .machine
-            .disk_free_bytes(folder)
-            .is_some_and(|free| free < DISK_START_MIN_BYTES)
-        {
-            self.emit(AppEvent::RecordingNoSpace);
-            return;
-        }
-        let path = self.machine.new_recording_path(folder);
-        let started = self.recorder.as_ref().map(|r| r.start_recording(path));
-        match started {
-            Some(Ok(())) => self.emit(AppEvent::RecordingStarted),
-            Some(Err(e)) => {
-                dockview_domain::log_warn!("recording not started: {e}");
-                self.emit(AppEvent::RecordingFailed);
-            }
-            None => {}
-        }
     }
 
     // -- clips ----------------------------------------------------------
@@ -353,23 +277,7 @@ impl ReplayService {
             self.begin_recording(folder);
         }
 
-        let mut outcomes = Vec::new();
-        if let Some(recorder) = &self.recorder {
-            while let Some(outcome) = recorder.take_recording_result() {
-                outcomes.push(outcome);
-            }
-        }
-        for outcome in outcomes {
-            if let Err(e) = &outcome.result {
-                dockview_domain::log_warn!("recording ended with an error: {e}");
-            }
-            if let Ok(clip) = &outcome.result {
-                self.last_saved = Some(clip.path.clone());
-            }
-            if let Some(event) = outcome_event(outcome.reason, outcome.result.is_ok()) {
-                self.emit(event);
-            }
-        }
+        self.collect_outcomes();
 
         if let Some(info) = self.recording_info() {
             let idle = info.state == RecordingState::Idle;

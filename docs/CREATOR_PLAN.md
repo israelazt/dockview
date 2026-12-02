@@ -139,6 +139,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - 2026-12-02: A-5 hecho. Pruebas nuevas: `the_viewers_bar_only_has_what_playing_needs`, `the_creators_bar_has_everything_to_record`, `both_bars_hide_after_the_same_time`, `going_to_the_viewer_closes_the_length_selector`, `the_viewers_readouts_say_nothing_of_the_replay`, `each_mode_lists_the_keys_it_uses`. Cambiadas al Creador, sin tocar comprobaciones (con `Rig::creator`): `the_record_button_emits_its_action_in_every_state`, `the_pill_save_button_emits_a_save_even_when_the_buffer_is_off`, `the_record_button_blinks_while_starting_and_is_steady_while_recording`, `the_capture_the_microphone_and_the_readouts_buttons_emit_their_actions`, `the_bar_has_the_clip_first_and_full_screen_last_inside_the_bar`, `a_bar_that_does_not_fit_the_video_area_drops_the_hotkeys_and_shrinks_the_buttons`, `the_chip_sits_between_the_save_and_record_buttons_and_opens_the_selector`, `the_selector_buttons_ask_for_a_step_shorter_or_longer_and_stay_open`, `a_press_anywhere_else_closes_the_selector_and_asks_for_nothing`, `hiding_the_controls_closes_the_selector` y `the_cards_say_what_the_app_measures`. Desvío: las dos pruebas de la tira que miran las seis teclas (`it_lists_the_real_shortcuts_with_the_machines_own_hotkeys`, `a_narrow_window_drops_the_version_first_and_then_the_last_shortcuts`) pasan al **Estudio**, no al Creador: la tira del Creador no tiene escenas y habría que cambiar lo que comprueban. Pendiente de ver: las dos barras, las lecturas y la tira. Siguiente: A-6.
 - 2026-12-02: A-6 hecho, sin pruebas nuevas. **Bloque A completo: en la PAUSA A, esperando la revisión del autor.** Los bloques B-F y 0-2 no se empiezan.
 - 2026-12-02 (planificador): **PAUSA A cerrada, el autor lo revisó y todo bien.** El desvío de A-5 se acepta: la lista de seis teclas solo existe en el Estudio; B-0 añade la prueba de ventana estrecha del Creador. El aviso de «guardada» perdido es real, y cambiar solo el orden en `session.rs` no basta: lo arregla B-0. **Siguiente: B-0.** La sonda 0-2a se hace después de B-8.
+- 2026-12-02: B-0 hecho. Pruebas nuevas: `stopping_the_buffer_still_reports_the_recording_that_just_ended`, `the_creators_strip_also_drops_what_does_not_fit` (anchos 1400, 600 y 330: la tira del Creador es más corta). Siguiente: B-1.
 
 ## Bloque 0 — Antes de empezar
 
@@ -269,7 +270,7 @@ El corte de las guardas es solo `mod tests { … }`, no la declaración `mod tes
 
 **Cómo:** el hilo del grabador ya comprime cada frame y guarda el audio en dos `PcmRing` con el mismo reloj. La toma es otra forma de escribir eso; no hay un segundo codificador.
 
-### B-0 El aviso de «guardada» no se pierde, y sitio para lo nuevo
+### B-0 ✅ El aviso de «guardada» no se pierde, y sitio para lo nuevo
 
 Primero, un commit solo con los documentos ya cambiados (`CREATOR_PLAN.md`, `ROADMAP.md` y `FEXARIUM_PLAN.md`). Después, la tarea.
 

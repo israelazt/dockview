@@ -42,12 +42,8 @@ pub(super) fn rec_end(
     reason: EndReason,
     continues: bool,
 ) {
-    *shared.rec_state.lock().unwrap_or_else(|e| e.into_inner()) = if continues {
-        RecordingState::Starting
-    } else {
-        RecordingState::Idle
-    };
-    shared.rec_seconds.store(0f64.to_bits(), Ordering::Relaxed);
+    // The result goes first: whoever sees the state idle may drop the
+    // recorder at once, and must find the result already there.
     shared
         .rec_result
         .lock()
@@ -57,6 +53,12 @@ pub(super) fn rec_end(
             reason,
             continues,
         });
+    shared.rec_seconds.store(0f64.to_bits(), Ordering::Relaxed);
+    *shared.rec_state.lock().unwrap_or_else(|e| e.into_inner()) = if continues {
+        RecordingState::Starting
+    } else {
+        RecordingState::Idle
+    };
 }
 
 pub(super) fn rec_finish(
