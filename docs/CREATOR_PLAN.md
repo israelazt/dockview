@@ -142,6 +142,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - 2026-12-02: B-0 hecho. Pruebas nuevas: `stopping_the_buffer_still_reports_the_recording_that_just_ended`, `the_creators_strip_also_drops_what_does_not_fit` (anchos 1400, 600 y 330: la tira del Creador es más corta). Siguiente: B-1.
 - 2026-12-02: B-1 hecho. Pruebas nuevas (`take.rs`): `a_take_names_its_files_inside_its_folder`, `the_manifest_is_written_as_the_contract_says`, `a_manifest_is_read_back_the_same`, `fields_that_are_unknown_are_ignored_on_reading`, `the_time_left_counts_video_and_both_sounds_and_never_goes_below_zero`. Siguiente: B-2.
 - 2026-12-02: B-2 hecho. Pruebas nuevas: `a_clean_tap_sees_the_source_even_when_the_slot_forwards`, `a_clean_tap_does_not_see_what_the_compositor_draws`, `a_detached_feed_gets_nothing`, `the_creator_records_the_clean_source_and_the_studio_the_output`, `the_feed_does_not_change_while_live_or_recording`. Cambiadas solo en la llamada a `start_buffer` (`replay_service/tests.rs`). Siguiente: B-3.
+- 2026-12-02: B-3 hecho. Pruebas nuevas: `a_wav_has_a_valid_header_after_every_sync`, `finishing_pads_or_cuts_to_the_length_asked`, `both_tracks_end_at_the_same_frame`, `a_microphone_turned_on_halfway_keeps_its_place`, `the_sound_goes_on_while_there_is_no_video`, `a_track_that_never_sounded_leaves_no_file`, `an_hour_of_blocks_does_not_drift`. `wav.rs` y `take_audio.rs` no son solo de Windows; la carpeta temporal de las pruebas está en `scratch.rs`. Siguiente: B-4.
 
 ## Bloque 0 — Antes de empezar
 
@@ -329,7 +330,7 @@ Primero, un commit solo con los documentos ya cambiados (`CREATOR_PLAN.md`, `ROA
 **Pruebas nuevas:** en `frame_feed.rs`, `a_clean_tap_sees_the_source_even_when_the_slot_forwards`, `a_clean_tap_does_not_see_what_the_compositor_draws`, `a_detached_feed_gets_nothing`. En `follow_mode_tests.rs`, `the_creator_records_the_clean_source_and_the_studio_the_output` (sin reiniciar el búfer: `buffers_started == 1`), `the_feed_does_not_change_while_live_or_recording`.
 **Pruebas que cambian:** las llamadas a `start_buffer` de `replay_service/tests.rs` pasan `FrameFeed::Output(...)`. Nada más.
 
-### B-3 Los WAV de la toma (sin GPU)
+### B-3 ✅ Los WAV de la toma (sin GPU)
 
 **Archivos:** nuevos `dockview-platform/src/wav.rs` y `dockview-platform/src/take_audio.rs`; `lib.rs`.
 

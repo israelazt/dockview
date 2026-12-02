@@ -50,6 +50,8 @@ pub mod recording;
 pub mod render;
 #[cfg(windows)]
 pub mod replay_machine;
+#[cfg(test)]
+mod scratch;
 #[cfg(windows)]
 pub mod screen;
 #[cfg(windows)]
@@ -64,6 +66,7 @@ pub mod source_machine;
 pub mod stats_log;
 #[cfg(windows)]
 pub mod system_lang;
+pub mod take_audio;
 #[cfg(windows)]
 pub mod tap_capture;
 #[cfg(windows)]
@@ -75,6 +78,7 @@ pub mod testsrc;
 pub mod tray;
 #[cfg(windows)]
 pub mod ui_gpu;
+pub mod wav;
 pub mod worker;
 
 pub fn version() -> &'static str {
