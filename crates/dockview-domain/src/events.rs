@@ -84,6 +84,12 @@ pub enum AppEvent {
     /// The Creator was entered while a scene is being streamed or recorded:
     /// it is what shows.
     CreatorShowsOutput,
+    /// A recording or a clip was asked for in the viewer, which only plays.
+    RecordInCreator,
+    /// The Creator cannot start a recording while live.
+    NoTakeWhileLive,
+    /// The viewer was entered with the microphone still open.
+    MicStillOpen,
 }
 
 /// What to tell the user when a recording (or one of its files) ends, if

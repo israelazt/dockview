@@ -161,6 +161,8 @@ fn the_sync_offset_reaches_the_speakers() {
 #[test]
 fn the_replay_cannot_be_turned_off_while_recording() {
     let mut rig = Rig::new();
+    rig.core
+        .apply(Action::GoTo(dockview_domain::navigation::AppMode::Creator));
     rig.replay.lock().unwrap().info = Some(RecordingInfo {
         state: RecordingState::Recording,
         seconds: 3.0,
@@ -277,6 +279,8 @@ fn capturing_a_monitor_listens_to_the_sound_of_the_pc() {
     use dockview_domain::ports::Loopback;
     use dockview_domain::sources::CaptureTarget;
     let mut rig = Rig::new();
+    rig.core
+        .apply(Action::GoTo(dockview_domain::navigation::AppMode::Creator));
     rig.sources.lock().unwrap().monitors = vec![MonitorInfo {
         handle: 7,
         device_name: r"\\.\DISPLAY1".into(),
@@ -332,6 +336,8 @@ fn healthy_sound_is_left_alone() {
 fn lost_sound_is_started_again_after_a_pause_and_the_user_is_told() {
     use dockview_domain::audio_status::AudioStatus;
     let mut rig = Rig::new();
+    rig.core
+        .apply(Action::GoTo(dockview_domain::navigation::AppMode::Creator));
     rig.core.apply(Action::SetVolume(0.4));
     rig.core.apply(Action::SetSync(30));
     rig.sources
@@ -880,6 +886,8 @@ fn an_unchosen_microphone_moves_to_the_new_default_input() {
             ("Headset Microphone", "audio:headset"),
         ])
         .build();
+    rig.core
+        .apply(Action::GoTo(dockview_domain::navigation::AppMode::Creator));
     set_default_input(&rig, "Microphone (Desk)", "audio:desk");
     rig.core.apply(Action::ToggleMic);
     assert_eq!(mic_ids(&rig), vec![Some("audio:desk".to_owned())]);

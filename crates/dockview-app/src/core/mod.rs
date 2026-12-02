@@ -164,6 +164,9 @@ pub struct Core {
     mic_auto: Option<String>,
     /// When the default input was last looked at.
     mic_checked: Option<Instant>,
+    /// The microphone was closed because the mode stopped the replay buffer,
+    /// which carries it: it opens again with the buffer.
+    mic_paused: bool,
     /// Installed RAM, which caps the replay length.
     total_ram: u64,
     /// What happened since the last tick, to be shown (see `toast_for`).

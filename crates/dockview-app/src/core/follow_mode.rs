@@ -1,8 +1,16 @@
 //! What changing mode does to what is running (the rules R1-R10 of
 //! `docs/CREATOR_PLAN.md`): the Creator shows the main source clean, and
-//! nothing changes while the output is being streamed, recorded or saved.
+//! nothing changes while the output is being streamed, recorded or saved. The
+//! replay runs for the modes that record, not for the viewer.
 
 use super::*;
+
+/// Whether the replay buffer should run (R3, R4): when the user wants it, in
+/// every base mode but the viewer, where it only stays on if it already was
+/// and the output is in use.
+pub(super) fn replay_should_run(enabled: bool, base: AppMode, on: bool, in_use: bool) -> bool {
+    enabled && (base != AppMode::Viewer || (on && in_use))
+}
 
 impl Core {
     /// The mode whose rules apply (R2): in Settings, the one it was opened
@@ -30,6 +38,8 @@ impl Core {
             return;
         }
         self.sync_scene_to_mode();
+        // After the scene: the buffer reads the picture the mode shows.
+        self.sync_replay();
     }
 
     /// Says what is worth knowing on coming from `before` into the base mode.
@@ -37,11 +47,13 @@ impl Core {
         if self.cli.ui_preview || self.base_mode() == before {
             return;
         }
-        if self.base_mode() == AppMode::Creator
-            && self.settings.active_scene.is_some()
-            && !self.view.scene_paused
-        {
-            self.emit(AppEvent::CreatorShowsOutput);
+        match self.base_mode() {
+            AppMode::Creator if self.settings.active_scene.is_some() && !self.view.scene_paused => {
+                self.emit(AppEvent::CreatorShowsOutput);
+            }
+            // The viewer has no microphone button: say it is still on (R5).
+            AppMode::Viewer if self.replay.mic_on() => self.emit(AppEvent::MicStillOpen),
+            _ => {}
         }
     }
 
@@ -82,6 +94,34 @@ impl Core {
             self.stop_main();
         } else {
             self.run_scene(&scene);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_replay_runs_when_wanted_and_in_the_viewer_only_while_in_use() {
+        use AppMode::{Creator, Studio, Viewer};
+        // (enabled, base, on, in use) -> runs
+        for (case, runs) in [
+            ((false, Creator, true, true), false),
+            ((false, Studio, false, false), false),
+            ((true, Creator, false, false), true),
+            ((true, Studio, false, false), true),
+            ((true, Viewer, false, false), false),
+            ((true, Viewer, true, false), false),
+            ((true, Viewer, false, true), false),
+            ((true, Viewer, true, true), true),
+        ] {
+            let (enabled, base, on, in_use) = case;
+            assert_eq!(
+                replay_should_run(enabled, base, on, in_use),
+                runs,
+                "{case:?}"
+            );
         }
     }
 }

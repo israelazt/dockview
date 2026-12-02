@@ -1,6 +1,7 @@
 //! The app's side of instant replay, clips, recording and the microphone: it
 //! feeds the settings to the `ReplayService` and shows what it reports.
 
+use super::follow_mode::replay_should_run;
 use super::*;
 use dockview_domain::scene::scene_for_slot;
 use dockview_domain::view::SceneAction;
@@ -16,12 +17,27 @@ impl Core {
         self.sync_replay();
     }
 
-    /// Makes the recorder match `settings.replay_enabled`.
+    /// Makes the recorder match what the user chose and the mode asks for (see
+    /// [`replay_should_run`]).
     pub(super) fn sync_replay(&mut self) {
-        if self.settings.replay_enabled == self.replay.is_on() {
+        self.match_replay(self.replay.is_on());
+    }
+
+    /// [`Core::sync_replay`] for a buffer that was on (or not) before.
+    fn match_replay(&mut self, was_on: bool) {
+        if !self.settings.replay_enabled {
+            self.mic_paused = false;
+        }
+        let wanted = replay_should_run(
+            self.settings.replay_enabled,
+            self.base_mode(),
+            was_on,
+            self.output_in_use(),
+        );
+        if wanted == self.replay.is_on() {
             return;
         }
-        if self.settings.replay_enabled {
+        if wanted {
             self.replay.start_buffer(
                 Arc::clone(&self.slot),
                 ReplaySettings {
@@ -35,9 +51,15 @@ impl Core {
                 },
             );
         } else {
+            // Stopped by the mode, not by the user: the microphone, which goes
+            // with the buffer, comes back with it (R5).
+            self.mic_paused = self.settings.replay_enabled && self.replay.mic_on();
             self.replay.stop_buffer();
         }
         self.route_audio();
+        if wanted && std::mem::take(&mut self.mic_paused) {
+            self.set_mic(true);
+        }
     }
 
     /// Names for the microphone list: the Windows default, then every input.
@@ -62,6 +84,16 @@ impl Core {
 
     /// Starts or stops recording the session.
     pub(super) fn toggle_record(&mut self) {
+        // Stopping is always possible; starting depends on the mode (R7, R8).
+        if !self.replay.recording_active() && !self.replay.waiting_to_record() {
+            match self.base_mode() {
+                AppMode::Viewer => return self.emit(AppEvent::RecordInCreator),
+                AppMode::Creator if self.stream.is_active() => {
+                    return self.emit(AppEvent::NoTakeWhileLive)
+                }
+                _ => {}
+            }
+        }
         // Recording rides on the replay buffer's encoder: switch it on if the
         // user had turned it off, and start once it is running.
         if self.replay.toggle_record() == RecordToggle::NeedsBuffer {
@@ -163,9 +195,9 @@ impl Core {
     /// Starts the buffer over, for a change that needs a new encoder. The
     /// microphone, which feeds the old recorder, is reopened on the new one.
     pub(super) fn restart_recorder(&mut self) {
-        let mic_on = self.replay.mic_on();
+        let (was_on, mic_on) = (self.replay.is_on(), self.replay.mic_on());
         self.replay.stop_buffer();
-        self.sync_replay();
+        self.match_replay(was_on);
         if mic_on {
             self.set_mic(true);
         }
@@ -235,6 +267,9 @@ impl Core {
     }
 
     pub(super) fn save_replay(&mut self) {
+        if self.base_mode() == AppMode::Viewer && !self.replay.is_on() {
+            return self.emit(AppEvent::RecordInCreator);
+        }
         let folder = self.clips_folder();
         self.replay
             .save_clip(&folder, f64::from(self.settings.replay_seconds));

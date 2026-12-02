@@ -88,6 +88,7 @@ impl Core {
             stream_health: HealthMonitor::default(),
             mic_auto: None,
             mic_checked: None,
+            mic_paused: false,
             total_ram: system.total_ram_bytes(),
             events: Vec::new(),
         };

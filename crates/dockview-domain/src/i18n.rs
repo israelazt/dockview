@@ -234,6 +234,9 @@ strings! {
     ToastStreamPoor => "The connection is losing many pictures: lower the bitrate or check your network", "La conexión pierde muchas imágenes: baja el bitrate o revisa tu red";
     ToastStreamStopped => "Stream ended", "Emisión terminada";
     ToastCreatorShowsOutput => "You see what is being streamed or recorded", "Ves lo que se está emitiendo o grabando";
+    ToastRecordInCreator => "Recording and clips are in the Creator", "Las grabaciones y los clips se hacen en el Creador";
+    ToastNoTakeWhileLive => "You cannot start a recording here while live", "Aquí no se puede empezar a grabar mientras emites";
+    ToastMicStillOpen => "The microphone is still open", "El micrófono sigue abierto";
     NavViewer => "Live view", "Visor directo";
     NavCreator => "Creator", "Creador";
     NavStudio => "Studio mode", "Modo Estudio";

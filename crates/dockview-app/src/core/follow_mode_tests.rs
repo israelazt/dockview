@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use dockview_domain::events::AppEvent;
 use dockview_domain::navigation::AppMode;
-use dockview_domain::recording::RecordingState;
+use dockview_domain::recording::{RecordingInfo, RecordingState};
 use dockview_domain::scene::{Scene, SourceRef};
 use dockview_domain::settings::AppSettings;
 use dockview_domain::view::Action;
@@ -78,6 +78,33 @@ fn opened(rig: &Rig) -> (usize, usize) {
     (main, sources.playbacks.len())
 }
 
+/// The fake recorder says a file is being written.
+fn recording(rig: &mut Rig) {
+    rig.replay.lock().unwrap().info = Some(RecordingInfo {
+        state: RecordingState::Recording,
+        ..idle_info()
+    });
+    rig.advance(Duration::from_millis(100));
+}
+
+/// A rig in the Creator with a recording running.
+fn rig_recording() -> Rig {
+    let mut rig = Rig::new();
+    go(&mut rig, AppMode::Creator);
+    rig.core.apply(Action::ToggleRecord);
+    rig.advance(Duration::from_millis(100));
+    recording(&mut rig);
+    rig
+}
+
+fn buffer_on(rig: &Rig) -> bool {
+    rig.core.replay.is_on()
+}
+
+fn mic_on(rig: &Rig) -> bool {
+    rig.core.replay.mic_on()
+}
+
 fn go_live(rig: &mut Rig) {
     rig.core
         .apply(Action::SetStreamUrl("rtmp://live.example/app".into()));
@@ -139,11 +166,8 @@ fn a_recording_made_in_the_creator_stays_clean_in_the_studio() {
     let mut rig = rig_with_scene();
     go(&mut rig, AppMode::Creator);
     rig.core.apply(Action::ToggleRecord);
-    rig.replay.lock().unwrap().info = Some(dockview_domain::recording::RecordingInfo {
-        state: RecordingState::Recording,
-        ..idle_info()
-    });
     rig.advance(Duration::from_millis(100));
+    recording(&mut rig);
     go(&mut rig, AppMode::Studio);
     rig.advance(Duration::from_millis(100));
     assert!(!scene_runs(&rig));
@@ -175,4 +199,128 @@ fn an_empty_scene_gives_way_to_the_main_source_in_the_creator() {
     assert!(!rig.core.sources.idle);
     go(&mut rig, AppMode::Viewer);
     assert!(rig.core.sources.idle);
+}
+
+#[test]
+fn the_viewer_does_not_run_the_replay_and_the_creator_does() {
+    let mut rig = Rig::new();
+    assert!(!buffer_on(&rig));
+    go(&mut rig, AppMode::Creator);
+    assert!(buffer_on(&rig));
+    go(&mut rig, AppMode::Viewer);
+    assert!(!buffer_on(&rig));
+}
+
+#[test]
+fn going_to_the_viewer_keeps_the_choice_of_the_replay() {
+    let mut rig = Rig::new();
+    go(&mut rig, AppMode::Studio);
+    go(&mut rig, AppMode::Viewer);
+    let saved = rig.saved_soon().expect("saved");
+    assert!(saved.replay_enabled);
+}
+
+#[test]
+fn a_recording_survives_the_change_to_the_viewer_and_the_buffer_stops_after_it() {
+    let mut rig = rig_recording();
+    go(&mut rig, AppMode::Viewer);
+    rig.advance(Duration::from_millis(100));
+    assert!(buffer_on(&rig));
+    assert_eq!(rig.replay.lock().unwrap().stops, 0);
+    rig.replay.lock().unwrap().info = Some(idle_info());
+    rig.advance(Duration::from_millis(100));
+    assert!(!buffer_on(&rig));
+}
+
+#[test]
+fn the_streams_microphone_survives_the_change_to_the_viewer() {
+    let mut rig = Rig::new();
+    go(&mut rig, AppMode::Studio);
+    go_live(&mut rig);
+    rig.core.apply(Action::ToggleMic);
+    rig.core.take_events();
+    go(&mut rig, AppMode::Viewer);
+    rig.advance(Duration::from_millis(100));
+    assert!(buffer_on(&rig) && mic_on(&rig));
+    assert_eq!(rig.core.take_events(), [AppEvent::MicStillOpen]);
+}
+
+#[test]
+fn the_microphone_comes_back_with_the_creator() {
+    let mut rig = Rig::new();
+    go(&mut rig, AppMode::Creator);
+    rig.core.apply(Action::ToggleMic);
+    go(&mut rig, AppMode::Viewer);
+    assert!(!mic_on(&rig));
+    go(&mut rig, AppMode::Creator);
+    assert!(mic_on(&rig));
+    assert_eq!(rig.replay.lock().unwrap().mics_opened.len(), 2);
+    // Turned off by the user, it stays off.
+    go(&mut rig, AppMode::Viewer);
+    rig.core.apply(Action::ToggleReplay);
+    rig.core.apply(Action::ToggleReplay);
+    go(&mut rig, AppMode::Creator);
+    assert!(!mic_on(&rig));
+}
+
+#[test]
+fn a_new_encoder_while_live_keeps_the_buffer_and_opens_the_microphone_once() {
+    use dockview_domain::settings::RecordingQuality;
+    let mut rig = Rig::new();
+    go(&mut rig, AppMode::Studio);
+    go_live(&mut rig);
+    rig.core.apply(Action::ToggleMic);
+    go(&mut rig, AppMode::Viewer);
+    go(&mut rig, AppMode::Settings);
+    rig.core.apply(Action::SetQuality(RecordingQuality::Normal));
+    assert!(buffer_on(&rig) && mic_on(&rig));
+    let world = rig.replay.lock().unwrap();
+    assert_eq!((world.buffers_started, world.mics_opened.len()), (2, 2));
+}
+
+#[test]
+fn the_record_hotkey_in_the_viewer_starts_nothing_but_stops_a_recording() {
+    let mut rig = Rig::new();
+    rig.replay.lock().unwrap().hotkeys = (false, true);
+    rig.advance(Duration::from_millis(100));
+    assert!(rig.core.take_events().contains(&AppEvent::RecordInCreator));
+    assert!(!buffer_on(&rig) && !rig.core.rec_is_on());
+
+    let mut rig = rig_recording();
+    go(&mut rig, AppMode::Viewer);
+    rig.replay.lock().unwrap().hotkeys = (false, true);
+    rig.advance(Duration::from_millis(100));
+    assert_eq!(rig.replay.lock().unwrap().stops, 1);
+}
+
+#[test]
+fn the_clip_hotkey_in_the_viewer_says_where_clips_are_made() {
+    let mut rig = Rig::new();
+    rig.replay.lock().unwrap().hotkeys = (true, false);
+    rig.advance(Duration::from_millis(100));
+    assert!(rig.core.take_events().contains(&AppEvent::RecordInCreator));
+    assert!(rig.replay.lock().unwrap().saves.is_empty());
+}
+
+#[test]
+fn no_recording_starts_in_the_creator_while_live() {
+    let mut rig = Rig::new();
+    go(&mut rig, AppMode::Studio);
+    go_live(&mut rig);
+    go(&mut rig, AppMode::Creator);
+    rig.core.take_events();
+    rig.core.apply(Action::ToggleRecord);
+    assert_eq!(rig.core.take_events(), [AppEvent::NoTakeWhileLive]);
+    assert!(!rig.core.rec_is_on());
+}
+
+#[test]
+fn between_the_creator_and_the_studio_the_buffer_is_not_restarted() {
+    let mut rig = Rig::new();
+    go(&mut rig, AppMode::Creator);
+    go(&mut rig, AppMode::Studio);
+    go(&mut rig, AppMode::Settings);
+    go(&mut rig, AppMode::Studio);
+    go(&mut rig, AppMode::Creator);
+    assert_eq!(rig.replay.lock().unwrap().buffers_started, 1);
 }

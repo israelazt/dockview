@@ -94,6 +94,8 @@ fn encoder(rig: &Rig) -> (EncoderState, String) {
 #[test]
 fn the_encoder_is_unknown_until_the_machine_says_and_then_ready() {
     let mut rig = Rig::new();
+    rig.core
+        .apply(Action::GoTo(dockview_domain::navigation::AppMode::Creator));
     assert_eq!(encoder(&rig).0, EncoderState::Unknown);
     rig.replay.lock().unwrap().encoder = EncoderInfo::Found("NVIDIA H.264 Encoder MFT".into());
     // The replay buffer runs by default in the rig, so it is in use.
@@ -104,7 +106,9 @@ fn the_encoder_is_unknown_until_the_machine_says_and_then_ready() {
 
 #[test]
 fn no_encoder_or_a_replay_that_cannot_record_says_so() {
-    let rig = Rig::new();
+    let mut rig = Rig::new();
+    rig.core
+        .apply(Action::GoTo(dockview_domain::navigation::AppMode::Creator));
     rig.replay.lock().unwrap().encoder = EncoderInfo::Missing;
     assert_eq!(encoder(&rig).0, EncoderState::Unavailable);
     rig.replay.lock().unwrap().encoder = EncoderInfo::Found("Intel Quick Sync".into());

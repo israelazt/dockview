@@ -109,6 +109,8 @@ fn playback_tap(rig: &Rig) -> Arc<dockview_domain::pcm::AudioTap> {
 #[test]
 fn the_sound_goes_to_the_replay_and_also_to_the_stream() {
     let mut rig = ready();
+    rig.core
+        .apply(Action::GoTo(dockview_domain::navigation::AppMode::Creator));
     rig.core.apply(Action::ToggleStream);
     let stream_audio = rig.stream.lock().unwrap().audio.clone().unwrap();
     let tap = playback_tap(&rig);
