@@ -232,3 +232,27 @@ fn a_take_of_a_monitor_says_it_has_no_game_sound() {
         assert_eq!(events.contains(&AppEvent::TakeWithoutGameSound), told);
     }
 }
+
+// -- What the Creator shows ----------------------------------------------------
+
+#[test]
+fn the_game_meter_follows_the_sound_and_falls() {
+    let mut rig = rig_in(AppMode::Creator);
+    let tap = rig
+        .replay
+        .lock()
+        .unwrap()
+        .game_tap
+        .clone()
+        .expect("a buffer");
+    tap.offer(std::time::Instant::now(), &[0.8, -0.8]);
+    rig.advance(A_TICK);
+    let take = rig.core.model().take;
+    assert!((take.game_level - 0.8).abs() < 0.01, "{}", take.game_level);
+    assert!(take.game_sound);
+    assert!(take.minutes_left.is_some_and(|m| m > 60));
+    std::thread::sleep(Duration::from_millis(120));
+    rig.advance(A_TICK);
+    let after = rig.core.model().take.game_level;
+    assert!(after < 0.7, "{after}");
+}

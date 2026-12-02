@@ -51,6 +51,7 @@ mod stream;
 mod stream_tests;
 #[cfg(test)]
 mod take_tests;
+mod take_view;
 #[cfg(test)]
 mod tests;
 

@@ -9,7 +9,7 @@
 //! playback path does.
 
 use std::collections::VecDeque;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 use std::sync::{Condvar, Mutex};
 use std::time::{Duration, Instant};
 
@@ -163,6 +163,8 @@ pub struct AudioTap {
     /// A second queue that gets a copy of everything offered here (the stream
     /// listening to the same sound as the replay).
     mirror: Mutex<Option<std::sync::Arc<AudioTap>>>,
+    /// The loudest sample offered since it was last asked, as `f32` bits.
+    peak: AtomicU32,
 }
 
 impl AudioTap {
@@ -173,6 +175,7 @@ impl AudioTap {
             capacity: capacity.max(1),
             dropped: AtomicU64::new(0),
             mirror: Mutex::new(None),
+            peak: AtomicU32::new(0),
         }
     }
 
@@ -193,6 +196,7 @@ impl AudioTap {
         if let Some(mirror) = mirror {
             mirror.offer(arrived, samples);
         }
+        self.note_peak(samples);
         let length =
             Duration::from_secs_f64((samples.len() / CHANNELS) as f64 / f64::from(SAMPLE_RATE));
         let start = arrived.checked_sub(length).unwrap_or(arrived);
@@ -207,6 +211,19 @@ impl AudioTap {
         });
         drop(queue);
         self.ready.notify_one();
+    }
+
+    /// For positive numbers the order of the bits is the order of the values,
+    /// so the largest is kept without a lock.
+    fn note_peak(&self, samples: &[f32]) {
+        let loudest = samples.iter().fold(0.0f32, |max, s| max.max(s.abs()));
+        self.peak
+            .fetch_max(loudest.min(1.0).to_bits(), Ordering::Relaxed);
+    }
+
+    /// The loudest sample offered since the last call, 0.0 to 1.0.
+    pub fn take_peak(&self) -> f32 {
+        f32::from_bits(self.peak.swap(0, Ordering::Relaxed))
     }
 
     /// The oldest chunk, waiting up to `timeout`.
@@ -392,6 +409,20 @@ mod tests {
             "started {back} ms before arrival"
         );
         assert_eq!(chunk.samples.len(), 4_800 * CHANNELS);
+    }
+
+    #[test]
+    fn a_peak_is_read_once_and_then_forgotten() {
+        let tap = AudioTap::new(1);
+        assert_eq!(tap.take_peak(), 0.0);
+        tap.offer(Instant::now(), &[0.1, -0.5]);
+        // The queue is full: this one is dropped, but it was heard.
+        tap.offer(Instant::now(), &[0.75, 0.0]);
+        tap.offer(Instant::now(), &[0.2, 0.2]);
+        assert_eq!(tap.take_peak(), 0.75);
+        assert_eq!(tap.take_peak(), 0.0);
+        tap.offer(Instant::now(), &[-3.0, 0.0]);
+        assert_eq!(tap.take_peak(), 1.0);
     }
 
     #[test]

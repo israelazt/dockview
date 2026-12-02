@@ -61,7 +61,7 @@ impl Controls {
             }
             Hit::LengthLess => Action::ReplayLength(-1),
             Hit::LengthMore => Action::ReplayLength(1),
-            Hit::Pill | Hit::Volume | Hit::LengthPopover => return,
+            Hit::Pill | Hit::Volume | Hit::LengthPopover | Hit::TakeStrip => return,
         };
         self.actions.push(action);
     }

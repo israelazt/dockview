@@ -114,6 +114,17 @@ impl TakeManifest {
     }
 }
 
+/// What the Creator shows about the take that is, or would be, recorded.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct TakeView {
+    /// How loud the game is right now, 0.0 to 1.0.
+    pub game_level: f32,
+    /// Whether the take gets the game's sound.
+    pub game_sound: bool,
+    /// How long still fits on the disk, once it is known.
+    pub minutes_left: Option<u64>,
+}
+
 /// How many minutes of a take fit in `free_bytes`, keeping what a recording
 /// needs to close its files.
 pub fn minutes_left(free_bytes: u64, video_mbps: u32) -> u64 {

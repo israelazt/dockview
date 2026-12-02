@@ -15,6 +15,7 @@ mod consts;
 mod interaction;
 mod math;
 mod pill;
+mod take_strip;
 #[cfg(test)]
 mod tests;
 mod tooltip;
@@ -62,12 +63,14 @@ pub(super) enum Hit {
     Mic,
     /// Bar button that shows or hides the readouts.
     Hud,
+    /// The strip over the Creator's bar: it only informs.
+    TakeStrip,
 }
 
 impl Hit {
     /// Background regions only block clicks; they are not "buttons".
     fn is_widget(self) -> bool {
-        !matches!(self, Hit::Pill | Hit::LengthPopover)
+        !matches!(self, Hit::Pill | Hit::LengthPopover | Hit::TakeStrip)
     }
 }
 

@@ -240,6 +240,11 @@ strings! {
     ToastTakeWithoutMic => "Recording without your voice: the microphone is off", "Grabando sin tu voz: el micrófono está apagado";
     ToastFinishTakeFirst => "Finish the take before going live", "Termina la toma antes de emitir";
     ToastTakeWithoutGameSound => "No game sound from a whole monitor: capture the game's window instead", "Un monitor entero va sin sonido del juego: captura la ventana del juego";
+    TakeGame => "Game", "Juego";
+    TakeMic => "Microphone", "Micrófono";
+    TakeNoGameSound => "No game sound", "Sin sonido del juego";
+    TakeMicOff => "Microphone off", "Micrófono apagado";
+    TakeTimeLeft => "{n} left", "Quedan {n}";
     NavViewer => "Live view", "Visor directo";
     NavCreator => "Creator", "Creador";
     NavStudio => "Studio mode", "Modo Estudio";

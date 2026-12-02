@@ -175,8 +175,11 @@ impl Controls {
         x = self.pill_volume(ui, m, &metrics, row, x);
         x = divider_at(ui, t, x, cy);
         self.pill_toggles(ui, m, row, x);
+        // The selector opens where the strip is.
         if self.length_open {
             self.draw_length_selector(ui, m, pill);
+        } else {
+            self.draw_take_strip(ui, m, pill);
         }
         pill
     }

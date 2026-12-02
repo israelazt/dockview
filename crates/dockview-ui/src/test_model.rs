@@ -26,6 +26,7 @@ pub(crate) fn model() -> Model {
         replay: ReplayView::off("Ctrl+Alt+S"),
         mic: MicView::off(),
         rec: RecView::idle(),
+        take: Default::default(),
         sources: SourcesView::default(),
         scenes: ScenesView::default(),
         stream: StreamView::default(),

@@ -117,6 +117,7 @@ impl Core {
             mic_selected: Some(self.mic_selected()),
             mic: self.mic_view(),
             rec: self.rec_view(),
+            take: self.take_view(),
             sources: self
                 .sources
                 .view(self.lang_mode().resolve(self.view.system_lang)),
