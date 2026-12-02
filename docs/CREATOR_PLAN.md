@@ -140,6 +140,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - 2026-12-02: A-6 hecho, sin pruebas nuevas. **Bloque A completo: en la PAUSA A, esperando la revisión del autor.** Los bloques B-F y 0-2 no se empiezan.
 - 2026-12-02 (planificador): **PAUSA A cerrada, el autor lo revisó y todo bien.** El desvío de A-5 se acepta: la lista de seis teclas solo existe en el Estudio; B-0 añade la prueba de ventana estrecha del Creador. El aviso de «guardada» perdido es real, y cambiar solo el orden en `session.rs` no basta: lo arregla B-0. **Siguiente: B-0.** La sonda 0-2a se hace después de B-8.
 - 2026-12-02: B-0 hecho. Pruebas nuevas: `stopping_the_buffer_still_reports_the_recording_that_just_ended`, `the_creators_strip_also_drops_what_does_not_fit` (anchos 1400, 600 y 330: la tira del Creador es más corta). Siguiente: B-1.
+- 2026-12-02: B-1 hecho. Pruebas nuevas (`take.rs`): `a_take_names_its_files_inside_its_folder`, `the_manifest_is_written_as_the_contract_says`, `a_manifest_is_read_back_the_same`, `fields_that_are_unknown_are_ignored_on_reading`, `the_time_left_counts_video_and_both_sounds_and_never_goes_below_zero`. Siguiente: B-2.
 
 ## Bloque 0 — Antes de empezar
 
@@ -283,7 +284,7 @@ Primero, un commit solo con los documentos ya cambiados (`CREATOR_PLAN.md`, `ROA
 
 **Pruebas nuevas:** `stopping_the_buffer_still_reports_the_recording_that_just_ended` (servicio: `outcomes` con uno y `stop_buffer` sin `poll`; sale `RecordingSaved` y `show_saved` recibe el archivo). `the_creators_strip_also_drops_what_does_not_fit` (`strip.rs`, como la del Estudio, en `AppMode::Creator`).
 
-### B-1 Las reglas de la toma (`domain`)
+### B-1 ✅ Las reglas de la toma (`domain`)
 
 **Archivos:** nuevo `dockview-domain/src/take.rs`; `lib.rs`.
 
