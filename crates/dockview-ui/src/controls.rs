@@ -1,5 +1,6 @@
-//! The live controls: a floating bar over the video with the buttons used
-//! while watching (clip, record, screenshot, volume, microphone, full screen).
+//! The live controls of the modes to play in (the viewer and the Creator): a
+//! floating bar over the video with the buttons used while playing (clip,
+//! record, screenshot, volume, microphone, full screen).
 //!
 //! Immediate mode: every frame [`Controls::frame`] reads the pointer, decides
 //! what is hovered/pressed using the *previous* frame's hit rectangles,

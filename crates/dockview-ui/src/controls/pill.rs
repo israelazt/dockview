@@ -1,5 +1,5 @@
-//! The floating bar of the viewer: save a clip, record, volume, a picture of
-//! the game, the microphone, the readouts and full screen.
+//! The floating bar of the viewer and the Creator: save a clip, record,
+//! volume, a picture of the game, the microphone, the readouts and full screen.
 
 use super::buttons::{chip_width, record_label};
 use super::*;

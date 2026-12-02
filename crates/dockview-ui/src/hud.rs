@@ -1,7 +1,7 @@
-//! The row of readouts over the picture in the viewer: where it comes from,
-//! how long it takes, what it costs and whether the replay is armed. It draws
-//! in the content's coordinates and has one button, the one that opens the
-//! pipeline health.
+//! The row of readouts over the picture in the viewer and the Creator: where
+//! it comes from, how long it takes, what it costs and whether the replay is
+//! armed. It draws in the content's coordinates and has one button, the one
+//! that opens the pipeline health.
 
 use dockview_domain::design::RADIUS_CONTROL;
 use dockview_domain::i18n::Lang;

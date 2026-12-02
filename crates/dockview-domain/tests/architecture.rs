@@ -272,11 +272,12 @@ fn c() {}
 // -- The modes do not know each other ------------------------------------------
 
 /// The modules of `dockview-ui` that belong to each mode (see `docs/MODES_PLAN.md`):
-/// the viewer, the Studio and Settings. What they share (the engine, the
+/// the player (the viewer and the Creator, see `docs/CREATOR_PLAN.md`), the
+/// Studio and Settings. What they share (the engine, the
 /// widgets, the texts, the options) is in none of these lists.
 const MODE_MODULES: [(&str, &[&str]); 3] = [
     (
-        "the viewer",
+        "the player (viewer and Creator)",
         &["controls", "hud", "hud_cards", "rec", "source_picker"],
     ),
     (
