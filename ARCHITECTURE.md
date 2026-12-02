@@ -32,6 +32,7 @@ Las flechas solo van hacia abajo. `ui`, `app` y `platform` no se ven entre sí: 
   - `SettingsStorage` (`settings_storage/`): cuándo se escriben los ajustes (agrupado, a lo sumo dos veces por segundo) y qué pasa si falla.
   - `Telemetry` y `AutoSwitch`: los contadores de cada segundo y el cambio automático a modo comprimido.
   Un servicio no llama a otro: `Core` le pasa lo que necesita (por ejemplo, el *tap* de audio del replay a `SourcesService::route_audio`, o el entorno del compositor, `SceneEnv`, a `ScenesService`). Lo que decide algo que depende de varios servicios (elegir una capturadora y recordarla, arrancar la fuente de una capa) vive en `Core`, en `core/`.
+- **La toma (Grabar en el Creador) es otra forma de escribir lo que el grabador ya tiene**, sin un segundo codificador: el búfer lee la fuente limpia (`FrameFeed::Clean`), el hilo del grabador escribe el vídeo sin audio, y los sonidos van a un WAV cada uno desde las mismas colas de audio, con el mismo reloj. `toma.json` dice qué hay y cómo encaja; es el contrato con el editor. La toma es del `ReplayService`, no del modo: cambiar de modo no la para.
 - **El modelo de vista se compone en `Core`**, con una función por servicio (`replay_view`, `sources_view`, `scenes_view`…) que recibe datos neutros del servicio y devuelve la parte del `Model` que le toca. Cada una se prueba sola. `Core::model()` solo las junta.
 - **Órdenes entran, eventos salen.** La interfaz devuelve `Action`; `Core::apply(action)` la ejecuta contra los servicios. Los servicios devuelven `AppEvent` (por ejemplo «clip guardado», «fuente perdida»), sin ningún tipo de interfaz; el binario decide cómo mostrarlo (hoy, un aviso). Es una lista que se vacía en cada vuelta del bucle; cuando lleguen los plugins se amplía a un bus.
 - **Lo que `Core` pide a la ventana lo pide por un puerto**, `Host`: pantalla completa, excluir la ventana de las capturas, elegir una carpeta. El binario lo implementa con winit y Windows.
@@ -87,6 +88,9 @@ Pendiente de este diseño: que `Model` y `Action` también se partan por modo (`
 | Leer un dispositivo, un archivo o la GPU | `platform`, tras un puerto de `domain` |
 | Coordinar varias cosas con estado (grabar, escenas, medidas) | un servicio en `app` |
 | Lo que un cambio de modo hace con lo que está corriendo (escena, replay, micrófono) | `app`: `core/follow_mode.rs` |
+| Las reglas de la toma: sus archivos, `toma.json`, el tiempo que cabe | `domain`: `take.rs`; de qué imágenes lee el búfer, `frame_feed.rs` |
+| Escribir la toma | `platform`: `recorder/take.rs` (la toma en marcha), `take_audio.rs` y `wav.rs` (sus sonidos) |
+| Pedir la toma y lo que se enseña de ella | `app`: `replay_service/recording.rs` y `take.rs`, `core/take_view.rs`; `ui`: `controls/take_strip.rs` |
 | Convertir datos del servicio en lo que muestra la pantalla | una función `*_view` en `app` |
 | Dibujar o reaccionar al ratón | `ui` |
 | Algo de la ventana (cursor, pantalla completa, foco) | el binario, tras el puerto `Host` |

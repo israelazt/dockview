@@ -123,6 +123,8 @@ Se saca de los crates de Luminifex lo que Capifex también va a necesitar, **sin
 | 5-2 | `apps/motifex/README.md`: qué será, qué formatos de Luminifex leerá (pistas de audio separadas, archivo lateral con marcas de escena y clips) | El contrato escrito |
 | 5-3 | `README.md` raíz, `ARCHITECTURE.md` y la memoria del proyecto al día | Docs sin referencias a `dockview` ni a `rust/` |
 
+**Motifex, entrada:** la toma de Luminifex ya tiene contrato: `toma.json`, definido en `crates/dockview-domain/src/take.rs` (tarea B-1 de `CREATOR_PLAN.md`, con un ejemplo en `crates/dockview-domain/tests/data/toma.json`).
+
 **Pausa 5.**
 
 ## Riesgos

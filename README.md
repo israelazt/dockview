@@ -16,12 +16,20 @@ branch; it is still in `main`. Until the split is done, the code still uses the 
 | Mode | For | Recording |
 |---|---|---|
 | **Live view** | Playing: the picture, full screen, volume, readouts, a picture of the game (`C`) | Nothing runs in the background; clips and recordings are made in the Creator |
-| **Creator** | Playing while recording: the same, plus *Save clip*, *Record* and the microphone, showing the main source clean (no scene) | One MP4 of the clean game; separate files per source come later (`docs/CREATOR_PLAN.md`) |
+| **Creator** | Playing while recording: the same, plus *Save clip*, *Record* and the microphone, showing the main source clean (no scene) | *Record* makes a take, each thing in its own file (below); *Save clip* is one MP4 |
 | **Studio** | Producing: scenes, layers, transitions, streaming | The composed picture |
 | **Settings** | Setting the app up | — |
 
 `Tab` opens the Studio and goes back to the mode you were playing in. Whatever is
 being streamed, recorded or saved goes on when you change mode.
+
+A **take** is a folder (`2026-12-05 14-30-12 Toma`) with `juego.mp4` (the clean
+game, without sound), `audio-juego.wav`, `audio-mic.wav` (only if the microphone
+was heard) and `toma.json`, which says what the files are and how they line up.
+It goes on while the picture is gone, and the Creator never records the sound of
+the whole PC: capturing a monitor, a take has no game sound, so capture the
+game's window instead. The camera and clips in separate files come later
+(`docs/CREATOR_PLAN.md`).
 
 ## Layout
 

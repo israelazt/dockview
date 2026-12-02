@@ -147,6 +147,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - 2026-12-02: B-5 hecho. Pruebas nuevas (`core/take_tests.rs`): `recording_in_the_creator_makes_a_take_and_in_the_studio_a_movie`, `a_take_asked_for_stays_a_take_when_the_mode_changes_before_it_starts`, `a_take_goes_on_in_the_studio_and_stops_from_there`, `a_take_without_microphone_starts_and_says_so`, `going_live_waits_for_the_take_to_end`, `a_take_started_while_a_clip_is_saved_reads_the_clean_source`. Cambiadas solo en las llamadas del servicio, que ganan `RecordKind::Movie`; ninguna prueba de emisión necesitó cambiar. Siguiente: B-6.
 - 2026-12-02: B-6 hecho. Pruebas nuevas (`core/take_tests.rs`): `the_creator_never_listens_to_the_whole_pc`, `a_window_keeps_its_own_sound_in_the_creator`, `leaving_the_creator_brings_the_sound_of_the_pc_back`, `a_stream_of_a_monitor_keeps_its_sound_when_the_creator_is_entered`, `a_take_of_a_monitor_says_it_has_no_game_sound`. Cambiada: `capturing_a_monitor_listens_to_the_sound_of_the_pc` pasa al Estudio. Siguiente: B-7.
 - 2026-12-02: B-7 hecho. Pruebas nuevas: `a_peak_is_read_once_and_then_forgotten`, `the_game_meter_follows_the_sound_and_falls`, `the_strip_shows_in_the_creator_and_not_in_the_viewer`, `the_strip_hides_with_the_bar`, `the_strip_fits_the_smallest_window_in_both_languages`, `the_strip_does_not_change_its_width_with_the_numbers`, `the_open_length_selector_takes_the_place_of_the_strip`, `the_strip_is_not_a_button`. Interpretación: sin sonido del juego o con el micrófono apagado, el aviso sustituye al nombre y al medidor (si no, «Micrófono» se repetía). Pendiente de ver: la franja y los medidores, en claro y oscuro. Siguiente: B-8.
+- 2026-12-02: B-8 hecho, sin pruebas nuevas. **Bloque B completo: en la PAUSA B.** Falta el permiso del autor para las pruebas 🖥 (`cargo test -p dockview-platform -j 4 recorder`, sin `DOCKVIEW_NO_HARDWARE`) y su prueba con la app real. Después va la sonda 0-2a. Los bloques C-F no se empiezan.
 
 ## Bloque 0 — Antes de empezar
 
@@ -407,7 +408,7 @@ Primero, un commit solo con los documentos ya cambiados (`CREATOR_PLAN.md`, `ROA
 
 **Pruebas nuevas:** `a_peak_is_read_once_and_then_forgotten`, `the_game_meter_follows_the_sound_and_falls` (arnés, con `World.game_tap`), `the_strip_shows_in_the_creator_and_not_in_the_viewer`, `the_strip_hides_with_the_bar`, `the_strip_fits_the_smallest_window_in_both_languages`, `the_strip_does_not_change_its_width_with_the_numbers`, `the_open_length_selector_takes_the_place_of_the_strip`, `the_strip_is_not_a_button`.
 
-### B-8 Documentos
+### B-8 ✅ Documentos
 
 `ARCHITECTURE.md`: la toma en «Cómo se reparte el trabajo» y los archivos nuevos en «Dónde va cada cosa». `README.md`: qué deja una toma y que el sonido del PC nunca entra. `FEXARIUM_PLAN.md`: una línea en Motifex que apunta a `take.rs` y a B-1 como contrato.
 
