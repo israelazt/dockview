@@ -122,6 +122,7 @@ impl Core {
     /// Switches to scene `index` (or, with `None`, to the plain main source).
     pub fn activate_scene(&mut self, index: Option<usize>) {
         self.view.scene_paused = false;
+        self.view.scene_base_missing = false;
         self.finish_transition();
         self.forget_layer_edits();
         // What is on screen now, before the main source is switched.

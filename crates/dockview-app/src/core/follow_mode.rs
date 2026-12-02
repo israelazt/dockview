@@ -1,7 +1,8 @@
-//! What changing mode does to what is running (the rules R1-R10 of
-//! `docs/CREATOR_PLAN.md`): the Creator shows the main source clean, and
-//! nothing changes while the output is being streamed, recorded or saved. The
-//! replay runs for the modes that record, not for the viewer.
+//! What changing mode does to what is running (the rules R1-R12 of
+//! `docs/CREATOR_PLAN.md`): scenes are the Studio's, so the modes to play in
+//! show the main source clean, and nothing changes while the output is being
+//! streamed, recorded or saved. The replay runs for the modes that record, not
+//! for the viewer.
 
 use super::*;
 use dockview_domain::frame_feed::FrameFeed;
@@ -59,13 +60,14 @@ impl Core {
         }
     }
 
-    /// The Creator shows the main source alone: the active scene is stopped
-    /// there and run again outside it (R6). The saved choice of scene stays.
+    /// The modes to play in show the main source alone: the active scene is
+    /// stopped there and run again in the Studio (R6). The saved choice of
+    /// scene stays. A scene asked for on the command line is left as it is.
     fn sync_scene_to_mode(&mut self) {
-        if self.output_in_use() {
+        if self.output_in_use() || self.cli.pip.is_some() {
             return;
         }
-        let clean = self.base_mode() == AppMode::Creator;
+        let clean = self.base_mode().is_player();
         if clean && !self.view.scene_paused && self.settings.active_scene.is_some() {
             self.pause_scene();
         } else if !clean && self.view.scene_paused {
@@ -108,10 +110,24 @@ impl Core {
         self.view.scene_paused = true;
     }
 
+    /// Starting in a mode to play in: the saved scene gives its main source,
+    /// if it is there, and waits for the Studio without a word.
+    pub(super) fn start_with_scene_waiting(&mut self, index: usize) {
+        let Some(scene) = self.settings.scenes.get(index).cloned() else {
+            self.settings.active_scene = None;
+            return;
+        };
+        let found = scene.base().is_none_or(|base| self.make_main(base));
+        self.view.scene_paused = true;
+        self.view.scene_base_missing = !found;
+    }
+
     /// Runs the active scene again without touching the main source; a scene
-    /// with nothing in it stops it.
+    /// with nothing in it stops it. A scene that never got its main source is
+    /// given it now.
     fn restore_scene(&mut self) {
         self.view.scene_paused = false;
+        let base_missing = std::mem::take(&mut self.view.scene_base_missing);
         let Some(scene) = self
             .settings
             .active_scene
@@ -119,6 +135,11 @@ impl Core {
         else {
             return;
         };
+        if let Some(base) = scene.base().filter(|_| base_missing) {
+            if !self.make_main(base) {
+                self.emit(AppEvent::SceneMissing);
+            }
+        }
         if scene.layers.is_empty() {
             self.stop_main();
         } else {

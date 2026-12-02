@@ -7,8 +7,10 @@ use dockview_domain::navigation::AppMode;
 use dockview_domain::recording::{RecordingInfo, RecordingState};
 use dockview_domain::scene::{Scene, SourceRef};
 use dockview_domain::settings::AppSettings;
+use dockview_domain::sources::WindowInfo;
 use dockview_domain::view::Action;
 
+use crate::sources::SourceKind;
 use crate::testing::replay::idle_info;
 use crate::testing::rig::Rig;
 
@@ -44,8 +46,11 @@ fn rig_with(scenes: Vec<Scene>) -> Rig {
         .build()
 }
 
+/// A rig in the Studio with its scene running.
 fn rig_with_scene() -> Rig {
-    rig_with(vec![two_layers("Two")])
+    let mut rig = rig_with(vec![two_layers("Two")]);
+    go(&mut rig, AppMode::Studio);
+    rig
 }
 
 fn go(rig: &mut Rig, mode: AppMode) {
@@ -121,6 +126,8 @@ fn the_creator_shows_the_main_source_and_leaving_it_brings_the_scene_back() {
     assert_eq!(rig.sources.lock().unwrap().open_captures(), 1);
     assert_eq!(rig.core.model().scenes.active, Some(0), "it is remembered");
     go(&mut rig, AppMode::Viewer);
+    assert!(!scene_runs(&rig), "the viewer is clean too");
+    go(&mut rig, AppMode::Studio);
     assert!(scene_runs(&rig));
 }
 
@@ -132,6 +139,7 @@ fn pausing_and_restoring_a_scene_does_not_reopen_the_main_card() {
     go(&mut rig, AppMode::Studio);
     go(&mut rig, AppMode::Creator);
     go(&mut rig, AppMode::Viewer);
+    go(&mut rig, AppMode::Studio);
     assert!(scene_runs(&rig));
     assert_eq!(opened(&rig), before);
 }
@@ -177,7 +185,7 @@ fn a_recording_made_in_the_creator_stays_clean_in_the_studio() {
 }
 
 #[test]
-fn the_scene_hotkey_does_nothing_in_the_creator() {
+fn the_scene_hotkey_does_nothing_in_the_modes_to_play_in() {
     let mut rig = rig_with(vec![two_layers("One"), two_layers("Two")]);
     go(&mut rig, AppMode::Creator);
     rig.replay.lock().unwrap().scene_hotkey = Some(2);
@@ -188,17 +196,65 @@ fn the_scene_hotkey_does_nothing_in_the_creator() {
     go(&mut rig, AppMode::Viewer);
     rig.replay.lock().unwrap().scene_hotkey = Some(2);
     rig.advance(Duration::from_millis(100));
+    assert_eq!(rig.core.model().scenes.active, Some(0));
+    go(&mut rig, AppMode::Studio);
+    rig.replay.lock().unwrap().scene_hotkey = Some(2);
+    rig.advance(Duration::from_millis(100));
     assert_eq!(rig.core.model().scenes.active, Some(1));
 }
 
 #[test]
-fn an_empty_scene_gives_way_to_the_main_source_in_the_creator() {
+fn an_empty_scene_gives_way_to_the_main_source_outside_the_studio() {
     let mut rig = rig_with(vec![Scene::empty("Empty")]);
+    go(&mut rig, AppMode::Studio);
     assert!(rig.core.sources.idle);
     go(&mut rig, AppMode::Creator);
     assert!(!rig.core.sources.idle);
-    go(&mut rig, AppMode::Viewer);
+    go(&mut rig, AppMode::Studio);
     assert!(rig.core.sources.idle);
+}
+
+#[test]
+fn opening_the_app_in_the_viewer_says_nothing_of_the_saved_scene() {
+    let mut scene = Scene::with_base("Game", card("link:ugreen"));
+    scene.add_layer(SourceRef::Window {
+        title: "Not open".into(),
+    });
+    let mut rig = rig_with(vec![scene]);
+    rig.advance(Duration::from_millis(100));
+    assert!(!scene_runs(&rig));
+    assert!(!rig.core.take_events().contains(&AppEvent::SceneMissing));
+    go(&mut rig, AppMode::Creator);
+    go(&mut rig, AppMode::Viewer);
+    assert!(!rig.core.take_events().contains(&AppEvent::SceneMissing));
+    go(&mut rig, AppMode::Studio);
+    assert!(rig.core.take_events().contains(&AppEvent::SceneMissing));
+}
+
+#[test]
+fn a_scene_whose_main_source_appears_later_gets_it_in_the_studio() {
+    let mut rig = rig_with(vec![Scene::with_base(
+        "Game",
+        SourceRef::Window {
+            title: "A game".into(),
+        },
+    )]);
+    assert!(
+        !rig.core.sources.idle,
+        "the viewer shows the card meanwhile"
+    );
+    rig.sources.lock().unwrap().windows = vec![WindowInfo {
+        handle: 9,
+        title: "A game".into(),
+        process_id: 4242,
+    }];
+    rig.core.take_events();
+    go(&mut rig, AppMode::Studio);
+    assert!(matches!(
+        rig.core.sources.source_kind,
+        SourceKind::Window { handle: 9, .. }
+    ));
+    assert!(!rig.core.take_events().contains(&AppEvent::SceneMissing));
 }
 
 #[test]
@@ -329,7 +385,7 @@ fn between_the_creator_and_the_studio_the_buffer_is_not_restarted() {
 
 #[test]
 fn the_creator_records_the_clean_source_and_the_studio_the_output() {
-    let mut rig = rig_with_scene();
+    let mut rig = rig_with(vec![two_layers("Two")]);
     go(&mut rig, AppMode::Creator);
     go(&mut rig, AppMode::Studio);
     go(&mut rig, AppMode::Creator);

@@ -202,6 +202,8 @@ struct ViewState {
     /// The active scene is stopped to show the main source clean (see
     /// `follow_mode`).
     scene_paused: bool,
+    /// The waiting scene never got its main source.
+    scene_base_missing: bool,
     /// The buffer reads the source alone, not the output (R11).
     clean_feed: bool,
     /// The layer of the active scene the editor works on.

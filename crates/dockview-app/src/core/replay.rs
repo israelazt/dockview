@@ -306,9 +306,9 @@ impl Core {
             self.toggle_record();
         }
         // Read even when it is ignored, so it is not left pending. In the
-        // Creator it only counts while live (R7).
+        // modes to play in it only counts while live (R7).
         let scene_slot = self.replay.take_scene_hotkey();
-        let ignored = self.base_mode() == AppMode::Creator && !self.stream.is_active();
+        let ignored = self.base_mode().is_player() && !self.stream.is_active();
         if let Some(slot) = scene_slot.filter(|_| !ignored) {
             let scenes = self.settings.scenes.len();
             if let Some(scene) = scene_for_slot(slot, scenes) {

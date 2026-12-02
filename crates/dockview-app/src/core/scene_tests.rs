@@ -394,6 +394,8 @@ fn the_length_of_a_smooth_change_is_chosen_kept_in_range_and_saved() {
 #[test]
 fn the_scene_hotkeys_pick_a_scene_the_plain_source_or_nothing() {
     let mut rig = rig_with_scenes(&["One", "Two"]);
+    rig.core
+        .apply(Action::GoTo(dockview_domain::navigation::AppMode::Studio));
     assert_eq!(rig.core.model().scenes.active, None);
     press_scene_hotkey(&mut rig, 2);
     assert_eq!(
@@ -417,6 +419,8 @@ fn the_scene_hotkeys_pick_a_scene_the_plain_source_or_nothing() {
 #[test]
 fn a_scene_hotkey_is_a_scene_change_and_gets_saved() {
     let mut rig = rig_with_scenes(&["One", "Two"]);
+    rig.core
+        .apply(Action::GoTo(dockview_domain::navigation::AppMode::Studio));
     press_scene_hotkey(&mut rig, 2);
     assert_eq!(rig.saved_soon().expect("saved").active_scene, Some(1));
 }

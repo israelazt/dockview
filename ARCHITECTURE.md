@@ -44,8 +44,8 @@ La ventana tiene cuatro modos, y cada uno hace lo suyo (ver `docs/CREATOR_PLAN.m
 
 | Modo | Es | Vive en |
 |---|---|---|
-| **Visor directo** | Jugar: la imagen, la píldora (volumen, foto, lecturas, pantalla completa) y las lecturas del HUD. No graba | `ui`: `controls`, `hud`, `hud_cards`, `rec`, `source_picker` |
-| **Creador** | Jugar grabando: lo mismo que el visor, más guardar clip, grabar y micrófono, con la fuente principal limpia | los mismos módulos que el visor; lo propio (cámara, medidores) llegará con sus bloques |
+| **Visor directo** | Jugar: la imagen, la píldora (volumen, foto, lecturas, pantalla completa) y las lecturas del HUD, con la fuente principal limpia. No graba | `ui`: `controls`, `hud`, `hud_cards`, `rec`, `source_picker` |
+| **Creador** | Jugar grabando: lo mismo que el visor, más guardar clip, grabar y micrófono | los mismos módulos que el visor; lo propio (cámara, medidores) llegará con sus bloques |
 | **Modo Estudio** | Producir: escenas, capas y fuentes, transición y lienzo, audio (con sincronía), grabación y replay, **emisión**, estadísticas | `ui`: `studio/`, `studio_status`, `canvas_bar`, `scene_editor`, `rail` |
 | **Ajustes** | Configurar la app: calidad de imagen, modo de vídeo, tema, idioma, bandeja. Vista propia que reemplaza el contenido | `ui`: `settings/`; `domain`: `settings_view`; `app`: `core/settings_actions.rs` |
 
@@ -54,6 +54,8 @@ El modo es **un solo valor** (`AppMode`, en `domain::navigation`) en el modelo y
 - **R1:** los dos modos de juego comparten barra, lecturas, lista de fuentes y pantalla completa: es el mismo código, no una copia.
 - **R2:** en Ajustes mandan las reglas del modo del que se vino; en los demás, las del propio modo.
 - **R3:** mientras la salida está en uso (emisión, grabación en marcha o esperando, clip guardándose), cambiar de modo no apaga el búfer ni cambia la imagen; al quedar libre se aplican las reglas del modo.
+
+Las escenas son del Estudio (R6): en los modos de juego la escena se para y se ve la fuente principal, y abrir la app en el visor no la arranca ni avisa de lo que le falte.
 
 Esto vive en `dockview-app/src/core/follow_mode.rs`. Lo compartido (el motor de interfaz, el texto, las opciones, el marco de la ventana) no es de ningún modo. **Una guarda** (`architecture.rs`, `a_mode_of_the_interface_never_reaches_into_another`) falla si un archivo de un modo nombra un módulo de otro.
 

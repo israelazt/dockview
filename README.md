@@ -16,9 +16,12 @@ branch; it is still in `main`. Until the split is done, the code still uses the 
 | Mode | For | Recording |
 |---|---|---|
 | **Live view** | Playing: the picture, full screen, volume, readouts, a picture of the game (`C`) | Nothing runs in the background; clips and recordings are made in the Creator |
-| **Creator** | Playing while recording: the same, plus *Save clip*, *Record* and the microphone, showing the main source clean (no scene) | *Record* makes a take, each thing in its own file (below); *Save clip* is one MP4 |
+| **Creator** | Playing while recording: the same, plus *Save clip*, *Record* and the microphone | *Record* makes a take, each thing in its own file (below); *Save clip* is one MP4 |
 | **Studio** | Producing: scenes, layers, transitions, streaming | The composed picture |
 | **Settings** | Setting the app up | — |
+
+Scenes belong to the Studio: the viewer and the Creator show the main source
+clean, unless something is being streamed, recorded or saved.
 
 `Tab` opens the Studio and goes back to the mode you were playing in. Whatever is
 being streamed, recorded or saved goes on when you change mode.

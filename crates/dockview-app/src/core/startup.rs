@@ -66,6 +66,7 @@ impl Core {
                 player,
                 before_settings: dockview_domain::navigation::AppMode::Viewer,
                 scene_paused: false,
+                scene_base_missing: false,
                 clean_feed: start_mode == AppMode::Creator,
                 layer_selected: cli.edit_layers.then_some(1),
                 scene_editing: cli.edit_layers,
@@ -134,6 +135,9 @@ impl Core {
             app.settings.active_scene,
         ) {
             StartupScene::FromCommandLine => app.start_cli_scene(),
+            StartupScene::Saved(index) if start_mode.is_player() => {
+                app.start_with_scene_waiting(index);
+            }
             StartupScene::Saved(index) => app.activate_scene(Some(index)),
             StartupScene::None => {}
         }

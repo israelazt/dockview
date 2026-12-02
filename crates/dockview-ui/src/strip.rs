@@ -50,7 +50,7 @@ pub fn shortcuts(lang: Lang, model: &Model) -> Vec<Shortcut> {
             label: word(Key::StripStill),
         },
     ];
-    // The viewer only plays; scenes are not the Creator's.
+    // The viewer only plays.
     let records = model.mode != AppMode::Viewer;
     if records && !model.replay.hotkey.is_empty() {
         list.push(Shortcut {
@@ -64,7 +64,8 @@ pub fn shortcuts(lang: Lang, model: &Model) -> Vec<Shortcut> {
             label: word(Key::StripRecord),
         });
     }
-    if model.mode != AppMode::Creator {
+    // Scenes are the Studio's.
+    if !model.mode.is_player() {
         list.push(Shortcut {
             keys: "Ctrl+Alt+F1-F9".into(),
             label: word(Key::StripScenes),
@@ -238,7 +239,7 @@ mod tests {
             shortcuts(Lang::En, m).into_iter().map(|s| s.keys).collect()
         };
         m.mode = AppMode::Viewer;
-        assert_eq!(keys(&m), ["Tab", "F", "C", "Ctrl+Alt+F1-F9"]);
+        assert_eq!(keys(&m), ["Tab", "F", "C"]);
         m.mode = AppMode::Creator;
         assert_eq!(keys(&m), ["Tab", "F", "C", "Ctrl+Alt+S", "Ctrl+Alt+R"]);
         m.mode = AppMode::Studio;
@@ -248,6 +249,7 @@ mod tests {
     #[test]
     fn a_hotkey_the_machine_did_not_give_is_not_listed() {
         let mut m = model();
+        m.mode = AppMode::Studio;
         m.replay.hotkey = String::new();
         m.replay.record_hotkey = String::new();
         let keys: Vec<String> = shortcuts(Lang::Es, &m)
