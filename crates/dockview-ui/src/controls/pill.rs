@@ -1,5 +1,6 @@
-//! The floating bar of the viewer and the Creator: save a clip, record,
-//! volume, a picture of the game, the microphone, the readouts and full screen.
+//! The floating bar of the viewer and the Creator: volume, a picture of the
+//! game, the readouts and full screen; the Creator's has also save a clip,
+//! record and the microphone.
 
 use super::buttons::{chip_width, record_label};
 use super::*;
@@ -70,20 +71,26 @@ fn bar_metrics(ui: &mut Ui, m: &Model, room: f32) -> BarMetrics {
     let capture_gap = if m.snip { GAP } else { 0.0 };
     let volume = ICON_SIZE + 8.0 + SLIDER_WIDTH + 8.0 + percent_w;
     let divider = DIVIDER_PAD * 2.0 + 1.0;
-    let round = ITEM_H * 4.0 + GAP * 3.0;
+    // The round buttons: the Creator has one more, the microphone.
+    let rounds = if records(m) { 4.0 } else { 3.0 };
+    let round = ITEM_H * rounds + GAP * (rounds - 1.0);
     let width_of = |chips: bool| {
-        PAD_X * 2.0
-            + save(chips)
-            + LENGTH_GAP
-            + length_w
-            + GAP
-            + record(chips)
-            + capture_gap
-            + capture_w
-            + divider
-            + volume
-            + divider
-            + round
+        // What goes before the volume, with the divider after it.
+        let before = if records(m) {
+            save(chips)
+                + LENGTH_GAP
+                + length_w
+                + GAP
+                + record(chips)
+                + capture_gap
+                + capture_w
+                + divider
+        } else if m.snip {
+            capture_w + divider
+        } else {
+            0.0
+        };
+        PAD_X * 2.0 + before + volume + divider + round
     };
     let show_chips = width_of(true) <= room;
     BarMetrics {
@@ -153,13 +160,18 @@ impl Controls {
             text_y: cy - line_h / 2.0,
         };
         let mut x = pill.x + PAD_X;
-        x = self.save_button(ui, m, &metrics, row, x);
-        x = self.length_chip_button(ui, m, &metrics, row, x + LENGTH_GAP) + GAP;
-        x = self.record_button(ui, m, &metrics, row, x);
-        if m.snip {
-            x = self.capture_button(ui, m, &metrics, row, x + GAP);
+        if records(m) {
+            x = self.save_button(ui, m, &metrics, row, x);
+            x = self.length_chip_button(ui, m, &metrics, row, x + LENGTH_GAP) + GAP;
+            x = self.record_button(ui, m, &metrics, row, x);
+            if m.snip {
+                x = self.capture_button(ui, m, &metrics, row, x + GAP);
+            }
+            x = divider_at(ui, t, x, cy);
+        } else if m.snip {
+            x = self.capture_button(ui, m, &metrics, row, x);
+            x = divider_at(ui, t, x, cy);
         }
-        x = divider_at(ui, t, x, cy);
         x = self.pill_volume(ui, m, &metrics, row, x);
         x = divider_at(ui, t, x, cy);
         self.pill_toggles(ui, m, row, x);
@@ -193,8 +205,8 @@ impl Controls {
         x + met.percent_w
     }
 
-    /// The round buttons at the right: picture of the game, microphone,
-    /// readouts, full screen.
+    /// The round buttons at the right: picture of the game, microphone (in
+    /// the Creator), readouts, full screen.
     fn pill_toggles(&mut self, ui: &mut Ui, m: &Model, row: Row, mut x: f32) {
         let t = &m.theme;
         let round = |this: &mut Self, ui: &mut Ui, hit: Hit, x: f32, fill: Option<Color>| {
@@ -210,17 +222,19 @@ impl Controls {
         ui.icon(ICON_CAMERA, cx, cy, ICON_SIZE, t.text);
         x += ITEM_H + GAP;
 
-        // The microphone is red while it is open.
-        let live = m.mic.state == MicState::Live;
-        let fill = live.then(|| t.error.with_alpha(0.18));
-        let (cx, cy) = round(self, ui, Hit::Mic, x, fill);
-        let (icon, color) = if live {
-            (ICON_MIC, t.error)
-        } else {
-            (ICON_MIC_OFF, t.text_dim)
-        };
-        ui.icon(icon, cx, cy, ICON_SIZE, color);
-        x += ITEM_H + GAP;
+        if records(m) {
+            // The microphone is red while it is open.
+            let live = m.mic.state == MicState::Live;
+            let fill = live.then(|| t.error.with_alpha(0.18));
+            let (cx, cy) = round(self, ui, Hit::Mic, x, fill);
+            let (icon, color) = if live {
+                (ICON_MIC, t.error)
+            } else {
+                (ICON_MIC_OFF, t.text_dim)
+            };
+            ui.icon(icon, cx, cy, ICON_SIZE, color);
+            x += ITEM_H + GAP;
+        }
 
         let (cx, cy) = round(self, ui, Hit::Hud, x, None);
         let (icon, color) = if m.hud {

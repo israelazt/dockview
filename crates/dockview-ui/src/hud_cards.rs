@@ -3,6 +3,7 @@
 
 use dockview_domain::hud::{format_of, latency_tier, LatencyTier};
 use dockview_domain::i18n::{tr, Key};
+use dockview_domain::navigation::AppMode;
 use dockview_domain::stats::Stats;
 use dockview_domain::theme::{Color, Theme};
 use dockview_domain::view::{CurrentSource, Model, ReplayState, StatusKind};
@@ -128,7 +129,17 @@ pub(super) fn cards(m: &Model, stats: &Stats) -> Vec<Card> {
     }
     out.push(Card { pieces: perf });
 
-    // Whether the replay is armed.
+    // The viewer only plays: the replay is not its business.
+    if m.mode != AppMode::Viewer {
+        out.push(replay_card(m));
+    }
+    out
+}
+
+/// Whether the replay is armed.
+fn replay_card(m: &Model) -> Card {
+    let t = &m.theme;
+    let lang = m.lang;
     let (key, dot) = match m.replay.state {
         ReplayState::Recording => (Key::HudReplayArmed, t.brand),
         ReplayState::Starting => (Key::HudReplayStarting, t.warn),
@@ -146,6 +157,5 @@ pub(super) fn cards(m: &Model, stats: &Stats) -> Vec<Card> {
     if m.replay.hotkey.is_empty() {
         replay[1] = Piece::Line(tr(lang, key).to_string(), t.text);
     }
-    out.push(Card { pieces: replay });
-    out
+    Card { pieces: replay }
 }

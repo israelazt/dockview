@@ -6,6 +6,7 @@
 use dockview_domain::brand::{APP_NAME, VERSION};
 use dockview_domain::design::RADIUS_CHIP;
 use dockview_domain::i18n::{tr, Key, Lang};
+use dockview_domain::navigation::AppMode;
 use dockview_domain::theme::Theme;
 use dockview_domain::view::{Model, StatusKind};
 use dockview_domain::window_chrome::STRIP_HEIGHT;
@@ -49,22 +50,26 @@ pub fn shortcuts(lang: Lang, model: &Model) -> Vec<Shortcut> {
             label: word(Key::StripStill),
         },
     ];
-    if !model.replay.hotkey.is_empty() {
+    // The viewer only plays; scenes are not the Creator's.
+    let records = model.mode != AppMode::Viewer;
+    if records && !model.replay.hotkey.is_empty() {
         list.push(Shortcut {
             keys: model.replay.hotkey.clone(),
             label: word(Key::StripSaveClip),
         });
     }
-    if !model.replay.record_hotkey.is_empty() {
+    if records && !model.replay.record_hotkey.is_empty() {
         list.push(Shortcut {
             keys: model.replay.record_hotkey.clone(),
             label: word(Key::StripRecord),
         });
     }
-    list.push(Shortcut {
-        keys: "Ctrl+Alt+F1-F9".into(),
-        label: word(Key::StripScenes),
-    });
+    if model.mode != AppMode::Creator {
+        list.push(Shortcut {
+            keys: "Ctrl+Alt+F1-F9".into(),
+            label: word(Key::StripScenes),
+        });
+    }
     list
 }
 
@@ -203,6 +208,7 @@ mod tests {
     #[test]
     fn it_lists_the_real_shortcuts_with_the_machines_own_hotkeys() {
         let mut m = model();
+        m.mode = AppMode::Studio;
         m.replay.hotkey = "Ctrl+Alt+S".into();
         m.replay.record_hotkey = "Ctrl+Alt+R".into();
         let list = shortcuts(Lang::En, &m);
@@ -221,6 +227,22 @@ mod tests {
                 ("Ctrl+Alt+F1-F9", "Scenes"),
             ]
         );
+    }
+
+    #[test]
+    fn each_mode_lists_the_keys_it_uses() {
+        let mut m = model();
+        m.replay.hotkey = "Ctrl+Alt+S".into();
+        m.replay.record_hotkey = "Ctrl+Alt+R".into();
+        let keys = |m: &Model| -> Vec<String> {
+            shortcuts(Lang::En, m).into_iter().map(|s| s.keys).collect()
+        };
+        m.mode = AppMode::Viewer;
+        assert_eq!(keys(&m), ["Tab", "F", "C", "Ctrl+Alt+F1-F9"]);
+        m.mode = AppMode::Creator;
+        assert_eq!(keys(&m), ["Tab", "F", "C", "Ctrl+Alt+S", "Ctrl+Alt+R"]);
+        m.mode = AppMode::Studio;
+        assert_eq!(keys(&m).len(), 6);
     }
 
     #[test]
@@ -248,6 +270,7 @@ mod tests {
     #[test]
     fn a_narrow_window_drops_the_version_first_and_then_the_last_shortcuts() {
         let mut m = model();
+        m.mode = AppMode::Studio;
         m.replay.hotkey = "Ctrl+Alt+S".into();
         m.replay.record_hotkey = "Ctrl+Alt+R".into();
         let wide = draw(&m, 1400).vertices().len();

@@ -1,6 +1,7 @@
 //! The live controls of the modes to play in (the viewer and the Creator): a
-//! floating bar over the video with the buttons used while playing (clip,
-//! record, screenshot, volume, microphone, full screen).
+//! floating bar over the video. The Creator's has the buttons to record (clip,
+//! record, microphone); the viewer's only what playing needs (volume, picture
+//! of the game, readouts, full screen).
 //!
 //! Immediate mode: every frame [`Controls::frame`] reads the pointer, decides
 //! what is hovered/pressed using the *previous* frame's hit rectangles,
@@ -29,7 +30,13 @@ use super::stats_data::wrap_text;
 use super::text::Weight;
 use super::{Rect, TextStyle, Ui};
 use dockview_domain::i18n::{tr, Key};
+use dockview_domain::navigation::AppMode;
 use dockview_domain::theme::{Color, Theme};
+
+/// Whether the bar has the buttons to record: only the Creator's does.
+fn records(m: &Model) -> bool {
+    m.mode == AppMode::Creator
+}
 
 /// Identifies an interactive (or occluding) region.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -157,6 +164,9 @@ impl Controls {
     /// Runs one frame: input, then drawing.
     pub fn frame(&mut self, ui: &mut Ui, model: &Model, pointer: &Pointer, dt: f32) {
         self.dt = dt;
+        if !records(model) {
+            self.length_open = false;
+        }
         self.time = (self.time + dt) % 3600.0;
         self.update_visibility(pointer, dt);
         if self.visibility <= 0.0 {

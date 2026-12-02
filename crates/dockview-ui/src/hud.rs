@@ -1,6 +1,6 @@
 //! The row of readouts over the picture in the viewer and the Creator: where
-//! it comes from, how long it takes, what it costs and whether the replay is
-//! armed. It draws in the content's coordinates and has one button, the one
+//! it comes from, how long it takes, what it costs and (not in the viewer)
+//! whether the replay is armed. It draws in the content's coordinates and has one button, the one
 //! that opens the pipeline health.
 
 use dockview_domain::design::RADIUS_CONTROL;
@@ -359,6 +359,7 @@ mod tests {
     #[test]
     fn the_cards_say_what_the_app_measures() {
         let mut m = model();
+        m.mode = dockview_domain::navigation::AppMode::Creator;
         m.lang = Lang::En;
         m.resolution = "1080p · 60 fps".into();
         m.video_devices = vec!["HDMI 1: Elgato 4K60 Pro".into()];
@@ -382,6 +383,26 @@ mod tests {
             "30s · Ctrl+Alt+S",
         ] {
             assert!(texts.iter().any(|t| t == want), "{want} in {texts:?}");
+        }
+    }
+
+    #[test]
+    fn the_viewers_readouts_say_nothing_of_the_replay() {
+        use dockview_domain::navigation::AppMode;
+        let mut m = model();
+        m.lang = Lang::En;
+        m.replay.state = ReplayState::Recording;
+        m.replay.hotkey = "Ctrl+Alt+S".into();
+        let with_replay = |m: &Model| {
+            texts_of(&cards(m, &measured()))
+                .iter()
+                .any(|t| t.contains("REPLAY"))
+        };
+        m.mode = AppMode::Viewer;
+        assert!(!with_replay(&m));
+        for mode in [AppMode::Creator, AppMode::Studio] {
+            m.mode = mode;
+            assert!(with_replay(&m), "{mode:?}");
         }
     }
 

@@ -6,6 +6,7 @@ use super::*;
 use crate::motion::{ease_out_cubic, lerp_color, move_toward};
 use crate::test_model::model;
 use dockview_domain::i18n::Lang;
+use dockview_domain::navigation::AppMode;
 use dockview_domain::theme::Color;
 
 pub(super) struct Rig {
@@ -26,6 +27,14 @@ impl Rig {
             pointer: Pointer::default(),
             limit: None,
         };
+        rig.frame(0.016);
+        rig
+    }
+
+    /// The Creator's bar, which has the buttons to record.
+    pub(super) fn creator(always_visible: bool) -> Self {
+        let mut rig = Self::new(always_visible);
+        rig.model.mode = AppMode::Creator;
         rig.frame(0.016);
         rig
     }
@@ -290,7 +299,7 @@ fn a_tooltip_stays_inside_the_window_even_on_the_last_button() {
 #[test]
 fn the_record_button_emits_its_action_in_every_state() {
     for state in [RecState::Idle, RecState::Starting, RecState::Recording] {
-        let mut rig = Rig::new(true);
+        let mut rig = Rig::creator(true);
         rig.model.rec = RecView {
             state,
             seconds: 42.0,
@@ -305,7 +314,7 @@ fn the_record_button_emits_its_action_in_every_state() {
 #[test]
 fn the_pill_save_button_emits_a_save_even_when_the_buffer_is_off() {
     // The app answers with "turn on instant replay first".
-    let mut rig = Rig::new(true);
+    let mut rig = Rig::creator(true);
     rig.click_on(Hit::ReplaySave);
     assert_eq!(rig.actions(), vec![Action::SaveReplay]);
 }
@@ -449,7 +458,7 @@ fn the_record_button_blinks_while_starting_and_is_steady_while_recording() {
             .find(|v| v.shape[3] == 0.0 && v.shape[2] == 3.0 && (v.shape[0] - 5.5).abs() < 0.6)
             .map(|v| v.color[3])
     };
-    let mut rig = Rig::new(true);
+    let mut rig = Rig::creator(true);
     rig.model.rec = RecView {
         state: RecState::Starting,
         seconds: 0.0,
@@ -493,7 +502,7 @@ fn the_capture_the_microphone_and_the_readouts_buttons_emit_their_actions() {
         (Hit::Mic, Action::ToggleMic),
         (Hit::Hud, Action::ToggleHud),
     ] {
-        let mut rig = Rig::new(true);
+        let mut rig = Rig::creator(true);
         rig.click_on(hit);
         assert_eq!(rig.actions(), vec![action], "{hit:?}");
     }
@@ -514,7 +523,7 @@ fn the_buttons_follow_the_state_of_the_microphone_and_the_readouts() {
 
 #[test]
 fn the_bar_has_the_clip_first_and_full_screen_last_inside_the_bar() {
-    let rig = Rig::new(true);
+    let rig = Rig::creator(true);
     let save = rig.controls.rect_of(Hit::ReplaySave);
     let record = rig.controls.rect_of(Hit::Record);
     let capture = rig.controls.rect_of(Hit::Capture);
@@ -552,11 +561,12 @@ fn the_record_button_shows_the_time_while_recording() {
 fn a_bar_that_does_not_fit_the_video_area_drops_the_hotkeys_and_shrinks_the_buttons() {
     let measure = |limit: f32| {
         let mut m = model();
+        m.mode = AppMode::Creator;
         m.replay = ReplayView {
             record_hotkey: "Ctrl+Alt+R".into(),
             ..ReplayView::off("Ctrl+Alt+S")
         };
-        let mut rig = Rig::new(true);
+        let mut rig = Rig::creator(true);
         rig.model = m;
         rig.limit = Some(limit);
         rig.frame(0.016);
@@ -642,7 +652,7 @@ fn the_length_of_a_clip_is_written_short() {
 
 #[test]
 fn the_chip_sits_between_the_save_and_record_buttons_and_opens_the_selector() {
-    let mut rig = Rig::new(true);
+    let mut rig = Rig::creator(true);
     let save = rig.controls.rect_of(Hit::ReplaySave);
     let chip = rig.controls.rect_of(Hit::ReplayLength);
     let record = rig.controls.rect_of(Hit::Record);
@@ -662,7 +672,7 @@ fn the_chip_sits_between_the_save_and_record_buttons_and_opens_the_selector() {
 
 #[test]
 fn the_selector_buttons_ask_for_a_step_shorter_or_longer_and_stay_open() {
-    let mut rig = Rig::new(true);
+    let mut rig = Rig::creator(true);
     rig.click_on(Hit::ReplayLength);
     rig.frame(0.016);
     rig.click_on(Hit::LengthMore);
@@ -675,7 +685,7 @@ fn the_selector_buttons_ask_for_a_step_shorter_or_longer_and_stay_open() {
 
 #[test]
 fn a_press_anywhere_else_closes_the_selector_and_asks_for_nothing() {
-    let mut rig = Rig::new(true);
+    let mut rig = Rig::creator(true);
     rig.click_on(Hit::ReplayLength);
     rig.frame(0.016);
     rig.click(20.0, 20.0);
@@ -685,7 +695,7 @@ fn a_press_anywhere_else_closes_the_selector_and_asks_for_nothing() {
 
 #[test]
 fn hiding_the_controls_closes_the_selector() {
-    let mut rig = Rig::new(true);
+    let mut rig = Rig::creator(true);
     rig.click_on(Hit::ReplayLength);
     rig.controls.hide();
     assert!(!rig.controls.length_open);
@@ -711,4 +721,83 @@ fn the_chip_has_a_tooltip_that_says_the_length() {
     m.lang = Lang::Es;
     let tip = tooltip_for(Hit::ReplayLength, &m).expect("a tooltip");
     assert!(tip.contains("Duración"), "{tip}");
+}
+
+// -- Each mode's bar ----------------------------------------------------------
+
+/// The buttons the bar drew.
+fn drawn(rig: &Rig) -> Vec<Hit> {
+    rig.controls.hits.iter().map(|(h, _)| *h).collect()
+}
+
+#[test]
+fn the_viewers_bar_only_has_what_playing_needs() {
+    let mut rig = Rig::new(true);
+    rig.model.snip = false;
+    rig.frame(0.016);
+    assert_eq!(
+        drawn(&rig),
+        [
+            Hit::Pill,
+            Hit::Volume,
+            Hit::Still,
+            Hit::Hud,
+            Hit::Fullscreen
+        ]
+    );
+    let narrow = rig.controls.rect_of(Hit::Pill);
+    let full = rig.controls.rect_of(Hit::Fullscreen);
+    assert!((narrow.x + narrow.w - full.x - full.w - PAD_X).abs() <= 1.0);
+    rig.model.snip = true;
+    rig.frame(0.016);
+    assert!(drawn(&rig).contains(&Hit::Capture));
+    assert!(rig.controls.rect_of(Hit::Pill).w > narrow.w);
+}
+
+#[test]
+fn the_creators_bar_has_everything_to_record() {
+    let rig = Rig::creator(true);
+    let hits = drawn(&rig);
+    for hit in [
+        Hit::ReplaySave,
+        Hit::ReplayLength,
+        Hit::Record,
+        Hit::Capture,
+        Hit::Volume,
+        Hit::Still,
+        Hit::Mic,
+        Hit::Hud,
+        Hit::Fullscreen,
+    ] {
+        assert!(hits.contains(&hit), "{hit:?}");
+    }
+    let pill = rig.controls.rect_of(Hit::Pill);
+    let full = rig.controls.rect_of(Hit::Fullscreen);
+    assert!((pill.x + pill.w - full.x - full.w - PAD_X).abs() <= 1.0);
+}
+
+#[test]
+fn both_bars_hide_after_the_same_time() {
+    let frames_to_hide = |mut rig: Rig| {
+        rig.move_to(10.0, 10.0);
+        let mut frames = 0;
+        while rig.controls.is_visible() && frames < 1000 {
+            rig.frame(0.1);
+            frames += 1;
+        }
+        frames
+    };
+    let viewer = frames_to_hide(Rig::new(false));
+    assert!(viewer < 1000);
+    assert_eq!(viewer, frames_to_hide(Rig::creator(false)));
+}
+
+#[test]
+fn going_to_the_viewer_closes_the_length_selector() {
+    let mut rig = Rig::creator(true);
+    rig.click_on(Hit::ReplayLength);
+    assert!(rig.controls.length_open);
+    rig.model.mode = AppMode::Viewer;
+    rig.frame(0.016);
+    assert!(!rig.controls.length_open);
 }
