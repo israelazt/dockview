@@ -198,7 +198,7 @@ fn the_sync_the_undo_and_the_source_keys_only_work_in_the_studio() {
 #[test]
 fn the_volume_keys_work_in_every_mode() {
     use crate::keys::KeyCommand;
-    for mode in [AppMode::Viewer, AppMode::Studio, AppMode::Settings] {
+    for mode in AppMode::ALL {
         let mut rig = Rig::new();
         rig.core.apply(Action::GoTo(mode));
         rig.core.on_key(KeyCommand::VolumeDown);
@@ -215,4 +215,59 @@ fn leaving_the_studio_ends_the_layer_editing() {
     ));
     rig.core.apply(Action::GoTo(AppMode::Viewer));
     assert!(!rig.core.model().scenes.editing);
+}
+
+#[test]
+fn full_screen_stays_between_the_viewer_and_the_creator() {
+    let mut rig = Rig::new();
+    rig.core.apply(Action::ToggleFullscreen);
+    rig.core.apply(Action::GoTo(AppMode::Creator));
+    assert!(rig.core.model().fullscreen);
+    rig.core.apply(Action::GoTo(AppMode::Viewer));
+    assert!(rig.core.model().fullscreen);
+}
+
+#[test]
+fn escape_does_not_leave_the_creator() {
+    use crate::keys::KeyCommand;
+    let mut rig = Rig::new();
+    rig.core.apply(Action::GoTo(AppMode::Creator));
+    rig.core.apply(Action::ToggleFullscreen);
+    rig.core.on_key(KeyCommand::Escape);
+    assert!(!rig.core.model().fullscreen, "it leaves full screen");
+    assert_eq!(tab(&rig), AppMode::Creator);
+    rig.core.on_key(KeyCommand::Escape);
+    assert_eq!(tab(&rig), AppMode::Creator);
+}
+
+#[test]
+fn the_studio_goes_back_to_the_creator_it_was_opened_from() {
+    use crate::keys::KeyCommand;
+    let mut rig = Rig::new();
+    rig.core.apply(Action::GoTo(AppMode::Creator));
+    rig.core.apply(Action::ToggleStudio);
+    assert_eq!(tab(&rig), AppMode::Studio);
+    rig.core.apply(Action::ToggleStudio);
+    assert_eq!(tab(&rig), AppMode::Creator, "with Tab");
+    rig.core.apply(Action::ToggleStudio);
+    rig.core.on_key(KeyCommand::Escape);
+    assert_eq!(tab(&rig), AppMode::Creator, "with Esc");
+}
+
+#[test]
+fn settings_go_back_to_the_creator() {
+    use crate::keys::KeyCommand;
+    let mut rig = Rig::new();
+    rig.core.apply(Action::GoTo(AppMode::Creator));
+    rig.core.apply(Action::GoTo(AppMode::Settings));
+    rig.core.on_key(KeyCommand::Escape);
+    assert_eq!(tab(&rig), AppMode::Creator);
+}
+
+#[test]
+fn the_creator_is_not_remembered() {
+    let mut rig = Rig::new();
+    rig.core.apply(Action::GoTo(AppMode::Studio));
+    rig.core.apply(Action::GoTo(AppMode::Creator));
+    assert!(!rig.saved_soon().unwrap().studio_open);
 }

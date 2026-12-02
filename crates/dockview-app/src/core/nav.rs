@@ -15,6 +15,9 @@ impl Core {
             self.view.before_settings = self.view.mode;
         }
         self.view.mode = mode;
+        if mode.is_player() {
+            self.view.player = mode;
+        }
         // The layer editor is the Studio's: leaving it ends the editing.
         if mode != AppMode::Studio {
             self.view.scene_editing = false;
@@ -26,11 +29,11 @@ impl Core {
         }
     }
 
-    /// Opens the Studio, or goes back to the viewer if it is already on (the
-    /// Tab key). From Settings it goes to the Studio.
+    /// Opens the Studio, or goes back to the mode it was playing in if it is
+    /// already on (the Tab key). From Settings it goes to the Studio.
     pub(super) fn toggle_studio(&mut self) {
         if self.view.mode == AppMode::Studio {
-            self.set_mode(AppMode::Viewer);
+            self.set_mode(self.view.player);
         } else {
             self.open_studio();
         }
@@ -42,21 +45,22 @@ impl Core {
         self.go_to(AppMode::Studio);
     }
 
-    /// Goes to a mode, leaving full screen when it is not the viewer.
+    /// Goes to a mode, leaving full screen when it is not one to play in.
     pub(super) fn go_to(&mut self, mode: AppMode) {
-        if mode != AppMode::Viewer && self.view.fullscreen {
+        if !mode.is_player() && self.view.fullscreen {
             self.set_fullscreen(false);
         }
         self.set_mode(mode);
     }
 
     /// What `Esc` does to the mode that is on: Settings goes back to where it
-    /// came from, the Studio closes. Whether it did anything.
+    /// came from, the Studio closes; the modes to play in are never left with
+    /// it. Whether it did anything.
     pub(super) fn leave_mode(&mut self) -> bool {
         match self.view.mode {
-            AppMode::Viewer => false,
+            AppMode::Viewer | AppMode::Creator => false,
             AppMode::Studio => {
-                self.set_mode(AppMode::Viewer);
+                self.set_mode(self.view.player);
                 true
             }
             AppMode::Settings => {

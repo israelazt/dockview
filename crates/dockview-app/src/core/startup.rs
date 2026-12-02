@@ -35,8 +35,17 @@ impl Core {
         if cli.open_studio {
             settings.studio_open = true;
         }
+        // The Studio is remembered; the Creator never is, and only the command
+        // line opens on it.
         let start_mode = if settings.studio_open {
             AppMode::Studio
+        } else if cli.mic || cli.record {
+            AppMode::Creator
+        } else {
+            AppMode::Viewer
+        };
+        let player = if start_mode.is_player() {
+            start_mode
         } else {
             AppMode::Viewer
         };
@@ -54,6 +63,7 @@ impl Core {
                 system_appearance: Appearance::Dark,
                 system_lang,
                 mode: start_mode,
+                player,
                 before_settings: dockview_domain::navigation::AppMode::Viewer,
                 layer_selected: cli.edit_layers.then_some(1),
                 scene_editing: cli.edit_layers,

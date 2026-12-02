@@ -185,6 +185,9 @@ struct ViewState {
     /// The mode that is on (the Studio panel is open in every mode but the
     /// viewer).
     mode: dockview_domain::navigation::AppMode,
+    /// The last mode to play in (see `AppMode::is_player`): where the Studio
+    /// goes back to.
+    player: dockview_domain::navigation::AppMode,
     /// Where Settings was opened from (it goes back there when it is left).
     before_settings: dockview_domain::navigation::AppMode,
     /// The layer of the active scene the editor works on.

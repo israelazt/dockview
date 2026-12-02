@@ -124,6 +124,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 
 - 2026-12-02: plan listo para el bloque A. Siguiente: 0-1.
 - 2026-12-02: 0-1 hecho (prueba nueva: `nv12_chroma_sits_on_the_first_pixel_of_each_pair`). Pendiente de ver: el color NV12 alineado, en la imagen y en la foto. Siguiente: A-1.
+- 2026-12-02: A-1 hecho. Pruebas nuevas: `the_viewer_and_the_creator_are_the_modes_to_play_in`, `the_four_tabs_fit_in_the_smallest_window_in_both_languages`, `full_screen_stays_between_the_viewer_and_the_creator`, `escape_does_not_leave_the_creator`, `the_studio_goes_back_to_the_creator_it_was_opened_from`, `settings_go_back_to_the_creator`, `the_creator_is_not_remembered`. Cambiadas: la lista de pestañas de `navbar.rs` (cuatro), `the_volume_keys_work_in_every_mode` (recorre `AppMode::ALL`). Pendiente de ver: las cuatro pestañas. Siguiente: A-2.
 
 ## Bloque 0 — Antes de empezar
 
@@ -145,7 +146,7 @@ Sonda desechable en `examples/`, con el juego en marcha y el autor presente: uno
 
 Hasta el bloque B, Grabar en el Creador usa el grabador de hoy: un solo MP4, con el juego limpio. Con un monitor como fuente sigue entrando el sonido de todo el PC: lo arregla B-4b.
 
-### A-1 El modo Creador y la navegación
+### A-1 ✅ El modo Creador y la navegación
 
 **Archivos:** `dockview-domain/src/navigation.rs`, `i18n.rs`; `dockview-app/src/core/{nav,mod,startup}.rs`; `dockview-ui/src/navbar.rs`; `apps/luminifex/src/shell/window.rs`.
 

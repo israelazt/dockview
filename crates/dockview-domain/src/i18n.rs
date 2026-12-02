@@ -234,6 +234,7 @@ strings! {
     ToastStreamPoor => "The connection is losing many pictures: lower the bitrate or check your network", "La conexión pierde muchas imágenes: baja el bitrate o revisa tu red";
     ToastStreamStopped => "Stream ended", "Emisión terminada";
     NavViewer => "Live view", "Visor directo";
+    NavCreator => "Creator", "Creador";
     NavStudio => "Studio mode", "Modo Estudio";
     SettingsGroupImage => "Picture", "Imagen";
     SettingsGroupLook => "Appearance", "Apariencia";

@@ -1,27 +1,30 @@
-//! The navigation row under the title bar: the three tabs and the status on its
+//! The navigation row under the title bar: the four tabs and the status on its
 //! right. Plain data and the words for it; what draws it is `dockview-ui`.
 
 use crate::broadcast::StreamState;
 use crate::i18n::Key;
 
-/// The three modes of the app, which are also the tabs, left to right: only
+/// The four modes of the app, which are also the tabs, left to right: only
 /// one is on at a time.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum AppMode {
     /// The picture, with the controls over it (the Studio panel closed).
     #[default]
     Viewer,
+    /// Playing while recording the pieces to edit later (see `CREATOR_PLAN`).
+    Creator,
     Studio,
     Settings,
 }
 
 impl AppMode {
-    pub const ALL: [AppMode; 3] = [Self::Viewer, Self::Studio, Self::Settings];
+    pub const ALL: [AppMode; 4] = [Self::Viewer, Self::Creator, Self::Studio, Self::Settings];
 
     /// The words on the tab.
     pub fn title(self) -> Key {
         match self {
             Self::Viewer => Key::NavViewer,
+            Self::Creator => Key::NavCreator,
             Self::Studio => Key::NavStudio,
             Self::Settings => Key::NavSettings,
         }
@@ -30,6 +33,12 @@ impl AppMode {
     /// Whether the mode shows the Studio panel: only the Studio does.
     pub fn shows_panel(self) -> bool {
         self == Self::Studio
+    }
+
+    /// Whether it is a mode to play in: the viewer or the Creator. They share
+    /// the controls, the readouts, the list of sources and full screen.
+    pub fn is_player(self) -> bool {
+        matches!(self, Self::Viewer | Self::Creator)
     }
 }
 
@@ -119,9 +128,25 @@ mod tests {
     fn the_tabs_are_in_order_and_only_the_viewer_has_no_panel() {
         assert_eq!(AppMode::ALL[0], AppMode::Viewer);
         assert!(!AppMode::Viewer.shows_panel());
+        assert!(!AppMode::Creator.shows_panel());
         assert!(AppMode::Studio.shows_panel());
         assert!(!AppMode::Settings.shows_panel(), "it has a view of its own");
         assert_eq!(AppMode::default(), AppMode::Viewer);
+    }
+
+    #[test]
+    fn the_viewer_and_the_creator_are_the_modes_to_play_in() {
+        assert_eq!(
+            AppMode::ALL,
+            [
+                AppMode::Viewer,
+                AppMode::Creator,
+                AppMode::Studio,
+                AppMode::Settings
+            ]
+        );
+        let players: Vec<AppMode> = AppMode::ALL.into_iter().filter(|m| m.is_player()).collect();
+        assert_eq!(players, [AppMode::Viewer, AppMode::Creator]);
     }
 
     #[test]

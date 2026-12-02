@@ -262,8 +262,8 @@ impl Shell {
                     } else {
                         float_pointer
                     };
-                    // The pill is of the viewer: it is not in the Studio.
-                    if model.mode == dockview_domain::navigation::AppMode::Viewer {
+                    // The pill is of the modes to play in: not of the Studio.
+                    if model.mode.is_player() {
                         controls.frame(ui, &model, &bar_pointer, dt);
                     } else {
                         controls.hide();

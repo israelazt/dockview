@@ -316,11 +316,30 @@ mod tests {
     }
 
     #[test]
-    fn the_row_has_exactly_three_tabs_viewer_studio_and_settings() {
+    fn the_row_has_exactly_four_tabs_viewer_creator_studio_and_settings() {
         assert_eq!(
             AppMode::ALL,
-            [AppMode::Viewer, AppMode::Studio, AppMode::Settings]
+            [
+                AppMode::Viewer,
+                AppMode::Creator,
+                AppMode::Studio,
+                AppMode::Settings
+            ]
         );
+    }
+
+    #[test]
+    fn the_four_tabs_fit_in_the_smallest_window_in_both_languages() {
+        let (min_width, _) = dockview_domain::design::MIN_WINDOW;
+        for lang in [Lang::En, Lang::Es] {
+            let mut ui = Ui::new();
+            ui.begin((min_width as u32, 400), 1.0);
+            let rects = NavBar::new().tab_rects(&mut ui, lang, min_width);
+            assert_eq!(rects.len(), 4);
+            for (tab, r) in rects {
+                assert!(r.x >= 0.0 && r.x + r.w + TABS_PAD <= min_width, "{tab:?}");
+            }
+        }
     }
 
     #[test]
