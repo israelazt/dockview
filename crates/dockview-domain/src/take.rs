@@ -13,6 +13,8 @@ use crate::recording::DISK_STOP_BYTES;
 pub const GAME_VIDEO: &str = "juego.mp4";
 /// The sound of the game.
 pub const GAME_AUDIO: &str = "audio-juego.wav";
+/// The video of the camera, without sound.
+pub const CAMERA_VIDEO: &str = "camara.mp4";
 /// The microphone.
 pub const MIC_AUDIO: &str = "audio-mic.wav";
 /// What the files are and how they line up.
@@ -62,6 +64,7 @@ pub enum RecordKind {
 #[serde(rename_all = "snake_case")]
 pub enum TrackKind {
     GameVideo,
+    CameraVideo,
     GameAudio,
     MicAudio,
 }
@@ -74,7 +77,8 @@ pub struct TakeTrack {
     pub file: String,
     pub start_ms: u64,
     pub duration_ms: u64,
-    /// The adjustment the editor must apply.
+    /// The adjustment the editor must apply: it places each file at
+    /// `start_ms + offset_ms`, so a negative one brings it forward.
     pub offset_ms: i64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub width: Option<u32>,
@@ -179,6 +183,14 @@ mod tests {
                     fps: Some(60),
                     bitrate_mbps: Some(40),
                     ..track(TrackKind::GameVideo, GAME_VIDEO)
+                },
+                TakeTrack {
+                    offset_ms: -120,
+                    width: Some(1920),
+                    height: Some(1080),
+                    fps: Some(50),
+                    bitrate_mbps: Some(20),
+                    ..track(TrackKind::CameraVideo, CAMERA_VIDEO)
                 },
                 sound(TrackKind::GameAudio, GAME_AUDIO),
                 sound(TrackKind::MicAudio, MIC_AUDIO),

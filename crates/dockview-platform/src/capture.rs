@@ -172,7 +172,7 @@ unsafe fn read_frames(
     reader.SetCurrentMediaType(stream, None, &native)?;
 
     // 2. Ask for an output format the renderer understands.
-    let output = output_format_for(&best);
+    let output = requested_format(&best, options);
     let subtype = match output {
         PixelFormat::Nv12 => MFVideoFormat_NV12,
         PixelFormat::Yuy2 => MFVideoFormat_YUY2,
@@ -328,6 +328,16 @@ fn output_format_for(mode: &StreamInfo) -> PixelFormat {
     }
 }
 
+/// The format asked of the reader, which converts to it whatever the device
+/// delivers.
+fn requested_format(mode: &StreamInfo, options: CaptureOptions) -> PixelFormat {
+    if options.nv12 {
+        PixelFormat::Nv12
+    } else {
+        output_format_for(mode)
+    }
+}
+
 /// Row stride in bytes. `MF_MT_DEFAULT_STRIDE` is a signed value (negative
 /// means bottom-up); only its magnitude matters here. Falls back to the
 /// tightly packed stride when the attribute is missing or zero.
@@ -363,6 +373,21 @@ mod tests {
         assert_eq!(output_format_for(&mode("YUY2")), PixelFormat::Yuy2);
         assert_eq!(output_format_for(&mode("NV12")), PixelFormat::Nv12);
         assert_eq!(output_format_for(&mode("MJPEG")), PixelFormat::Nv12);
+    }
+
+    #[test]
+    fn a_camera_is_always_delivered_as_nv12() {
+        let camera = CaptureOptions {
+            nv12: true,
+            ..CaptureOptions::default()
+        };
+        for name in ["YUY2", "NV12", "MJPEG"] {
+            assert_eq!(requested_format(&mode(name), camera), PixelFormat::Nv12);
+        }
+        assert_eq!(
+            requested_format(&mode("YUY2"), CaptureOptions::default()),
+            PixelFormat::Yuy2
+        );
     }
 
     #[test]

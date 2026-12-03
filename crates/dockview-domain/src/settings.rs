@@ -10,9 +10,13 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
+use crate::camera::MAX_DELAY_MS;
 use crate::capture_settings::CaptureSettings;
 use crate::scene::Scene;
 use crate::stream_settings::StreamSettings;
+
+mod store;
+pub use store::{MemoryStore, SettingsStore};
 
 /// Maximum audio sync offset in either direction, in milliseconds.
 pub const MAX_AUDIO_OFFSET_MS: i32 = 300;
@@ -239,6 +243,14 @@ pub struct AppSettings {
     /// WASAPI id of the last-used audio capture device.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub last_audio_device_id: Option<String>,
+    /// Symbolic link of the card that carries the Creator's camera; `None` is
+    /// no camera.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub camera_device: Option<String>,
+    /// Whether the camera's small view shows.
+    pub camera_view: bool,
+    /// How late the camera arrives compared to the game, in milliseconds.
+    pub camera_delay_ms: i32,
     /// WASAPI id of the chosen microphone; `None` is the Windows default. The
     /// microphone itself always starts off: it is turned on by hand each session.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -314,6 +326,9 @@ impl Default for AppSettings {
         Self {
             last_video_device_symbolic_link: None,
             last_audio_device_id: None,
+            camera_device: None,
+            camera_view: true,
+            camera_delay_ms: 0,
             last_mic_device_id: None,
             last_monitor: None,
             last_monitor_name: None,
@@ -350,6 +365,7 @@ impl AppSettings {
         self.audio_offset_ms = self
             .audio_offset_ms
             .clamp(-MAX_AUDIO_OFFSET_MS, MAX_AUDIO_OFFSET_MS);
+        self.camera_delay_ms = self.camera_delay_ms.clamp(-MAX_DELAY_MS, MAX_DELAY_MS);
         self.replay_seconds = self
             .replay_seconds
             .clamp(REPLAY_STEPS[0], REPLAY_STEPS[REPLAY_STEPS.len() - 1]);
@@ -391,44 +407,6 @@ impl AppSettings {
 
     pub fn to_json(&self) -> Result<String, serde_json::Error> {
         serde_json::to_string_pretty(self)
-    }
-}
-
-/// Where settings are kept between runs. The real one writes a file
-/// (`dockview-platform`); tests use [`MemoryStore`].
-pub trait SettingsStore {
-    /// The saved settings, or the defaults when there are none. Never fails.
-    fn load(&self) -> AppSettings;
-    /// Saves the settings. A failure is not fatal (they reset on the next run)
-    /// but the caller should tell the user.
-    fn save(&self, settings: &AppSettings) -> Result<(), String>;
-}
-
-/// A store that keeps the settings in memory, for tests and previews.
-#[derive(Debug, Default)]
-pub struct MemoryStore {
-    saved: std::sync::Mutex<Option<AppSettings>>,
-}
-
-impl MemoryStore {
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    /// How the settings were last saved, if they were.
-    pub fn last_saved(&self) -> Option<AppSettings> {
-        self.saved.lock().unwrap_or_else(|e| e.into_inner()).clone()
-    }
-}
-
-impl SettingsStore for MemoryStore {
-    fn load(&self) -> AppSettings {
-        self.last_saved().unwrap_or_default()
-    }
-
-    fn save(&self, settings: &AppSettings) -> Result<(), String> {
-        *self.saved.lock().unwrap_or_else(|e| e.into_inner()) = Some(settings.clone());
-        Ok(())
     }
 }
 
@@ -495,6 +473,9 @@ mod tests {
             last_video_device_symbolic_link: Some(r"\\?\usb#vid_1234".into()),
             last_audio_device_id: Some("{0.0.1.00000000}.{abc}".into()),
             last_mic_device_id: Some("{0.0.1.00000000}.{mic}".into()),
+            camera_device: Some(r"\\?\usb#vid_5678".into()),
+            camera_view: false,
+            camera_delay_ms: 120,
             last_monitor: Some(1),
             last_monitor_name: Some(r"\\.\DISPLAY2".into()),
             audio_offset_ms: -150,

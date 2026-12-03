@@ -39,6 +39,8 @@ pub struct CaptureOptions {
     /// Choose among compressed (MJPEG) modes when the device has any. Used when
     /// the USB connection cannot carry an uncompressed mode.
     pub prefer_compressed: bool,
+    /// Deliver NV12 whatever the mode: the only format the encoder takes.
+    pub nv12: bool,
 }
 
 /// Options for a capture.
