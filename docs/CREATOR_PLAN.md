@@ -83,6 +83,9 @@ Qué hace el Creador:
 | D14 ✅ (2026-12-02) | ¿Grabar con la cámara elegida pero sin señal? | Graba y avisa. Si vuelve a mitad, se graba desde ahí y `toma.json` dice cuándo empieza |
 | D15 ✅ (2026-12-02) | ¿Calidad de `camara.mp4`? | 20 Mbps fijos (unos 9 GB por hora) |
 | D16 ✅ (2026-12-02) | ¿Guías 9:16? | Solo en la vista de la cámara, no sobre el juego |
+| D17 ✅ (2026-12-02) | ¿Guardar clip lleva la cámara aunque no se esté grabando? | Sí: en el Creador, con cámara elegida y el replay encendido, sus últimos segundos están siempre en memoria (un segundo codificador, unos 75 MB por cada 30 s) |
+| D18 ✅ (2026-12-02) | ¿Qué escribe Guardar clip en el Creador? | Solo una carpeta como la de la toma. En el Estudio, el MP4 de siempre |
+| D19 (planificador, 2026-12-02) | ¿A cuántos fps se graba una fuente de 120? | Como mucho a los fps del grabador (60), que es lo que ya dice `toma.json`. En pantalla se sigue viendo a 120. El autor puede revocarla |
 
 ## Preparado para emitir y grabar a la vez (D8)
 
@@ -95,7 +98,7 @@ El caso: en un directo sale un buen momento y el autor lo quiere ya en partes (j
 
 Hasta el bloque F, **mientras se emite el Creador no empieza una toma** y lo dice. Tampoco toca la escena que está saliendo.
 
-## Reglas al cambiar de modo (R1-R13)
+## Reglas al cambiar de modo (R1-R14)
 
 Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan por número.
 
@@ -113,6 +116,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - **R11 · Alimentación del búfer.** El búfer lee la **fuente limpia** (slot de entrada) si el modo base es el Creador, y la **salida** en los demás. Se cambia sin reiniciarlo, y nunca con la salida en uso (R3).
 - **R12 · Toma y directo.** Como R8 al revés: con una toma en marcha no se empieza a emitir hasta el bloque F, y un aviso lo dice. Grabar en el Creador hace una **toma**; en el Estudio, el MP4 de siempre. Lo que se pidió no cambia al cambiar de modo.
 - **R13 · Cámara.** Está abierta si hay una elegida y conectada, y el modo base es el Creador con la ventana a la vista, o hay una toma en marcha. **Nunca se abre dos veces:** la fuente principal y las capas de una escena que ya corre mandan; si una de ellas tiene el dispositivo, la cámara no se abre y lo dice. Con una toma en marcha no se cambia de cámara. Su sonido no se abre nunca (D12).
+- **R14 · Clip por partes.** Guardar clip escribe una carpeta si el búfer lee la **fuente limpia** (`view.clean_feed`), sea cual sea el modo; si lee la salida, el MP4 de siempre. Un clip por partes **no lleva nada anterior** al momento en que el búfer pasó a leer la fuente limpia: ni la imagen compuesta del Estudio ni el sonido del PC (D11).
 
 ## Cómo se trabaja
 
@@ -120,17 +124,17 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 
 ### Para quien programa (léelo entero antes de la primera tarea)
 
-1. Lee la skill `fexarium-rust`, `ARCHITECTURE.md` y las reglas R1-R13. Para Rust idiomático, `rust-best-practices`; si chocan, gana `fexarium-rust`.
-2. Al empezar cada sesión: `git status`, `git log --oneline -15` y la sección «Estado». La siguiente tarea es la primera sin marcar, salvo C-6b, que la hace el autor. **Está listo el bloque C.** Los bloques D-F no se empiezan: los detalla antes el planificador.
+1. Lee la skill `fexarium-rust`, `ARCHITECTURE.md` y las reglas R1-R14. Para Rust idiomático, `rust-best-practices`; si chocan, gana `fexarium-rust`.
+2. Al empezar cada sesión: `git status`, `git log --oneline -15` y la sección «Estado». La siguiente tarea es la primera sin marcar, salvo las que hace el autor (👤): C-6b, D-0b y D-7, que **no frenan** a las demás. **Está listo el bloque D.** Los bloques E y F no se empiezan: los detalla antes el planificador.
 3. **Una tarea = un commit + push** a `migration/rust`, en orden. Mensajes en inglés, con el estilo de `git log`, y la línea `Co-Authored-By` que te dé el sistema. Al commit se añaden los archivos por su nombre, nunca `git add -A`. Purifex tiene su propio repositorio: aquí no se planifica nada suyo.
 4. Antes de cada commit, en verde: `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings` y `cargo test --workspace`. Siempre con `DOCKVIEW_NO_HARDWARE=1` y `-j 4` en `clippy` y `test`: el autor suele estar jugando.
 5. **No abras la app, ni `ui_shots.ps1`, ni las capturadoras.** Lo que haya que ver lo mira el autor en la pausa; se apunta en «Estado» como `pendiente de ver`.
 6. **Las decisiones están tomadas: no las cambies.** Si un paso es imposible, contradice el código o falla dos veces igual, para y escribe en «Estado» `Bloqueo (fecha, tarea): qué se intentó, qué salió, opciones`. Avisa al autor.
 7. **No relajes ni borres una prueba para que pase.** La única excepción es la que escribe cada tarea en «Pruebas que cambian».
 8. Sin dependencias nuevas. Textos en `i18n.rs`, en inglés y español. Nada de lógica en `main.rs`.
-9. Límite de 400 líneas de código por archivo (lo vigila `architecture.rs`). Van justos (2026-12-02) `settings.rs` 392, `shell/mod.rs` 390, `scenes_service/mod.rs` 381, `shell/window.rs` 386, `core/actions.rs` 381, `recorder/mod.rs` 370, `i18n.rs` 345, `view.rs` 344, `ports.rs` 342 y `core/replay.rs` 337: lo nuevo va en archivos nuevos, no ahí.
+9. Límite de 400 líneas de código por archivo (lo vigila `architecture.rs`). Van justos (2026-12-02) `shell/mod.rs` 392, `scenes_service/mod.rs` 390, `core/actions.rs` 386, `settings.rs` 375, `shell/window.rs` 371, `recorder/mod.rs` 370, `recorder/take_camera.rs` 358, `i18n.rs` 356, `view.rs` 351, `ports.rs` 350 y `core/replay.rs` 340: lo nuevo va en archivos nuevos, no ahí.
 10. Los nombres de archivo y función de las tareas se comprobaron el 2026-12-02. Si uno se movió, búscalo; si ya no existe, es un bloqueo.
-11. **🖥** marca las pruebas que usan el codificador de la GPU. Con `DOCKVIEW_NO_HARDWARE=1` se saltan solas, así que en verde **no las prueba**. Pide permiso al autor para correrlas en la pausa sin esa variable (`cargo test -p dockview-platform -j 4 recorder`). Hasta entonces, en «Estado»: `pendiente 🖥: <prueba>`.
+11. **🖥** marca las pruebas que usan el codificador de la GPU. Con `DOCKVIEW_NO_HARDWARE=1` se saltan solas, así que en verde **no las prueba**. Pide permiso al autor para correrlas en la pausa sin esa variable y **en serie** (`cargo test -p dockview-platform -j 4 recorder -- --test-threads=1`): en paralelo abren demasiados codificadores a la vez y fallan por eso. Hasta entonces, en «Estado»: `pendiente 🖥: <prueba>`.
 12. Al terminar una tarea, en el mismo commit: márcala ✅ y anota en «Estado» las pruebas nuevas. Al terminar el bloque, **para** y resume en 5 líneas qué se hizo y qué tiene que mirar el autor.
 
 ### Estado
@@ -173,6 +177,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - **Bloqueo (2026-12-02, C-0):** `a_recording_lasts_what_it_lasted_whatever_the_rate` falla a veces: a 120 fps, «saved 7.100 s, the file lasts 4.625 s», las mismas cifras las dos veces. Qué se intentó: pasó al cerrar C-0, en una corrida en paralelo y en una en serie; falló en otra en paralelo (con `--nocapture`) y, sola, 1 de 5 (las otras 4: archivo y guardado difieren en 1 ms o menos). Es una grabación normal, sin toma ni cámara. O sea: el arreglo de C-0 no cubre todos los casos, y una grabación de una fuente a 120 fps puede salir corta. Sin tocar el código. Opciones: (a) investigar en el archivo que falla cuántas muestras tiene y en qué fragmento se pierde la duración, antes de decidir el arreglo; (b) que el MP4 grabado lleve `tfdt` o se vuelva a remuxar al cerrar, para no depender de sumar duraciones; (c) seguir con la PAUSA C a 60 fps o menos y dejar los 120 fps para el planificador.
 - 2026-12-02: el autor deja fuera, hasta que llegue el cable HDMI de la M50, las pruebas con la cámara de verdad: de la PAUSA C, la palmada y el retraso, y C-6b. No están hechas ni descartadas. El bloqueo de C-0 sigue abierto y no depende del cable.
 
+- 2026-12-02 (planificador): **bloque D detallado** (D17-D19, R14). **El bloqueo de C-0 se trata en D-0 y no frena nada más:** D-0a deja de grabar a 120 fps (D19), que es donde falla, y prepara el diagnóstico; D-0b lo corre con la GPU cuando el autor dé permiso (hoy lo deja pendiente). La causa **no se conoce**: no se elige `tfdt` ni volver a escribir el archivo sin ver uno que falle. Un clip no usa el MP4 fragmentado, así que D no depende de esto. Lo que necesita la M50 (parte de la PAUSA C, C-6b y D-7) está junto en «Con el cable». **D se empieza sin C-6b:** 0-2b ya pasó la puerta con dos y tres codificadores; el coste real se mide en D-7, con la puerta de C-6b. **Siguiente: D-0a.**
 
 ## Bloque 0 — Antes de empezar
 
@@ -578,18 +583,146 @@ Primero, un commit solo con este plan. Después, la tarea.
 
 #### C-6b La medida con el código real (👤 con el autor)
 
-Compila en release. Con «Sin cámara», `tools/measure_encoders.ps1 -Only uno`; después, con la cámara elegida, otra vez. Los números van a «Estado». **Puerta:** la de 0-2b, comparando la segunda con la primera. Si no pasa, D no se empieza y decide el planificador.
-
-> **Los bloques D-F son el esquema, no órdenes de trabajo.** El planificador los detalla antes de que se empiecen.
+Compila en release. Con «Sin cámara», `tools/measure_encoders.ps1 -Only uno`; después, con la cámara elegida, otra vez. Los números van a «Estado». **Puerta:** la de 0-2b, comparando la segunda con la primera. Si no pasa, decide el planificador. **No frena el bloque D**; se hace en «Con el cable».
 
 ## Bloque D — Guardar clip por separado
 
-| Tarea | Qué | Listo cuando |
-|---|---|---|
-| D-1 | Un búfer de repetición por fuente (juego, cámara) y el audio de cada una | Tests: la memoria sigue el límite de RAM que ya existe |
-| D-2 | Guardar clip escribe una carpeta como la de la toma con los últimos segundos de todo | Test: los archivos del clip empiezan en el mismo instante |
+**Qué queda al terminar:** en el Creador, Guardar clip deja una carpeta `… Clip` con `juego.mp4`, `camara.mp4`, los WAV y `toma.json`: los últimos segundos de todo, desde el mismo instante y sin volver a comprimir.
 
-Pausa: el autor prueba un clip de un momento inesperado.
+**Cómo:** el juego y los dos sonidos ya están en memoria (`ReplayRing` y dos `PcmRing`). Falta la cámara: su hilo deja de vivir solo en la toma y pasa a comprimir siempre que el búfer tenga cámara, con **un solo codificador** para el clip y la toma.
+
+**Nada de D-0a a D-6 necesita la M50:** se prueba con dobles y con `TestSource`.
+
+### D-0 El bloqueo de C-0
+
+#### D-0a Grabar como mucho a los fps del grabador, y preparar el diagnóstico (D19)
+
+Primero, un commit solo con este plan. Después, la tarea.
+
+**Archivos:** `recorder/runner.rs`; `recorder/tests.rs`; nuevo `tools/mp4_times.py`.
+
+- `fn run`, justo después de comprobar que la imagen es NV12: se salta (`tap.recycle` y `continue`) si no toca según `render_plan::video_frame_due(desde la última comprimida, Some(settings.fps))`. El tiempo sale de `frame.arrived`, no del reloj. La primera siempre toca, y también la primera tras un cambio de tamaño. Se apunta como última **solo** la que se comprime.
+- La emisión no se toca: tiene su propio camino.
+- `saved_and_played` (`tests.rs`): si el archivo difiere en más de 40 ms, **no lo borra** y escribe con `eprintln!` su ruta, `saved.frames`, `saved.seconds` y lo que dio `video_samples` (número y final). Lo exigido no cambia.
+- `tools/mp4_times.py <archivo.mp4>`: solo la biblioteca estándar. Lee las cabeceras de las cajas, nunca el vídeo entero, y sirve para un MP4 normal (`stts`) y uno fragmentado (`moof`/`traf`/`tfhd`/`trun`, con la duración por defecto de `tfhd` y, si falta, la de `trex`). De la pista de vídeo escribe: muestras, suma de duraciones en segundos, número de fragmentos, la duración más larga y en qué fragmento está, y la última duración de los cinco primeros y cinco últimos fragmentos. Si una caja no cuadra, lo dice y termina con error. Pruébalo, solo leyendo, con las tomas de `Videos/Dockview` del 2026-12-02 (`juego.mp4`): la de las 18-24-22 tiene 16 061 muestras, 434 fragmentos y 137,46 s.
+
+**Pruebas nuevas:** una función pura `fn due(last: Option<Instant>, arrived: Instant, fps: u32) -> bool` en `runner.rs`, con `a_120_fps_source_is_recorded_at_60`, `a_60_or_50_fps_source_is_recorded_whole` (con 3 ms de variación) y `the_first_picture_is_always_recorded`.
+**Pruebas que cambian:** ninguna exigencia.
+**pendiente 🖥:** `a_recording_lasts_what_it_lasted_whatever_the_rate`, diez veces (D-0b).
+
+#### D-0b El diagnóstico (👤 permiso del autor)
+
+Cuando el autor diga que sí, y no antes. Compila y corre diez veces:
+
+`cargo test -p dockview-platform -j 4 a_recording_lasts -- --test-threads=1 --nocapture`
+
+- **10 de 10:** el bloqueo se cierra en «Estado» con las cifras: a 60 fps o menos no se ha visto fallar.
+- **Alguna falla:** `python tools/mp4_times.py` sobre el archivo que quedó. Escribe en «Estado» lo guardado, lo que lee Windows y lo que dicen las cajas, y cuál de estos es: **(1)** las cajas cuadran con lo guardado (se equivoca el lector de Windows, no el archivo); **(2)** hay menos muestras que `saved.frames` (se pierden al escribir); **(3)** están todas, pero la suma es menor (duraciones mal escritas). Guarda el archivo, **no arregles nada** y sigue con la tarea que toque: el planificador decide con esos datos.
+
+### D-1 Las reglas del clip (`domain`, R14)
+
+**Archivos:** `replay.rs`; `take.rs`.
+
+- `ReplayRing::clip_since(&self, seconds: f64, not_before: i64) -> Vec<&EncodedFrame>`: lo mismo que `clip`, y si empieza antes de `not_before`, recortado a la primera imagen clave con `timestamp >= not_before`. Vacío si no hay ninguna.
+- `ReplayRing::window(&self, from: i64, to: i64) -> Vec<EncodedFrame>`: desde la primera imagen clave con `timestamp >= from` hasta la última con `timestamp < to`. Si esa clave está a `OPENING_GAP` o menos de `from`, se copia **con `timestamp = from`**: el archivo empieza en el mismo instante que el juego y su primera imagen dura un poco más (el remuxer ya la alarga). Si está más lejos, conserva su hora.
+- `take.rs`: `pub const OPENING_GAP: i64 = 11_000_000;` (1,1 s, en unidades de 100 ns) y `fn opening(from: i64, first: i64) -> i64`: `from` si `first - from` está entre 0 y `OPENING_GAP`; si no, `first`. La usan `window` y D-4.
+
+**Pruebas nuevas:** `a_clip_never_goes_back_before_the_limit`, `a_clip_with_nothing_after_the_limit_is_empty`, `a_window_opens_where_it_is_asked_if_a_keyframe_is_near`, `a_window_whose_first_keyframe_is_late_says_when`, `a_window_ends_before_its_end`, `old_pictures_are_left_out_of_a_window`.
+
+### D-2 El grabador guarda un clip por partes: juego y sonidos (R14)
+
+**Archivos:** nuevos `recorder/clip_take.rs` y `recorder/clip_take_tests.rs`; `recorder/{mod,shared,clip,take}.rs`; `clips.rs`; `ports.rs`; `replay_machine.rs`; `testing/replay.rs`.
+
+- `Shared.clean_from: AtomicI64`: desde cuándo el búfer lee la fuente limpia. `start_on` pone 0 si el `FrameFeed` es `Clean` e `i64::MAX` si es `Output`. `set_feed`: de `Output` a `Clean`, `shared.now()`; a `Output`, `i64::MAX`; de `Clean` a `Clean` no cambia. Se escribe **antes** de enganchar el nuevo.
+- `ReplayRecorder::save_take(&self, seconds: f64, folder: PathBuf) -> SaveHandle`, en `clip_take.rs`:
+  - Copia lo necesario en el hilo que llama y escribe en uno nuevo (`replay-save`), como `save`.
+  - Vídeo del juego: `clip_since(seconds, clean_from)`. Vacío: error «nothing has been recorded yet», sin crear la carpeta.
+  - `from` es la hora de la primera imagen y `to` el final de la última. Cada sonido, si `end_ts() > from`: `extract(from, to)`. El que no, no tiene archivo ni pista.
+  - Escribe `juego.mp4` con `write_clip` y **cero** pistas de audio (no fragmentado), los WAV con `WavWriter` y, **lo último**, `toma.json` con `closed: true`. `seconds`, `frames`, `bytes` (de toda la carpeta) y `path` (`juego.mp4`) van en `SavedClip`.
+  - Las pistas se hacen con `video_track`, `sound_track`, `compose` y `write_manifest` de `take.rs`, que pasan a `pub(super)`. `duration_ms` es `to - from`.
+  - Si algo falla, borra la carpeta **solo si la creó esta llamada** y devuelve el error.
+- `clips.rs`: `clip_folder_name(t)` → `2026-11-05 09-04-03 Clip`; `stamp_ago(ago: Duration) -> String`: la hora local de hace ese tiempo, con `GetLocalTime`, `SystemTimeToFileTime`, la resta y `FileTimeToSystemTime`. `started` de un clip es `stamp_ago(to - from)`.
+- Puertos: `ReplayBuffer::save_take(seconds, folder) -> SaveHandle` y `ReplayMachine::new_clip_folder(folder) -> PathBuf`. El doble gana `clip_folders: Vec<(f64, PathBuf)>`, devuelve el mismo `save_result` y da `folder.join("clip")`.
+
+**Pruebas nuevas:** `a_clips_folder_is_named_by_its_time`, `the_time_ago_crosses_midnight` (la resta, en una función pura). En `clip_take_tests.rs`, sin GPU, sobre una función que recibe las imágenes y los sonidos ya copiados: `a_sound_that_was_not_heard_has_no_file`, `a_clip_that_fails_leaves_no_folder_of_its_own`, `a_folder_that_was_there_is_never_removed`. 🖥: `a_clip_by_parts_has_its_video_its_sounds_and_its_manifest` (`closed`, `start_ms` 0, y cada archivo dura ±40 ms lo que dice), `a_clip_by_parts_has_nothing_from_before_the_clean_source` (`Output` 4 s, `set_feed` a `Clean` 3 s, clip de 10 s: dura 3 s como mucho), `a_clip_by_parts_can_be_saved_during_a_take`.
+
+### D-3 Guardar clip en el Creador hace una carpeta (D18, R14)
+
+**Archivos:** `replay_service/mod.rs`, nuevo `replay_service/clips.rs`; `core/{replay,follow_mode}.rs`; nuevo `core/clip_tests.rs`.
+
+- Primero, sitio: la sección «clips» de `replay_service/mod.rs` (`save_clip`, `saving`, `show_saved` y el final de `poll` que recoge el clip, como `fn collect_clip`) pasa a `clips.rs` sin cambios.
+- `save_clip(&mut self, folder: &Path, seconds: f64, kind: RecordKind)`: `Movie`, como hoy; `Take`, `new_clip_folder` y `save_take`. Los avisos `ClipSaving`, `ClipSaved` y `ClipFailed` son los mismos.
+- `Core::save_replay` pasa `Take` si `view.clean_feed` y `Movie` si no.
+- `set_clean_feed`: primero `view.clean_feed`, **después `route_audio` y al final `set_feed`**. Así, cuando el búfer apunta desde cuándo lee limpio, el sonido del PC ya está cortado.
+- El botón, el atajo, la duración y la barra no cambian.
+
+**Pruebas nuevas:** `saving_a_clip_in_the_creator_makes_a_folder_and_in_the_studio_a_movie`, `a_clip_saved_from_settings_follows_the_mode_it_came_from`, `a_clip_saved_in_the_studio_during_a_take_is_by_parts`, `while_live_a_clip_from_the_creator_is_the_movie_of_the_output`, `the_sound_of_the_pc_is_cut_before_the_buffer_turns_clean` (el doble apunta el orden de las llamadas).
+**Pruebas que cambian:** las llamadas a `save_clip` de `replay_service/tests.rs` ganan `RecordKind::Movie`. Las que guardan un clip en el Creador y miran `saves` pasan a `clip_folders`.
+
+### D-4 La cámara se comprime siempre que el búfer la tenga (D17)
+
+**Archivos:** `recorder/{take_camera,mod,shared,session}.rs`, nuevos `recorder/camera_feed.rs` y `recorder/camera_video.rs`; `recorder/take_camera_tests.rs`; `ports.rs` (comentarios).
+
+`take_camera.rs` va justo: `CameraControls` y el hilo pasan a `camera_feed.rs`, `CameraVideo` a `camera_video.rs`, y en `take_camera.rs` queda lo de la toma (`CameraLink`, `TakeCamera`, `camera_track`).
+
+- **El hilo** (`camera-recorder`, un `Worker`) vive en `ReplayRecorder.camera: Mutex<Option<CameraWorker>>`, declarado **después** de `_worker`: al soltar el grabador, la toma se cierra antes de que pare la cámara. `Drop` suelta también el tap de la cámara.
+- `set_camera(Some(feed))`: si el hilo vive, no ha fallado y el feed es el mismo (`Arc::ptr_eq` del slot, fps y Mbps), nada. Si no, para el anterior, vacía su `ReplayRing`, pone `failed` a falso y empieza otro. `None`: para y vacía. **Con una grabación pedida o en marcha (`rec_state` distinto de `Idle`) no hace nada.**
+- Cada imagen se comprime con `epoch` como cero y va al `ReplayRing` de la cámara (en `CameraControls`, con su cabecera y sus `EncodeSettings`), que guarda los mismos segundos que el del juego: `set_keep_seconds` también lo cambia. Codificador: `H264Encoder::with_gop(.., (fps / 2).max(1))`, una imagen clave cada medio segundo. Si cambia el tamaño, codificador nuevo y anillo vacío.
+- **Toma:** `RecCommand::Start(Take)` deja un `CameraLink` (con la carpeta) en `CameraControls.take`; sin hilo de cámara, `rec.camera` es `None`. Al conocerse `origin`, el hilo llama **una vez** a `request_keyframe` (si falla, se sigue: hay una clave cada medio segundo). El archivo empieza en la primera clave con hora `>= origin`, escrita con `take::opening(origin, hora)`; el anillo conserva la hora real. Ya no se retiene ninguna imagen: `FRESH` y `held` desaparecen.
+- **Fin de la toma:** `TakeCamera::finish` levanta la parada **del enlace**, no la del hilo. El hilo vacía su tap, escribe lo que queda de `encoder.flush()`, cierra el archivo, marca `done` y sigue; tras `flush` el codificador se suelta y la siguiente imagen crea otro, **sin vaciar el anillo** si el tamaño es el mismo. `finish` espera a `done` 2 s como mucho, como hoy.
+- Un fallo de disco cierra el archivo de la toma y pone `failed`, pero el hilo sigue para el clip. Un fallo del codificador termina el hilo.
+- `buffered_bytes` suma los de la cámara.
+
+**Pruebas nuevas 🖥:** `the_camera_is_kept_without_a_take`, `two_takes_in_a_row_have_their_camera`, `changing_the_camera_forgets_the_last_one`, `the_camera_cannot_be_changed_while_recording`.
+**Pruebas que cambian:** ninguna exigencia de `take_camera_tests.rs` ni `take_tests.rs`. Si una no se cumple, es un bloqueo. `setup` puede seguir llamando a `set_camera` igual.
+
+### D-5 La cámara en el clip (D17)
+
+#### D-5a El archivo
+
+**Archivos:** `recorder/{clip_take,camera_feed}.rs`; `recorder/clip_take_tests.rs`.
+
+- `save_take` copia `window(from, to)` del anillo de la cámara. Con imágenes, escribe `camara.mp4` con `write_clip` (su cabecera, sus ajustes, cero pistas de audio) y su pista: `start_ms` es la primera imagen menos `from`, y `offset_ms` menos el retraso elegido, con el mismo `compose`.
+- Sin imágenes, no hay `camara.mp4` ni pista. Si falla **solo** la cámara, el clip se guarda sin ella, se anota en el registro y se pone `failed`.
+
+**Pruebas nuevas 🖥:** `a_clip_by_parts_has_the_camera_from_the_same_instant` (`start_ms` 0 y ±100 ms de duración con el juego), `a_camera_that_arrived_late_says_when_in_the_clip`, `a_camera_gone_before_the_clip_is_not_in_it`, `the_clip_carries_the_delay_turned_around`.
+
+#### D-5b La app: cuándo la tiene el búfer, la memoria y los avisos
+
+**Archivos:** `replay_service/{take_camera,mod}.rs`; `core/{camera,follow_mode,replay,actions}.rs`; `core/{camera_tests,clip_tests}.rs`; `events.rs`, `i18n.rs`, `shell/present.rs`; `testing/replay.rs`.
+
+- `Core::sync_camera_feed`, lo último de `follow_mode`, tras `open_camera`. Con una grabación en marcha o esperando, no hace nada. Si no, al servicio: la cámara elegida **en cualquier estado** si el modo base es el Creador; `None` en los demás. El feed se construye en una sola función, que usa también `hand_camera_to_take`.
+- El servicio recuerda lo último que dio al búfer y llama a `set_camera` solo si cambia (`start_buffer` lo olvida). `hand_over_camera` lo llama siempre: reintenta una cámara que falló. Como los fps reales se saben al abrirse, el cambio de 30 a 50 llega solo.
+- **Memoria:** `replay_limit` y `replay_view().memory_bytes` usan `take_video_mbps()` en vez de `replay_bitrate_mbps`: la cámara cuenta siempre que haya una elegida. El cambio de `keep_seconds` que hace `Action::ReplayLength` sale a `fn apply_replay_length` en `core/replay.rs` (acotar y `set_keep_seconds`), y `select_camera` la llama después de elegir.
+- `save_replay`, si el clip es por partes y hay cámara elegida que no está `Live`: evento `ClipWithoutCamera`, además de los de siempre. Texto: «The camera gives no picture now: the clip may go without it» / «La cámara no da imagen ahora: el clip puede ir sin ella». Aviso `Info`.
+- `TakeCameraFailed` ya puede salir sin toma. Su texto pasa a «The camera could not be recorded: everything else goes on» / «No se pudo grabar la cámara: lo demás sigue». Una vez por cada feed dado al búfer.
+
+**Pruebas nuevas:** `the_buffer_has_the_camera_in_the_creator_and_not_outside`, `the_buffer_is_told_of_the_camera_once_until_it_changes`, `a_buffer_turned_on_again_gets_the_camera`, `the_camera_is_not_taken_from_a_take_by_changing_mode`, `the_real_rate_of_the_camera_reaches_the_buffer`, `the_memory_counts_the_chosen_camera`, `choosing_a_camera_shortens_a_replay_that_no_longer_fits`, `a_clip_without_the_cameras_picture_says_so`, `a_clip_of_the_studio_says_nothing_of_the_camera`.
+**Pruebas que cambian:** en `camera_tests.rs`, las que comparan toda la lista `cameras` miran la última entrada antes de `start_recording`. La de `toast_for` gana el evento nuevo.
+
+### D-6 Documentos
+
+- `ARCHITECTURE.md`: el clip por partes, el hilo de la cámara y R14. `README.md`: qué deja Guardar clip en cada modo, que la cámara va incluida, su memoria, y que se graba a 60 fps como mucho (D19). `FEXARIUM_PLAN.md`, en la línea de Motifex: un clip es una carpeta con el mismo `toma.json`.
+- `tools/measure_encoders.ps1`: comprueba leyendo el código que sus pasadas siguen siendo válidas con el hilo permanente. Si no, anótalo en «Estado». No lo ejecutes.
+
+**PAUSA D (sin la M50).** Resume, pide permiso para las 🖥 pendientes (en serie) y para D-0b, y para. El autor, con «Sin cámara»:
+- juega en el Creador sin grabar, guarda un clip de un momento inesperado y abre los archivos en un editor: empiezan juntos;
+- pasa del Estudio (con una escena y sonido del PC) al Creador y guarda un clip enseguida: no sale nada del Estudio;
+- guarda un clip en el Estudio: el MP4 de siempre; y otro durante una toma: la toma sigue igual;
+- comprueba que jugar se siente igual que antes.
+
+Si quiere, puede repetir lo primero con otra cámara que ya tenga conectada (la webcam). No sustituye a lo de abajo.
+
+### Con el cable de la M50 (👤 con el autor)
+
+Todo lo que espera al cable, en este orden. **Nada de esto frena otra tarea**, pero el bloque E no se empieza hasta cerrarlo.
+
+1. **De la PAUSA C:** la lista entera con la cámara real (vista y guías, palmada y retraso, 5 minutos alineados, apagarla y encenderla a media toma). «Repite con la fuente a 120 fps» sigue valiendo: se graba a 60 y tiene que quedar alineado al final.
+2. **C-6b.**
+3. **D-7 · El coste de tenerla siempre.** En release, en el Creador, sin grabar y con el replay encendido: dos pasadas de unos 2 minutos: «Sin cámara» y con la M50 elegida. Ningún guion entra en el Creador sin grabar: abre `target/release/dockview.exe --video UGREEN --log-stats measurements/<nombre>.csv --stats`, el autor entra en el Creador antes del segundo 15, y al acabar `python tools/stats_summary.py <nombre>.csv 15 105`. Con un juego en marcha si el autor lo usa en el PC. Los números, a «Estado». **Puerta:** la de C-6b. Si no pasa, decide el planificador.
+4. **El clip con la M50:** el de un momento inesperado lleva `camara.mp4`, alineado con el retraso elegido, y uno guardado justo al encenderla lo dice en `start_ms`.
+
+> **Los bloques E y F son el esquema, no órdenes de trabajo.** El planificador los detalla antes de que se empiecen.
 
 ## Bloque E — Calidad
 
@@ -619,9 +752,9 @@ Luminifex se instala con el **CLI de Fexarium** y su paquete tiene que ser muy c
 
 ## Pendientes menores (se deciden en su bloque)
 
-- **D se detalla al llegar a él.**
+- **La causa del bloqueo de C-0**, si D-0b vuelve a fallar.
 
 ## Costes que hay que vigilar
 
-- **Rendimiento:** la cámara es un segundo vídeo que comprimir (0-2 lo midió antes del bloque C y C-6b lo repite); con D8 son tres o más. El bloque D además guarda en memoria los segundos de dos vídeos.
+- **Rendimiento:** la cámara es un segundo vídeo que comprimir (0-2 lo midió antes del bloque C y C-6b lo repite); con D8 son tres o más. El bloque D además guarda en memoria los segundos de dos vídeos y comprime la cámara siempre que se está en el Creador (D-7 lo mide).
 - **Disco:** a 40 Mbps el juego son unos 18 GB por hora; la cámara a 20 Mbps unos 9 GB más; cada WAV unos 0,7 GB por hora.
