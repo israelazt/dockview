@@ -72,6 +72,14 @@ impl Presenter for D3dPresenter {
         self.renderer.upload(frame).map_err(error_of)
     }
 
+    fn upload_inset(&mut self, frame: &Frame) -> Result<(), PresentError> {
+        self.renderer.upload_inset(frame).map_err(error_of)
+    }
+
+    fn set_inset(&mut self, area: Option<Rect>) {
+        self.renderer.set_inset(area);
+    }
+
     fn present(
         &mut self,
         ui: &DrawList<'_>,

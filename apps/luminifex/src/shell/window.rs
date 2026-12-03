@@ -1,6 +1,5 @@
-//! The window: drawing a frame, the cursor and screenshots.
+//! The window: drawing a frame and the cursor.
 
-use dockview_domain::presenter::Screenshot;
 use dockview_domain::render_plan::{render_plan, video_frame_due};
 use dockview_domain::view::RecState;
 use dockview_ui::input::Pointer;
@@ -109,6 +108,7 @@ impl Shell {
             && self.core.rendered_frames() >= SCREENSHOT_AFTER_FRAMES
             && settled;
 
+        let camera_slot = Arc::clone(self.core.camera_slot());
         let Some(presenter) = self.presenter.as_mut() else {
             return;
         };
@@ -184,6 +184,8 @@ impl Shell {
         let strip = &mut self.strip;
         let canvas_bar = &mut self.canvas_bar;
         let stats = self.core.stats();
+        // Where the camera's picture goes (logical pixels of the window).
+        let camera: Option<(dockview_ui::Rect, (f32, f32))> = None;
         let animations = self.animations;
         let toasts = &mut self.toasts;
         let settings_page = &mut self.settings_page;
@@ -337,6 +339,11 @@ impl Shell {
                 ui.set_opacity(1.0);
             }
         }
+        let area = camera.map(|(view, origin)| camera_view::inset_rect(view, origin, scale));
+        if let Err(e) = camera_view::show(presenter.as_mut(), &camera_slot, area) {
+            dockview_domain::log_warn!("camera upload failed: {e}");
+            graphics_lost |= e.device_lost;
+        }
         match presenter.present(&ui.draw_list(), capture) {
             Ok(Some(shot)) => self.save_screenshot(&shot),
             Ok(None) => {}
@@ -365,31 +372,5 @@ impl Shell {
         }
         self.apply_host_requests();
         self.update_cursor();
-    }
-
-    pub(super) fn save_screenshot(&mut self, shot: &Screenshot) {
-        self.exit_requested = true;
-        let Some(path) = self.core.cli().screenshot.clone() else {
-            return;
-        };
-        if let Some(dir) = path.parent().filter(|d| !d.as_os_str().is_empty()) {
-            let _ = std::fs::create_dir_all(dir);
-        }
-        let result = std::fs::File::create(&path)
-            .map_err(|e| e.to_string())
-            .and_then(|file| {
-                let mut encoder =
-                    png::Encoder::new(std::io::BufWriter::new(file), shot.width, shot.height);
-                encoder.set_color(png::ColorType::Rgba);
-                encoder.set_depth(png::BitDepth::Eight);
-                encoder
-                    .write_header()
-                    .and_then(|mut w| w.write_image_data(&shot.rgba))
-                    .map_err(|e| e.to_string())
-            });
-        match result {
-            Ok(()) => println!("saved {}", path.display()),
-            Err(e) => dockview_domain::log_error!("could not save {}: {e}", path.display()),
-        }
     }
 }

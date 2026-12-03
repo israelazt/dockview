@@ -2,12 +2,14 @@
 //! interface, the pointer and the cursor. It feeds the application core what
 //! happens (frames, keys, clicks, ticks) and draws what the core shows.
 
+mod camera_view;
 mod capture;
 mod cursor;
 mod events;
 mod frame;
 mod keys;
 mod pointer;
+mod screenshot;
 mod studio;
 mod window;
 

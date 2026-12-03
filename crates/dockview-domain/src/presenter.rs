@@ -68,8 +68,13 @@ pub trait Presenter {
     fn wait_for_slot(&self, timeout_ms: u32);
     /// Makes `frame` the picture to show.
     fn upload(&mut self, frame: &Frame) -> Result<(), PresentError>;
-    /// Draws the video and then `ui` on top, and shows it. With `capture`, also
-    /// returns what was drawn.
+    /// Makes `frame` the camera's picture.
+    fn upload_inset(&mut self, frame: &Frame) -> Result<(), PresentError>;
+    /// Where the camera's picture goes over the video, in physical pixels;
+    /// `None` shows none.
+    fn set_inset(&mut self, area: Option<Rect>);
+    /// Draws the video, the camera's picture and then `ui` on top, and shows
+    /// it. With `capture`, also returns what was drawn.
     fn present(
         &mut self,
         ui: &DrawList<'_>,

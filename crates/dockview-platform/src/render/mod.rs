@@ -1,8 +1,6 @@
 //! Direct3D 11 renderer: flip-model swap chain with a frame-latency waitable
 //! object, YUV → RGB conversion on the GPU.
 
-use std::ffi::c_void;
-
 use dockview_domain::frame::{ColorInfo, Frame, PixelFormat};
 use dockview_domain::layout::Rect;
 use windows::core::{s, Error, Interface, Result};
@@ -39,9 +37,11 @@ use windows::Win32::System::Threading::WaitForSingleObjectEx;
 
 mod draw;
 mod gpu_timer;
+mod inset;
 mod shader;
 
 use gpu_timer::GpuTimer;
+use inset::Inset;
 use shader::create_sampler;
 pub(crate) use shader::{blob_bytes, compile};
 
@@ -103,6 +103,8 @@ pub struct Renderer {
     size: (u32, u32),
     /// Where the video goes; `None` is the whole window.
     video_area: Option<Rect>,
+    /// The camera's picture, drawn over the video.
+    inset: Inset,
     gpu_timer: Option<GpuTimer>,
 }
 
@@ -194,6 +196,7 @@ impl Renderer {
                 video: None,
                 size: (width.max(1), height.max(1)),
                 video_area: None,
+                inset: Inset::default(),
                 gpu_timer: None,
             };
             renderer.gpu_timer = GpuTimer::new(&renderer.device).ok();
@@ -242,34 +245,10 @@ impl Renderer {
         self.create_target()
     }
 
-    /// Copies `frame` into GPU textures, (re)creating them if the format or
-    /// geometry changed.
+    /// Copies `frame` into GPU textures, to be the video.
     pub fn upload(&mut self, frame: &Frame) -> Result<()> {
-        let needs_new = self.video.as_ref().is_none_or(|v| {
-            (v.format, v.width, v.height, v.stride)
-                != (frame.format, frame.width, frame.height, frame.stride)
-        });
-        if needs_new {
-            self.video = Some(self.create_video_textures(frame)?);
-        }
-        let Some(video) = self.video.as_mut() else {
-            return Ok(());
-        };
-        video.color = frame.color;
-
-        // SAFETY: `frame.data` is large enough for the declared layout (the
-        // capture path only publishes complete buffers) and outlives the call.
-        unsafe {
-            let base = frame.data.as_ptr().cast::<c_void>();
-            self.context
-                .UpdateSubresource(&video.primary_tex, 0, None, base, frame.stride, 0);
-            if let Some((chroma_tex, _)) = &video.chroma {
-                let plane = frame.stride as usize * frame.height as usize;
-                let chroma = frame.data.as_ptr().add(plane).cast::<c_void>();
-                self.context
-                    .UpdateSubresource(chroma_tex, 0, None, chroma, frame.stride, 0);
-            }
-        }
+        let old = self.video.take();
+        self.video = Some(self.filled(old, frame)?);
         Ok(())
     }
 

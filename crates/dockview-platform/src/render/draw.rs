@@ -43,51 +43,13 @@ impl Renderer {
                 .ClearRenderTargetView(&target, &[0.0, 0.0, 0.0, 1.0]);
 
             if let Some(video) = &self.video {
-                let (x, y, w, h) = match self.video_area {
+                let area = match self.video_area {
                     Some(area) => letterbox_in(area, (video.width, video.height)),
                     None => letterbox(self.size, (video.width, video.height)),
                 };
-                self.context.RSSetViewports(Some(&[D3D11_VIEWPORT {
-                    TopLeftX: x,
-                    TopLeftY: y,
-                    Width: w,
-                    Height: h,
-                    MinDepth: 0.0,
-                    MaxDepth: 1.0,
-                }]));
-
-                let (uv_scale_x, visible_w) = match video.format {
-                    PixelFormat::Nv12 => (video.width as f32 / video.stride as f32, 0.0),
-                    PixelFormat::Yuy2 => (
-                        video.width as f32 / video.stride as f32 * 2.0,
-                        video.width as f32 / 2.0,
-                    ),
-                };
-                let params = shader_params(uv_scale_x, visible_w, video.height, video.color);
-                self.context
-                    .UpdateSubresource(&self.params, 0, None, params.as_ptr().cast(), 0, 0);
-
-                let (shader, sampler) = match video.format {
-                    PixelFormat::Nv12 if self.filter == Filter::Bicubic => {
-                        (&self.ps_nv12_bicubic, &self.sampler_linear)
-                    }
-                    PixelFormat::Nv12 => (&self.ps_nv12, self.sampler_for_filter()),
-                    // Packed texels cannot be interpolated across pixel pairs.
-                    PixelFormat::Yuy2 => (&self.ps_yuy2, &self.sampler_point),
-                };
-                let chroma = video.chroma.as_ref().map(|(_, srv)| srv.clone());
-                self.context
-                    .IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-                self.context.VSSetShader(&self.vertex_shader, None);
-                self.context.PSSetShader(shader, None);
-                self.context
-                    .PSSetShaderResources(0, Some(&[Some(video.primary.clone()), chroma]));
-                self.context
-                    .PSSetSamplers(0, Some(&[Some(sampler.clone())]));
-                self.context
-                    .PSSetConstantBuffers(0, Some(&[Some(self.params.clone())]));
-                self.context.Draw(3, 0);
+                self.draw_video(video, area, self.filter);
             }
+            self.draw_inset();
 
             // The overlay owns the full window, whatever the video viewport was.
             self.context
@@ -108,6 +70,92 @@ impl Renderer {
             }
             Ok(shot)
         }
+    }
+
+    /// Draws `video` into the viewport `(x, y, width, height)`, scaled with
+    /// `filter`.
+    ///
+    /// # Safety
+    /// A render target must be bound on the context.
+    pub(super) unsafe fn draw_video(
+        &self,
+        video: &VideoTextures,
+        (x, y, w, h): (f32, f32, f32, f32),
+        filter: Filter,
+    ) {
+        let (uv_scale_x, visible_w) = match video.format {
+            PixelFormat::Nv12 => (video.width as f32 / video.stride as f32, 0.0),
+            PixelFormat::Yuy2 => (
+                video.width as f32 / video.stride as f32 * 2.0,
+                video.width as f32 / 2.0,
+            ),
+        };
+        let params = shader_params(uv_scale_x, visible_w, video.height, video.color);
+        let (shader, sampler) = match (video.format, filter) {
+            (PixelFormat::Nv12, Filter::Bicubic) => (&self.ps_nv12_bicubic, &self.sampler_linear),
+            (PixelFormat::Nv12, Filter::Linear) => (&self.ps_nv12, &self.sampler_linear),
+            (PixelFormat::Nv12, Filter::Nearest) => (&self.ps_nv12, &self.sampler_point),
+            // Packed texels cannot be interpolated across pixel pairs.
+            (PixelFormat::Yuy2, _) => (&self.ps_yuy2, &self.sampler_point),
+        };
+        let chroma = video.chroma.as_ref().map(|(_, srv)| srv.clone());
+        // SAFETY: all resources are owned by `self` and `video` and alive for
+        // the draw.
+        unsafe {
+            self.context.RSSetViewports(Some(&[D3D11_VIEWPORT {
+                TopLeftX: x,
+                TopLeftY: y,
+                Width: w,
+                Height: h,
+                MinDepth: 0.0,
+                MaxDepth: 1.0,
+            }]));
+            self.context
+                .UpdateSubresource(&self.params, 0, None, params.as_ptr().cast(), 0, 0);
+            self.context
+                .IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+            self.context.VSSetShader(&self.vertex_shader, None);
+            self.context.PSSetShader(shader, None);
+            self.context
+                .PSSetShaderResources(0, Some(&[Some(video.primary.clone()), chroma]));
+            self.context
+                .PSSetSamplers(0, Some(&[Some(sampler.clone())]));
+            self.context
+                .PSSetConstantBuffers(0, Some(&[Some(self.params.clone())]));
+            self.context.Draw(3, 0);
+        }
+    }
+
+    /// The textures with `frame` copied into them: those of `old` when its
+    /// format and geometry are the same, new ones otherwise.
+    pub(super) fn filled(
+        &self,
+        old: Option<VideoTextures>,
+        frame: &Frame,
+    ) -> Result<VideoTextures> {
+        let same = old.filter(|v| {
+            (v.format, v.width, v.height, v.stride)
+                == (frame.format, frame.width, frame.height, frame.stride)
+        });
+        let mut video = match same {
+            Some(video) => video,
+            None => self.create_video_textures(frame)?,
+        };
+        video.color = frame.color;
+        // SAFETY: `frame.data` is large enough for the declared layout (the
+        // capture path only publishes complete buffers) and outlives the call.
+        unsafe {
+            let base = frame.data.as_ptr().cast();
+            self.context
+                .UpdateSubresource(&video.primary_tex, 0, None, base, frame.stride, 0);
+            if let Some((chroma_tex, _)) = &video.chroma {
+                let plane = frame.stride as usize * frame.height as usize;
+                let chroma = frame.data.as_ptr().add(plane).cast();
+                self.context
+                    .UpdateSubresource(chroma_tex, 0, None, chroma, frame.stride, 0);
+            }
+        }
+        Ok(video)
     }
 
     /// Copies the current back buffer to the CPU as RGBA.
@@ -153,13 +201,6 @@ impl Renderer {
                 height: desc.Height,
                 rgba,
             })
-        }
-    }
-
-    pub(super) fn sampler_for_filter(&self) -> &ID3D11SamplerState {
-        match self.filter {
-            Filter::Nearest => &self.sampler_point,
-            Filter::Linear | Filter::Bicubic => &self.sampler_linear,
         }
     }
 

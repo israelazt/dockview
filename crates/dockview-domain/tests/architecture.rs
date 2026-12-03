@@ -198,7 +198,7 @@ fn before_the_tests_module(text: &str) -> &str {
 /// which reaches the file and, when there is one, the console.
 const PRINT_EXCEPTIONS: [(&str, &str); 4] = [
     (
-        "luminifex/src/shell/window.rs",
+        "luminifex/src/shell/screenshot.rs",
         "`--screenshot` reports the file it saved on the standard output, for scripts",
     ),
     (

@@ -166,6 +166,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - 2026-12-02: C-2 hecho. Pruebas nuevas (`core/camera_tests.rs`): las doce de la tarea. Una cámara elegida, conectada y libre que aún no se ha abierto (fuera del Creador) se describe como `Starting`, no como `None`. Pendiente de ver: la cámara real abriéndose y cerrándose al cambiar de modo. Siguiente: C-3.
 - 2026-12-02: C-3 hecho. Pruebas nuevas: `only_the_creator_offers_a_camera`, `the_main_card_is_not_offered_as_the_camera`, `picking_a_camera_asks_for_the_card_at_its_own_place_in_the_list`. Pendiente de ver: la lista de fuentes del Creador con el grupo «Cámara». Siguiente: C-4.
 - 2026-12-02: C-4 hecho. Pruebas nuevas: `the_camera_goes_after_the_games_videos_with_its_delay_turned_around` (take.rs) y, en `core/camera_tests.rs`, `a_take_carries_the_chosen_camera`, `a_take_without_a_camera_asks_for_none`, `a_camera_without_picture_is_said_and_the_take_starts`, `a_camera_that_fails_is_said_once_and_the_take_goes_on`, `the_time_left_counts_the_camera`. En `take_tests.rs` solo cambia la visibilidad de `manifest` y `tracks`. Pendiente 🖥: las cinco de `recorder/take_camera_tests.rs` (sin correr; con `cargo test -p dockview-platform -j 4 recorder`). Siguiente: C-5a.
+- 2026-12-02: C-5a hecho. Prueba nueva: `the_view_is_placed_in_window_pixels`. En la guarda de arquitectura, la excepción del `println!` de `--screenshot` cambia de ruta (`window.rs` → `screenshot.rs`) porque la función se movió. Pendiente de ver: nada hasta C-5b (la vista todavía no se pide). Siguiente: C-5b.
 
 ## Bloque 0 — Antes de empezar
 
@@ -528,7 +529,7 @@ Primero, un commit solo con este plan. Después, la tarea.
 
 ### C-5 La vista de la cámara, las guías y el retraso (D16)
 
-#### C-5a El dibujo
+#### C-5a ✅ El dibujo
 
 **Archivos:** `presenter.rs` (dominio y plataforma); `render/{mod,draw}.rs`, nuevo `render/inset.rs`; nuevos `shell/camera_view.rs` y `shell/screenshot.rs`; `shell/{window,mod}.rs`.
 
