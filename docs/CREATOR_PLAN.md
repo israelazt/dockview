@@ -163,6 +163,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - 2026-12-02 (planificador): **bloque C detallado** (D13-D16, R13). Al mirar las tomas de 0-2b, un **fallo real** que no es de la cámara: en la de las 18:24, con la fuente a 120 fps, `juego.mp4` dura 137,46 s y `audio-juego.wav` 133,93 s. El MP4 fragmentado no lleva la hora de cada fragmento (`tfdt`), y la última imagen de cada uno se apunta con la duración nominal (16,67 ms a 60 fps) en vez de la real (8,33 ms): unos 8 ms de más por fragmento, 434 fragmentos. A 60 fps no se nota. Lo arregla C-0. **Siguiente: C-0.**
 - 2026-12-02: C-0 hecho. Prueba nueva 🖥, **pasada** con permiso del autor: `a_recording_lasts_what_it_lasted_whatever_the_rate`. Sin el arreglo falla a 120 fps (guardado 7,083 s, el archivo dura 4,753: en esta prueba salía **más corto**, no más largo como en la toma); con él, 7,100 y 7,100 s a 120 fps y 5,777 y 5,777 s a 50. Cambiada: `a_frame_before_a_long_gap_is_stretched_over_it` pasa a `a_frame_lasts_until_the_next_one`. pendiente 🖥: repetir las demás de `cargo test -p dockview-platform -j 4 recorder` (cambió cómo se escribe cada MP4). Siguiente: C-1.
 - 2026-12-02: C-1 hecho. Pruebas nuevas: `the_delay_moves_by_steps_and_stays_in_range`, `the_vertical_guide_is_centred_and_never_wider_than_the_picture`, `the_camera_settings_are_kept_and_put_in_range` (en `camera.rs`), `a_camera_is_always_delivered_as_nv12`. Cambiadas: `the_manifest_is_written_as_the_contract_says` (y las que comparan con el mismo manifiesto) y, solo porque escribe todos los campos, `round_trip_preserves_all_fields` gana los tres de la cámara. Siguiente: C-2.
+- 2026-12-02: C-2 hecho. Pruebas nuevas (`core/camera_tests.rs`): las doce de la tarea. Una cámara elegida, conectada y libre que aún no se ha abierto (fuera del Creador) se describe como `Starting`, no como `None`. Pendiente de ver: la cámara real abriéndose y cerrándose al cambiar de modo. Siguiente: C-3.
 
 ## Bloque 0 — Antes de empezar
 
@@ -477,7 +478,7 @@ Primero, un commit solo con este plan. Después, la tarea.
 **Pruebas nuevas:** `the_delay_moves_by_steps_and_stays_in_range`, `the_vertical_guide_is_centred_and_never_wider_than_the_picture`, `the_camera_settings_are_kept_and_put_in_range`, `a_camera_is_always_delivered_as_nv12` (`capture.rs`, pura).
 **Pruebas que cambian:** `the_manifest_is_written_as_the_contract_says` compara con el ejemplo nuevo. Los `CaptureOptions { .. }` con todos los campos ganan `..Default::default()`.
 
-### C-2 La cámara se abre y se cierra sola (R13, D13)
+### C-2 ✅ La cámara se abre y se cierra sola (R13, D13)
 
 **Archivos:** nuevos `app/src/camera_service.rs`, `core/camera.rs` y `core/camera_tests.rs`; `core/{mod,startup,follow_mode,sources,overlays,api,actions}.rs`; `scenes_service/mod.rs`; `view.rs`; `test_model.rs`.
 

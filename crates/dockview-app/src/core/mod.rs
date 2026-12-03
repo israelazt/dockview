@@ -16,6 +16,9 @@ macro_rules! scene_env {
 
 mod actions;
 mod api;
+mod camera;
+#[cfg(test)]
+mod camera_tests;
 mod devices;
 mod follow_mode;
 #[cfg(test)]
@@ -84,6 +87,7 @@ use dockview_domain::view::{Action, MicState, MicView, Model, RecState, RecView,
 use helpers::{mic_device_id, mic_index_of, next_index, next_preset, resolution_label};
 
 use crate::auto_switch::{AutoSwitch, SwitchEvent};
+use crate::camera_service::CameraService;
 use crate::cli::Cli;
 use crate::keys::KeyCommand;
 use crate::replay_service::{RecordToggle, ReplayService};
@@ -144,6 +148,8 @@ pub struct Core {
     /// The devices, the monitors and the windows, the main source and the
     /// machine they are started on (see `sources_service`).
     sources: SourcesService,
+    /// The Creator's camera (see `camera_service`).
+    camera: CameraService,
     settings: AppSettings,
     /// When to write the settings to disk, and what to do when that fails.
     storage: SettingsStorage,

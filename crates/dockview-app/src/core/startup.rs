@@ -52,6 +52,7 @@ impl Core {
         let mut app = Self {
             slot,
             scenes: ScenesService::new(),
+            camera: CameraService::new(),
             sources: SourcesService::new(ports.sources, video_devices, audio_devices, input_slot),
             settings,
             storage: SettingsStorage::new(ports.settings),

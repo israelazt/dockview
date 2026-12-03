@@ -206,6 +206,7 @@ pub struct Model {
     pub mic: MicView,
     pub rec: RecView,
     pub take: crate::take::TakeView,
+    pub camera: crate::camera::CameraView,
     pub sources: SourcesView,
     pub scenes: ScenesView,
     pub stream: StreamView,
@@ -228,6 +229,12 @@ pub enum Action {
     SetSync(i32),
     ToggleFullscreen,
     SelectVideo(usize),
+    /// Use the card at this place in the list as the camera, or no camera.
+    SelectCamera(Option<usize>),
+    /// Show or hide the camera's small view.
+    ToggleCameraView,
+    /// Move the camera's delay by this many steps.
+    CameraDelay(i32),
     SelectAudio(usize),
     SelectMic(usize),
     /// Capture this monitor (position in the list).
@@ -399,6 +406,7 @@ mod tests {
             mic: MicView::off(),
             rec: RecView::idle(),
             take: Default::default(),
+            camera: Default::default(),
             sources: SourcesView::default(),
             scenes: ScenesView::default(),
             stream: StreamView::default(),

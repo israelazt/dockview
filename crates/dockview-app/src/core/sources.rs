@@ -116,6 +116,10 @@ impl Core {
             return;
         };
         let link = device.symbolic_link.clone();
+        // The main source comes before the camera (R13).
+        if self.camera.holds(&link) {
+            self.camera.close();
+        }
         self.settings.last_video_device_symbolic_link = Some(link.clone());
         self.sources.open_card(&link, self.capture_options());
         if from_screen {

@@ -1,4 +1,4 @@
-//! What changing mode does to what is running (the rules R1-R12 of
+//! What changing mode does to what is running (the rules R1-R13 of
 //! `docs/CREATOR_PLAN.md`): scenes are the Studio's, so the modes to play in
 //! show the main source clean, and nothing changes while the output is being
 //! streamed, recorded or saved. The replay runs for the modes that record, not
@@ -39,10 +39,13 @@ impl Core {
         if self.cli.ui_preview {
             return;
         }
+        // First, as a scene about to run may need the camera's card (R13).
+        self.release_camera();
         self.sync_scene_to_mode();
         // After the scene: the buffer reads the picture the mode shows.
         self.sync_feed_to_mode();
         self.sync_replay();
+        self.open_camera();
     }
 
     /// Says what is worth knowing on coming from `before` into the base mode.

@@ -155,6 +155,16 @@ impl ScenesService {
             .collect()
     }
 
+    /// Whether a layer has the capture card `link` open (the old scene's
+    /// included while it fades out).
+    pub fn uses_capture(&self, link: &str) -> bool {
+        let leaving = self.transition.iter().flat_map(|t| t.leaving.iter());
+        self.overlays
+            .iter()
+            .chain(leaving)
+            .any(|o| matches!(&o.running, OverlayRunning::Capture { link: l, .. } if l == link))
+    }
+
     /// Whether the sources of the old scene still run, and one is a screen.
     #[cfg(test)]
     pub fn leaving_has_screen(&self) -> bool {

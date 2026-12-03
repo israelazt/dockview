@@ -24,7 +24,9 @@ impl Core {
                         .video_index
                         .and_then(|i| self.sources.video_devices.get(i))
                         .is_some_and(|d| &d.symbolic_link == symbolic_link);
+                // Nor one the camera has (R13).
                 if in_use
+                    || self.camera.holds(symbolic_link)
                     || !self
                         .sources
                         .video_devices

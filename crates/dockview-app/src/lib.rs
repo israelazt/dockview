@@ -7,6 +7,7 @@
 //! `dockview` binary gives it the real window and the real machine.
 
 pub mod auto_switch;
+pub mod camera_service;
 pub mod cli;
 mod core;
 pub mod keys;

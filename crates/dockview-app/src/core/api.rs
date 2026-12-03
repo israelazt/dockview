@@ -14,6 +14,11 @@ impl Core {
         &self.slot
     }
 
+    /// Where the camera's pictures are published.
+    pub fn camera_slot(&self) -> &Arc<FrameSlot> {
+        self.camera.slot()
+    }
+
     /// One turn of the event loop: keeps the sources alive, moves a scene
     /// change along, refreshes the lists while the sources popover is open
     /// (`sources_open`), measures, and runs the replay.
@@ -27,6 +32,7 @@ impl Core {
         self.maintain_source(now);
         self.maintain_audio(now);
         self.maintain_overlays(now);
+        self.maintain_camera(now);
         self.tick_transition();
         self.refresh_exclusion();
         if sources_open && self.sources.lists_are_stale(now, SOURCES_REFRESH) {

@@ -1,0 +1,118 @@
+//! The camera in `Core`: when it is open (R13), what is said about it and what
+//! the user asks of it.
+
+use dockview_domain::camera::{step_delay, CameraState, CameraView};
+use dockview_domain::sources::CaptureStatus;
+
+use super::*;
+
+impl Core {
+    /// The chosen camera's position among the cards plugged in.
+    fn camera_index(&self) -> Option<usize> {
+        let link = self.settings.camera_device.as_deref()?;
+        self.sources
+            .video_devices
+            .iter()
+            .position(|d| d.symbolic_link == link)
+    }
+
+    /// Whether the main source or a running scene has the card `link`.
+    fn camera_taken(&self, link: &str) -> bool {
+        let main = !self.sources.idle
+            && self.sources.source_kind == SourceKind::Capture
+            && self
+                .sources
+                .video_index
+                .and_then(|i| self.sources.video_devices.get(i))
+                .is_some_and(|d| d.symbolic_link == link);
+        main || self.scenes.uses_capture(link)
+    }
+
+    /// The card to have open as the camera right now, if any (R13): chosen,
+    /// plugged in, looked at in the Creator or being recorded in a take, and
+    /// not in another source's hands.
+    fn camera_wanted(&self) -> Option<String> {
+        if self.cli.ui_preview || self.cli.test_pattern {
+            return None;
+        }
+        let looked_at = self.base_mode() == AppMode::Creator && !self.view.window_hidden;
+        if !looked_at && !self.replay.take_active() {
+            return None;
+        }
+        self.camera_index()?;
+        let link = self.settings.camera_device.clone()?;
+        (!self.camera_taken(&link)).then_some(link)
+    }
+
+    /// Closes the camera if what is open is not what is wanted.
+    pub(super) fn release_camera(&mut self) {
+        let wanted = self.camera_wanted();
+        if self.camera.link() != wanted.as_deref() {
+            self.camera.close();
+        }
+    }
+
+    /// Opens the wanted camera if it is not open.
+    pub(super) fn open_camera(&mut self) {
+        if let Some(link) = self.camera_wanted() {
+            if !self.camera.holds(&link) {
+                self.camera.open(&*self.sources.machine, &link);
+            }
+        }
+    }
+
+    pub(super) fn maintain_camera(&mut self, now: Instant) {
+        self.camera.maintain(now, &*self.sources.machine);
+    }
+
+    pub(super) fn camera_view(&self) -> CameraView {
+        let device = self.camera_index();
+        let state = match self.settings.camera_device.as_deref() {
+            None => CameraState::None,
+            Some(_) if device.is_none() => CameraState::Absent,
+            Some(link) if self.camera_taken(link) => CameraState::Busy,
+            // Not open yet is on its way.
+            Some(_) => match self.camera.status() {
+                None | Some(CaptureStatus::Starting) => CameraState::Starting,
+                Some(CaptureStatus::Running { .. }) => CameraState::Live,
+                Some(_) => CameraState::NoSignal,
+            },
+        };
+        CameraView {
+            state,
+            device,
+            show: self.settings.camera_view,
+            delay_ms: self.settings.camera_delay_ms,
+        }
+    }
+
+    /// What the controls ask about the camera.
+    pub(super) fn apply_camera(&mut self, action: Action) {
+        match action {
+            Action::SelectCamera(index) => self.select_camera(index),
+            Action::ToggleCameraView => {
+                self.settings.camera_view = !self.settings.camera_view;
+                self.settings_changed();
+            }
+            Action::CameraDelay(steps) => {
+                self.settings.camera_delay_ms = step_delay(self.settings.camera_delay_ms, steps);
+                self.settings_changed();
+            }
+            _ => {}
+        }
+    }
+
+    /// Chooses the card at `index` as the camera, or none. Not during a take.
+    fn select_camera(&mut self, index: Option<usize>) {
+        if self.replay.take_active() {
+            self.emit(AppEvent::StopRecordingFirst);
+            return;
+        }
+        self.settings.camera_device = index
+            .and_then(|i| self.sources.video_devices.get(i))
+            .map(|d| d.symbolic_link.clone());
+        self.camera.close();
+        self.open_camera();
+        self.settings_changed();
+    }
+}

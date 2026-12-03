@@ -118,6 +118,7 @@ impl Core {
             mic: self.mic_view(),
             rec: self.rec_view(),
             take: self.take_view(),
+            camera: self.camera_view(),
             sources: self
                 .sources
                 .view(self.lang_mode().resolve(self.view.system_lang)),
@@ -178,6 +179,10 @@ impl Core {
                 return;
             }
             Action::ToggleHud => self.settings.hud = !self.settings.hud,
+            a @ (Action::SelectCamera(_) | Action::ToggleCameraView | Action::CameraDelay(_)) => {
+                self.apply_camera(a);
+                return;
+            }
             Action::Capture => {
                 if !dockview_domain::snap::ENABLED {
                     return;

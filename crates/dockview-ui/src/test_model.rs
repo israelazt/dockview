@@ -27,6 +27,7 @@ pub(crate) fn model() -> Model {
         mic: MicView::off(),
         rec: RecView::idle(),
         take: Default::default(),
+        camera: Default::default(),
         sources: SourcesView::default(),
         scenes: ScenesView::default(),
         stream: StreamView::default(),
