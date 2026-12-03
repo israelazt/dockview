@@ -147,11 +147,6 @@ impl CameraWorker {
         })
     }
 
-    fn is_for(&self, feed: &CameraFeed) -> bool {
-        Arc::ptr_eq(&self.feed.slot, &feed.slot)
-            && (self.feed.fps, self.feed.bitrate_mbps) == (feed.fps, feed.bitrate_mbps)
-    }
-
     /// No more pictures for the thread.
     pub(super) fn detach(&self) {
         self.feed.slot.set_tap(None);
@@ -209,7 +204,7 @@ impl ReplayRecorder {
         let controls = &self.shared.camera;
         let mut current = self.camera.lock().unwrap_or_else(|e| e.into_inner());
         if let (Some(worker), Some(feed)) = (current.as_ref(), &camera) {
-            if worker.is_for(feed) && !self.camera_failed() {
+            if worker.feed.same_as(feed) && !self.camera_failed() {
                 return;
             }
         }

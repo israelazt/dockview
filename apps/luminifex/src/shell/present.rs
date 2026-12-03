@@ -104,6 +104,7 @@ pub fn toast_for(event: AppEvent) -> (Key, ToastKind) {
         AppEvent::TakeWithoutMic => (Key::ToastTakeWithoutMic, ToastKind::Info),
         AppEvent::TakeWithoutCamera => (Key::ToastTakeWithoutCamera, ToastKind::Info),
         AppEvent::TakeCameraFailed => (Key::ToastTakeCameraFailed, ToastKind::Error),
+        AppEvent::ClipWithoutCamera => (Key::ToastClipWithoutCamera, ToastKind::Info),
         AppEvent::FinishTakeFirst => (Key::ToastFinishTakeFirst, ToastKind::Info),
         AppEvent::TakeWithoutGameSound => (Key::ToastTakeWithoutGameSound, ToastKind::Info),
     }
@@ -181,6 +182,7 @@ mod tests {
             TakeWithoutGameSound,
             TakeWithoutCamera,
             TakeCameraFailed,
+            ClipWithoutCamera,
         ] {
             let (key, _) = toast_for(event);
             assert!(!i18n::tr(i18n::Lang::En, key).is_empty(), "{event:?}");

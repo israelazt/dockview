@@ -109,7 +109,7 @@ pub struct ReplayService {
     /// The newest clip or recording saved this session, to show in Explorer.
     last_saved: Option<PathBuf>,
     low_disk: LowDiskWarning,
-    /// The camera of the next take (see `take_camera`).
+    /// The camera of the buffer and of the next take (see `take_camera`).
     camera: CameraAsk,
     /// The game's meter and the room left.
     watch: TakeWatch,
@@ -211,6 +211,7 @@ impl ReplayService {
     /// it closes first and the app reopens it if it wants it.
     pub fn start_buffer(&mut self, feed: FrameFeed, settings: ReplaySettings) {
         self.forget_mic();
+        self.camera.forget_given();
         self.recorder = Some(self.machine.start_buffer(feed, settings));
     }
 

@@ -18,6 +18,8 @@ mod actions;
 mod api;
 mod camera;
 #[cfg(test)]
+mod camera_buffer_tests;
+#[cfg(test)]
 mod camera_tests;
 #[cfg(test)]
 mod clip_tests;

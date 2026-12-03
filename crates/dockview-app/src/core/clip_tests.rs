@@ -4,14 +4,17 @@
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use dockview_domain::events::AppEvent;
 use dockview_domain::navigation::AppMode;
 use dockview_domain::ports::Loopback;
 use dockview_domain::recording::{RecordingInfo, RecordingState, SavedClip};
-use dockview_domain::sources::MonitorInfo;
+use dockview_domain::settings::AppSettings;
+use dockview_domain::sources::{CaptureStatus, MonitorInfo};
 use dockview_domain::view::Action;
 
 use crate::testing::replay::idle_info;
 use crate::testing::rig::Rig;
+use crate::testing::sources::running_capture;
 
 const A_TICK: Duration = Duration::from_millis(100);
 
@@ -117,4 +120,52 @@ fn the_sound_of_the_pc_is_cut_before_the_buffer_turns_clean() {
     }));
     go(&mut rig, AppMode::Creator);
     assert_eq!(*heard.lock().unwrap(), [false]);
+}
+
+/// A rig with a camera chosen, whose capture reports `status`.
+fn rig_with_camera(mode: AppMode, status: CaptureStatus) -> Rig {
+    let mut rig = Rig::builder()
+        .video(&[
+            ("UGREEN 25173", "link:ugreen"),
+            ("Integrated Camera", "link:webcam"),
+        ])
+        .settings(AppSettings {
+            camera_device: Some("link:webcam".into()),
+            ..AppSettings::default()
+        })
+        .build();
+    go(&mut rig, AppMode::Creator);
+    rig.advance(A_TICK);
+    let capture = rig.sources.lock().unwrap().last_capture();
+    capture.lock().unwrap().status = status;
+    go(&mut rig, mode);
+    rig.advance(A_TICK);
+    rig
+}
+
+/// What is said on saving a clip.
+fn said(rig: &mut Rig) -> Vec<AppEvent> {
+    rig.core.take_events();
+    clip(rig);
+    rig.core.take_events()
+}
+
+#[test]
+fn a_clip_without_the_cameras_picture_says_so() {
+    let mut rig = rig_with_camera(AppMode::Creator, CaptureStatus::Starting);
+    let events = said(&mut rig);
+    assert!(events.contains(&AppEvent::ClipWithoutCamera));
+    assert!(events.contains(&AppEvent::ClipSaving));
+    assert!(events.contains(&AppEvent::ClipSaved));
+
+    let mut rig = rig_with_camera(AppMode::Creator, running_capture());
+    assert!(!said(&mut rig).contains(&AppEvent::ClipWithoutCamera));
+}
+
+#[test]
+fn a_clip_of_the_studio_says_nothing_of_the_camera() {
+    let mut rig = rig_with_camera(AppMode::Studio, CaptureStatus::Starting);
+    let events = said(&mut rig);
+    assert!(events.contains(&AppEvent::ClipSaved));
+    assert!(!events.contains(&AppEvent::ClipWithoutCamera));
 }

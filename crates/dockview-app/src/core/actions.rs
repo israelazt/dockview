@@ -266,10 +266,7 @@ impl Core {
             Action::ReplayLength(delta) => {
                 self.settings.replay_seconds =
                     settings::step_replay_seconds(self.settings.replay_seconds, delta);
-                self.clamp_replay_length();
-                self.replay.set_keep_seconds(f64::from(
-                    self.settings.replay_seconds + settings::REPLAY_MARGIN_SECONDS,
-                ));
+                self.apply_replay_length();
             }
             Action::SaveReplay => {
                 self.save_replay();

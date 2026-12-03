@@ -208,12 +208,20 @@ impl Core {
 
     /// The longest replay this PC's memory allows, in seconds.
     pub(super) fn replay_limit(&self) -> u32 {
-        settings::max_replay_seconds(self.settings.replay_bitrate_mbps, self.total_ram)
+        settings::max_replay_seconds(self.take_video_mbps(), self.total_ram)
     }
 
     /// Brings a saved length that is too long for this PC down to the limit.
     pub(super) fn clamp_replay_length(&mut self) {
         self.settings.replay_seconds = self.settings.replay_seconds.min(self.replay_limit());
+    }
+
+    /// Keeps the length within what fits and tells the buffer.
+    pub(super) fn apply_replay_length(&mut self) {
+        self.clamp_replay_length();
+        self.replay.set_keep_seconds(f64::from(
+            self.settings.replay_seconds + settings::REPLAY_MARGIN_SECONDS,
+        ));
     }
 
     /// Starts the buffer over, for a change that needs a new encoder. The
@@ -262,10 +270,8 @@ impl Core {
         view.record_hotkey = record_label;
         view.keep_seconds = self.settings.replay_seconds;
         view.bitrate_mbps = self.settings.replay_bitrate_mbps;
-        view.memory_bytes = settings::replay_memory_bytes(
-            self.settings.replay_seconds,
-            self.settings.replay_bitrate_mbps,
-        );
+        view.memory_bytes =
+            settings::replay_memory_bytes(self.settings.replay_seconds, self.take_video_mbps());
         view.at_limit = self.settings.replay_seconds >= self.replay_limit();
         view.folder = self.clips_folder().display().to_string();
         view.saving = self.replay.saving();
@@ -303,6 +309,9 @@ impl Core {
         };
         self.replay
             .save_clip(&folder, f64::from(self.settings.replay_seconds), kind);
+        if kind == RecordKind::Take && self.camera_without_picture() {
+            self.emit(AppEvent::ClipWithoutCamera);
+        }
     }
 
     /// Per-tick work: the hotkeys, and whatever the replay service reports.

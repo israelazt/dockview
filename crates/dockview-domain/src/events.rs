@@ -98,8 +98,10 @@ pub enum AppEvent {
     TakeWithoutGameSound,
     /// A take started with the chosen camera giving no picture.
     TakeWithoutCamera,
-    /// The camera of a take could not be recorded.
+    /// The camera, of a take or kept for clips, could not be recorded.
     TakeCameraFailed,
+    /// A clip by parts was asked for with the chosen camera giving no picture.
+    ClipWithoutCamera,
 }
 
 /// What to tell the user when a recording (or one of its files) ends, if

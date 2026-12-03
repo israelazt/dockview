@@ -15,12 +15,12 @@ use dockview_domain::view::Action;
 use crate::testing::replay::idle_info;
 use crate::testing::rig::Rig;
 
-const A_TICK: Duration = Duration::from_millis(100);
+pub(super) const A_TICK: Duration = Duration::from_millis(100);
 const MAIN: &str = "link:ugreen";
-const CAMERA: &str = "link:webcam";
+pub(super) const CAMERA: &str = "link:webcam";
 
 /// The usual devices with these settings; the first card is the main source.
-fn rig_set(settings: AppSettings) -> Rig {
+pub(super) fn rig_set(settings: AppSettings) -> Rig {
     Rig::builder()
         .video(&[("UGREEN 25173", MAIN), ("Integrated Camera", CAMERA)])
         .audio(&[
@@ -31,14 +31,14 @@ fn rig_set(settings: AppSettings) -> Rig {
         .build()
 }
 
-fn with_camera(link: &str) -> AppSettings {
+pub(super) fn with_camera(link: &str) -> AppSettings {
     AppSettings {
         camera_device: Some(link.into()),
         ..AppSettings::default()
     }
 }
 
-fn rig() -> Rig {
+pub(super) fn rig() -> Rig {
     rig_set(with_camera(CAMERA))
 }
 
@@ -56,7 +56,7 @@ fn rig_with_scene() -> Rig {
     })
 }
 
-fn go(rig: &mut Rig, mode: AppMode) {
+pub(super) fn go(rig: &mut Rig, mode: AppMode) {
     rig.core.apply(Action::GoTo(mode));
     rig.advance(A_TICK);
 }
@@ -98,7 +98,7 @@ fn says(rig: &mut Rig, state: RecordingState) {
 }
 
 /// A rig in the Creator with a take being recorded.
-fn rig_in_a_take() -> Rig {
+pub(super) fn rig_in_a_take() -> Rig {
     let mut rig = rig();
     go(&mut rig, AppMode::Creator);
     rig.core.apply(Action::ToggleRecord);
@@ -272,8 +272,13 @@ fn ask_for_a_take(rig: &mut Rig) {
     rig.advance(A_TICK);
 }
 
+/// The camera the buffer had as each recording was asked for.
+fn at_start(rig: &Rig) -> Vec<Option<u32>> {
+    rig.replay.lock().unwrap().camera_at_start.clone()
+}
+
 /// The cameras the recorder was told of.
-fn cameras(rig: &Rig) -> Vec<Option<u32>> {
+pub(super) fn cameras(rig: &Rig) -> Vec<Option<u32>> {
     rig.replay.lock().unwrap().cameras.clone()
 }
 
@@ -283,7 +288,7 @@ fn a_take_carries_the_chosen_camera() {
     go(&mut rig, AppMode::Creator);
     let fps = rig.core.camera.fps();
     ask_for_a_take(&mut rig);
-    assert_eq!(cameras(&rig), [Some(fps)]);
+    assert_eq!(at_start(&rig), [Some(fps)]);
     assert!(!rig
         .core
         .take_events()
@@ -295,7 +300,7 @@ fn a_take_without_a_camera_asks_for_none() {
     let mut rig = rig_set(AppSettings::default());
     go(&mut rig, AppMode::Creator);
     ask_for_a_take(&mut rig);
-    assert_eq!(cameras(&rig), [None]);
+    assert_eq!(at_start(&rig), [None]);
     assert!(!rig
         .core
         .take_events()
@@ -319,7 +324,7 @@ fn a_camera_without_picture_is_said_and_the_take_starts() {
         .take_events()
         .contains(&AppEvent::TakeWithoutCamera));
     assert!(
-        matches!(cameras(&rig)[..], [Some(_)]),
+        matches!(at_start(&rig)[..], [Some(_)]),
         "if it comes, it is recorded"
     );
     assert_eq!(rig.replay.lock().unwrap().targets.len(), 1);
@@ -368,7 +373,7 @@ fn hiding_the_view_keeps_the_camera_in_the_take() {
     assert!(!rig.core.model().camera.show);
     assert_eq!(open(&rig, CAMERA), 1);
     assert_eq!(times_opened(&rig, CAMERA), 1);
-    assert!(matches!(cameras(&rig)[..], [Some(_)]));
+    assert!(matches!(at_start(&rig)[..], [Some(_)]));
     assert_eq!(rig.replay.lock().unwrap().stops, 0);
 }
 

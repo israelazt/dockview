@@ -62,6 +62,15 @@ pub struct CameraFeed {
     pub bitrate_mbps: u32,
 }
 
+impl CameraFeed {
+    /// Whether it asks for the same thing: the same slot at the same rate and
+    /// quality.
+    pub fn same_as(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.slot, &other.slot)
+            && (self.fps, self.bitrate_mbps) == (other.fps, other.bitrate_mbps)
+    }
+}
+
 /// Where the 9:16 box falls on a picture `w` by `h`, centred and as tall as
 /// it: its left edge and its width. A narrower picture is the whole box.
 pub fn vertical_guide(w: f32, h: f32) -> (f32, f32) {

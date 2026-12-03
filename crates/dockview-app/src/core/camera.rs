@@ -86,17 +86,38 @@ impl Core {
         }
     }
 
-    /// Gives the take about to start the chosen camera, whatever its state (if
-    /// it comes back it is recorded), and says when it gives no picture.
-    pub(super) fn hand_camera_to_take(&mut self) {
-        let view = self.camera_view();
-        let feed = view.chosen().then(|| CameraFeed {
+    /// The chosen camera as the buffer is given it, whatever its state: if it
+    /// comes back it is recorded.
+    fn camera_feed(&self) -> Option<CameraFeed> {
+        self.camera_view().chosen().then(|| CameraFeed {
             slot: Arc::clone(self.camera.slot()),
             fps: self.camera.fps(),
             bitrate_mbps: CAMERA_MBPS,
-        });
-        self.replay.set_take_camera(feed);
-        if view.chosen() && view.state != CameraState::Live {
+        })
+    }
+
+    /// The buffer keeps the chosen camera while the Creator's rules apply, for
+    /// its clips (D17). Nothing changes during a recording.
+    pub(super) fn sync_camera_feed(&mut self) {
+        if self.replay.recording_active() || self.replay.waiting_to_record() {
+            return;
+        }
+        let creator = self.base_mode() == AppMode::Creator;
+        let feed = self.camera_feed().filter(|_| creator);
+        self.replay.keep_camera(feed);
+    }
+
+    /// Whether the chosen camera, if there is one, gives no picture now.
+    pub(super) fn camera_without_picture(&self) -> bool {
+        let view = self.camera_view();
+        view.chosen() && view.state != CameraState::Live
+    }
+
+    /// Gives the take about to start the chosen camera, and says when it gives
+    /// no picture.
+    pub(super) fn hand_camera_to_take(&mut self) {
+        self.replay.set_take_camera(self.camera_feed());
+        if self.camera_without_picture() {
             self.emit(AppEvent::TakeWithoutCamera);
         }
     }
@@ -140,6 +161,8 @@ impl Core {
             .map(|d| d.symbolic_link.clone());
         self.camera.close();
         self.open_camera();
+        // With a camera the replay takes more memory.
+        self.apply_replay_length();
         self.settings_changed();
     }
 }

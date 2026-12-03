@@ -31,6 +31,8 @@ pub struct World {
     pub stops: u32,
     /// The frames per second of each camera the buffer was told of, or none.
     pub cameras: Vec<Option<u32>>,
+    /// The camera the buffer had as each recording was asked for.
+    pub camera_at_start: Vec<Option<u32>>,
     pub camera_delay: i32,
     pub camera_failed: bool,
     pub saves: Vec<(f64, PathBuf)>,
@@ -176,6 +178,8 @@ impl ReplayBuffer for FakeBuffer {
         if let Some(e) = w.start_error.clone() {
             return Err(e);
         }
+        let camera = w.cameras.last().copied().flatten();
+        w.camera_at_start.push(camera);
         w.started.push(target.video_path());
         w.targets.push(target);
         Ok(())

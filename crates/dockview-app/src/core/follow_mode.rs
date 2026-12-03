@@ -46,6 +46,8 @@ impl Core {
         self.sync_feed_to_mode();
         self.sync_replay();
         self.open_camera();
+        // Last, with the buffer on and the camera's real rate if it is open.
+        self.sync_camera_feed();
     }
 
     /// Says what is worth knowing on coming from `before` into the base mode.
