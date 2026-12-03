@@ -16,7 +16,7 @@ branch; it is still in `main`. Until the split is done, the code still uses the 
 | Mode | For | Recording |
 |---|---|---|
 | **Live view** | Playing: the picture, full screen, volume, readouts, a picture of the game (`C`) | Nothing runs in the background; clips and recordings are made in the Creator |
-| **Creator** | Playing while recording: the same, plus *Save clip*, *Record* and the microphone | *Record* makes a take, each thing in its own file (below); *Save clip* is one MP4 |
+| **Creator** | Playing while recording: the same, plus *Save clip*, *Record* and the microphone | *Record* makes a take and *Save clip* a folder like it, each thing in its own file (below) |
 | **Studio** | Producing: scenes, layers, transitions, streaming | The composed picture |
 | **Settings** | Setting the app up | — |
 
@@ -31,8 +31,16 @@ game, without sound), `audio-juego.wav`, `audio-mic.wav` (only if the microphone
 was heard) and `toma.json`, which says what the files are and how they line up.
 It goes on while the picture is gone, and the Creator never records the sound of
 the whole PC: capturing a monitor, a take has no game sound, so capture the
-game's window instead. Clips in separate files come later
-(`docs/CREATOR_PLAN.md`).
+game's window instead.
+
+**Save clip** in the Creator writes a folder like a take
+(`2026-12-05 14-30-12 Clip`) with the last seconds of everything, from the same
+instant and without compressing again: `juego.mp4`, the camera if there is one,
+each sound that was heard and `toma.json`. It never carries anything from before
+the buffer began to read the clean source, so nothing of a scene or of the sound
+of the whole PC gets in. In the Studio, *Save clip* is one MP4, as before.
+Whatever is saved or recorded, the game is recorded at 60 frames a second at
+most; a 120 Hz source is still shown at 120.
 
 The Creator can also record a **camera**: choose it in the list of sources (any
 capture card or webcam other than the main source; its sound is never used). A
@@ -41,6 +49,11 @@ button shows or hides it without taking it out of the take. In a take it goes to
 `camara.mp4`, from the same instant as the game. If it arrives late compared to
 the game, set the **delay** under its view: the file is left as it is and
 `toma.json` carries the adjustment for the editor.
+
+So that a clip has it too, in the Creator the chosen camera is compressed all the
+time the replay is on, at 20 Mbps: about 75 MB of memory for every 30 seconds,
+counted in the memory shown for the replay, which shortens the longest clip a PC
+allows.
 
 ## Layout
 
