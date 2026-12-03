@@ -86,6 +86,7 @@ impl ReplayService {
             return;
         }
         let target = self.new_target(folder);
+        self.hand_over_camera();
         let started = self.recorder.as_ref().map(|r| r.start_recording(target));
         match started {
             Some(Ok(())) => self.emit(AppEvent::RecordingStarted),

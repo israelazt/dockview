@@ -4,9 +4,10 @@
 use std::collections::VecDeque;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
+use super::take_camera::CameraControls;
 use crate::encode::EncodeSettings;
 use dockview_domain::pcm::PcmRing;
 use dockview_domain::recording::{
@@ -50,6 +51,8 @@ pub(super) struct Shared {
     /// Size and nominal settings of the stream being recorded.
     pub(super) stream: Mutex<Option<EncodeSettings>>,
     pub(super) encoded_frames: AtomicU64,
+    /// What is set and read about the camera of a take.
+    pub(super) camera: Arc<CameraControls>,
 }
 
 impl Default for Shared {
@@ -72,6 +75,7 @@ impl Default for Shared {
             header: Mutex::new(None),
             stream: Mutex::new(None),
             encoded_frames: AtomicU64::new(0),
+            camera: Arc::default(),
         }
     }
 }

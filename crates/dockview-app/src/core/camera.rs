@@ -1,7 +1,7 @@
 //! The camera in `Core`: when it is open (R13), what is said about it and what
 //! the user asks of it.
 
-use dockview_domain::camera::{step_delay, CameraState, CameraView};
+use dockview_domain::camera::{step_delay, CameraFeed, CameraState, CameraView, CAMERA_MBPS};
 use dockview_domain::sources::CaptureStatus;
 
 use super::*;
@@ -84,6 +84,31 @@ impl Core {
             show: self.settings.camera_view,
             delay_ms: self.settings.camera_delay_ms,
         }
+    }
+
+    /// Gives the take about to start the chosen camera, whatever its state (if
+    /// it comes back it is recorded), and says when it gives no picture.
+    pub(super) fn hand_camera_to_take(&mut self) {
+        let view = self.camera_view();
+        let feed = view.chosen().then(|| CameraFeed {
+            slot: Arc::clone(self.camera.slot()),
+            fps: self.camera.fps(),
+            bitrate_mbps: CAMERA_MBPS,
+        });
+        self.replay.set_take_camera(feed);
+        if view.chosen() && view.state != CameraState::Live {
+            self.emit(AppEvent::TakeWithoutCamera);
+        }
+    }
+
+    /// What a take's videos take, in megabits per second.
+    pub(super) fn take_video_mbps(&self) -> u32 {
+        let camera = if self.camera_view().chosen() {
+            CAMERA_MBPS
+        } else {
+            0
+        };
+        self.settings.replay_bitrate_mbps + camera
     }
 
     /// What the controls ask about the camera.

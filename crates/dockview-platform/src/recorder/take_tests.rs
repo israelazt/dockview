@@ -37,12 +37,12 @@ impl Drop for Sounds {
     }
 }
 
-fn manifest(folder: &Path) -> TakeManifest {
+pub(super) fn manifest(folder: &Path) -> TakeManifest {
     let text = std::fs::read_to_string(folder.join(MANIFEST)).expect("a manifest");
     TakeManifest::from_json(&text).expect("it reads")
 }
 
-fn tracks(manifest: &TakeManifest, kind: TrackKind) -> Vec<&TakeTrack> {
+pub(super) fn tracks(manifest: &TakeManifest, kind: TrackKind) -> Vec<&TakeTrack> {
     manifest.tracks.iter().filter(|t| t.kind == kind).collect()
 }
 

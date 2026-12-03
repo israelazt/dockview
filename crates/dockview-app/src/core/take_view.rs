@@ -15,7 +15,7 @@ impl Core {
             minutes_left: self
                 .replay
                 .free_bytes()
-                .map(|free| minutes_left(free, self.settings.replay_bitrate_mbps)),
+                .map(|free| minutes_left(free, self.take_video_mbps())),
         }
     }
 }

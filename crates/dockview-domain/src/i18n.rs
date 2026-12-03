@@ -240,6 +240,8 @@ strings! {
     ToastNoTakeWhileLive => "You cannot start a recording here while live", "Aquí no se puede empezar a grabar mientras emites";
     ToastMicStillOpen => "The microphone is still open", "El micrófono sigue abierto";
     ToastTakeWithoutMic => "Recording without your voice: the microphone is off", "Grabando sin tu voz: el micrófono está apagado";
+    ToastTakeWithoutCamera => "The camera gives no picture yet: recording without it", "La cámara no da imagen: se graba sin ella";
+    ToastTakeCameraFailed => "The camera could not be recorded: the rest of the take goes on", "No se pudo grabar la cámara: el resto de la toma sigue";
     ToastFinishTakeFirst => "Finish the take before going live", "Termina la toma antes de emitir";
     ToastTakeWithoutGameSound => "No game sound from a whole monitor: capture the game's window instead", "Un monitor entero va sin sonido del juego: captura la ventana del juego";
     TakeGame => "Game", "Juego";

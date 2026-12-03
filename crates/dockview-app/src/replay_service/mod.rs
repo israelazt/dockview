@@ -24,6 +24,7 @@ use dockview_domain::take::RecordKind;
 mod mic;
 mod recording;
 mod take;
+mod take_camera;
 #[cfg(test)]
 mod tests;
 
@@ -33,6 +34,7 @@ use dockview_domain::audio_status::AudioStatus;
 use dockview_domain::recording::RecordingInfo;
 use mic::{smooth_level, MIC_RETRY_EVERY};
 use take::TakeWatch;
+use take_camera::CameraAsk;
 
 /// What pressing "record" means right now.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -106,6 +108,8 @@ pub struct ReplayService {
     /// The newest clip or recording saved this session, to show in Explorer.
     last_saved: Option<PathBuf>,
     low_disk: LowDiskWarning,
+    /// The camera of the next take (see `take_camera`).
+    camera: CameraAsk,
     /// The game's meter and the room left.
     watch: TakeWatch,
     /// Smoothed loudness for the meter.
@@ -134,6 +138,7 @@ impl ReplayService {
             record_kind: RecordKind::Movie,
             last_saved: None,
             low_disk: LowDiskWarning::default(),
+            camera: CameraAsk::default(),
             watch: TakeWatch::default(),
             mic_level: 0.0,
             mic_level_at: Instant::now(),
@@ -291,6 +296,7 @@ impl ReplayService {
         self.mic_level = smooth_level(self.mic_level, raw, dt);
         self.watch_mic(now);
         self.watch_take(folder, now, dt);
+        self.watch_camera();
 
         if self.record_when_ready {
             self.begin_recording(folder);

@@ -105,6 +105,7 @@ impl Core {
         if !self.view.clean_feed {
             self.set_clean_feed(true);
         }
+        self.hand_camera_to_take();
         self.start_recording(RecordKind::Take);
         if !self.replay.mic_on() {
             self.emit(AppEvent::TakeWithoutMic);

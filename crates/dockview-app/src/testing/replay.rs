@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 use dockview_domain::audio_status::AudioStatus;
+use dockview_domain::camera::CameraFeed;
 use dockview_domain::frame_feed::FrameFeed;
 use dockview_domain::pcm::AudioTap;
 use dockview_domain::ports::{MicInput, ReplayBuffer, ReplayHotkeys, ReplayMachine};
@@ -28,6 +29,10 @@ pub struct World {
     pub targets: Vec<RecordTarget>,
     pub start_error: Option<String>,
     pub stops: u32,
+    /// The frames per second of each camera the buffer was told of, or none.
+    pub cameras: Vec<Option<u32>>,
+    pub camera_delay: i32,
+    pub camera_failed: bool,
     pub saves: Vec<(f64, PathBuf)>,
     pub save_result: Arc<Mutex<Option<Result<SavedClip, String>>>>,
     pub keep: Vec<f64>,
@@ -164,6 +169,17 @@ impl ReplayBuffer for FakeBuffer {
     }
     fn stop_recording(&self) {
         self.0.lock().unwrap().stops += 1;
+    }
+    fn set_camera(&self, camera: Option<CameraFeed>) {
+        let mut w = self.0.lock().unwrap();
+        w.cameras.push(camera.map(|c| c.fps));
+        w.camera_failed = false;
+    }
+    fn set_camera_delay_ms(&self, ms: i32) {
+        self.0.lock().unwrap().camera_delay = ms;
+    }
+    fn camera_failed(&self) -> bool {
+        self.0.lock().unwrap().camera_failed
     }
     fn set_feed(&self, feed: FrameFeed) {
         let clean = matches!(feed, FrameFeed::Clean(_));

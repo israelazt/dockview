@@ -3,6 +3,7 @@
 //! and ending it cleanly.
 
 use super::take::ActiveTake;
+use super::take_camera::TakeCamera;
 use super::*;
 
 /// How often the free disk space is checked while recording.
@@ -19,6 +20,8 @@ pub(super) struct RecCtx {
     pub(super) target: Option<RecordTarget>,
     /// The take being recorded, from its first frame to its end.
     pub(super) take: Option<ActiveTake>,
+    /// The camera of that take, from the request to its end.
+    pub(super) camera: Option<TakeCamera>,
     /// Which video of the recording is being written (1 is the first).
     pub(super) part: u32,
     pub(super) last_disk_check: Instant,
@@ -32,6 +35,7 @@ impl Default for RecCtx {
             active: None,
             target: None,
             take: None,
+            camera: None,
             part: 1,
             last_disk_check: Instant::now(),
         }
@@ -48,6 +52,10 @@ pub(super) fn rec_end(
     mut reason: EndReason,
     continues: bool,
 ) {
+    // The camera ends first, so the take is closed with all of its video.
+    if let Some(camera) = rec.camera.take_if(|_| !continues) {
+        camera.finish();
+    }
     if continues {
         if let (Some(take), Ok(clip)) = (&rec.take, &mut result) {
             clip.path = take.video_file();
@@ -106,6 +114,10 @@ pub(super) fn rec_finish(
 
 /// Ends whatever is being recorded or waited for.
 pub(super) fn rec_stop(rec: &mut RecCtx, shared: &Shared, reason: EndReason) {
+    // The camera stops when the game does, not once its file is closed.
+    if let Some(camera) = &rec.camera {
+        camera.request_stop();
+    }
     let waiting = rec.pending.take().is_some();
     if let Some(active) = rec.active.take() {
         rec_finish(rec, active, shared, reason, false);
@@ -149,6 +161,9 @@ pub(super) fn rec_commands(rec: &mut RecCtx, shared: &Shared) {
             RecCommand::Start(target)
                 if rec.active.is_none() && rec.pending.is_none() && rec.take.is_none() =>
             {
+                if let RecordTarget::Take(folder) = &target {
+                    rec.camera = TakeCamera::start(&shared.camera, folder, shared.epoch);
+                }
                 rec.pending = Some(target.video_path());
                 rec.target = Some(target);
                 rec.part = 1;
@@ -302,7 +317,13 @@ fn begin_video(
     if let Some(folder) = folder {
         let take = match rec.take.take() {
             Some(take) => take,
-            None => ActiveTake::begin(&folder, first.timestamp, clips::now_stamp())?,
+            None => {
+                let mut take = ActiveTake::begin(&folder, first.timestamp, clips::now_stamp())?;
+                if let Some(camera) = &rec.camera {
+                    take.attach_camera(camera.link());
+                }
+                take
+            }
         };
         let take = rec.take.insert(take);
         take.add_video(path, first.timestamp, settings)?;

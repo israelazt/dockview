@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use crate::audio_status::AudioStatus;
+use crate::camera::CameraFeed;
 use crate::device::{AudioDevice, DeviceLists};
 use crate::frame::FrameSlot;
 use crate::frame_feed::FrameFeed;
@@ -38,6 +39,13 @@ pub trait ReplayBuffer {
     fn recording(&self) -> RecordingInfo;
     fn start_recording(&self, target: RecordTarget) -> Result<(), String>;
     fn stop_recording(&self);
+    /// The camera of the next take, or none.
+    fn set_camera(&self, camera: Option<CameraFeed>);
+    /// How late the camera arrives compared to the game; it also counts for a
+    /// take already running.
+    fn set_camera_delay_ms(&self, ms: i32);
+    /// Whether the camera of the take could not be recorded.
+    fn camera_failed(&self) -> bool;
     /// Reads other pictures from now on, without starting over.
     fn set_feed(&self, feed: FrameFeed);
     /// How a recording (or one of its files) ended, once, in order.

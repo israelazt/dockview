@@ -96,6 +96,10 @@ pub enum AppEvent {
     FinishTakeFirst,
     /// A take of a whole monitor started: it has no sound of the game.
     TakeWithoutGameSound,
+    /// A take started with the chosen camera giving no picture.
+    TakeWithoutCamera,
+    /// The camera of a take could not be recorded.
+    TakeCameraFailed,
 }
 
 /// What to tell the user when a recording (or one of its files) ends, if

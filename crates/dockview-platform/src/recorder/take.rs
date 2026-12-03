@@ -2,8 +2,10 @@
 //! that says so, kept up to date on disk while it runs.
 
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use super::take_camera::CameraLink;
 use crate::encode::EncodeSettings;
 use crate::take_audio::{TakeAudio, TakeAudioEnd};
 use dockview_domain::audio_sync::{CHANNELS, SAMPLE_RATE};
@@ -74,10 +76,18 @@ fn compose(
     closed: bool,
     duration_ms: u64,
     sounds: TakeAudioEnd,
+    (camera, delay_ms): (Vec<TakeTrack>, i32),
 ) -> TakeManifest {
     let mut manifest = videos.clone();
     manifest.closed = closed;
     manifest.duration_ms = duration_ms;
+    // A camera that arrives late is brought forward by the editor.
+    manifest
+        .tracks
+        .extend(camera.into_iter().map(|track| TakeTrack {
+            offset_ms: -i64::from(delay_ms),
+            ..track
+        }));
     for (kind, file, ms) in [
         (TrackKind::GameAudio, GAME_AUDIO, sounds.game_ms),
         (TrackKind::MicAudio, MIC_AUDIO, sounds.mic_ms),
@@ -102,6 +112,8 @@ pub(super) struct ActiveTake {
     /// The first instant of the take, on the shared timeline.
     origin: i64,
     audio: TakeAudio,
+    /// The camera's thread, when the take has one.
+    camera: Option<Arc<CameraLink>>,
     /// The manifest with the videos so far; the sounds are added on writing.
     manifest: TakeManifest,
     /// End of the newest video frame written.
@@ -118,6 +130,7 @@ impl ActiveTake {
             folder: folder.to_owned(),
             origin,
             audio: TakeAudio::begin(folder, origin)?,
+            camera: None,
             manifest: TakeManifest {
                 format: FORMAT.into(),
                 version: VERSION,
@@ -133,6 +146,19 @@ impl ActiveTake {
         };
         take.write_open()?;
         Ok(take)
+    }
+
+    /// Gives the take a camera, telling it when the take began.
+    pub(super) fn attach_camera(&mut self, camera: Arc<CameraLink>) {
+        camera.publish_origin(self.origin);
+        self.camera = Some(camera);
+    }
+
+    /// The camera's videos so far and how late it arrives.
+    fn camera_tracks(&self) -> (Vec<TakeTrack>, i32) {
+        self.camera
+            .as_ref()
+            .map_or_else(Default::default, |c| (c.tracks(), c.delay_ms()))
     }
 
     /// Adds a video file that begins at `start`.
@@ -196,7 +222,8 @@ impl ActiveTake {
             .into_iter()
             .flatten()
             .fold(millis(self.video_end - self.origin), u64::max);
-        let manifest = compose(&self.manifest, false, duration, sounds);
+        let camera = self.camera_tracks();
+        let manifest = compose(&self.manifest, false, duration, sounds, camera);
         write_manifest(&self.folder, &manifest)
     }
 
@@ -209,9 +236,10 @@ impl ActiveTake {
     ) -> Result<SavedClip, String> {
         let audio_end = [game.end_ts(), mic.end_ts()].into_iter().flatten().max();
         let end = take_end(now, self.video_end, audio_end);
+        let camera = self.camera_tracks();
         let sounds = self.audio.finish(end, game, mic)?;
         let duration = millis(end - self.origin);
-        let manifest = compose(&self.manifest, true, duration, sounds);
+        let manifest = compose(&self.manifest, true, duration, sounds, camera);
         write_manifest(&self.folder, &manifest)?;
         let bytes = manifest
             .tracks
@@ -232,10 +260,52 @@ impl ActiveTake {
 mod tests {
     use super::*;
     use crate::scratch::Scratch;
+    use dockview_domain::take::CAMERA_VIDEO;
 
     fn read(folder: &Path) -> TakeManifest {
         let text = std::fs::read_to_string(folder.join(MANIFEST)).unwrap();
         TakeManifest::from_json(&text).unwrap()
+    }
+
+    #[test]
+    fn the_camera_goes_after_the_games_videos_with_its_delay_turned_around() {
+        let settings = EncodeSettings {
+            width: 640,
+            height: 360,
+            fps: 30,
+            bitrate_bps: 4_000_000,
+        };
+        let videos = TakeManifest {
+            format: FORMAT.into(),
+            version: VERSION,
+            app_version: "0.1.0".into(),
+            started: "2026-12-05T14:30:12".into(),
+            closed: false,
+            duration_ms: 0,
+            tracks: vec![video_track(Path::new(GAME_VIDEO), 0, &settings)],
+        };
+        let camera = TakeTrack {
+            kind: TrackKind::CameraVideo,
+            ..video_track(Path::new(CAMERA_VIDEO), 40, &settings)
+        };
+        let sounds = TakeAudioEnd {
+            game_ms: Some(2000),
+            mic_ms: None,
+        };
+        let manifest = compose(&videos, true, 2000, sounds, (vec![camera], 120));
+        let tracks: Vec<(TrackKind, u64, i64)> = manifest
+            .tracks
+            .iter()
+            .map(|t| (t.kind, t.start_ms, t.offset_ms))
+            .collect();
+        assert_eq!(
+            tracks,
+            [
+                (TrackKind::GameVideo, 0, 0),
+                (TrackKind::CameraVideo, 40, -120),
+                (TrackKind::GameAudio, 0, 0)
+            ]
+        );
     }
 
     #[test]

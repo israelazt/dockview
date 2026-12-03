@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use dockview_domain::audio_status::AudioStatus;
+use dockview_domain::camera::CameraFeed;
 use dockview_domain::frame_feed::FrameFeed;
 use dockview_domain::pcm::AudioTap;
 use dockview_domain::ports::{MicInput, ReplayBuffer, ReplayHotkeys, ReplayMachine};
@@ -159,6 +160,18 @@ impl ReplayBuffer for ReplayRecorder {
 
     fn stop_recording(&self) {
         ReplayRecorder::stop_recording(self);
+    }
+
+    fn set_camera(&self, camera: Option<CameraFeed>) {
+        ReplayRecorder::set_camera(self, camera);
+    }
+
+    fn set_camera_delay_ms(&self, ms: i32) {
+        ReplayRecorder::set_camera_delay_ms(self, ms);
+    }
+
+    fn camera_failed(&self) -> bool {
+        ReplayRecorder::camera_failed(self)
     }
 
     fn set_feed(&self, feed: FrameFeed) {

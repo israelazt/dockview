@@ -165,6 +165,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - 2026-12-02: C-1 hecho. Pruebas nuevas: `the_delay_moves_by_steps_and_stays_in_range`, `the_vertical_guide_is_centred_and_never_wider_than_the_picture`, `the_camera_settings_are_kept_and_put_in_range` (en `camera.rs`), `a_camera_is_always_delivered_as_nv12`. Cambiadas: `the_manifest_is_written_as_the_contract_says` (y las que comparan con el mismo manifiesto) y, solo porque escribe todos los campos, `round_trip_preserves_all_fields` gana los tres de la cámara. Siguiente: C-2.
 - 2026-12-02: C-2 hecho. Pruebas nuevas (`core/camera_tests.rs`): las doce de la tarea. Una cámara elegida, conectada y libre que aún no se ha abierto (fuera del Creador) se describe como `Starting`, no como `None`. Pendiente de ver: la cámara real abriéndose y cerrándose al cambiar de modo. Siguiente: C-3.
 - 2026-12-02: C-3 hecho. Pruebas nuevas: `only_the_creator_offers_a_camera`, `the_main_card_is_not_offered_as_the_camera`, `picking_a_camera_asks_for_the_card_at_its_own_place_in_the_list`. Pendiente de ver: la lista de fuentes del Creador con el grupo «Cámara». Siguiente: C-4.
+- 2026-12-02: C-4 hecho. Pruebas nuevas: `the_camera_goes_after_the_games_videos_with_its_delay_turned_around` (take.rs) y, en `core/camera_tests.rs`, `a_take_carries_the_chosen_camera`, `a_take_without_a_camera_asks_for_none`, `a_camera_without_picture_is_said_and_the_take_starts`, `a_camera_that_fails_is_said_once_and_the_take_goes_on`, `the_time_left_counts_the_camera`. En `take_tests.rs` solo cambia la visibilidad de `manifest` y `tracks`. Pendiente 🖥: las cinco de `recorder/take_camera_tests.rs` (sin correr; con `cargo test -p dockview-platform -j 4 recorder`). Siguiente: C-5a.
 
 ## Bloque 0 — Antes de empezar
 
@@ -507,7 +508,7 @@ Primero, un commit solo con este plan. Después, la tarea.
 
 **Pruebas nuevas:** `only_the_creator_offers_a_camera`, `the_main_card_is_not_offered_as_the_camera`, `picking_a_camera_asks_for_the_card_at_its_own_place_in_the_list`.
 
-### C-4 La toma graba la cámara (D14, D15)
+### C-4 ✅ La toma graba la cámara (D14, D15)
 
 **Archivos:** nuevos `recorder/take_camera.rs` y `recorder/take_camera_tests.rs`; `recorder/{mod,session,take,shared}.rs`; `ports.rs`; `replay_machine.rs`; `testing/replay.rs`; `replay_service/{recording,take}.rs`; `core/{replay,take_view}.rs`; `events.rs`, `i18n.rs`, `shell/present.rs`.
 

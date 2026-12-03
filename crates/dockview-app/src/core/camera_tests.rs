@@ -2,13 +2,14 @@
 
 use std::time::Duration;
 
-use dockview_domain::camera::CameraState;
+use dockview_domain::camera::{CameraState, CAMERA_MBPS};
 use dockview_domain::events::AppEvent;
 use dockview_domain::navigation::AppMode;
 use dockview_domain::recording::{RecordingInfo, RecordingState};
 use dockview_domain::scene::{Scene, SourceRef};
 use dockview_domain::settings::AppSettings;
 use dockview_domain::sources::CaptureStatus;
+use dockview_domain::take::minutes_left;
 use dockview_domain::view::Action;
 
 use crate::testing::replay::idle_info;
@@ -262,6 +263,101 @@ fn hiding_the_window_closes_the_camera_unless_a_take_goes_on() {
     rig.core.set_window_hidden(true);
     rig.advance(A_TICK);
     assert_eq!(open(&rig, CAMERA), 1);
+}
+
+/// Asks for a take, forgetting what was said before.
+fn ask_for_a_take(rig: &mut Rig) {
+    rig.core.take_events();
+    rig.core.apply(Action::ToggleRecord);
+    rig.advance(A_TICK);
+}
+
+/// The cameras the recorder was told of.
+fn cameras(rig: &Rig) -> Vec<Option<u32>> {
+    rig.replay.lock().unwrap().cameras.clone()
+}
+
+#[test]
+fn a_take_carries_the_chosen_camera() {
+    let mut rig = rig();
+    go(&mut rig, AppMode::Creator);
+    let fps = rig.core.camera.fps();
+    ask_for_a_take(&mut rig);
+    assert_eq!(cameras(&rig), [Some(fps)]);
+    assert!(!rig
+        .core
+        .take_events()
+        .contains(&AppEvent::TakeWithoutCamera));
+}
+
+#[test]
+fn a_take_without_a_camera_asks_for_none() {
+    let mut rig = rig_set(AppSettings::default());
+    go(&mut rig, AppMode::Creator);
+    ask_for_a_take(&mut rig);
+    assert_eq!(cameras(&rig), [None]);
+    assert!(!rig
+        .core
+        .take_events()
+        .contains(&AppEvent::TakeWithoutCamera));
+}
+
+#[test]
+fn a_camera_without_picture_is_said_and_the_take_starts() {
+    let mut rig = rig();
+    go(&mut rig, AppMode::Creator);
+    rig.sources
+        .lock()
+        .unwrap()
+        .last_capture()
+        .lock()
+        .unwrap()
+        .status = CaptureStatus::Starting;
+    ask_for_a_take(&mut rig);
+    assert!(rig
+        .core
+        .take_events()
+        .contains(&AppEvent::TakeWithoutCamera));
+    assert!(
+        matches!(cameras(&rig)[..], [Some(_)]),
+        "if it comes, it is recorded"
+    );
+    assert_eq!(rig.replay.lock().unwrap().targets.len(), 1);
+}
+
+#[test]
+fn a_camera_that_fails_is_said_once_and_the_take_goes_on() {
+    let mut rig = rig_in_a_take();
+    rig.core.take_events();
+    rig.replay.lock().unwrap().camera_failed = true;
+    rig.advance(A_TICK);
+    rig.advance(A_TICK);
+    let told = rig
+        .core
+        .take_events()
+        .into_iter()
+        .filter(|e| *e == AppEvent::TakeCameraFailed)
+        .count();
+    assert_eq!(told, 1);
+    assert_eq!(rig.replay.lock().unwrap().stops, 0);
+}
+
+#[test]
+fn the_time_left_counts_the_camera() {
+    let free = 100 << 30;
+    for (settings, camera) in [
+        (AppSettings::default(), 0),
+        (with_camera(CAMERA), CAMERA_MBPS),
+    ] {
+        let mbps = settings.replay_bitrate_mbps + camera;
+        let mut rig = rig_set(settings);
+        go(&mut rig, AppMode::Creator);
+        rig.advance(A_TICK);
+        assert_eq!(
+            rig.core.model().take.minutes_left,
+            Some(minutes_left(free, mbps))
+        );
+    }
 }
 
 #[test]

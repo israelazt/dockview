@@ -10,6 +10,9 @@ mod runner;
 mod session;
 mod shared;
 mod take;
+mod take_camera;
+#[cfg(test)]
+mod take_camera_tests;
 #[cfg(test)]
 mod take_tests;
 #[cfg(test)]
