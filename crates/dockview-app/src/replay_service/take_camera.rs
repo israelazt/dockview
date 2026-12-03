@@ -20,6 +20,13 @@ impl ReplayService {
         self.camera.feed = camera;
     }
 
+    /// Tells the buffer, if it is on, how late the camera arrives.
+    pub fn set_camera_delay_ms(&self, ms: i32) {
+        if let Some(recorder) = &self.recorder {
+            recorder.set_camera_delay_ms(ms);
+        }
+    }
+
     /// Tells the buffer the camera of the take that is about to start.
     pub(super) fn hand_over_camera(&mut self) {
         if self.record_kind != RecordKind::Take {

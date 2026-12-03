@@ -11,6 +11,7 @@ use std::collections::HashMap;
 use std::f32::consts::TAU;
 
 mod buttons;
+mod camera;
 mod consts;
 mod interaction;
 mod math;
@@ -61,6 +62,12 @@ pub(super) enum Hit {
     Still,
     /// Bar button that turns the microphone on or off.
     Mic,
+    /// Bar button that shows or hides the camera's view.
+    CameraView,
+    /// The buttons under that view that move the delay, and the view itself.
+    CameraLess,
+    CameraMore,
+    CameraPanel,
     /// Bar button that shows or hides the readouts.
     Hud,
     /// The strip over the Creator's bar: it only informs.
@@ -70,7 +77,10 @@ pub(super) enum Hit {
 impl Hit {
     /// Background regions only block clicks; they are not "buttons".
     fn is_widget(self) -> bool {
-        !matches!(self, Hit::Pill | Hit::LengthPopover | Hit::TakeStrip)
+        !matches!(
+            self,
+            Hit::Pill | Hit::LengthPopover | Hit::TakeStrip | Hit::CameraPanel
+        )
     }
 }
 
@@ -89,6 +99,8 @@ pub struct Controls {
     length_open: bool,
     /// Where the length chip was drawn (the selector opens over it).
     length_chip: Rect,
+    /// Where the last frame left room for the camera's picture.
+    picture: Option<Rect>,
     actions: Vec<Action>,
     animations: bool,
     /// Seconds since creation; drives the looping pulse.
@@ -118,6 +130,7 @@ impl Controls {
             volume_track: Rect::new(0.0, 0.0, 1.0, 1.0),
             length_open: false,
             length_chip: Rect::new(0.0, 0.0, 1.0, 1.0),
+            picture: None,
             actions: Vec::new(),
             animations: true,
             time: 0.0,
@@ -158,6 +171,7 @@ impl Controls {
     /// and nothing under the pointer belongs to them any more.
     pub fn hide(&mut self) {
         self.visibility = 0.0;
+        self.picture = None;
         self.length_open = false;
         self.hits.clear();
         self.hovered = None;
@@ -167,6 +181,7 @@ impl Controls {
     /// Runs one frame: input, then drawing.
     pub fn frame(&mut self, ui: &mut Ui, model: &Model, pointer: &Pointer, dt: f32) {
         self.dt = dt;
+        self.picture = None;
         if !records(model) {
             self.length_open = false;
         }

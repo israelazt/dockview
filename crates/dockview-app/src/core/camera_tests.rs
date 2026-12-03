@@ -361,6 +361,39 @@ fn the_time_left_counts_the_camera() {
 }
 
 #[test]
+fn hiding_the_view_keeps_the_camera_in_the_take() {
+    let mut rig = rig_in_a_take();
+    rig.core.apply(Action::ToggleCameraView);
+    rig.advance(A_TICK);
+    assert!(!rig.core.model().camera.show);
+    assert_eq!(open(&rig, CAMERA), 1);
+    assert_eq!(times_opened(&rig, CAMERA), 1);
+    assert!(matches!(cameras(&rig)[..], [Some(_)]));
+    assert_eq!(rig.replay.lock().unwrap().stops, 0);
+}
+
+#[test]
+fn the_delay_chosen_reaches_the_take() {
+    let mut rig = rig_set(AppSettings {
+        camera_delay_ms: 40,
+        ..with_camera(CAMERA)
+    });
+    go(&mut rig, AppMode::Creator);
+    ask_for_a_take(&mut rig);
+    assert_eq!(
+        rig.replay.lock().unwrap().camera_delay,
+        40,
+        "from the start"
+    );
+    rig.core.apply(Action::CameraDelay(1));
+    assert_eq!(
+        rig.replay.lock().unwrap().camera_delay,
+        50,
+        "and while it runs"
+    );
+}
+
+#[test]
 fn the_sound_of_the_camera_is_never_opened() {
     let mut rig = rig_in_a_take();
     rig.advance(Duration::from_secs(3));

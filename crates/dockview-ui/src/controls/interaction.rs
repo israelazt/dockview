@@ -53,6 +53,9 @@ impl Controls {
             Hit::Capture => Action::Capture,
             Hit::Still => Action::TakeStill,
             Hit::Mic => Action::ToggleMic,
+            Hit::CameraView => Action::ToggleCameraView,
+            Hit::CameraLess => Action::CameraDelay(-1),
+            Hit::CameraMore => Action::CameraDelay(1),
             Hit::Hud => Action::ToggleHud,
             Hit::Fullscreen => Action::ToggleFullscreen,
             Hit::ReplayLength => {
@@ -61,7 +64,9 @@ impl Controls {
             }
             Hit::LengthLess => Action::ReplayLength(-1),
             Hit::LengthMore => Action::ReplayLength(1),
-            Hit::Pill | Hit::Volume | Hit::LengthPopover | Hit::TakeStrip => return,
+            Hit::Pill | Hit::Volume | Hit::LengthPopover | Hit::TakeStrip | Hit::CameraPanel => {
+                return
+            }
         };
         self.actions.push(action);
     }

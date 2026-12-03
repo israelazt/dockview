@@ -121,6 +121,8 @@ impl Core {
             }
             Action::CameraDelay(steps) => {
                 self.settings.camera_delay_ms = step_delay(self.settings.camera_delay_ms, steps);
+                self.replay
+                    .set_camera_delay_ms(self.settings.camera_delay_ms);
                 self.settings_changed();
             }
             _ => {}

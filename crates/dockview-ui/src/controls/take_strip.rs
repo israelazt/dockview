@@ -4,9 +4,9 @@
 
 use super::*;
 
-const HEIGHT: f32 = 30.0;
+pub(super) const HEIGHT: f32 = 30.0;
 /// Space between the strip and the bar.
-const ABOVE_BAR: f32 = 8.0;
+pub(super) const ABOVE_BAR: f32 = 8.0;
 const PAD: f32 = 14.0;
 /// Space between a name and its meter, and between one group and the next.
 const NAME_GAP: f32 = 8.0;

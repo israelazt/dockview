@@ -52,6 +52,8 @@ impl Core {
                     fps: 60,
                 },
             );
+            self.replay
+                .set_camera_delay_ms(self.settings.camera_delay_ms);
         } else {
             // Stopped by the mode, not by the user: the microphone, which goes
             // with the buffer, comes back with it (R5).

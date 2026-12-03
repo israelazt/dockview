@@ -290,6 +290,13 @@ strings! {
     TipCapture => "Take a screenshot", "Hacer una captura de pantalla";
     TipMicOn => "Turn the microphone on", "Encender el micrófono";
     TipMicOff => "Turn the microphone off", "Apagar el micrófono";
+    TipCameraView => "Show or hide the camera", "Mostrar u ocultar la cámara";
+    TipCameraDelay => "How late the camera arrives compared to the game", "Cuánto llega tarde la cámara respecto al juego";
+    CameraAbsent => "Camera not connected", "Cámara desconectada";
+    CameraBusy => "In use by another source", "En uso por otra fuente";
+    CameraOpening => "Opening the camera…", "Abriendo la cámara…";
+    CameraNoSignal => "No camera signal", "Cámara sin señal";
+    CameraDelayValue => "Delay {n} ms", "Retraso {n} ms";
     TipHudHide => "Hide the readouts (H)", "Ocultar los datos (H)";
     TipStill => "Take a picture of the game (C)", "Foto del juego (C)";
     StripStill => "Photo", "Foto";

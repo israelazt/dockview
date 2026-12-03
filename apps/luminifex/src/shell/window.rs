@@ -185,7 +185,7 @@ impl Shell {
         let canvas_bar = &mut self.canvas_bar;
         let stats = self.core.stats();
         // Where the camera's picture goes (logical pixels of the window).
-        let camera: Option<(dockview_ui::Rect, (f32, f32))> = None;
+        let mut camera = None;
         let animations = self.animations;
         let toasts = &mut self.toasts;
         let settings_page = &mut self.settings_page;
@@ -270,6 +270,9 @@ impl Shell {
                     } else {
                         controls.hide();
                     }
+                    camera = controls
+                        .camera_picture()
+                        .map(|view| (view, (rail_l + vl.x, top_l + vl.y)));
                     let hud_h =
                         hud.frame(ui, &model, stats, &float_pointer, hud_show, dt, animations);
                     if hud.take_source_click() {

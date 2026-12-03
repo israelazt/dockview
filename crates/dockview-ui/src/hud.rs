@@ -40,7 +40,7 @@ const LABEL: TextStyle = TextStyle::new(11.0, Weight::Medium);
 const MAX_NAME_W: f32 = 210.0;
 
 /// `text` cut to `max` pixels with an ellipsis.
-fn ellipsize(ui: &mut Ui, text: &str, style: TextStyle, max: f32) -> String {
+pub(crate) fn ellipsize(ui: &mut Ui, text: &str, style: TextStyle, max: f32) -> String {
     if ui.measure(text, style).0 <= max {
         return text.to_string();
     }

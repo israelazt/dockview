@@ -19,6 +19,9 @@ pub(super) struct BarMetrics {
     /// Whether the hotkeys are written in the buttons. They go when the bar does
     /// not fit the room it has.
     pub(super) show_chips: bool,
+    /// Whether there is a button for the camera's view: there is a camera and,
+    /// the hotkeys gone, the bar still has room for it.
+    show_camera: bool,
 }
 
 /// Where a group of controls sits vertically.
@@ -71,10 +74,7 @@ fn bar_metrics(ui: &mut Ui, m: &Model, room: f32) -> BarMetrics {
     let capture_gap = if m.snip { GAP } else { 0.0 };
     let volume = ICON_SIZE + 8.0 + SLIDER_WIDTH + 8.0 + percent_w;
     let divider = DIVIDER_PAD * 2.0 + 1.0;
-    // The round buttons: the Creator has one more, the microphone.
-    let rounds = if records(m) { 4.0 } else { 3.0 };
-    let round = ITEM_H * rounds + GAP * (rounds - 1.0);
-    let width_of = |chips: bool| {
+    let width_of = |chips: bool, camera: bool| {
         // What goes before the volume, with the divider after it.
         let before = if records(m) {
             save(chips)
@@ -90,18 +90,28 @@ fn bar_metrics(ui: &mut Ui, m: &Model, room: f32) -> BarMetrics {
         } else {
             0.0
         };
-        PAD_X * 2.0 + before + volume + divider + round
+        PAD_X * 2.0 + before + volume + divider + round_buttons(m, camera)
     };
-    let show_chips = width_of(true) <= room;
+    let camera = records(m) && m.camera.chosen();
+    let show_chips = width_of(true, camera) <= room;
+    let show_camera = camera && (show_chips || width_of(false, true) <= room);
     BarMetrics {
         save_w: save(show_chips),
         record_w: record(show_chips),
         capture_w,
         length_w,
         percent_w,
-        width: width_of(show_chips),
+        width: width_of(show_chips, show_camera),
         show_chips,
+        show_camera,
     }
+}
+
+/// The width of the round buttons: the Creator has one more, the microphone,
+/// and with `camera` another.
+fn round_buttons(m: &Model, camera: bool) -> f32 {
+    let rounds = if records(m) { 4.0 } else { 3.0 } + if camera { 1.0 } else { 0.0 };
+    ITEM_H * rounds + GAP * (rounds - 1.0)
 }
 
 /// Space between the save button and the length chip.
@@ -174,7 +184,8 @@ impl Controls {
         }
         x = self.pill_volume(ui, m, &metrics, row, x);
         x = divider_at(ui, t, x, cy);
-        self.pill_toggles(ui, m, row, x);
+        self.pill_toggles(ui, m, &metrics, row, x);
+        self.draw_camera(ui, m, pill);
         // The selector opens where the strip is.
         if self.length_open {
             self.draw_length_selector(ui, m, pill);
@@ -208,9 +219,9 @@ impl Controls {
         x + met.percent_w
     }
 
-    /// The round buttons at the right: picture of the game, microphone (in
-    /// the Creator), readouts, full screen.
-    fn pill_toggles(&mut self, ui: &mut Ui, m: &Model, row: Row, mut x: f32) {
+    /// The round buttons at the right: picture of the game, microphone and
+    /// camera (in the Creator), readouts, full screen.
+    fn pill_toggles(&mut self, ui: &mut Ui, m: &Model, met: &BarMetrics, row: Row, mut x: f32) {
         let t = &m.theme;
         let round = |this: &mut Self, ui: &mut Ui, hit: Hit, x: f32, fill: Option<Color>| {
             let rect = Rect::new(x, row.cy - ITEM_H / 2.0, ITEM_H, ITEM_H);
@@ -236,6 +247,12 @@ impl Controls {
                 (ICON_MIC_OFF, t.text_dim)
             };
             ui.icon(icon, cx, cy, ICON_SIZE, color);
+            x += ITEM_H + GAP;
+        }
+        if met.show_camera {
+            let (cx, cy) = round(self, ui, Hit::CameraView, x, None);
+            let color = if m.camera.show { t.text } else { t.text_dim };
+            ui.icon(ICON_WEBCAM, cx, cy, ICON_SIZE, color);
             x += ITEM_H + GAP;
         }
 

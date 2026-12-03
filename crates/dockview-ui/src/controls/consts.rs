@@ -51,6 +51,7 @@ pub(super) const ICON_MIC: char = '\u{e118}';
 pub(super) const ICON_MIC_OFF: char = '\u{e119}';
 pub(super) const ICON_MINUS: char = '\u{e11c}';
 pub(super) const ICON_PLUS: char = '\u{e13d}';
+pub(super) const ICON_WEBCAM: char = '\u{e1a5}';
 
 pub(super) const BODY: TextStyle = TextStyle::new(13.0, Weight::Regular);
 /// The text of the wide buttons.
