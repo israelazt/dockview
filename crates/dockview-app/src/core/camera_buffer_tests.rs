@@ -8,6 +8,7 @@ use dockview_domain::sources::CaptureStatus;
 use dockview_domain::view::Action;
 
 use super::camera_tests::{cameras, go, rig, rig_in_a_take, rig_set, with_camera, A_TICK, CAMERA};
+use crate::testing::rig::Rig;
 use crate::testing::sources::running_capture;
 
 #[test]
@@ -55,6 +56,75 @@ fn the_camera_is_not_taken_from_a_take_by_changing_mode() {
     go(&mut rig, AppMode::Studio);
     go(&mut rig, AppMode::Viewer);
     assert_eq!(cameras(&rig).len(), told);
+}
+
+/// Makes the camera open now report picture at `fps`.
+fn at_rate(rig: &mut Rig, fps: u32) {
+    let mut status = running_capture();
+    if let CaptureStatus::Running { native, .. } = &mut status {
+        native.fps = fps;
+    }
+    reports(rig, status);
+}
+
+/// Makes the capture opened last report `status`.
+fn reports(rig: &mut Rig, status: CaptureStatus) {
+    let capture = rig.sources.lock().unwrap().last_capture();
+    capture.lock().unwrap().status = status;
+    rig.advance(A_TICK);
+}
+
+/// A rig in the Creator whose camera gives 50 fps, and what the buffer has
+/// been told by then.
+fn at_50() -> (Rig, Vec<Option<u32>>) {
+    let mut rig = rig();
+    go(&mut rig, AppMode::Creator);
+    at_rate(&mut rig, 50);
+    let told = cameras(&rig);
+    assert_eq!(told.last(), Some(&Some(50)));
+    (rig, told)
+}
+
+#[test]
+fn a_camera_that_drops_keeps_its_rate_and_the_buffer_keeps_its_footage() {
+    let (mut rig, told) = at_50();
+    reports(
+        &mut rig,
+        CaptureStatus::Disconnected {
+            reason: "unplugged".into(),
+        },
+    );
+    rig.advance(A_TICK);
+    assert_eq!(cameras(&rig), told, "told nothing, so nothing is forgotten");
+}
+
+#[test]
+fn hiding_the_window_does_not_make_the_buffer_forget_the_camera() {
+    let (mut rig, told) = at_50();
+    rig.core.set_window_hidden(true);
+    rig.advance(A_TICK);
+    rig.advance(A_TICK);
+    assert_eq!(cameras(&rig), told);
+}
+
+#[test]
+fn another_camera_does_not_inherit_the_rate() {
+    let mut rig = Rig::builder()
+        .video(&[
+            ("UGREEN 25173", "link:ugreen"),
+            ("Integrated Camera", CAMERA),
+            ("Another Camera", "link:other"),
+        ])
+        .settings(with_camera(CAMERA))
+        .build();
+    go(&mut rig, AppMode::Creator);
+    at_rate(&mut rig, 50);
+    // With the window hidden the new one is not opened yet.
+    rig.core.set_window_hidden(true);
+    rig.advance(A_TICK);
+    rig.core.apply(Action::SelectCamera(Some(2)));
+    rig.advance(A_TICK);
+    assert_eq!(cameras(&rig).last(), Some(&Some(30)));
 }
 
 #[test]

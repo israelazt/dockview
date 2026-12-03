@@ -286,7 +286,7 @@ pub(super) fn cameras(rig: &Rig) -> Vec<Option<u32>> {
 fn a_take_carries_the_chosen_camera() {
     let mut rig = rig();
     go(&mut rig, AppMode::Creator);
-    let fps = rig.core.camera.fps();
+    let fps = rig.core.camera.fps(CAMERA);
     ask_for_a_take(&mut rig);
     assert_eq!(at_start(&rig), [Some(fps)]);
     assert!(!rig

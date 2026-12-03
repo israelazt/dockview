@@ -194,6 +194,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - 2026-12-02: D-0b hecho: `a_recording_lasts_what_it_lasted_whatever_the_rate` **pasa 10 de 10**. A 120 fps, guardado entre 6,083 y 6,100 s y el archivo igual; a 50 fps, entre 5,776 y 5,797 s, con 1 ms de diferencia como mucho. **El bloqueo de C-0 se cierra:** a 60 fps o menos no se ha visto fallar.
 - 2026-12-02: bloqueo de D-4 resuelto con la opción (a), por decisión del autor. Con ese cambio, 44 de 44 del grabador con GPU. Ninguna prueba cambia. No queda ninguna pendiente 🖥. Falta la lista del autor en la PAUSA D con la app real.
 - 2026-12-02 (planificador): **bloque E detallado** (D20, D21). La nota de D-5b sobre `fps()` se resuelve en E-0. **E-0 a E-3 no necesitan la M50 ni esperan al cable;** la PAUSA D puede revisarse junto con la PAUSA E. El bloque E se cierra cuando estén las dos pausas y «Con el cable». **Siguiente: E-0.**
+- 2026-12-02: E-0 hecho. Pruebas nuevas (`core/camera_buffer_tests.rs`): `a_camera_that_drops_keeps_its_rate_and_the_buffer_keeps_its_footage`, `hiding_the_window_does_not_make_the_buffer_forget_the_camera`, `another_camera_does_not_inherit_the_rate`. Cambiada solo la llamada a `fps()` de `camera_tests.rs`. Siguiente: E-1.
 
 ## Bloque 0 — Antes de empezar
 
@@ -745,7 +746,7 @@ Todo lo que espera al cable, en este orden. **Nada de esto frena otra tarea**, p
 
 **No hay capturas de pantalla automáticas:** `--ui-preview` no sabe abrir el Creador y el autor revisa la interfaz a mano.
 
-### E-0 La cámara recuerda su velocidad
+### E-0 ✅ La cámara recuerda su velocidad
 
 Primero, un commit solo con este plan. Después, la tarea.
 

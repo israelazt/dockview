@@ -89,9 +89,10 @@ impl Core {
     /// The chosen camera as the buffer is given it, whatever its state: if it
     /// comes back it is recorded.
     fn camera_feed(&self) -> Option<CameraFeed> {
-        self.camera_view().chosen().then(|| CameraFeed {
+        let link = self.settings.camera_device.as_deref()?;
+        Some(CameraFeed {
             slot: Arc::clone(self.camera.slot()),
-            fps: self.camera.fps(),
+            fps: self.camera.fps(link),
             bitrate_mbps: CAMERA_MBPS,
         })
     }

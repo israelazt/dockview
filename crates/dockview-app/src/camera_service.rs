@@ -25,6 +25,9 @@ pub struct CameraService {
     /// Where the camera publishes; the same one for as long as the program runs.
     slot: Arc<FrameSlot>,
     running: Option<Running>,
+    /// The last camera that gave picture and its real rate, kept while it is
+    /// closed or has no signal so that the buffer is not given another one.
+    known: Option<(String, u32)>,
 }
 
 impl CameraService {
@@ -71,8 +74,12 @@ impl CameraService {
         self.running.as_ref().map(|r| r.capture.status())
     }
 
-    /// A camera that dropped out is opened again after a pause.
+    /// Notes the real rate of the camera, and opens it again after a pause if
+    /// it dropped out.
     pub fn maintain(&mut self, now: Instant, machine: &dyn SourceMachine) {
+        if let (Some(link), Some(fps)) = (self.link(), self.running_fps()) {
+            self.known = Some((link.to_owned(), fps));
+        }
         let Some(running) = self.running.as_mut() else {
             return;
         };
@@ -86,11 +93,26 @@ impl CameraService {
         }
     }
 
-    /// The frames per second of the mode in use.
-    pub fn fps(&self) -> u32 {
-        match self.status() {
-            Some(CaptureStatus::Running { native, .. }) => native.fps,
-            _ => DEFAULT_FPS,
+    /// The frames per second of the open camera, while it gives picture.
+    fn running_fps(&self) -> Option<u32> {
+        match self.status()? {
+            CaptureStatus::Running { native, .. } => Some(native.fps),
+            _ => None,
         }
+    }
+
+    /// The frames per second of the camera `link`: those of the mode in use,
+    /// or else the last ones it gave.
+    pub fn fps(&self, link: &str) -> u32 {
+        let known = || {
+            self.known
+                .as_ref()
+                .filter(|(known, _)| known == link)
+                .map(|&(_, fps)| fps)
+        };
+        self.running_fps()
+            .filter(|_| self.holds(link))
+            .or_else(known)
+            .unwrap_or(DEFAULT_FPS)
     }
 }
