@@ -105,17 +105,18 @@ impl Mp4Remuxer {
         }
     }
 
-    /// Adds a frame. The MP4 writer ignores gaps between samples and would
-    /// squeeze them out, leaving the audio (which keeps its own timeline)
-    /// ahead of the picture; so a frame followed by a long gap is stretched to
-    /// last until the next one (the picture freezes during an outage).
+    /// Adds a frame. The MP4 writer goes by each sample's duration, not by its
+    /// time: a duration other than the time until the next frame would leave
+    /// the picture ahead of or behind the audio, which keeps its own timeline.
+    /// So every frame lasts until the next one (the picture freezes during an
+    /// outage).
     pub fn write(&mut self, frame: &EncodedFrame) -> Result<()> {
         self.origin.get_or_insert(frame.timestamp);
         let previous = self.held.replace(frame.clone());
         match previous {
             Some(mut previous) => {
                 let gap = frame.timestamp - previous.timestamp;
-                previous.duration = stretched_duration(previous.duration, gap);
+                previous.duration = duration_until_next(previous.duration, gap);
                 self.write_sample(&previous)
             }
             None => Ok(()),
@@ -180,10 +181,10 @@ impl Mp4Remuxer {
     }
 }
 
-/// How long a frame should last given the time until the next one: its own
-/// duration normally, the whole gap when the next frame is clearly late.
-pub(super) fn stretched_duration(duration: i64, gap_to_next: i64) -> i64 {
-    if gap_to_next > duration * 3 / 2 {
+/// How long a frame lasts: the time until the next one, or its own duration if
+/// the next one is not later.
+pub(super) fn duration_until_next(duration: i64, gap_to_next: i64) -> i64 {
+    if gap_to_next > 0 {
         gap_to_next
     } else {
         duration
@@ -194,20 +195,18 @@ pub(super) fn stretched_duration(duration: i64, gap_to_next: i64) -> i64 {
 mod tests {
     use crate::test_support::hardware_or_skip;
     #[test]
-    fn a_frame_before_a_long_gap_is_stretched_over_it() {
-        use super::stretched_duration;
-        let frame = 333_333; // 30 fps
-        assert_eq!(stretched_duration(frame, frame), frame, "on time");
-        assert_eq!(
-            stretched_duration(frame, frame + 20_000),
-            frame,
-            "jitter is ignored"
-        );
-        assert_eq!(
-            stretched_duration(frame, 30_000_000),
-            30_000_000,
-            "a 3 s outage"
-        );
+    fn a_frame_lasts_until_the_next_one() {
+        use super::duration_until_next;
+        let frame = 166_666; // 60 fps
+        for (gap, why) in [
+            (frame, "on time"),
+            (frame + 20_000, "a small variation"),
+            (83_333, "a 120 fps source"),
+            (30_000_000, "a 3 s outage"),
+        ] {
+            assert_eq!(duration_until_next(frame, gap), gap, "{why}");
+        }
+        assert_eq!(duration_until_next(frame, 0), frame, "no gap: its own");
     }
 
     use super::*;

@@ -161,6 +161,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - 2026-12-02: 0-2b, primera pasada (autor): **incompleta**. La sonda caía al cerrar (soltaba la sesión de Media Foundation antes que el codificador) y se perdió lo que entregó cada codificador; arreglado y comprobado tres veces con dos codificadores (100 % entregado, 3 s cada vez, sin la app). El resto, de los segundos 15 a 105 (`uno` / `dos` / `tres`): fps mostrados 120,00 / 120,00 / 119,95; saltados/s mediana 0 / 0 / 0; latencia p95 3,53 / 2,53 / 2,64 ms; uso del codificador de la GPU 28 / 40 / 54 %: esas tres condiciones de la puerta se cumplen. El guion ahora resume solo esos segundos: al cerrar, la app se esconde en la bandeja y el guion la mata, así que sus tomas quedan con `closed: false`. Siguiente: repetir 0-2b.
 - 2026-12-02: 0-2b hecho (autor, segunda pasada): **la puerta se pasa en `dos` y en `tres`.** Segundos 15 a 105 (`uno` / `dos` / `tres`): fps mostrados, mediana 120,00 / 120,00 / 120,00; saltados/s, mediana 0 / 0 / 0 (media 0,53 / 0,30 / 0,38); latencia p95 3,77 / 3,72 / 3,84 ms; uso del codificador de la GPU 28 / 40 / 54 %; CPU, mediana 75,5 / 78,1 / 77,1 % de un núcleo. La sonda entregó 99,96 % (1080p50 en `dos`), 100 % y 99,88 % (1080p50 y 1080p60 en `tres`), con 1,5 ms de mediana por imagen y 2,6 ms de p95 como mucho. Medido sin juego en el PC. El bloque C puede detallarse, y F no queda frenado por el codificador. Siguiente: el planificador detalla el bloque C.
 - 2026-12-02 (planificador): **bloque C detallado** (D13-D16, R13). Al mirar las tomas de 0-2b, un **fallo real** que no es de la cámara: en la de las 18:24, con la fuente a 120 fps, `juego.mp4` dura 137,46 s y `audio-juego.wav` 133,93 s. El MP4 fragmentado no lleva la hora de cada fragmento (`tfdt`), y la última imagen de cada uno se apunta con la duración nominal (16,67 ms a 60 fps) en vez de la real (8,33 ms): unos 8 ms de más por fragmento, 434 fragmentos. A 60 fps no se nota. Lo arregla C-0. **Siguiente: C-0.**
+- 2026-12-02: C-0 hecho. Prueba nueva 🖥, **pasada** con permiso del autor: `a_recording_lasts_what_it_lasted_whatever_the_rate`. Sin el arreglo falla a 120 fps (guardado 7,083 s, el archivo dura 4,753: en esta prueba salía **más corto**, no más largo como en la toma); con él, 7,100 y 7,100 s a 120 fps y 5,777 y 5,777 s a 50. Cambiada: `a_frame_before_a_long_gap_is_stretched_over_it` pasa a `a_frame_lasts_until_the_next_one`. pendiente 🖥: repetir las demás de `cargo test -p dockview-platform -j 4 recorder` (cambió cómo se escribe cada MP4). Siguiente: C-1.
 
 ## Bloque 0 — Antes de empezar
 
@@ -438,7 +439,7 @@ Primero, un commit solo con los documentos ya cambiados (`CREATOR_PLAN.md`, `ROA
 
 **Cómo:** la cámara tiene su propio `FrameSlot`, que no toca el de entrada ni el de salida. La graba un segundo hilo con su codificador, **solo durante una toma**, con el `epoch` del grabador. Guardar clip no la lleva (bloque D).
 
-### C-0 El MP4 dura lo que duró (fallo de las tomas a 120 fps)
+### C-0 ✅ El MP4 dura lo que duró (fallo de las tomas a 120 fps)
 
 Primero, un commit solo con este plan. Después, la tarea.
 

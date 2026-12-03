@@ -623,3 +623,51 @@ fn dropping_the_recorder_detaches_it_from_the_frame_stream() {
     slot.publish(crate::testsrc::nv12_bars(64, 36));
     assert_eq!(slot.published(), 1);
 }
+
+/// Records about eight seconds of a source at `source_fps` with the recorder set
+/// to 60: what the recorder says it saved and how long the file lasts.
+fn saved_and_played(source_fps: u32) -> Option<(f64, f64)> {
+    if !hardware_or_skip("a hardware H.264 encoder") {
+        return None;
+    }
+    let slot = Arc::new(FrameSlot::new());
+    let _source = TestSource::start(Arc::clone(&slot), 640, 360, source_fps);
+    let settings = ReplaySettings {
+        keep_seconds: 10.0,
+        bitrate_mbps: 4,
+        fps: 60,
+    };
+    let recorder = ReplayRecorder::start(slot, settings);
+    let ready = Instant::now() + Duration::from_secs(5);
+    while recorder.status() == RecorderStatus::Starting && Instant::now() < ready {
+        thread::sleep(Duration::from_millis(20));
+    }
+    if recorder.status() != RecorderStatus::Recording {
+        eprintln!("skipped: {:?}", recorder.status());
+        return None;
+    }
+    let name = format!("dockview-length-{source_fps}-{}.mp4", std::process::id());
+    let path = std::env::temp_dir().join(name);
+    recorder.start_recording(path.clone()).expect("starts");
+    thread::sleep(Duration::from_secs(8));
+    recorder.stop_recording();
+    let saved = wait_for_recording_result(&recorder).expect("the file was saved");
+    let video = video_samples(&path);
+    let _ = std::fs::remove_file(&path);
+    let (_, played) = video.expect("the file opens");
+    Some((saved.seconds, played))
+}
+
+#[test]
+fn a_recording_lasts_what_it_lasted_whatever_the_rate() {
+    for source_fps in [120, 50] {
+        let Some((saved, played)) = saved_and_played(source_fps) else {
+            return;
+        };
+        eprintln!("{source_fps} fps: saved {saved:.3} s, the file lasts {played:.3} s");
+        assert!(
+            (played - saved).abs() <= 0.040,
+            "{source_fps} fps: saved {saved:.3} s, the file lasts {played:.3} s"
+        );
+    }
+}
