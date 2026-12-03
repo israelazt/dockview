@@ -85,7 +85,8 @@ fn a_camera_that_appears_later_says_when() {
         return;
     };
     take.start();
-    thread::sleep(Duration::from_secs(3));
+    // The take begins at a keyframe of the game, up to two seconds later.
+    thread::sleep(Duration::from_secs(4));
     let _camera = take.camera_source();
     thread::sleep(Duration::from_secs(3));
     take.stop();
