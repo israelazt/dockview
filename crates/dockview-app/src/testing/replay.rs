@@ -34,6 +34,8 @@ pub struct World {
     pub camera_delay: i32,
     pub camera_failed: bool,
     pub saves: Vec<(f64, PathBuf)>,
+    /// The clips asked for by parts: their seconds and folder.
+    pub clip_folders: Vec<(f64, PathBuf)>,
     pub save_result: Arc<Mutex<Option<Result<SavedClip, String>>>>,
     pub keep: Vec<f64>,
     pub mics_opened: Vec<Option<String>>,
@@ -113,6 +115,9 @@ impl ReplayMachine for FakeMachine {
     fn new_take_folder(&self, folder: &Path) -> PathBuf {
         folder.join("take")
     }
+    fn new_clip_folder(&self, folder: &Path) -> PathBuf {
+        folder.join("clip")
+    }
     fn create_folder(&self, _: &Path) -> bool {
         self.0.lock().unwrap().folder_ok
     }
@@ -153,6 +158,11 @@ impl ReplayBuffer for FakeBuffer {
     fn save(&self, seconds: f64, path: PathBuf) -> SaveHandle {
         let mut w = self.0.lock().unwrap();
         w.saves.push((seconds, path));
+        SaveHandle::new(Arc::clone(&w.save_result))
+    }
+    fn save_take(&self, seconds: f64, folder: PathBuf) -> SaveHandle {
+        let mut w = self.0.lock().unwrap();
+        w.clip_folders.push((seconds, folder));
         SaveHandle::new(Arc::clone(&w.save_result))
     }
     fn recording(&self) -> RecordingInfo {

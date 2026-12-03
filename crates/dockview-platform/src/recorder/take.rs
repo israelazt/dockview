@@ -22,7 +22,7 @@ const SYNC_EVERY: Duration = Duration::from_secs(5);
 const SECOND: i64 = 10_000_000;
 const MILLISECOND: i64 = SECOND / 1000;
 
-fn millis(ticks: i64) -> u64 {
+pub(super) fn millis(ticks: i64) -> u64 {
     (ticks.max(0) / MILLISECOND) as u64
 }
 
@@ -36,7 +36,7 @@ fn take_end(now: i64, video_end: i64, audio_end: Option<i64>) -> i64 {
     }
 }
 
-fn video_track(file: &Path, start_ms: u64, settings: &EncodeSettings) -> TakeTrack {
+pub(super) fn video_track(file: &Path, start_ms: u64, settings: &EncodeSettings) -> TakeTrack {
     TakeTrack {
         kind: TrackKind::GameVideo,
         file: file
@@ -54,7 +54,7 @@ fn video_track(file: &Path, start_ms: u64, settings: &EncodeSettings) -> TakeTra
     }
 }
 
-fn sound_track(kind: TrackKind, file: &str, duration_ms: u64) -> TakeTrack {
+pub(super) fn sound_track(kind: TrackKind, file: &str, duration_ms: u64) -> TakeTrack {
     TakeTrack {
         kind,
         file: file.into(),
@@ -71,7 +71,7 @@ fn sound_track(kind: TrackKind, file: &str, duration_ms: u64) -> TakeTrack {
 }
 
 /// The manifest with the videos of `videos` and the sounds there are.
-fn compose(
+pub(super) fn compose(
     videos: &TakeManifest,
     closed: bool,
     duration_ms: u64,
@@ -100,11 +100,24 @@ fn compose(
 }
 
 /// Replaces the manifest in one step, so there is never half of one.
-fn write_manifest(folder: &Path, manifest: &TakeManifest) -> Result<(), String> {
+pub(super) fn write_manifest(folder: &Path, manifest: &TakeManifest) -> Result<(), String> {
     let new = folder.join(format!("{MANIFEST}.tmp"));
     std::fs::write(&new, manifest.to_json()?)
         .and_then(|()| std::fs::rename(&new, folder.join(MANIFEST)))
         .map_err(|e| format!("could not write the take's manifest: {e}"))
+}
+
+/// A manifest with no files yet, of footage that began at `started`.
+pub(super) fn empty_manifest(started: String) -> TakeManifest {
+    TakeManifest {
+        format: FORMAT.into(),
+        version: VERSION,
+        app_version: env!("CARGO_PKG_VERSION").into(),
+        started,
+        closed: false,
+        duration_ms: 0,
+        tracks: Vec::new(),
+    }
 }
 
 pub(super) struct ActiveTake {
@@ -131,15 +144,7 @@ impl ActiveTake {
             origin,
             audio: TakeAudio::begin(folder, origin)?,
             camera: None,
-            manifest: TakeManifest {
-                format: FORMAT.into(),
-                version: VERSION,
-                app_version: env!("CARGO_PKG_VERSION").into(),
-                started,
-                closed: false,
-                duration_ms: 0,
-                tracks: Vec::new(),
-            },
+            manifest: empty_manifest(started),
             video_end: origin,
             frames: 0,
             last_sync: Instant::now(),

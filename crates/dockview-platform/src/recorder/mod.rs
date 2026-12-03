@@ -6,6 +6,9 @@
 //! its own short-lived thread so the live view is never held up.
 
 mod clip;
+mod clip_take;
+#[cfg(test)]
+mod clip_take_tests;
 mod runner;
 mod session;
 mod shared;
@@ -18,7 +21,7 @@ mod take_tests;
 #[cfg(test)]
 mod tests;
 
-use clip::{audio_tracks, write_clip};
+use clip::{audio_tracks, in_background, write_clip};
 use runner::run;
 use shared::{RecCommand, Shared};
 
@@ -106,6 +109,7 @@ impl ReplayRecorder {
         *shared.ring.lock().unwrap_or_else(|e| e.into_inner()) =
             Some(ReplayRing::new(settings.keep_seconds));
         shared.set_status(RecorderStatus::Starting);
+        shared.note_feed(None, &feed);
 
         let mut worker = Worker::new(STOP_TIMEOUT);
         let (thread_tap, thread_audio, thread_mic, thread_shared) = (
@@ -145,6 +149,7 @@ impl ReplayRecorder {
     pub fn set_feed(&self, feed: FrameFeed) {
         let mut current = self.feed.lock().unwrap_or_else(|e| e.into_inner());
         current.detach();
+        self.shared.note_feed(Some(&current), &feed);
         feed.attach(Arc::clone(&self.tap));
         *current = feed;
     }
@@ -346,9 +351,6 @@ impl ReplayRecorder {
 
     /// Saves (at least) the last `seconds` to `path` on a background thread.
     pub fn save(&self, seconds: f64, path: PathBuf) -> SaveHandle {
-        let result = Arc::new(Mutex::new(None));
-        let handle = SaveHandle::new(Arc::clone(&result));
-
         // Copy what we need now, so the recorder keeps running while the file
         // is written.
         let frames: Vec<EncodedFrame> = self
@@ -385,18 +387,7 @@ impl ReplayRecorder {
             .clone();
         let stream = *self.shared.stream.lock().unwrap_or_else(|e| e.into_inner());
 
-        let spawned = thread::Builder::new().name("replay-save".into()).spawn({
-            let result = Arc::clone(&result);
-            move || {
-                let outcome = write_clip(&frames, &tracks, header.as_deref(), stream, &path);
-                *result.lock().unwrap_or_else(|e| e.into_inner()) = Some(outcome);
-            }
-        });
-        if spawned.is_err() {
-            *result.lock().unwrap_or_else(|e| e.into_inner()) =
-                Some(Err("could not start the save".into()));
-        }
-        handle
+        in_background(move || write_clip(&frames, &tracks, header.as_deref(), stream, &path))
     }
 }
 

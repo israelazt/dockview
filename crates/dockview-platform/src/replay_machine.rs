@@ -90,6 +90,11 @@ impl ReplayMachine for PlatformReplay {
         clips::unique_path(folder, &name)
     }
 
+    fn new_clip_folder(&self, folder: &Path) -> PathBuf {
+        let name = clips::clip_folder_name(clips::local_time_now());
+        clips::unique_path(folder, &name)
+    }
+
     fn create_folder(&self, folder: &Path) -> bool {
         std::fs::create_dir_all(folder).is_ok()
     }
@@ -145,6 +150,10 @@ impl ReplayBuffer for ReplayRecorder {
 
     fn save(&self, seconds: f64, path: PathBuf) -> SaveHandle {
         ReplayRecorder::save(self, seconds, path)
+    }
+
+    fn save_take(&self, seconds: f64, folder: PathBuf) -> SaveHandle {
+        ReplayRecorder::save_take(self, seconds, folder)
     }
 
     fn recording(&self) -> RecordingInfo {

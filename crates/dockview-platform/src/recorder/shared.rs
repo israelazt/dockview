@@ -3,12 +3,13 @@
 
 use std::collections::VecDeque;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64};
+use std::sync::atomic::{AtomicBool, AtomicI32, AtomicI64, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use super::take_camera::CameraControls;
 use crate::encode::EncodeSettings;
+use dockview_domain::frame_feed::FrameFeed;
 use dockview_domain::pcm::PcmRing;
 use dockview_domain::recording::{
     RecorderStatus, RecordingOutcome, RecordingState, DISK_STOP_BYTES,
@@ -51,6 +52,9 @@ pub(super) struct Shared {
     /// Size and nominal settings of the stream being recorded.
     pub(super) stream: Mutex<Option<EncodeSettings>>,
     pub(super) encoded_frames: AtomicU64,
+    /// Since when, on the shared timeline, the buffer reads the clean source;
+    /// `i64::MAX` while it reads the output.
+    pub(super) clean_from: AtomicI64,
     /// What is set and read about the camera of a take.
     pub(super) camera: Arc<CameraControls>,
 }
@@ -75,6 +79,7 @@ impl Default for Shared {
             header: Mutex::new(None),
             stream: Mutex::new(None),
             encoded_frames: AtomicU64::new(0),
+            clean_from: AtomicI64::new(i64::MAX),
             camera: Arc::default(),
         }
     }
@@ -84,6 +89,18 @@ impl Shared {
     /// This instant on the shared timeline, in 100 ns units.
     pub(super) fn now(&self) -> i64 {
         (self.epoch.elapsed().as_nanos() / 100) as i64
+    }
+
+    /// Notes since when the buffer reads the clean source, as it passes from
+    /// `old` (none as it starts) to `new`.
+    pub(super) fn note_feed(&self, old: Option<&FrameFeed>, new: &FrameFeed) {
+        let from = match (old, new) {
+            (_, FrameFeed::Output(_)) => i64::MAX,
+            (None, FrameFeed::Clean(_)) => 0,
+            (Some(FrameFeed::Output(_)), FrameFeed::Clean(_)) => self.now(),
+            (Some(FrameFeed::Clean(_)), FrameFeed::Clean(_)) => return,
+        };
+        self.clean_from.store(from, Ordering::Relaxed);
     }
 
     pub(super) fn set_status(&self, status: RecorderStatus) {

@@ -35,6 +35,9 @@ pub trait ReplayBuffer {
     fn set_keep_seconds(&self, seconds: f64);
     /// Saves (at least) the last `seconds` to `path` in the background.
     fn save(&self, seconds: f64, path: PathBuf) -> SaveHandle;
+    /// The same by parts into `folder`: the video, each sound and the manifest,
+    /// with nothing from before the buffer began to read the clean source.
+    fn save_take(&self, seconds: f64, folder: PathBuf) -> SaveHandle;
 
     fn recording(&self) -> RecordingInfo;
     fn start_recording(&self, target: RecordTarget) -> Result<(), String>;
@@ -95,6 +98,8 @@ pub trait ReplayMachine {
     fn new_recording_path(&self, folder: &Path) -> PathBuf;
     /// A name for the folder of a new take in `folder` that nothing has.
     fn new_take_folder(&self, folder: &Path) -> PathBuf;
+    /// A name for the folder of a clip by parts in `folder` that nothing has.
+    fn new_clip_folder(&self, folder: &Path) -> PathBuf;
     /// Makes sure `folder` exists; whether it does.
     fn create_folder(&self, folder: &Path) -> bool;
     /// Shows the newest saved file (if it still exists), else opens `folder`.

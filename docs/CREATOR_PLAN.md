@@ -180,6 +180,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - 2026-12-02 (planificador): **bloque D detallado** (D17-D19, R14). **El bloqueo de C-0 se trata en D-0 y no frena nada más:** D-0a deja de grabar a 120 fps (D19), que es donde falla, y prepara el diagnóstico; D-0b lo corre con la GPU cuando el autor dé permiso (hoy lo deja pendiente). La causa **no se conoce**: no se elige `tfdt` ni volver a escribir el archivo sin ver uno que falle. Un clip no usa el MP4 fragmentado, así que D no depende de esto. Lo que necesita la M50 (parte de la PAUSA C, C-6b y D-7) está junto en «Con el cable». **D se empieza sin C-6b:** 0-2b ya pasó la puerta con dos y tres codificadores; el coste real se mide en D-7, con la puerta de C-6b. **Siguiente: D-0a.**
 - 2026-12-02: D-0a hecho (D19). Pruebas nuevas (`runner.rs`): `a_120_fps_source_is_recorded_at_60`, `a_60_or_50_fps_source_is_recorded_whole`, `the_first_picture_is_always_recorded`. `tools/mp4_times.py`, probado solo leyendo: en la toma de las 18-24-22 da 16 061 muestras, 434 fragmentos y 137,464 s; la duración más larga, 31,933 ms (fragmento 327), y las últimas de los cinco primeros y cinco últimos fragmentos, 16,667 ms. pendiente 🖥: `a_recording_lasts_what_it_lasted_whatever_the_rate`, diez veces (D-0b). Siguiente: D-1.
 - 2026-12-02: D-1 hecho (R14). Pruebas nuevas (`replay.rs`): `a_clip_never_goes_back_before_the_limit`, `a_clip_with_nothing_after_the_limit_is_empty`, `a_window_opens_where_it_is_asked_if_a_keyframe_is_near`, `a_window_whose_first_keyframe_is_late_says_when`, `a_window_ends_before_its_end`, `old_pictures_are_left_out_of_a_window`. Siguiente: D-2.
+- 2026-12-02: D-2 hecho. Pruebas nuevas: `a_clips_folder_is_named_by_its_time`, `the_time_ago_crosses_midnight` (`clips.rs`) y, sin GPU (`recorder/clip_take_tests.rs`, con un escritor de vídeo falso), `a_sound_that_was_not_heard_has_no_file`, `a_clip_that_fails_leaves_no_folder_of_its_own`, `a_folder_that_was_there_is_never_removed`. **pendiente 🖥:** `a_clip_by_parts_has_its_video_its_sounds_and_its_manifest`, `a_clip_by_parts_has_nothing_from_before_the_clean_source` (exige 3,04 s como mucho: 3 s y la holgura de 40 ms), `a_clip_by_parts_can_be_saved_during_a_take`. Para el reloj local de hace un tiempo se activó la parte `Win32_System_Time` de `windows` (no es una dependencia nueva). El hilo de guardado es ahora `in_background` (`clip.rs`), el mismo para `save` y `save_take`. En `take_tests.rs` solo cambia la visibilidad de `Sounds` y `wav_ms`. Siguiente: D-3.
 
 ## Bloque 0 — Antes de empezar
 
@@ -631,7 +632,7 @@ Cuando el autor diga que sí, y no antes. Compila y corre diez veces:
 
 **Pruebas nuevas:** `a_clip_never_goes_back_before_the_limit`, `a_clip_with_nothing_after_the_limit_is_empty`, `a_window_opens_where_it_is_asked_if_a_keyframe_is_near`, `a_window_whose_first_keyframe_is_late_says_when`, `a_window_ends_before_its_end`, `old_pictures_are_left_out_of_a_window`.
 
-### D-2 El grabador guarda un clip por partes: juego y sonidos (R14)
+### D-2 ✅ El grabador guarda un clip por partes: juego y sonidos (R14)
 
 **Archivos:** nuevos `recorder/clip_take.rs` y `recorder/clip_take_tests.rs`; `recorder/{mod,shared,clip,take}.rs`; `clips.rs`; `ports.rs`; `replay_machine.rs`; `testing/replay.rs`.
 

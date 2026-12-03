@@ -15,6 +15,26 @@ pub(super) fn audio_tracks(game: Option<Vec<i16>>, mic: Option<Vec<i16>>) -> Vec
     }
 }
 
+/// Runs a save on a thread of its own; the handle gives its result.
+pub(super) fn in_background(
+    save: impl FnOnce() -> Result<SavedClip, String> + Send + 'static,
+) -> SaveHandle {
+    let result = Arc::new(Mutex::new(None));
+    let handle = SaveHandle::new(Arc::clone(&result));
+    let spawned = thread::Builder::new().name("replay-save".into()).spawn({
+        let result = Arc::clone(&result);
+        move || {
+            let outcome = save();
+            *result.lock().unwrap_or_else(|e| e.into_inner()) = Some(outcome);
+        }
+    });
+    if spawned.is_err() {
+        *result.lock().unwrap_or_else(|e| e.into_inner()) =
+            Some(Err("could not start the save".into()));
+    }
+    handle
+}
+
 /// Writes `frames` to an MP4 at `path`, on a thread of its own so Media
 /// Foundation gets the multithreaded apartment it needs.
 pub(super) fn write_clip(

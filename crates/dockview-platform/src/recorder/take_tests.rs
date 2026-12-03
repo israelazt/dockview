@@ -11,13 +11,13 @@ use dockview_domain::take::{
 };
 
 /// Sound on both queues for as long as it is alive.
-struct Sounds {
+pub(super) struct Sounds {
     stop: Arc<AtomicBool>,
     threads: Vec<thread::JoinHandle<()>>,
 }
 
 impl Sounds {
-    fn start(recorder: &ReplayRecorder) -> Self {
+    pub(super) fn start(recorder: &ReplayRecorder) -> Self {
         let stop = Arc::new(AtomicBool::new(false));
         let threads = vec![
             feed_sine(recorder.audio_tap(), 0.5, 440.0, Arc::clone(&stop)),
@@ -47,7 +47,7 @@ pub(super) fn tracks(manifest: &TakeManifest, kind: TrackKind) -> Vec<&TakeTrack
 }
 
 /// How long a WAV of the take lasts, from its size.
-fn wav_ms(folder: &Path, file: &str) -> u64 {
+pub(super) fn wav_ms(folder: &Path, file: &str) -> u64 {
     (std::fs::metadata(folder.join(file)).expect(file).len() - 44) / 192
 }
 

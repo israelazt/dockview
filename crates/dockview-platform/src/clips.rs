@@ -1,11 +1,13 @@
 //! Where clips go and what they are called.
 
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use windows::core::{w, HSTRING, PCWSTR};
-use windows::Win32::Foundation::HWND;
+use windows::Win32::Foundation::{FILETIME, HWND, SYSTEMTIME};
 use windows::Win32::System::Com::{CoCreateInstance, CoTaskMemFree, CLSCTX_INPROC_SERVER};
 use windows::Win32::System::SystemInformation::GetLocalTime;
+use windows::Win32::System::Time::{FileTimeToSystemTime, SystemTimeToFileTime};
 use windows::Win32::UI::Shell::{
     FOLDERID_Videos, FileOpenDialog, IFileOpenDialog, IShellItem, SHCreateItemFromParsingName,
     SHGetKnownFolderPath, ShellExecuteW, FOS_FORCEFILESYSTEM, FOS_PICKFOLDERS, KF_FLAG_DEFAULT,
@@ -24,18 +26,53 @@ pub struct LocalTime {
     pub second: u16,
 }
 
+impl From<SYSTEMTIME> for LocalTime {
+    fn from(t: SYSTEMTIME) -> Self {
+        Self {
+            year: t.wYear,
+            month: t.wMonth,
+            day: t.wDay,
+            hour: t.wHour,
+            minute: t.wMinute,
+            second: t.wSecond,
+        }
+    }
+}
+
+fn system_time_now() -> SYSTEMTIME {
+    // SAFETY: GetLocalTime has no preconditions.
+    unsafe { GetLocalTime() }
+}
+
 /// The current local time.
 pub fn local_time_now() -> LocalTime {
-    // SAFETY: GetLocalTime has no preconditions.
-    let t = unsafe { GetLocalTime() };
-    LocalTime {
-        year: t.wYear,
-        month: t.wMonth,
-        day: t.wDay,
-        hour: t.wHour,
-        minute: t.wMinute,
-        second: t.wSecond,
+    system_time_now().into()
+}
+
+/// The moment `ago` before `t`, or `t` if Windows cannot tell.
+fn earlier(t: SYSTEMTIME, ago: Duration) -> SYSTEMTIME {
+    let mut file = FILETIME::default();
+    // SAFETY: both pointers are to values that live through the call.
+    if unsafe { SystemTimeToFileTime(&t, &mut file) }.is_err() {
+        return t;
     }
+    let ticks = (u64::from(file.dwHighDateTime) << 32 | u64::from(file.dwLowDateTime))
+        .saturating_sub((ago.as_nanos() / 100) as u64);
+    let file = FILETIME {
+        dwLowDateTime: ticks as u32,
+        dwHighDateTime: (ticks >> 32) as u32,
+    };
+    let mut out = SYSTEMTIME::default();
+    // SAFETY: both pointers are to values that live through the call.
+    match unsafe { FileTimeToSystemTime(&file, &mut out) } {
+        Ok(()) => out,
+        Err(_) => t,
+    }
+}
+
+/// The local time `ago` before now, as a manifest writes it.
+pub fn stamp_ago(ago: Duration) -> String {
+    stamp(earlier(system_time_now(), ago).into())
 }
 
 /// `Dockview 2026-11-11 21-04-33.mp4`: sorts by date, and uses no character
@@ -59,6 +96,14 @@ pub fn recording_file_name(t: LocalTime) -> String {
 pub fn take_folder_name(t: LocalTime) -> String {
     format!(
         "{:04}-{:02}-{:02} {:02}-{:02}-{:02} Toma",
+        t.year, t.month, t.day, t.hour, t.minute, t.second
+    )
+}
+
+/// The folder of a clip saved by parts, e.g. `2026-11-05 09-04-03 Clip`.
+pub fn clip_folder_name(t: LocalTime) -> String {
+    format!(
+        "{:04}-{:02}-{:02} {:02}-{:02}-{:02} Clip",
         t.year, t.month, t.day, t.hour, t.minute, t.second
     )
 }
@@ -213,6 +258,30 @@ mod tests {
         assert_eq!(name, "2026-11-05 09-04-03 Toma");
         assert!(!name.contains([':', '/', '\\', '*', '?', '"', '<', '>', '|', '.']));
         assert_eq!(stamp(time()), "2026-11-05T09:04:03");
+    }
+
+    #[test]
+    fn a_clips_folder_is_named_by_its_time() {
+        let name = clip_folder_name(time());
+        assert_eq!(name, "2026-11-05 09-04-03 Clip");
+        assert!(!name.contains([':', '/', '\\', '*', '?', '"', '<', '>', '|', '.']));
+    }
+
+    #[test]
+    fn the_time_ago_crosses_midnight() {
+        let just_after = SYSTEMTIME {
+            wYear: 2026,
+            wMonth: 11,
+            wDay: 5,
+            wSecond: 2,
+            ..SYSTEMTIME::default()
+        };
+        let before = earlier(just_after, Duration::from_secs(5));
+        assert_eq!(stamp(before.into()), "2026-11-04T23:59:57");
+        assert_eq!(
+            stamp(earlier(just_after, Duration::ZERO).into()),
+            "2026-11-05T00:00:02"
+        );
     }
 
     #[test]
