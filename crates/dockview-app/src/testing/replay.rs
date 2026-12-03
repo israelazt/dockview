@@ -53,6 +53,9 @@ pub struct World {
     /// The pictures the buffer was given, at start and at each change: `true`
     /// for the clean source.
     pub feeds: Vec<bool>,
+    /// Run each time the buffer is given other pictures, so a test can note
+    /// how things are at that moment.
+    pub at_feed: Option<Box<dyn FnMut() + Send>>,
     /// The queues the buffer hands out (made on first use, then the same).
     pub game_tap: Option<Arc<AudioTap>>,
     /// What the machine says about its encoder.
@@ -193,7 +196,11 @@ impl ReplayBuffer for FakeBuffer {
     }
     fn set_feed(&self, feed: FrameFeed) {
         let clean = matches!(feed, FrameFeed::Clean(_));
-        self.0.lock().unwrap().feeds.push(clean);
+        let mut world = self.0.lock().unwrap();
+        world.feeds.push(clean);
+        if let Some(note) = &mut world.at_feed {
+            note();
+        }
     }
     fn take_recording_result(&self) -> Option<RecordingOutcome> {
         self.0.lock().unwrap().outcomes.pop_front()

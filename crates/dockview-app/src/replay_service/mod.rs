@@ -21,6 +21,7 @@ use dockview_domain::ports::{MicInput, ReplayBuffer, ReplayHotkeys, ReplayMachin
 use dockview_domain::recording::{RecorderStatus, RecordingState, ReplaySettings, SaveHandle};
 use dockview_domain::take::RecordKind;
 
+mod clips;
 mod mic;
 mod recording;
 mod take;
@@ -253,37 +254,6 @@ impl ReplayService {
         })
     }
 
-    // -- clips ----------------------------------------------------------
-
-    /// Saves the last `seconds` to a new file in `folder`, in the background.
-    pub fn save_clip(&mut self, folder: &Path, seconds: f64) {
-        if self.saving.is_some() {
-            return;
-        }
-        if self.recorder.is_none() {
-            self.emit(AppEvent::ReplayIsOff);
-            return;
-        }
-        if !self.machine.create_folder(folder) {
-            self.emit(AppEvent::ClipFailed);
-            return;
-        }
-        let path = self.machine.new_clip_path(folder);
-        self.saving = self.recorder.as_ref().map(|r| r.save(seconds, path));
-        self.emit(AppEvent::ClipSaving);
-    }
-
-    /// Whether a clip is being written.
-    pub fn saving(&self) -> bool {
-        self.saving.is_some()
-    }
-
-    /// Opens Explorer on the newest file saved this session, or on `folder`
-    /// when there is none (or it was moved).
-    pub fn show_saved(&self, folder: &Path) {
-        self.machine.show_saved(self.last_saved.as_deref(), folder);
-    }
-
     // -- every tick -----------------------------------------------------
 
     /// Per-tick work: the meter, a recording waiting to start, finished
@@ -311,18 +281,6 @@ impl ReplayService {
             }
         }
 
-        if let Some(result) = self.saving.as_ref().and_then(SaveHandle::poll) {
-            self.saving = None;
-            match result {
-                Ok(clip) => {
-                    self.last_saved = Some(clip.path);
-                    self.emit(AppEvent::ClipSaved);
-                }
-                Err(e) => {
-                    dockview_domain::log_warn!("clip not saved: {e}");
-                    self.emit(AppEvent::ClipFailed);
-                }
-            }
-        }
+        self.collect_clip();
     }
 }

@@ -295,8 +295,14 @@ impl Core {
             return self.emit(AppEvent::RecordInCreator);
         }
         let folder = self.clips_folder();
+        // From the clean source the clip is saved by parts (R14, D18).
+        let kind = if self.view.clean_feed {
+            RecordKind::Take
+        } else {
+            RecordKind::Movie
+        };
         self.replay
-            .save_clip(&folder, f64::from(self.settings.replay_seconds));
+            .save_clip(&folder, f64::from(self.settings.replay_seconds), kind);
     }
 
     /// Per-tick work: the hotkeys, and whatever the replay service reports.

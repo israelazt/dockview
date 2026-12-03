@@ -233,12 +233,12 @@ fn the_low_disk_warning_is_given_once_while_recording() {
 #[test]
 fn a_clip_needs_the_buffer_and_a_folder() {
     let (mut s, w) = service();
-    s.save_clip(folder(), 30.0);
+    s.save_clip(folder(), 30.0, RecordKind::Movie);
     assert_eq!(s.take_events(), vec![AppEvent::ReplayIsOff]);
 
     let (mut s, w2) = running();
     w2.lock().unwrap().folder_ok = false;
-    s.save_clip(folder(), 30.0);
+    s.save_clip(folder(), 30.0, RecordKind::Movie);
     assert_eq!(s.take_events(), vec![AppEvent::ClipFailed]);
     assert!(w2.lock().unwrap().saves.is_empty() && w.lock().unwrap().saves.is_empty());
 }
@@ -246,7 +246,7 @@ fn a_clip_needs_the_buffer_and_a_folder() {
 #[test]
 fn a_clip_is_saved_in_the_background_and_reported_when_done() {
     let (mut s, w) = running();
-    s.save_clip(folder(), 30.0);
+    s.save_clip(folder(), 30.0, RecordKind::Movie);
     assert_eq!(s.take_events(), vec![AppEvent::ClipSaving]);
     assert!(s.saving());
     assert_eq!(
@@ -255,7 +255,7 @@ fn a_clip_is_saved_in_the_background_and_reported_when_done() {
     );
 
     // A second request while one is running does nothing.
-    s.save_clip(folder(), 30.0);
+    s.save_clip(folder(), 30.0, RecordKind::Movie);
     assert_eq!(w.lock().unwrap().saves.len(), 1);
     assert!(s.take_events().is_empty());
 
@@ -270,7 +270,7 @@ fn a_clip_is_saved_in_the_background_and_reported_when_done() {
 #[test]
 fn a_clip_that_could_not_be_written_is_reported() {
     let (mut s, w) = running();
-    s.save_clip(folder(), 30.0);
+    s.save_clip(folder(), 30.0, RecordKind::Movie);
     s.take_events();
     *w.lock().unwrap().save_result.lock().unwrap() = Some(Err("disk".into()));
     s.poll(folder());

@@ -92,8 +92,10 @@ impl Core {
 
     pub(super) fn set_clean_feed(&mut self, clean: bool) {
         self.view.clean_feed = clean;
-        self.replay.set_feed(self.replay_feed());
+        // The sound of the PC is cut first, so none of it is after the instant
+        // the buffer notes as the start of the clean source (R14).
         self.route_audio();
+        self.replay.set_feed(self.replay_feed());
     }
 
     /// The pictures the replay buffer reads.

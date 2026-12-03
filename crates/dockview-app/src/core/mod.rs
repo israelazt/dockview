@@ -19,6 +19,8 @@ mod api;
 mod camera;
 #[cfg(test)]
 mod camera_tests;
+#[cfg(test)]
+mod clip_tests;
 mod devices;
 mod follow_mode;
 #[cfg(test)]
