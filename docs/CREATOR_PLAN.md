@@ -78,6 +78,7 @@ Qué hace el Creador:
 | D9 ✅ (2026-12-02) | ¿Grabar en el Creador con el micrófono apagado? | Graba y avisa. Se puede encender a mitad: su archivo sigue sincronizado |
 | D10 ✅ (2026-12-02) | ¿Y si la fuente se cae a media toma? | La toma sigue: los audios continúan y el vídeo queda congelado hasta que vuelve la imagen |
 | D11 ✅ (2026-12-02) | ¿Sonido con un monitor como fuente? | La toma va sin sonido del juego y un aviso propone capturar la ventana del juego, que ya graba solo ese programa. El selector de programa queda para cuando haga falta |
+| D12 ✅ (2026-12-02) | ¿Qué se hace con el sonido que la cámara manda por HDMI? | **Se descarta**: no hay `audio-camara.wav`. La voz es la del micrófono (`audio-mic.wav`) |
 
 ## Preparado para emitir y grabar a la vez (D8)
 
@@ -474,7 +475,6 @@ Luminifex se instala con el **CLI de Fexarium** y su paquete tiene que ser muy c
 ## Pendientes menores (se deciden en su bloque)
 
 - **C y D se detallan al llegar a cada uno.**
-- **Audio de la cámara** (bloque C): la M50 manda el sonido de su micrófono por HDMI. ¿Pista propia (`audio-camara.wav`) o se descarta? ¿Qué micrófono es el de la voz?
 - **Guías 9:16** (bloque A o C): un recuadro sobre el juego y la cámara que solo se ve, para saber qué cabrá en vertical.
 - **Calidad de la cámara** (bloque C): propuesta, lo que mande la capturadora a unos 12 Mbps.
 
