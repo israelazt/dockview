@@ -183,6 +183,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - 2026-12-02: D-2 hecho. Pruebas nuevas: `a_clips_folder_is_named_by_its_time`, `the_time_ago_crosses_midnight` (`clips.rs`) y, sin GPU (`recorder/clip_take_tests.rs`, con un escritor de vídeo falso), `a_sound_that_was_not_heard_has_no_file`, `a_clip_that_fails_leaves_no_folder_of_its_own`, `a_folder_that_was_there_is_never_removed`. **pendiente 🖥:** `a_clip_by_parts_has_its_video_its_sounds_and_its_manifest`, `a_clip_by_parts_has_nothing_from_before_the_clean_source` (exige 3,04 s como mucho: 3 s y la holgura de 40 ms), `a_clip_by_parts_can_be_saved_during_a_take`. Para el reloj local de hace un tiempo se activó la parte `Win32_System_Time` de `windows` (no es una dependencia nueva). El hilo de guardado es ahora `in_background` (`clip.rs`), el mismo para `save` y `save_take`. En `take_tests.rs` solo cambia la visibilidad de `Sounds` y `wav_ms`. Siguiente: D-3.
 - 2026-12-02: D-3 hecho (D18). Primero, los clips pasan a `replay_service/clips.rs` sin cambios. Pruebas nuevas (`core/clip_tests.rs`): `saving_a_clip_in_the_creator_makes_a_folder_and_in_the_studio_a_movie`, `a_clip_saved_from_settings_follows_the_mode_it_came_from`, `a_clip_saved_in_the_studio_during_a_take_is_by_parts`, `while_live_a_clip_from_the_creator_is_the_movie_of_the_output`, `the_sound_of_the_pc_is_cut_before_the_buffer_turns_clean` (el doble gana `at_feed`, que la prueba usa para anotar si se escuchaba el PC al cambiar de imagen). Cambiadas: las llamadas a `save_clip` de `replay_service/tests.rs` ganan `RecordKind::Movie`; ninguna otra guardaba un clip en el Creador. pendiente de ver: el clip real. Siguiente: D-4.
 - 2026-12-02: D-4 hecho (D17), sin pruebas que corran sin GPU. El hilo de la cámara está en `recorder/camera_feed.rs`, la compresión y los archivos en `camera_video.rs`. **pendiente 🖥:** las cuatro nuevas (`the_camera_is_kept_without_a_take`, `two_takes_in_a_row_have_their_camera`, `changing_the_camera_forgets_the_last_one`, `the_camera_cannot_be_changed_while_recording`) y repetir las de `take_camera_tests.rs` y `take_tests.rs`, porque cambió quién comprime la cámara. Dos precisiones al programarlo: el primer archivo de una toma empieza con `ReplayRing::window(origin, ..)`, porque la primera clave de la toma puede estar ya en el anillo cuando se sabe `origin`; un segundo archivo (cambio de tamaño) espera a una clave nueva y lleva su hora real. Siguiente: D-5a.
+- 2026-12-02: D-5a hecho (D17), sin pruebas que corran sin GPU. **pendiente 🖥:** `a_clip_by_parts_has_the_camera_from_the_same_instant`, `a_camera_that_arrived_late_says_when_in_the_clip`, `a_camera_gone_before_the_clip_is_not_in_it`, `the_clip_carries_the_delay_turned_around`. En `clip_take_tests.rs`, lo que ya había solo gana `camera: None`. Siguiente: D-5b.
 
 ## Bloque 0 — Antes de empezar
 
@@ -683,7 +684,7 @@ Cuando el autor diga que sí, y no antes. Compila y corre diez veces:
 
 ### D-5 La cámara en el clip (D17)
 
-#### D-5a El archivo
+#### D-5a ✅ El archivo
 
 **Archivos:** `recorder/{clip_take,camera_feed}.rs`; `recorder/clip_take_tests.rs`.
 

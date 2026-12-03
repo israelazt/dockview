@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
 use dockview_domain::camera::CameraFeed;
+use dockview_domain::encoded::EncodedFrame;
 use dockview_domain::frame::FrameTap;
 use dockview_domain::recording::RecordingState;
 use dockview_domain::replay::ReplayRing;
@@ -27,6 +28,17 @@ pub(super) struct Footage {
     pub(super) header: Option<Vec<u8>>,
     /// Size and nominal settings of what the ring holds.
     pub(super) settings: Option<EncodeSettings>,
+}
+
+/// The camera's part of a clip, copied out of its footage.
+pub(super) struct CameraParts {
+    pub(super) frames: Vec<EncodedFrame>,
+    pub(super) header: Option<Vec<u8>>,
+    pub(super) settings: EncodeSettings,
+    /// How late the camera arrives compared to the game.
+    pub(super) delay_ms: i32,
+    /// To say so if its file cannot be written.
+    pub(super) controls: Arc<CameraControls>,
 }
 
 /// What the camera's thread shares with the recorder's handle and the take.
@@ -65,6 +77,21 @@ impl CameraControls {
 
     pub(super) fn footage(&self) -> MutexGuard<'_, Footage> {
         self.footage.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    /// The camera's footage between two instants of the shared timeline, if
+    /// it has any there.
+    pub(super) fn clip(self: &Arc<Self>, from: i64, to: i64) -> Option<CameraParts> {
+        let footage = self.footage();
+        let frames = footage.ring.window(from, to);
+        let settings = footage.settings.filter(|_| !frames.is_empty())?;
+        Some(CameraParts {
+            frames,
+            header: footage.header.clone(),
+            settings,
+            delay_ms: self.delay_ms.load(Ordering::Relaxed),
+            controls: Arc::clone(self),
+        })
     }
 
     /// Hands over the take that is waiting, if one is.

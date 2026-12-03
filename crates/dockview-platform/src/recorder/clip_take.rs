@@ -1,12 +1,17 @@
-//! A clip saved by parts: the newest footage of the game and of each sound,
-//! each in a file of its own inside a folder with a manifest, like a take.
+//! A clip saved by parts: the newest footage of the game, of the camera and of
+//! each sound, each in a file of its own inside a folder with a manifest, like
+//! a take.
 //! It has nothing from before the buffer began to read the clean source (R14).
 
 use dockview_domain::audio_sync::{CHANNELS, SAMPLE_RATE};
-use dockview_domain::take::{TakeManifest, GAME_AUDIO, GAME_VIDEO, MANIFEST, MIC_AUDIO};
+use dockview_domain::take::{
+    TakeManifest, TakeTrack, CAMERA_VIDEO, GAME_AUDIO, GAME_VIDEO, MANIFEST, MIC_AUDIO,
+};
 
+use super::camera_feed::CameraParts;
 use super::clip::in_background;
 use super::take::{compose, empty_manifest, millis, video_track, write_manifest};
+use super::take_camera::camera_track;
 use super::*;
 use crate::take_audio::TakeAudioEnd;
 use crate::wav::WavWriter;
@@ -17,6 +22,8 @@ pub(super) struct ClipParts {
     /// Each sound over the same span as the video, if it was heard in it.
     pub(super) game: Option<Vec<i16>>,
     pub(super) mic: Option<Vec<i16>>,
+    /// The camera over the same span, if it had pictures in it.
+    pub(super) camera: Option<CameraParts>,
     pub(super) header: Option<Vec<u8>>,
     pub(super) stream: Option<EncodeSettings>,
     /// Local time at which the footage begins.
@@ -51,12 +58,49 @@ fn write_sound(path: &Path, samples: Option<&[i16]>) -> Result<Option<u64>, Stri
     Ok(Some(frames * 1000 / u64::from(SAMPLE_RATE)))
 }
 
+/// What writes a video of a clip.
+pub(super) trait VideoWriter:
+    Fn(&[EncodedFrame], Option<&[u8]>, EncodeSettings, &Path) -> Result<(), String>
+{
+}
+
+impl<W> VideoWriter for W where
+    W: Fn(&[EncodedFrame], Option<&[u8]>, EncodeSettings, &Path) -> Result<(), String>
+{
+}
+
+/// Writes the camera's video and returns its track, with its delay. The clip
+/// goes on without a camera that cannot be written.
+fn write_camera(
+    camera: Option<&CameraParts>,
+    folder: &Path,
+    from: i64,
+    video: &impl VideoWriter,
+) -> (Vec<TakeTrack>, i32) {
+    let Some(camera) = camera else {
+        return Default::default();
+    };
+    let Some((start, end)) = span(&camera.frames) else {
+        return Default::default();
+    };
+    let path = folder.join(CAMERA_VIDEO);
+    let header = camera.header.as_deref();
+    if let Err(e) = video(&camera.frames, header, camera.settings, &path) {
+        camera.controls.fail(&e);
+        let _ = std::fs::remove_file(&path);
+        return Default::default();
+    }
+    let mut track = camera_track(&path, millis(start - from), &camera.settings);
+    track.duration_ms = millis(end - start);
+    (vec![track], camera.delay_ms)
+}
+
 /// Writes the clip into `folder`, its videos with `video`. If it fails, the
 /// folder is removed, unless it was there before.
 pub(super) fn write_parts(
     parts: &ClipParts,
     folder: &Path,
-    video: impl Fn(&[EncodedFrame], Option<&[u8]>, EncodeSettings, &Path) -> Result<(), String>,
+    video: impl VideoWriter,
 ) -> Result<SavedClip, String> {
     let Some((from, to)) = span(&parts.frames) else {
         return Err("nothing has been recorded yet".into());
@@ -79,7 +123,8 @@ pub(super) fn write_parts(
                 game_ms: write_sound(&folder.join(GAME_AUDIO), parts.game.as_deref())?,
                 mic_ms: write_sound(&folder.join(MIC_AUDIO), parts.mic.as_deref())?,
             };
-            close(folder, &manifest, duration, sounds)
+            let camera = write_camera(parts.camera.as_ref(), folder, from, &video);
+            close(folder, &manifest, duration, sounds, camera)
         })
         .map(|bytes| SavedClip {
             path: folder.join(GAME_VIDEO),
@@ -100,8 +145,9 @@ fn close(
     videos: &TakeManifest,
     duration_ms: u64,
     sounds: TakeAudioEnd,
+    camera: (Vec<TakeTrack>, i32),
 ) -> Result<u64, String> {
-    let manifest = compose(videos, true, duration_ms, sounds, (Vec::new(), 0));
+    let manifest = compose(videos, true, duration_ms, sounds, camera);
     write_manifest(folder, &manifest)?;
     Ok(manifest
         .tracks
@@ -142,6 +188,7 @@ impl ReplayRecorder {
                 .then(|| ring.extract(from, to))
         };
         ClipParts {
+            camera: span.and_then(|(from, to)| self.shared.camera.clip(from, to)),
             game: heard(&self.shared.pcm),
             mic: heard(&self.shared.mic_pcm),
             header: self

@@ -7,7 +7,8 @@ use super::tests::{recorder_with_slot, video_samples};
 use super::*;
 use crate::scratch::Scratch;
 use dockview_domain::audio_sync::CHANNELS;
-use dockview_domain::take::{TrackKind, GAME_AUDIO, GAME_VIDEO, MANIFEST, MIC_AUDIO};
+use dockview_domain::camera::CameraFeed;
+use dockview_domain::take::{TrackKind, CAMERA_VIDEO, GAME_AUDIO, GAME_VIDEO, MANIFEST, MIC_AUDIO};
 
 /// One second of footage with the game's sound and no microphone.
 fn parts() -> ClipParts {
@@ -20,6 +21,7 @@ fn parts() -> ClipParts {
         }],
         game: Some(vec![7i16; 48_000 * CHANNELS]),
         mic: None,
+        camera: None,
         header: None,
         stream: Some(EncodeSettings {
             width: 640,
@@ -179,4 +181,103 @@ fn a_clip_by_parts_can_be_saved_during_a_take() {
         .expect("the take was saved");
     assert!(manifest(&take).closed);
     assert!(manifest(&clip).closed);
+}
+
+/// A recorder reading the clean source, told to keep a camera from a second
+/// slot.
+struct WithCamera {
+    recorder: ReplayRecorder,
+    camera: Arc<dockview_domain::frame::FrameSlot>,
+    _game: crate::testsrc::TestSource,
+    dir: Scratch,
+}
+
+impl WithCamera {
+    fn new(name: &str) -> Option<Self> {
+        let (recorder, _, game) = clean_recorder()?;
+        let camera = Arc::new(dockview_domain::frame::FrameSlot::new());
+        recorder.set_camera(Some(CameraFeed {
+            slot: Arc::clone(&camera),
+            fps: 30,
+            bitrate_mbps: 4,
+        }));
+        Some(Self {
+            recorder,
+            camera,
+            _game: game,
+            dir: Scratch::new(name),
+        })
+    }
+
+    fn source(&self) -> crate::testsrc::TestSource {
+        crate::testsrc::TestSource::start(Arc::clone(&self.camera), 640, 360, 30)
+    }
+
+    /// Saves a clip and returns its folder.
+    fn clip(&self, seconds: f64) -> PathBuf {
+        let folder = self.dir.path().join("clip");
+        saved_by_parts(&self.recorder, seconds, &folder);
+        folder
+    }
+}
+
+#[test]
+fn a_clip_by_parts_has_the_camera_from_the_same_instant() {
+    let Some(clip) = WithCamera::new("clip-camera") else {
+        return;
+    };
+    let _camera = clip.source();
+    thread::sleep(Duration::from_secs(5));
+    let folder = clip.clip(3.0);
+    let manifest = manifest(&folder);
+    let game = tracks(&manifest, TrackKind::GameVideo)[0].duration_ms;
+    let camera = tracks(&manifest, TrackKind::CameraVideo)[0];
+    assert_eq!(camera.start_ms, 0);
+    assert!(
+        camera.duration_ms.abs_diff(game) <= 100,
+        "game {game}, camera {}",
+        camera.duration_ms
+    );
+    assert!(video_samples(&folder.join(CAMERA_VIDEO)).is_some());
+}
+
+#[test]
+fn a_camera_that_arrived_late_says_when_in_the_clip() {
+    let Some(clip) = WithCamera::new("clip-camera-late") else {
+        return;
+    };
+    thread::sleep(Duration::from_secs(4));
+    let _camera = clip.source();
+    thread::sleep(Duration::from_secs(2));
+    let folder = clip.clip(5.0);
+    let manifest = manifest(&folder);
+    let start = tracks(&manifest, TrackKind::CameraVideo)[0].start_ms;
+    assert!(start >= 1_500, "{start}");
+}
+
+#[test]
+fn a_camera_gone_before_the_clip_is_not_in_it() {
+    let Some(clip) = WithCamera::new("clip-camera-gone") else {
+        return;
+    };
+    let camera = clip.source();
+    thread::sleep(Duration::from_secs(2));
+    drop(camera);
+    thread::sleep(Duration::from_secs(5));
+    let folder = clip.clip(2.0);
+    assert!(tracks(&manifest(&folder), TrackKind::CameraVideo).is_empty());
+    assert!(!folder.join(CAMERA_VIDEO).exists());
+}
+
+#[test]
+fn the_clip_carries_the_delay_turned_around() {
+    let Some(clip) = WithCamera::new("clip-camera-delay") else {
+        return;
+    };
+    clip.recorder.set_camera_delay_ms(120);
+    let _camera = clip.source();
+    thread::sleep(Duration::from_secs(4));
+    let folder = clip.clip(2.0);
+    let manifest = manifest(&folder);
+    assert_eq!(tracks(&manifest, TrackKind::CameraVideo)[0].offset_ms, -120);
 }
