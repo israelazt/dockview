@@ -168,6 +168,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - 2026-12-02: C-4 hecho. Pruebas nuevas: `the_camera_goes_after_the_games_videos_with_its_delay_turned_around` (take.rs) y, en `core/camera_tests.rs`, `a_take_carries_the_chosen_camera`, `a_take_without_a_camera_asks_for_none`, `a_camera_without_picture_is_said_and_the_take_starts`, `a_camera_that_fails_is_said_once_and_the_take_goes_on`, `the_time_left_counts_the_camera`. En `take_tests.rs` solo cambia la visibilidad de `manifest` y `tracks`. Pendiente 🖥: las cinco de `recorder/take_camera_tests.rs` (sin correr; con `cargo test -p dockview-platform -j 4 recorder`). Siguiente: C-5a.
 - 2026-12-02: C-5a hecho. Prueba nueva: `the_view_is_placed_in_window_pixels`. En la guarda de arquitectura, la excepción del `println!` de `--screenshot` cambia de ruta (`window.rs` → `screenshot.rs`) porque la función se movió. Pendiente de ver: nada hasta C-5b (la vista todavía no se pide). Siguiente: C-5b.
 - 2026-12-02: C-5b hecho. Pruebas nuevas: `the_camera_shows_in_the_creator_and_hides_with_the_bar`, `the_camera_button_is_there_only_with_a_camera`, `a_bar_with_no_room_drops_the_camera_button_after_the_hotkeys`, `the_view_does_not_touch_the_bar_or_the_strip`, `only_a_live_camera_leaves_room_for_the_picture`, `the_delay_buttons_ask_for_a_step` (en `controls/camera.rs`), `hiding_the_view_keeps_the_camera_in_the_take` y `the_delay_chosen_reaches_the_take` (arnés). Para el retraso, además de los archivos de la tarea, cambian `core/{camera,replay}.rs` y `replay_service/take_camera.rs`. Pendiente de ver: la vista, las guías y el botón en claro, oscuro y pantalla completa. Siguiente: C-6a.
+- 2026-12-02: C-6a hecho, sin pruebas nuevas; `measure_encoders.ps1` solo se ha analizado, no ejecutado. **Bloque C hasta C-6a: en la PAUSA C.** Falta el permiso del autor para las pruebas 🖥 (`cargo test -p dockview-platform -j 4 recorder`, sin `DOCKVIEW_NO_HARDWARE`), su lista de la PAUSA C con la app real y C-6b. Los bloques D-F no se empiezan.
 
 ## Bloque 0 — Antes de empezar
 
@@ -559,7 +560,7 @@ Primero, un commit solo con este plan. Después, la tarea.
 
 ### C-6 Documentos y medida
 
-#### C-6a (Sonnet)
+#### C-6a ✅ (Sonnet)
 
 - `ARCHITECTURE.md`: la cámara y sus archivos. `README.md`: elegir la cámara, la vista, el retraso y `camara.mp4`. `FEXARIUM_PLAN.md`: en la línea de Motifex, que cada archivo va en `start_ms + offset_ms`.
 - `tools/measure_encoders.ps1` gana `-Only uno|dos|tres` (por defecto, las tres). No lo ejecutes.

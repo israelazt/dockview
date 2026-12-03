@@ -31,8 +31,16 @@ game, without sound), `audio-juego.wav`, `audio-mic.wav` (only if the microphone
 was heard) and `toma.json`, which says what the files are and how they line up.
 It goes on while the picture is gone, and the Creator never records the sound of
 the whole PC: capturing a monitor, a take has no game sound, so capture the
-game's window instead. The camera and clips in separate files come later
+game's window instead. Clips in separate files come later
 (`docs/CREATOR_PLAN.md`).
+
+The Creator can also record a **camera**: choose it in the list of sources (any
+capture card or webcam other than the main source; its sound is never used). A
+small view of it sits over the bar, with two lines marking the 9:16 box, and a
+button shows or hides it without taking it out of the take. In a take it goes to
+`camara.mp4`, from the same instant as the game. If it arrives late compared to
+the game, set the **delay** under its view: the file is left as it is and
+`toma.json` carries the adjustment for the editor.
 
 ## Layout
 

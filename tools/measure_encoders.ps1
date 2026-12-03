@@ -27,12 +27,21 @@
 .PARAMETER Video
   Part of the capture card's name (default UGREEN).
 
+.PARAMETER Only
+  Runs only one of the three: uno (the program alone), dos or tres. Without it,
+  all three.
+
 .EXAMPLE
   .\tools\measure_encoders.ps1 -Minutes 2
+
+.EXAMPLE
+  .\tools\measure_encoders.ps1 -Only uno
 #>
 param(
     [double]$Minutes = 2,
     [string]$Video = "UGREEN",
+    [ValidateSet("uno", "dos", "tres")]
+    [string]$Only,
     [string]$Out = (Join-Path $PSScriptRoot "..\measurements\encoders_$(Get-Date -Format 'yyyy-MM-dd_HHmm')")
 )
 
@@ -95,8 +104,9 @@ function Invoke-Run([string]$Name, [string[]]$Encoders, [double]$Seconds) {
 
 $camera = "1920x1080@50:12"
 $stream = "1920x1080@60:6"
-Invoke-Run "uno" @() $long
-Invoke-Run "dos" @($camera) $long
-Invoke-Run "tres" @($camera, $stream) $long
+$runs = [ordered]@{ uno = @(); dos = @($camera); tres = @($camera, $stream) }
+foreach ($name in $runs.Keys) {
+    if (-not $Only -or $Only -eq $name) { Invoke-Run $name $runs[$name] $long }
+}
 
 Write-Host "`nSaved in $Out" -ForegroundColor Green

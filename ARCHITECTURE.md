@@ -33,6 +33,7 @@ Las flechas solo van hacia abajo. `ui`, `app` y `platform` no se ven entre sí: 
   - `Telemetry` y `AutoSwitch`: los contadores de cada segundo y el cambio automático a modo comprimido.
   Un servicio no llama a otro: `Core` le pasa lo que necesita (por ejemplo, el *tap* de audio del replay a `SourcesService::route_audio`, o el entorno del compositor, `SceneEnv`, a `ScenesService`). Lo que decide algo que depende de varios servicios (elegir una capturadora y recordarla, arrancar la fuente de una capa) vive en `Core`, en `core/`.
 - **La toma (Grabar en el Creador) es otra forma de escribir lo que el grabador ya tiene**, sin un segundo codificador: el búfer lee la fuente limpia (`FrameFeed::Clean`), el hilo del grabador escribe el vídeo sin audio, y los sonidos van a un WAV cada uno desde las mismas colas de audio, con el mismo reloj. `toma.json` dice qué hay y cómo encaja; es el contrato con el editor. La toma es del `ReplayService`, no del modo: cambiar de modo no la para.
+- **La cámara del Creador es una fuente aparte** (`CameraService`): su propia captura, en NV12, que publica en un slot que no es el de la fuente principal ni el de la salida; su sonido no se abre nunca. Cuándo está abierta lo decide `Core` (reglas R13 de `docs/CREATOR_PLAN.md`). Su vista la dibuja el renderizador bajo la interfaz, así que no entra en la foto, la emisión ni las grabaciones. En la toma la comprime un hilo propio (`recorder/take_camera.rs`) a `camara.mp4`, con el mismo cero de tiempo que `juego.mp4`; el retraso no se aplica al archivo: va en `toma.json` como `offset_ms` negativo. Un fallo de la cámara no para la toma.
 - **El modelo de vista se compone en `Core`**, con una función por servicio (`replay_view`, `sources_view`, `scenes_view`…) que recibe datos neutros del servicio y devuelve la parte del `Model` que le toca. Cada una se prueba sola. `Core::model()` solo las junta.
 - **Órdenes entran, eventos salen.** La interfaz devuelve `Action`; `Core::apply(action)` la ejecuta contra los servicios. Los servicios devuelven `AppEvent` (por ejemplo «clip guardado», «fuente perdida»), sin ningún tipo de interfaz; el binario decide cómo mostrarlo (hoy, un aviso). Es una lista que se vacía en cada vuelta del bucle; cuando lleguen los plugins se amplía a un bus.
 - **Lo que `Core` pide a la ventana lo pide por un puerto**, `Host`: pantalla completa, excluir la ventana de las capturas, elegir una carpeta. El binario lo implementa con winit y Windows.
@@ -45,7 +46,7 @@ La ventana tiene cuatro modos, y cada uno hace lo suyo (ver `docs/CREATOR_PLAN.m
 | Modo | Es | Vive en |
 |---|---|---|
 | **Visor directo** | Jugar: la imagen, la píldora (volumen, foto, lecturas, pantalla completa) y las lecturas del HUD, con la fuente principal limpia. No graba | `ui`: `controls`, `hud`, `hud_cards`, `rec`, `source_picker` |
-| **Creador** | Jugar grabando: lo mismo que el visor, más guardar clip, grabar y micrófono | los mismos módulos que el visor; lo propio (cámara, medidores) llegará con sus bloques |
+| **Creador** | Jugar grabando: lo mismo que el visor, más guardar clip, grabar y micrófono | los mismos módulos que el visor; lo propio: la cámara (`camera_service.rs`, `core/camera.rs`, `controls/camera.rs`) y los medidores (`controls/take_strip.rs`) |
 | **Modo Estudio** | Producir: escenas, capas y fuentes, transición y lienzo, audio (con sincronía), grabación y replay, **emisión**, estadísticas | `ui`: `studio/`, `studio_status`, `canvas_bar`, `scene_editor`, `rail` |
 | **Ajustes** | Configurar la app: calidad de imagen, modo de vídeo, tema, idioma, bandeja. Vista propia que reemplaza el contenido | `ui`: `settings/`; `domain`: `settings_view`; `app`: `core/settings_actions.rs` |
 
@@ -93,6 +94,10 @@ Pendiente de este diseño: que `Model` y `Action` también se partan por modo (`
 | Las reglas de la toma: sus archivos, `toma.json`, el tiempo que cabe | `domain`: `take.rs`; de qué imágenes lee el búfer, `frame_feed.rs` |
 | Escribir la toma | `platform`: `recorder/take.rs` (la toma en marcha), `take_audio.rs` y `wav.rs` (sus sonidos) |
 | Pedir la toma y lo que se enseña de ella | `app`: `replay_service/recording.rs` y `take.rs`, `core/take_view.rs`; `ui`: `controls/take_strip.rs` |
+| Las reglas de la cámara: su estado, el retraso, la guía 9:16 | `domain`: `camera.rs` |
+| La cámara abierta y cuándo lo está | `app`: `camera_service.rs`, `core/camera.rs` |
+| Ver la cámara | `ui`: `controls/camera.rs`; `platform`: `render/inset.rs`; binario: `shell/camera_view.rs` |
+| Grabar la cámara en la toma | `platform`: `recorder/take_camera.rs`; `app`: `replay_service/take_camera.rs` |
 | Convertir datos del servicio en lo que muestra la pantalla | una función `*_view` en `app` |
 | Dibujar o reaccionar al ratón | `ui` |
 | Algo de la ventana (cursor, pantalla completa, foco) | el binario, tras el puerto `Host` |
