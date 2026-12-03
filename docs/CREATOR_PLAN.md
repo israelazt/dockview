@@ -61,7 +61,7 @@ Cómo está hoy el código, según la fuente principal:
 Qué hace el Creador:
 - Con una **capturadora o una ventana** graba como hoy.
 - Con un **monitor** no usa el sonido de todo el PC: va sin sonido del juego y avisa de que se capture la ventana del juego (D11).
-- El **micrófono** no puede distinguir: si el podcast suena por altavoces, lo oye. El aviso de usar auriculares, si Windows sabe decir que la salida no lo es, va en el bloque E.
+- El **micrófono** no puede distinguir: si el podcast suena por altavoces, lo oye. No hay aviso de usar auriculares (D20).
 
 ## Decisiones (cerradas el 2026-11-25)
 
@@ -86,6 +86,8 @@ Qué hace el Creador:
 | D17 ✅ (2026-12-02) | ¿Guardar clip lleva la cámara aunque no se esté grabando? | Sí: en el Creador, con cámara elegida y el replay encendido, sus últimos segundos están siempre en memoria (un segundo codificador, unos 75 MB por cada 30 s) |
 | D18 ✅ (2026-12-02) | ¿Qué escribe Guardar clip en el Creador? | Solo una carpeta como la de la toma. En el Estudio, el MP4 de siempre |
 | D19 (planificador, 2026-12-02) | ¿A cuántos fps se graba una fuente de 120? | Como mucho a los fps del grabador (60), que es lo que ya dice `toma.json`. En pantalla se sigue viendo a 120. El autor puede revocarla |
+| D20 (planificador, 2026-12-02) | ¿Aviso de usar auriculares con el micrófono abierto? | **No se hace.** El autor usa audífonos inalámbricos, y Windows no siempre los distingue de unos altavoces: solo daría avisos falsos |
+| D21 ✅ (2026-12-02) | ¿Cómo se ve que algo se cayó a media toma? | Un aviso breve y una **marca fija**: el indicador de grabación pasa a ámbar y dice qué falta hasta que se arregla. No entra en los archivos |
 
 ## Preparado para emitir y grabar a la vez (D8)
 
@@ -125,14 +127,14 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 ### Para quien programa (léelo entero antes de la primera tarea)
 
 1. Lee la skill `fexarium-rust`, `ARCHITECTURE.md` y las reglas R1-R14. Para Rust idiomático, `rust-best-practices`; si chocan, gana `fexarium-rust`.
-2. Al empezar cada sesión: `git status`, `git log --oneline -15` y la sección «Estado». La siguiente tarea es la primera sin marcar, salvo las que hace el autor (👤): C-6b, D-0b y D-7, que **no frenan** a las demás. **Está listo el bloque D.** Los bloques E y F no se empiezan: los detalla antes el planificador.
+2. Al empezar cada sesión: `git status`, `git log --oneline -15` y la sección «Estado». La siguiente tarea es la primera sin marcar, salvo las que hace el autor (👤): C-6b y D-7, que **no frenan** a las demás. **Está listo el bloque E.** El bloque F no se empieza: lo detalla antes el planificador, cuando el autor lo pida.
 3. **Una tarea = un commit + push** a `migration/rust`, en orden. Mensajes en inglés, con el estilo de `git log`, y la línea `Co-Authored-By` que te dé el sistema. Al commit se añaden los archivos por su nombre, nunca `git add -A`. Purifex tiene su propio repositorio: aquí no se planifica nada suyo.
 4. Antes de cada commit, en verde: `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings` y `cargo test --workspace`. Siempre con `DOCKVIEW_NO_HARDWARE=1` y `-j 4` en `clippy` y `test`: el autor suele estar jugando.
 5. **No abras la app, ni `ui_shots.ps1`, ni las capturadoras.** Lo que haya que ver lo mira el autor en la pausa; se apunta en «Estado» como `pendiente de ver`.
 6. **Las decisiones están tomadas: no las cambies.** Si un paso es imposible, contradice el código o falla dos veces igual, para y escribe en «Estado» `Bloqueo (fecha, tarea): qué se intentó, qué salió, opciones`. Avisa al autor.
 7. **No relajes ni borres una prueba para que pase.** La única excepción es la que escribe cada tarea en «Pruebas que cambian».
 8. Sin dependencias nuevas. Textos en `i18n.rs`, en inglés y español. Nada de lógica en `main.rs`.
-9. Límite de 400 líneas de código por archivo (lo vigila `architecture.rs`). Van justos (2026-12-02) `shell/mod.rs` 392, `scenes_service/mod.rs` 390, `core/actions.rs` 386, `settings.rs` 375, `shell/window.rs` 371, `recorder/mod.rs` 370, `recorder/take_camera.rs` 358, `i18n.rs` 356, `view.rs` 351, `ports.rs` 350 y `core/replay.rs` 340: lo nuevo va en archivos nuevos, no ahí.
+9. Límite de 400 líneas de código por archivo (lo vigila `architecture.rs`). Van justos (2026-12-02) `shell/mod.rs` 392, `scenes_service/mod.rs` 390, `core/actions.rs` 386, `core/camera_tests.rs` 374, `settings.rs` 375, `recorder/mod.rs` 377, `shell/window.rs` 371, `i18n.rs` 357, `ports.rs` 356, `core/replay.rs` 354 y `view.rs` 351: lo nuevo va en archivos nuevos, no ahí.
 10. Los nombres de archivo y función de las tareas se comprobaron el 2026-12-02. Si uno se movió, búscalo; si ya no existe, es un bloqueo.
 11. **🖥** marca las pruebas que usan el codificador de la GPU. Con `DOCKVIEW_NO_HARDWARE=1` se saltan solas, así que en verde **no las prueba**. Pide permiso al autor para correrlas en la pausa sin esa variable y **en serie** (`cargo test -p dockview-platform -j 4 recorder -- --test-threads=1`): en paralelo abren demasiados codificadores a la vez y fallan por eso. Hasta entonces, en «Estado»: `pendiente 🖥: <prueba>`.
 12. Al terminar una tarea, en el mismo commit: márcala ✅ y anota en «Estado» las pruebas nuevas. Al terminar el bloque, **para** y resume en 5 líneas qué se hizo y qué tiene que mirar el autor.
@@ -191,6 +193,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - **Bloqueo (2026-12-02, D-4):** no se cumplen `the_camera_starts_with_the_game_and_lasts_the_same` (existente: juego 3,800 s, cámara 3,860 s; admite 40 ms) ni las nuevas `two_takes_in_a_row_have_their_camera` (1,800 y 1,860 s) y `the_camera_cannot_be_changed_while_recording` (2,800 y 2,862 s). Qué se vio, con trazas temporales ya quitadas: la parada se pide a los 6,0955 s y `juego.mp4` acaba ahí; el hilo de la cámara, esperando la siguiente imagen, mete en la toma una que llega 22 ms **después** y `camara.mp4` acaba a los 6,1509 s. Es un fallo de cómo se programó D-4, no de lo que pide el plan. Qué se intentó, **sin subir**: el enlace apunta cuándo terminó la toma, y una imagen llegada después cierra el archivo de la toma antes de comprimirse y va solo al búfer. Con ese cambio (`recorder/take_camera.rs` y `camera_video.rs`) pasan 44 de 44 con GPU, y en verde sin hardware. Opciones: (a) subir ese cambio (recomendada); (b) otra regla de corte que decida el planificador.
 - 2026-12-02: D-0b hecho: `a_recording_lasts_what_it_lasted_whatever_the_rate` **pasa 10 de 10**. A 120 fps, guardado entre 6,083 y 6,100 s y el archivo igual; a 50 fps, entre 5,776 y 5,797 s, con 1 ms de diferencia como mucho. **El bloqueo de C-0 se cierra:** a 60 fps o menos no se ha visto fallar.
 - 2026-12-02: bloqueo de D-4 resuelto con la opción (a), por decisión del autor. Con ese cambio, 44 de 44 del grabador con GPU. Ninguna prueba cambia. No queda ninguna pendiente 🖥. Falta la lista del autor en la PAUSA D con la app real.
+- 2026-12-02 (planificador): **bloque E detallado** (D20, D21). La nota de D-5b sobre `fps()` se resuelve en E-0. **E-0 a E-3 no necesitan la M50 ni esperan al cable;** la PAUSA D puede revisarse junto con la PAUSA E. El bloque E se cierra cuando estén las dos pausas y «Con el cable». **Siguiente: E-0.**
 
 ## Bloque 0 — Antes de empezar
 
@@ -728,22 +731,94 @@ Si quiere, puede repetir lo primero con otra cámara que ya tenga conectada (la 
 
 ### Con el cable de la M50 (👤 con el autor)
 
-Todo lo que espera al cable, en este orden. **Nada de esto frena otra tarea**, pero el bloque E no se empieza hasta cerrarlo.
+Todo lo que espera al cable, en este orden. **Nada de esto frena otra tarea**, pero el bloque E no se cierra hasta tenerlo.
 
 1. **De la PAUSA C:** la lista entera con la cámara real (vista y guías, palmada y retraso, 5 minutos alineados, apagarla y encenderla a media toma). «Repite con la fuente a 120 fps» sigue valiendo: se graba a 60 y tiene que quedar alineado al final.
 2. **C-6b.**
 3. **D-7 · El coste de tenerla siempre.** En release, en el Creador, sin grabar y con el replay encendido: dos pasadas de unos 2 minutos: «Sin cámara» y con la M50 elegida. Ningún guion entra en el Creador sin grabar: abre `target/release/dockview.exe --video UGREEN --log-stats measurements/<nombre>.csv --stats`, el autor entra en el Creador antes del segundo 15, y al acabar `python tools/stats_summary.py <nombre>.csv 15 105`. Con un juego en marcha si el autor lo usa en el PC. Los números, a «Estado». **Puerta:** la de C-6b. Si no pasa, decide el planificador.
 4. **El clip con la M50:** el de un momento inesperado lleva `camara.mp4`, alineado con el retraso elegido, y uno guardado justo al encenderla lo dice en `start_ms`.
-
-> **Los bloques E y F son el esquema, no órdenes de trabajo.** El planificador los detalla antes de que se empiecen.
+5. **La cámara apagada con la capturadora conectada (E-1).** Apaga la M50 a media toma sin tocar el USB y anota en «Estado» qué pasa: ¿sale «Sin cámara», o la capturadora sigue mandando imagen (negra o un cartel)? En el segundo caso el programa no puede saberlo hoy: decide el planificador.
 
 ## Bloque E — Calidad
 
-| Tarea | Qué | Listo cuando |
-|---|---|---|
-| E-1 | Avisos claros: una fuente que se cae a media toma, poco disco, la cámara sin señal, y usar auriculares con el micrófono abierto si Windows sabe decir que la salida no lo es | Tests de cada aviso |
-| E-2 | Completar el contrato de `toma.json` (B-1, C-1) con los clips, y subir su versión si cambia | Sección en `FEXARIUM_PLAN.md` y el test que lee una toma de ejemplo |
-| E-3 | Capturas finales y revisión del autor | Visto bueno |
+**Qué queda al terminar:** si algo se cae a media toma, el autor lo ve sin salir del juego, y sigue viéndolo hasta que se arregla. `toma.json` queda descrito del todo para Motifex.
+
+**No hay capturas de pantalla automáticas:** `--ui-preview` no sabe abrir el Creador y el autor revisa la interfaz a mano.
+
+### E-0 La cámara recuerda su velocidad
+
+Primero, un commit solo con este plan. Después, la tarea.
+
+**Archivos:** `camera_service.rs`; `core/camera.rs`; `core/camera_buffer_tests.rs`.
+
+- `CameraService` gana `known: Option<(String, u32)>`: el enlace y los fps reales. `maintain` lo apunta en cada paso con `CaptureStatus::Running`; ni `close` ni `open` lo borran.
+- `fps()` pasa a `fps(&self, link: &str)`: los del modo en uso si esa cámara está abierta y da imagen; si no, los de `known` si es el mismo enlace; si no, 30. `camera_feed` le da el enlace elegido.
+- Así, al caerse la señal o esconder la ventana, el feed no cambia y el búfer **conserva** lo que tenía de ella. Lo viejo no entra en un clip: `window` ya lo deja fuera.
+
+**Pruebas nuevas:** `a_camera_that_drops_keeps_its_rate_and_the_buffer_keeps_its_footage`, `hiding_the_window_does_not_make_the_buffer_forget_the_camera`, `another_camera_does_not_inherit_the_rate`.
+**Pruebas que cambian:** solo las llamadas a `fps()`, si las hay.
+
+### E-1 Saber qué le falta a una toma (D21)
+
+**Archivos:** nuevos `dockview-domain/src/take_trouble.rs`, `core/take_watch.rs` y `core/take_watch_tests.rs`; `lib.rs`; `take.rs`; `core/{mod,api,take_view}.rs`; `sources_service/{mod,audio}.rs`; `replay_service/{mic,take_camera}.rs`; `events.rs`, `i18n.rs`, `shell/present.rs`; `test_model.rs`.
+
+- `take_trouble.rs` (puro):
+  - `enum TakeTrouble { Game, Mic, Camera, GameSound, Disk }`, con `ALL` en ese orden, que es el de importancia.
+  - `TakeTroubles` (`Copy`, `Default`, `PartialEq`): un `bool` por problema. `has(t)`, `first() -> Option<TakeTrouble>` y `count() -> usize`.
+  - `TroubleWatch`: `fn update(&mut self, now: Instant, seen: TakeTroubles) -> TakeTroubles`. Un problema cuenta cuando lleva **1 s seguido** (reabrir una fuente o cambiar de resolución no avisa) y desaparece en cuanto deja de verse. `Disk` cuenta al instante. `fn reset()`.
+- `take_watch.rs`: `Core::watch_take(now)`, en `tick_at` justo después de `poll_replay`. Solo con una **toma** (`take_active()`) en `RecordingState::Recording`; si no, `reset` y nada que mostrar. Lo que se ve:
+  - `Game`: `sources.video_state()` distinto de `VideoState::Running`.
+  - `Mic`: `replay.mic_lost()` (getter nuevo). Apagado por el autor **no** es un problema: ya lo dice la franja (D9).
+  - `Camera`: `camera_without_picture()` o `replay.camera_failed()` (getter nuevo). También si la toma empezó sin ella (D14).
+  - `GameSound`: `sources.audio_is_lost()` (getter nuevo de `audio_lost`). Una toma que va sin sonido del juego por D11 **no** cuenta: ya se avisó.
+  - `Disk`: `RecordingInfo::low_disk`.
+- **Avisos**, uno por cada cambio de lo que ya cuenta y solo durante la toma: `TakeGameLost` / `TakeGameBack` y `TakeCameraLost` / `TakeCameraBack`. Micrófono, sonido y disco ya tienen los suyos (`MicLost`, `AudioLost`, `LowDisk`) y no se repiten. Tampoco `TakeCameraLost` si al empezar ya salió `TakeWithoutCamera`, ni si salió `TakeCameraFailed`. Al terminar la toma no se dice que algo ha vuelto.
+- `TakeView` gana `troubles: TakeTroubles`.
+- Textos de los avisos: `ToastTakeGameLost` «The game's picture is gone: the take goes on with its sound» / «Se perdió la imagen del juego: la toma sigue con el sonido» (`Error`); `ToastTakeGameBack` «The game's picture is back» / «Volvió la imagen del juego» (`Success`); `ToastTakeCameraLost` «The camera gives no picture: the rest of the take goes on» / «La cámara no da imagen: el resto de la toma sigue» (`Error`); `ToastTakeCameraBack` «The camera is back in the take» / «La cámara vuelve a la toma» (`Success`).
+
+**Pruebas nuevas** (puras): `a_trouble_counts_after_a_second_and_goes_at_once`, `a_short_gap_says_nothing`, `low_disk_counts_at_once`, `the_first_trouble_is_the_most_important`. Arnés (`take_watch_tests.rs`): `a_game_that_drops_in_a_take_is_said_and_so_is_its_return`, `a_camera_that_drops_in_a_take_is_said_and_so_is_its_return`, `a_take_started_without_the_camera_shows_it_without_saying_it_twice`, `a_microphone_turned_off_by_hand_is_not_a_trouble`, `a_microphone_that_goes_away_is`, `a_monitor_without_game_sound_is_not_a_trouble`, `outside_a_take_nothing_is_watched`, `a_movie_of_the_studio_is_not_watched`, `ending_a_take_clears_its_troubles`.
+**Pruebas que cambian:** la de `toast_for` gana los cuatro eventos.
+
+### E-2 La marca fija y el poco espacio (D21)
+
+**Archivos:** `dockview-ui/src/rec.rs`; `controls/take_strip.rs`; `i18n.rs`; `shell/window.rs` (solo la llamada).
+
+- `rec::draw` gana `trouble: Option<&str>`. Sin problema, se dibuja **igual que hoy, píxel a píxel**. Con él: el texto va tras el reloj, separado por 10 px, en `theme.warn`; el punto y el borde pasan a `theme.warn`; la insignia crece hacia la izquierda y su borde derecho no se mueve. Si no cabe con 18 px a cada lado, el texto se corta con puntos suspensivos.
+- `pub fn trouble_label(m: &Model) -> Option<String>`: el texto del primero y, si hay más, ` +N` con los demás. Textos: `Game` «No game picture» / «Sin imagen del juego»; `Mic` «Microphone lost» / «Micrófono perdido»; `Camera` «No camera» / «Sin cámara»; `GameSound` «No game sound» / «Sin sonido del juego»; `Disk` «Low disk space» / «Poco espacio».
+- La insignia ya se ve con los controles escondidos, en pantalla completa y en el Estudio durante una toma: eso no cambia. Está solo en la ventana, nunca en los archivos.
+- **Franja:** el tiempo que queda pasa a `theme.warn` por debajo de 15 minutos (`LOW_MINUTES`).
+
+**Pruebas nuevas:** `without_trouble_the_badge_is_the_same` (mismo ancho y mismos colores), `a_trouble_widens_the_badge_to_the_left_and_turns_it_amber`, `the_badge_fits_the_smallest_window_in_both_languages`, `several_troubles_show_the_first_and_how_many_more`, `little_time_left_turns_amber`.
+**Pruebas que cambian:** las llamadas a `rec::draw` ganan `None`.
+
+### E-3 El contrato de `toma.json`, y los documentos
+
+**Archivos:** nuevos `dockview-domain/tests/data/clip.json` y `tests/data/toma-cortada.json`; `take.rs`; `docs/FEXARIUM_PLAN.md`; `ARCHITECTURE.md`; `README.md`.
+
+- **`VERSION` sigue en 1:** desde B-1 solo se han añadido pistas y nadie lo lee todavía. Escríbelo en su comentario junto a la regla: añadir un campo opcional o un `kind` no la sube; cambiar lo que significa algo, sí.
+- `clip.json`: un clip de 32 s con `closed: true`; juego, cámara con `start_ms: 4200` y `offset_ms: -120`, y los dos sonidos. `toma-cortada.json`: una toma con `closed: false`, `juego.mp4`, `juego (part 2).mp4` con su `start_ms`, la cámara y solo `audio-juego.wav`.
+- Sección nueva en `FEXARIUM_PLAN.md`, «Contrato de la toma (`toma.json`, versión 1)», con una tabla de los campos y estas reglas para el editor. Comprueba cada una en el código antes de escribirla; si una no es cierta, es un bloqueo:
+  1. Cada archivo va en `start_ms + offset_ms`. Los nombres son relativos a la carpeta.
+  2. Un clip y una toma son lo mismo. Las pistas que faltan no existen: no hay que buscar el archivo.
+  3. Un `kind` desconocido se ignora; una `version` mayor que la conocida se rechaza con un aviso.
+  4. Varios vídeos del mismo `kind` son partes: cambió la resolución. Entre dos puede haber un hueco.
+  5. `fps` es nominal: las imágenes llevan su propia duración. Una imagen puede durar segundos (se cayó la señal); la primera de la cámara, hasta 1,1 s más.
+  6. `closed: false` es una toma que no terminó bien. Los vídeos se abren hasta el último fragmento escrito; `duration_ms` puede quedarse corto, así que manda la duración de cada archivo.
+  7. Los sonidos son WAV de 48 kHz, estéreo, 16 bits, con silencio donde no hubo. Los vídeos no llevan sonido.
+- `ARCHITECTURE.md`: `take_trouble`, `take_watch` y la insignia. `README.md`: qué dice la insignia ámbar.
+
+**Pruebas nuevas** (`take.rs`): `a_clip_is_read_like_a_take`, `a_take_cut_short_is_read_with_its_parts`, `reading_and_writing_a_manifest_loses_nothing` (con los tres ejemplos).
+
+**PAUSA E.** Resume en 5 líneas y para. El autor, con la app real:
+- la lista de la PAUSA D, si aún no la hizo;
+- con una toma en marcha y en pantalla completa, desconecta el USB de la capturadora del juego y vuelve a conectarlo: aviso, insignia ámbar y, al volver, aviso y color normal; la toma queda alineada al final;
+- lo mismo con el micrófono;
+- enciende y apaga el micrófono a mano: no sale ninguna marca;
+- mira la insignia en claro y oscuro.
+
+La misma prueba con la cámara va en «Con el cable». Con las dos pausas y el cable cerrados, **el Creador está terminado**; F espera a que el autor lo pida.
+
+> **El bloque F es el esquema, no órdenes de trabajo.** El planificador lo detalla antes de que se empiece.
 
 ## Bloque F — Emitir y grabar por partes a la vez (D8, más adelante)
 
