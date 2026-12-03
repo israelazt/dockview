@@ -164,6 +164,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - 2026-12-02: C-0 hecho. Prueba nueva 🖥, **pasada** con permiso del autor: `a_recording_lasts_what_it_lasted_whatever_the_rate`. Sin el arreglo falla a 120 fps (guardado 7,083 s, el archivo dura 4,753: en esta prueba salía **más corto**, no más largo como en la toma); con él, 7,100 y 7,100 s a 120 fps y 5,777 y 5,777 s a 50. Cambiada: `a_frame_before_a_long_gap_is_stretched_over_it` pasa a `a_frame_lasts_until_the_next_one`. pendiente 🖥: repetir las demás de `cargo test -p dockview-platform -j 4 recorder` (cambió cómo se escribe cada MP4). Siguiente: C-1.
 - 2026-12-02: C-1 hecho. Pruebas nuevas: `the_delay_moves_by_steps_and_stays_in_range`, `the_vertical_guide_is_centred_and_never_wider_than_the_picture`, `the_camera_settings_are_kept_and_put_in_range` (en `camera.rs`), `a_camera_is_always_delivered_as_nv12`. Cambiadas: `the_manifest_is_written_as_the_contract_says` (y las que comparan con el mismo manifiesto) y, solo porque escribe todos los campos, `round_trip_preserves_all_fields` gana los tres de la cámara. Siguiente: C-2.
 - 2026-12-02: C-2 hecho. Pruebas nuevas (`core/camera_tests.rs`): las doce de la tarea. Una cámara elegida, conectada y libre que aún no se ha abierto (fuera del Creador) se describe como `Starting`, no como `None`. Pendiente de ver: la cámara real abriéndose y cerrándose al cambiar de modo. Siguiente: C-3.
+- 2026-12-02: C-3 hecho. Pruebas nuevas: `only_the_creator_offers_a_camera`, `the_main_card_is_not_offered_as_the_camera`, `picking_a_camera_asks_for_the_card_at_its_own_place_in_the_list`. Pendiente de ver: la lista de fuentes del Creador con el grupo «Cámara». Siguiente: C-4.
 
 ## Bloque 0 — Antes de empezar
 
@@ -496,7 +497,7 @@ Primero, un commit solo con este plan. Después, la tarea.
 
 **Pruebas nuevas** (`core/camera_tests.rs`): `the_chosen_camera_opens_in_the_creator_and_closes_outside`, `without_a_chosen_camera_nothing_opens`, `the_main_source_is_never_opened_again_as_the_camera`, `choosing_the_cameras_card_as_the_main_source_takes_it_from_the_camera`, `a_scene_that_runs_keeps_its_card_and_the_camera_says_it_is_busy`, `leaving_the_creator_frees_the_card_before_the_scene_needs_it`, `a_camera_that_drops_out_is_opened_again`, `a_camera_plugged_in_later_opens`, `the_camera_stays_open_while_a_take_goes_on_in_the_studio`, `the_camera_cannot_be_changed_during_a_take`, `hiding_the_window_closes_the_camera_unless_a_take_goes_on`, `the_sound_of_the_camera_is_never_opened`.
 
-### C-3 Elegir la cámara
+### C-3 ✅ Elegir la cámara
 
 **Archivos:** `dockview-ui/src/source_picker.rs`; `i18n.rs`.
 

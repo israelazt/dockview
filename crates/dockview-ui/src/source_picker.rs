@@ -4,6 +4,7 @@
 
 use dockview_domain::design::{RADIUS_CARD, RADIUS_CONTROL};
 use dockview_domain::i18n::{tr, Key};
+use dockview_domain::navigation::AppMode;
 use dockview_domain::theme::Theme;
 use dockview_domain::view::{Action, CurrentSource, Model};
 
@@ -28,6 +29,8 @@ const WHEEL_STEP: f32 = 48.0;
 /// What a row of the list stands for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Pick {
+    /// The Creator's camera: a card by its place in the list, or none.
+    Camera(Option<usize>),
     Card(usize),
     Screen(usize),
     Window(usize),
@@ -36,6 +39,7 @@ pub enum Pick {
 impl Pick {
     fn action(self) -> Action {
         match self {
+            Self::Camera(i) => Action::SelectCamera(i),
             Self::Card(i) => Action::SelectVideo(i),
             Self::Screen(i) => Action::SelectMonitor(i),
             Self::Window(i) => Action::SelectWindow(i),
@@ -55,6 +59,36 @@ pub enum Row {
     Empty(String),
 }
 
+/// The Creator's camera: none, or any card but the one that is the main
+/// source. Outside the Creator there is no such group.
+fn camera_rows(m: &Model) -> Vec<Row> {
+    if m.mode != AppMode::Creator {
+        return Vec::new();
+    }
+    let main = (m.sources.current == CurrentSource::Capture)
+        .then_some(m.video_selected)
+        .flatten();
+    let item = |card: Option<usize>, label: &str| Row::Item {
+        pick: Pick::Camera(card),
+        label: label.to_string(),
+        current: match card {
+            Some(i) => m.camera.device == Some(i),
+            None => !m.camera.chosen(),
+        },
+    };
+    let mut out = vec![
+        Row::Header(tr(m.lang, Key::SourceCamera).to_string()),
+        item(None, tr(m.lang, Key::SourceNoCamera)),
+    ];
+    let cards = m.video_devices.iter().enumerate();
+    out.extend(
+        cards
+            .filter(|(i, _)| main != Some(*i))
+            .map(|(i, name)| item(Some(i), name)),
+    );
+    out
+}
+
 /// The rows of the list for what the model offers.
 pub fn rows(m: &Model) -> Vec<Row> {
     let lang = m.lang;
@@ -70,7 +104,7 @@ pub fn rows(m: &Model) -> Vec<Row> {
         CurrentSource::Window(i) => i,
         _ => None,
     };
-    let mut out = Vec::new();
+    let mut out = camera_rows(m);
     let mut group =
         |title: Key, names: &[String], current: Option<usize>, pick: fn(usize) -> Pick| {
             out.push(Row::Header(tr(lang, title).to_string()));
@@ -278,6 +312,7 @@ fn draw_row(ui: &mut Ui, theme: &Theme, label: &str, current: bool, over: bool, 
 mod tests {
     use super::*;
     use crate::test_model::model;
+    use dockview_domain::camera::CameraState;
     use dockview_domain::i18n::Lang;
 
     fn offering() -> Model {
@@ -369,6 +404,69 @@ mod tests {
                 _ => None,
             })
             .collect()
+    }
+
+    /// The list as the Creator offers it, with a third card to choose from.
+    fn creator() -> Model {
+        let mut m = offering();
+        m.mode = AppMode::Creator;
+        m.video_devices.push("pacoxi".into());
+        m
+    }
+
+    fn camera_picks(m: &Model) -> Vec<(Option<usize>, bool)> {
+        rows(m)
+            .into_iter()
+            .filter_map(|r| match r {
+                Row::Item {
+                    pick: Pick::Camera(card),
+                    current,
+                    ..
+                } => Some((card, current)),
+                _ => None,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn only_the_creator_offers_a_camera() {
+        let m = creator();
+        assert_eq!(rows(&m)[0], Row::Header("Camera".into()));
+        assert_eq!(camera_picks(&m)[0], (None, true), "no camera yet");
+        for mode in [AppMode::Viewer, AppMode::Studio] {
+            let mut m = creator();
+            m.mode = mode;
+            assert!(camera_picks(&m).is_empty(), "{mode:?}");
+            assert_eq!(rows(&m)[0], Row::Header("Capture card".into()));
+        }
+    }
+
+    #[test]
+    fn the_main_card_is_not_offered_as_the_camera() {
+        let mut m = creator();
+        m.camera.state = CameraState::Live;
+        m.camera.device = Some(2);
+        assert_eq!(
+            camera_picks(&m),
+            [(None, false), (Some(1), false), (Some(2), true)]
+        );
+        // With a screen as the main source, every card is free.
+        m.sources.current = CurrentSource::Monitor(0);
+        assert_eq!(camera_picks(&m).len(), 4);
+    }
+
+    #[test]
+    fn picking_a_camera_asks_for_the_card_at_its_own_place_in_the_list() {
+        let m = creator();
+        for (pick, action) in [
+            (Pick::Camera(Some(2)), Action::SelectCamera(Some(2))),
+            (Pick::Camera(None), Action::SelectCamera(None)),
+        ] {
+            let mut p = SourcePicker::new();
+            p.toggle();
+            click(&mut p, &m, centre(&m, pick));
+            assert_eq!(p.take_actions(), [action], "{pick:?}");
+        }
     }
 
     #[test]

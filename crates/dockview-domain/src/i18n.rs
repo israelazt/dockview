@@ -158,6 +158,8 @@ strings! {
     SourceCapture => "Capture card", "Capturadora";
     SourceScreen => "Screen", "Pantalla";
     SourceApp => "Application window", "Ventana de aplicación";
+    SourceCamera => "Camera", "Cámara";
+    SourceNoCamera => "No camera", "Sin cámara";
     SourceScreenWord => "Screen", "Pantalla";
     SourcePrimary => "primary", "principal";
     ToastSourceLost => "The captured window closed: back to the capture card", "La ventana capturada se cerró: de vuelta a la capturadora";
