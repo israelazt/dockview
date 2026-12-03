@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -26,8 +26,8 @@ pub(super) struct CameraLink {
     /// The take's first instant on the shared timeline.
     origin: AtomicI64,
     tracks: Mutex<Vec<TakeTrack>>,
-    /// The take wants no more pictures.
-    over: AtomicBool,
+    /// Since when the take wants no more pictures.
+    over: OnceLock<Instant>,
     done: AtomicBool,
     controls: Arc<CameraControls>,
 }
@@ -38,7 +38,7 @@ impl CameraLink {
             folder: folder.to_owned(),
             origin: AtomicI64::new(NOT_YET),
             tracks: Mutex::new(Vec::new()),
-            over: AtomicBool::new(false),
+            over: OnceLock::new(),
             done: AtomicBool::new(false),
             controls: Arc::clone(controls),
         }
@@ -58,7 +58,12 @@ impl CameraLink {
     }
 
     pub(super) fn is_over(&self) -> bool {
-        self.over.load(Ordering::SeqCst)
+        self.over.get().is_some()
+    }
+
+    /// Whether a picture that arrived at `at` is still the take's.
+    pub(super) fn wants(&self, at: Instant) -> bool {
+        self.over.get().is_none_or(|&over| at <= over)
     }
 
     /// The camera's videos of this take are closed.
@@ -118,7 +123,8 @@ impl TakeCamera {
 
     /// Tells the thread the take is over, without waiting for it.
     pub(super) fn request_stop(&self) {
-        self.link.over.store(true, Ordering::SeqCst);
+        // The first request says when the take ended.
+        let _ = self.link.over.set(Instant::now());
     }
 
     /// Ends the camera's video, waiting a while for it; what it published by

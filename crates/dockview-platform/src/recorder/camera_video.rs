@@ -92,6 +92,14 @@ impl CameraVideo {
         if at <= self.last {
             return Ok(());
         }
+        // A picture from after the take ended goes only to the footage.
+        if self
+            .take
+            .as_ref()
+            .is_some_and(|t| !t.link.wants(frame.arrived))
+        {
+            self.finish_take()?;
+        }
         if frame.format != PixelFormat::Nv12 {
             return Err("only NV12 video can be recorded".into());
         }
@@ -193,6 +201,15 @@ impl CameraVideo {
             tap.recycle(frame);
             pushed
         });
+        let finished = self.finish_take();
+        queued.and(finished)
+    }
+
+    /// Closes the take's video with what the encoder still holds.
+    fn finish_take(&mut self) -> Result<(), String> {
+        if self.take.is_none() {
+            return Ok(());
+        }
         let flushed = self.flush();
         // The take may have begun with pictures that were already kept.
         self.keep(&[]);
@@ -202,7 +219,7 @@ impl CameraVideo {
             }
             take.link.close();
         }
-        queued.and(flushed)
+        flushed
     }
 
     /// Gives up the take's video after a disk error; what was written stays.
