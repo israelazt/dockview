@@ -653,7 +653,17 @@ fn saved_and_played(source_fps: u32) -> Option<(f64, f64)> {
     recorder.stop_recording();
     let saved = wait_for_recording_result(&recorder).expect("the file was saved");
     let video = video_samples(&path);
-    let _ = std::fs::remove_file(&path);
+    // A file that does not last what was saved is kept to be looked at.
+    if video.is_some_and(|(_, played)| (played - saved.seconds).abs() <= 0.040) {
+        let _ = std::fs::remove_file(&path);
+    } else {
+        eprintln!(
+            "kept {}: saved {} frames, {:.3} s; Windows reads (samples, end) {video:?}",
+            path.display(),
+            saved.frames,
+            saved.seconds
+        );
+    }
     let (_, played) = video.expect("the file opens");
     Some((saved.seconds, played))
 }

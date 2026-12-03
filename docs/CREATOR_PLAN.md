@@ -178,6 +178,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - 2026-12-02: el autor deja fuera, hasta que llegue el cable HDMI de la M50, las pruebas con la cámara de verdad: de la PAUSA C, la palmada y el retraso, y C-6b. No están hechas ni descartadas. El bloqueo de C-0 sigue abierto y no depende del cable.
 
 - 2026-12-02 (planificador): **bloque D detallado** (D17-D19, R14). **El bloqueo de C-0 se trata en D-0 y no frena nada más:** D-0a deja de grabar a 120 fps (D19), que es donde falla, y prepara el diagnóstico; D-0b lo corre con la GPU cuando el autor dé permiso (hoy lo deja pendiente). La causa **no se conoce**: no se elige `tfdt` ni volver a escribir el archivo sin ver uno que falle. Un clip no usa el MP4 fragmentado, así que D no depende de esto. Lo que necesita la M50 (parte de la PAUSA C, C-6b y D-7) está junto en «Con el cable». **D se empieza sin C-6b:** 0-2b ya pasó la puerta con dos y tres codificadores; el coste real se mide en D-7, con la puerta de C-6b. **Siguiente: D-0a.**
+- 2026-12-02: D-0a hecho (D19). Pruebas nuevas (`runner.rs`): `a_120_fps_source_is_recorded_at_60`, `a_60_or_50_fps_source_is_recorded_whole`, `the_first_picture_is_always_recorded`. `tools/mp4_times.py`, probado solo leyendo: en la toma de las 18-24-22 da 16 061 muestras, 434 fragmentos y 137,464 s; la duración más larga, 31,933 ms (fragmento 327), y las últimas de los cinco primeros y cinco últimos fragmentos, 16,667 ms. pendiente 🖥: `a_recording_lasts_what_it_lasted_whatever_the_rate`, diez veces (D-0b). Siguiente: D-1.
 
 ## Bloque 0 — Antes de empezar
 
@@ -595,7 +596,7 @@ Compila en release. Con «Sin cámara», `tools/measure_encoders.ps1 -Only uno`;
 
 ### D-0 El bloqueo de C-0
 
-#### D-0a Grabar como mucho a los fps del grabador, y preparar el diagnóstico (D19)
+#### D-0a ✅ Grabar como mucho a los fps del grabador, y preparar el diagnóstico (D19)
 
 Primero, un commit solo con este plan. Después, la tarea.
 

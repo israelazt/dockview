@@ -3,6 +3,7 @@
 
 use super::session::*;
 use super::*;
+use dockview_domain::render_plan::video_frame_due;
 
 /// Recorder thread body.
 pub(super) fn run(
@@ -22,6 +23,8 @@ pub(super) fn run(
     let mut encoder: Option<(H264Encoder, EncodeSettings)> = None;
     let mut scratch: Vec<u8> = Vec::new();
     let mut rec = RecCtx::default();
+    // When the last picture given to the encoder arrived.
+    let mut last: Option<Instant> = None;
 
     while !stop.load(Ordering::Relaxed) {
         drain_audio(audio, mic, shared);
@@ -34,6 +37,16 @@ pub(super) fn run(
             shared.set_status(RecorderStatus::Unsupported(
                 "only NV12 video can be recorded".into(),
             ));
+            tap.recycle(frame);
+            continue;
+        }
+
+        // A source faster than the recorder is thinned out; a new size is
+        // never left waiting.
+        let resized = encoder
+            .as_ref()
+            .is_some_and(|(_, c)| (c.width, c.height) != (frame.width, frame.height));
+        if !resized && !due(last, frame.arrived, settings.fps) {
             tap.recycle(frame);
             continue;
         }
@@ -90,6 +103,7 @@ pub(super) fn run(
             .saturating_duration_since(shared.epoch)
             .as_nanos()
             / 100) as i64;
+        last = Some(frame.arrived);
         match encode_frame(encoder, &frame, timestamp, &mut scratch) {
             Ok(out) => {
                 for encoded in out {
@@ -127,6 +141,12 @@ pub(super) fn run(
     }
 }
 
+/// Whether the picture that arrived at `arrived` is recorded, after the one
+/// that arrived at `last`, by a recorder of `fps` pictures a second.
+fn due(last: Option<Instant>, arrived: Instant, fps: u32) -> bool {
+    last.is_none_or(|last| video_frame_due(arrived.saturating_duration_since(last), Some(fps)))
+}
+
 /// Moves every queued audio block onto the shared timeline.
 pub(super) fn drain_audio(audio: &AudioTap, mic: &AudioTap, shared: &Shared) {
     let to_ticks =
@@ -157,4 +177,56 @@ pub(super) fn encode_frame(
     scratch: &mut Vec<u8>,
 ) -> windows::core::Result<Vec<EncodedFrame>> {
     encoder.encode(crate::encode::tight_nv12(frame, scratch), timestamp)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// How many of the pictures arriving at `times` (milliseconds) are
+    /// recorded at 60 fps.
+    fn recorded(times: impl IntoIterator<Item = f64>) -> usize {
+        let start = Instant::now();
+        let mut last = None;
+        times
+            .into_iter()
+            .map(|ms| start + Duration::from_secs_f64(ms / 1000.0))
+            .filter(|&arrived| {
+                let taken = due(last, arrived, 60);
+                if taken {
+                    last = Some(arrived);
+                }
+                taken
+            })
+            .count()
+    }
+
+    /// Ten seconds of a source at `fps`, each picture up to `jitter` ms late.
+    fn source(fps: u32, jitter: f64) -> impl Iterator<Item = f64> {
+        (0..fps * 10).map(move |i| {
+            f64::from(i) * 1000.0 / f64::from(fps) + if i % 2 == 0 { 0.0 } else { jitter }
+        })
+    }
+
+    #[test]
+    fn a_120_fps_source_is_recorded_at_60() {
+        assert_eq!(recorded(source(120, 0.0)), 600);
+        let jittered = recorded(source(120, 1.0));
+        assert!((590..=610).contains(&jittered), "{jittered}");
+    }
+
+    #[test]
+    fn a_60_or_50_fps_source_is_recorded_whole() {
+        for (fps, all) in [(60, 600), (50, 500)] {
+            assert_eq!(recorded(source(fps, 0.0)), all, "{fps}");
+            assert_eq!(recorded(source(fps, 3.0)), all, "{fps} with jitter");
+        }
+    }
+
+    #[test]
+    fn the_first_picture_is_always_recorded() {
+        let now = Instant::now();
+        assert!(due(None, now, 60));
+        assert!(!due(Some(now), now, 60));
+    }
 }
