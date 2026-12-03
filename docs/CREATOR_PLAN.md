@@ -154,6 +154,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - 2026-12-02: **PAUSA B cerrada** (autor: «todo funciona bien»).
 - 2026-12-02: 0-2a hecho. `load_encoders` compila en release; pruebas nuevas: `an_encoder_is_written_as_size_rate_and_megabits`, `what_is_not_an_encoder_is_refused`, `it_needs_a_duration_and_at_least_one_encoder`, `the_report_says_what_share_was_delivered`. **No se ha ejecutado**, ni el guion (solo se comprobó su sintaxis). Desde B-5, `--record` abre en el Creador: las tres pasadas dejan **tomas**, no MP4 sueltos (si el Estudio quedó abierto, graban un MP4 desde él). **Siguiente: 0-2b (👤 el autor).**
 - 2026-12-02: 0-2b, primera pasada (autor): **incompleta**. La sonda caía al cerrar (soltaba la sesión de Media Foundation antes que el codificador) y se perdió lo que entregó cada codificador; arreglado y comprobado tres veces con dos codificadores (100 % entregado, 3 s cada vez, sin la app). El resto, de los segundos 15 a 105 (`uno` / `dos` / `tres`): fps mostrados 120,00 / 120,00 / 119,95; saltados/s mediana 0 / 0 / 0; latencia p95 3,53 / 2,53 / 2,64 ms; uso del codificador de la GPU 28 / 40 / 54 %: esas tres condiciones de la puerta se cumplen. El guion ahora resume solo esos segundos: al cerrar, la app se esconde en la bandeja y el guion la mata, así que sus tomas quedan con `closed: false`. Siguiente: repetir 0-2b.
+- 2026-12-02: 0-2b hecho (autor, segunda pasada): **la puerta se pasa en `dos` y en `tres`.** Segundos 15 a 105 (`uno` / `dos` / `tres`): fps mostrados, mediana 120,00 / 120,00 / 120,00; saltados/s, mediana 0 / 0 / 0 (media 0,53 / 0,30 / 0,38); latencia p95 3,77 / 3,72 / 3,84 ms; uso del codificador de la GPU 28 / 40 / 54 %; CPU, mediana 75,5 / 78,1 / 77,1 % de un núcleo. La sonda entregó 99,96 % (1080p50 en `dos`), 100 % y 99,88 % (1080p50 y 1080p60 en `tres`), con 1,5 ms de mediana por imagen y 2,6 ms de p95 como mucho. Medido sin juego en el PC. El bloque C puede detallarse, y F no queda frenado por el codificador. Siguiente: el planificador detalla el bloque C.
 
 ## Bloque 0 — Antes de empezar
 
@@ -184,7 +185,7 @@ El bloque B usa **un** codificador, como hoy: 0-2 **ya no lo bloquea**. Bloquea 
 **Pruebas nuevas:** en el ejemplo, la lectura de `1920x1080@50:12` y sus errores, en un `mod tests` (`cargo test -p dockview-platform --example load_encoders`).
 **Hecho cuando:** compila en release y las pruebas pasan. **No la ejecutes:** eso es 0-2b.
 
-#### 0-2b La medida (👤 con el autor)
+#### 0-2b ✅ La medida (👤 con el autor)
 
 El autor cierra la app, enciende la consola y corre `cargo build --release -p dockview`, `cargo build --release -p dockview-platform --example load_encoders` y `tools\measure_encoders.ps1`. Los números van a «Estado».
 
