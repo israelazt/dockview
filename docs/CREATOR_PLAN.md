@@ -179,6 +179,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 
 - 2026-12-02 (planificador): **bloque D detallado** (D17-D19, R14). **El bloqueo de C-0 se trata en D-0 y no frena nada más:** D-0a deja de grabar a 120 fps (D19), que es donde falla, y prepara el diagnóstico; D-0b lo corre con la GPU cuando el autor dé permiso (hoy lo deja pendiente). La causa **no se conoce**: no se elige `tfdt` ni volver a escribir el archivo sin ver uno que falle. Un clip no usa el MP4 fragmentado, así que D no depende de esto. Lo que necesita la M50 (parte de la PAUSA C, C-6b y D-7) está junto en «Con el cable». **D se empieza sin C-6b:** 0-2b ya pasó la puerta con dos y tres codificadores; el coste real se mide en D-7, con la puerta de C-6b. **Siguiente: D-0a.**
 - 2026-12-02: D-0a hecho (D19). Pruebas nuevas (`runner.rs`): `a_120_fps_source_is_recorded_at_60`, `a_60_or_50_fps_source_is_recorded_whole`, `the_first_picture_is_always_recorded`. `tools/mp4_times.py`, probado solo leyendo: en la toma de las 18-24-22 da 16 061 muestras, 434 fragmentos y 137,464 s; la duración más larga, 31,933 ms (fragmento 327), y las últimas de los cinco primeros y cinco últimos fragmentos, 16,667 ms. pendiente 🖥: `a_recording_lasts_what_it_lasted_whatever_the_rate`, diez veces (D-0b). Siguiente: D-1.
+- 2026-12-02: D-1 hecho (R14). Pruebas nuevas (`replay.rs`): `a_clip_never_goes_back_before_the_limit`, `a_clip_with_nothing_after_the_limit_is_empty`, `a_window_opens_where_it_is_asked_if_a_keyframe_is_near`, `a_window_whose_first_keyframe_is_late_says_when`, `a_window_ends_before_its_end`, `old_pictures_are_left_out_of_a_window`. Siguiente: D-2.
 
 ## Bloque 0 — Antes de empezar
 
@@ -620,7 +621,7 @@ Cuando el autor diga que sí, y no antes. Compila y corre diez veces:
 - **10 de 10:** el bloqueo se cierra en «Estado» con las cifras: a 60 fps o menos no se ha visto fallar.
 - **Alguna falla:** `python tools/mp4_times.py` sobre el archivo que quedó. Escribe en «Estado» lo guardado, lo que lee Windows y lo que dicen las cajas, y cuál de estos es: **(1)** las cajas cuadran con lo guardado (se equivoca el lector de Windows, no el archivo); **(2)** hay menos muestras que `saved.frames` (se pierden al escribir); **(3)** están todas, pero la suma es menor (duraciones mal escritas). Guarda el archivo, **no arregles nada** y sigue con la tarea que toque: el planificador decide con esos datos.
 
-### D-1 Las reglas del clip (`domain`, R14)
+### D-1 ✅ Las reglas del clip (`domain`, R14)
 
 **Archivos:** `replay.rs`; `take.rs`.
 

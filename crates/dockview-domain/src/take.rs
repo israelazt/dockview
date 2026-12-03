@@ -24,6 +24,21 @@ pub const FORMAT: &str = "luminifex-take";
 /// The version of the manifest this program writes.
 pub const VERSION: u32 = 1;
 
+/// How far (1.1 s, in 100 ns units) a video's first picture may be moved back
+/// to begin at the same instant as the others.
+pub const OPENING_GAP: i64 = 11_000_000;
+
+/// The time written for the first picture of a video that should begin at
+/// `from` and whose first picture is of `first`: `from` when it is close after
+/// it, its own otherwise.
+pub fn opening(from: i64, first: i64) -> i64 {
+    if (0..=OPENING_GAP).contains(&first.saturating_sub(from)) {
+        from
+    } else {
+        first
+    }
+}
+
 /// Each sound of a take: 48 kHz, stereo, 16 bits.
 const WAV_BYTES_PER_SECOND: u64 = 48_000 * 4;
 /// The sounds a take may write: the game's and the microphone's.

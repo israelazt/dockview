@@ -7,6 +7,7 @@
 use std::collections::VecDeque;
 
 use crate::encoded::EncodedFrame;
+use crate::take::opening;
 
 /// 100 ns units per second.
 const TICKS_PER_SECOND: f64 = 10_000_000.0;
@@ -116,6 +117,38 @@ impl ReplayRing {
             .rposition(|f| f.keyframe && f.timestamp <= wanted_start)
             .unwrap_or(0);
         self.frames.iter().skip(start).collect()
+    }
+
+    /// Like [`Self::clip`], with nothing from before `not_before`: a clip that
+    /// would start earlier starts at the first keyframe from then on. Empty if
+    /// there is none.
+    pub fn clip_since(&self, seconds: f64, not_before: i64) -> Vec<&EncodedFrame> {
+        let mut frames = self.clip(seconds);
+        if frames.first().is_some_and(|f| f.timestamp < not_before) {
+            let start = frames
+                .iter()
+                .position(|f| f.keyframe && f.timestamp >= not_before);
+            frames.drain(..start.unwrap_or(frames.len()));
+        }
+        frames
+    }
+
+    /// The footage between two instants: from the first keyframe at or after
+    /// `from` to the last picture before `to`. A keyframe close to `from` is
+    /// moved there (see [`opening`]), so the footage begins at that instant and
+    /// its first picture lasts a little longer.
+    pub fn window(&self, from: i64, to: i64) -> Vec<EncodedFrame> {
+        let mut frames: Vec<EncodedFrame> = self
+            .frames
+            .iter()
+            .skip_while(|f| !(f.keyframe && f.timestamp >= from))
+            .take_while(|f| f.timestamp < to)
+            .cloned()
+            .collect();
+        if let Some(first) = frames.first_mut() {
+            first.timestamp = opening(from, first.timestamp);
+        }
+        frames
     }
 
     /// Forgets everything (for example when the video source changes).
@@ -261,6 +294,67 @@ mod tests {
         assert_eq!(ring.bytes(), 0);
         ring.push(frame(0, FPS));
         assert_eq!(ring.len(), 1);
+    }
+
+    #[test]
+    fn a_clip_never_goes_back_before_the_limit() {
+        let ring = filled(10.0, 10);
+        // The limit falls inside a group of pictures: the next keyframe.
+        let clip = ring.clip_since(8.0, 5 * FPS * FRAME + 1);
+        assert_eq!(clip[0].timestamp, 6 * FPS * FRAME);
+        assert!(clip[0].keyframe);
+        // A limit further back than the clip changes nothing.
+        assert_eq!(ring.clip_since(3.0, 0).len(), ring.clip(3.0).len());
+        assert_eq!(ring.clip_since(60.0, 0).len(), ring.len());
+    }
+
+    #[test]
+    fn a_clip_with_nothing_after_the_limit_is_empty() {
+        let ring = filled(10.0, 10);
+        assert!(ring.clip_since(5.0, 9 * FPS * FRAME + 1).is_empty());
+        assert!(ring.clip_since(5.0, i64::MAX).is_empty());
+        assert!(ReplayRing::new(5.0).clip_since(5.0, 0).is_empty());
+    }
+
+    #[test]
+    fn a_window_opens_where_it_is_asked_if_a_keyframe_is_near() {
+        let ring = filled(10.0, 10);
+        let from = 2 * FPS * FRAME + FRAME / 2;
+        let window = ring.window(from, 6 * FPS * FRAME);
+        assert_eq!(window[0].timestamp, from);
+        assert!(window[0].keyframe);
+        assert_eq!(window[1].timestamp, 3 * FPS * FRAME + FRAME);
+        // The ring keeps the real time.
+        assert!(ring.clip(100.0).iter().all(|f| f.timestamp != from));
+    }
+
+    #[test]
+    fn a_window_whose_first_keyframe_is_late_says_when() {
+        // A keyframe every three seconds.
+        let mut ring = ReplayRing::new(20.0);
+        for i in 0..12 * FPS {
+            ring.push(frame(i, 3 * FPS));
+        }
+        let window = ring.window(FPS * FRAME, 12 * FPS * FRAME);
+        assert_eq!(window[0].timestamp, 3 * FPS * FRAME);
+    }
+
+    #[test]
+    fn a_window_ends_before_its_end() {
+        let ring = filled(10.0, 10);
+        let to = 5 * FPS * FRAME;
+        let window = ring.window(2 * FPS * FRAME, to);
+        assert_eq!(window.last().unwrap().timestamp, to - FRAME);
+        assert_eq!(window.len(), 3 * FPS as usize);
+    }
+
+    #[test]
+    fn old_pictures_are_left_out_of_a_window() {
+        let ring = filled(10.0, 10);
+        // Nothing arrived after the window began: nothing of before it counts.
+        assert!(ring.window(20 * FPS * FRAME, 30 * FPS * FRAME).is_empty());
+        let window = ring.window(8 * FPS * FRAME, i64::MAX);
+        assert!(window.iter().all(|f| f.timestamp >= 8 * FPS * FRAME));
     }
 
     #[test]
