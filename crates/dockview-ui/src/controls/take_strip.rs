@@ -14,6 +14,8 @@ const GROUP_GAP: f32 = 18.0;
 const METER: (f32, f32) = (72.0, 6.0);
 /// The level from which a meter warns.
 const LOUD: f32 = 0.9;
+/// Below this much time left, it warns.
+const LOW_MINUTES: u64 = 15;
 /// The longest time written; the strip is as wide as it needs.
 const MOST_MINUTES: u64 = 999 * 60 + 59;
 
@@ -115,13 +117,12 @@ impl Controls {
             x = draw_sound(ui, t, sound, x, cy, text_y) + GROUP_GAP;
         }
         if let (true, Some(minutes)) = (with_time, m.take.minutes_left) {
-            ui.text(
-                &time_left(m, minutes),
-                x,
-                text_y,
-                BODY.tabular(),
-                t.text_dim,
-            );
+            let color = if minutes < LOW_MINUTES {
+                t.warn
+            } else {
+                t.text_dim
+            };
+            ui.text(&time_left(m, minutes), x, text_y, BODY.tabular(), color);
         }
     }
 }
@@ -226,6 +227,26 @@ mod tests {
         }
         assert_eq!(time_left(&m, 200), "3 h 20 min left");
         assert_eq!(time_left(&m, 45), "45 min left");
+    }
+
+    /// Whether the strip of `m` writes anything in the colour of a warning.
+    fn warns(m: &Model) -> bool {
+        let mut ui = Ui::new();
+        ui.begin((1280, 540), 1.0);
+        Controls::new(true).frame(&mut ui, m, &Pointer::default(), 0.016);
+        let warn = m.theme.warn;
+        ui.vertices()
+            .iter()
+            .any(|v| v.color[..3] == [warn.r, warn.g, warn.b])
+    }
+
+    #[test]
+    fn little_time_left_turns_amber() {
+        let mut m = creator_model();
+        m.take.minutes_left = Some(LOW_MINUTES);
+        assert!(!warns(&m));
+        m.take.minutes_left = Some(LOW_MINUTES - 1);
+        assert!(warns(&m));
     }
 
     #[test]

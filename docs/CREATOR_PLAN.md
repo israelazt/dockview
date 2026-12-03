@@ -196,6 +196,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - 2026-12-02 (planificador): **bloque E detallado** (D20, D21). La nota de D-5b sobre `fps()` se resuelve en E-0. **E-0 a E-3 no necesitan la M50 ni esperan al cable;** la PAUSA D puede revisarse junto con la PAUSA E. El bloque E se cierra cuando estén las dos pausas y «Con el cable». **Siguiente: E-0.**
 - 2026-12-02: E-0 hecho. Pruebas nuevas (`core/camera_buffer_tests.rs`): `a_camera_that_drops_keeps_its_rate_and_the_buffer_keeps_its_footage`, `hiding_the_window_does_not_make_the_buffer_forget_the_camera`, `another_camera_does_not_inherit_the_rate`. Cambiada solo la llamada a `fps()` de `camera_tests.rs`. Siguiente: E-1.
 - 2026-12-02: E-1 hecho. Pruebas nuevas: en `take_trouble.rs`, `a_trouble_counts_after_a_second_and_goes_at_once`, `a_short_gap_says_nothing`, `low_disk_counts_at_once`, `the_first_trouble_is_the_most_important`; en `core/take_watch_tests.rs`, las nueve del arnés. La de `toast_for` gana los cuatro avisos. Dos detalles de cómo quedó: `audio_is_lost()` solo dice que sí con una capturadora como fuente (si no, un sonido perdido antes de pasar a un monitor seguiría contando); y una toma empezada sin cámara sí avisa «La cámara vuelve a la toma» cuando llega, y a partir de ahí perderla se avisa. `take_strip.rs` solo gana el campo nuevo en su prueba. Siguiente: E-2.
+- 2026-12-02: E-2 hecho. Pruebas nuevas: en `rec.rs`, `without_trouble_the_badge_is_the_same`, `a_trouble_widens_the_badge_to_the_left_and_turns_it_amber`, `the_badge_fits_the_smallest_window_in_both_languages`, `several_troubles_show_the_first_and_how_many_more`; en `take_strip.rs`, `little_time_left_turns_amber`. Las llamadas a `rec::draw` ganan el argumento. «Sin sonido del juego» usa el texto que ya tenía la franja. `pendiente de ver`: la insignia ámbar y el tiempo en ámbar. Siguiente: E-3.
 
 ## Bloque 0 — Antes de empezar
 
@@ -781,7 +782,7 @@ Primero, un commit solo con este plan. Después, la tarea.
 **Pruebas nuevas** (puras): `a_trouble_counts_after_a_second_and_goes_at_once`, `a_short_gap_says_nothing`, `low_disk_counts_at_once`, `the_first_trouble_is_the_most_important`. Arnés (`take_watch_tests.rs`): `a_game_that_drops_in_a_take_is_said_and_so_is_its_return`, `a_camera_that_drops_in_a_take_is_said_and_so_is_its_return`, `a_take_started_without_the_camera_shows_it_without_saying_it_twice`, `a_microphone_turned_off_by_hand_is_not_a_trouble`, `a_microphone_that_goes_away_is`, `a_monitor_without_game_sound_is_not_a_trouble`, `outside_a_take_nothing_is_watched`, `a_movie_of_the_studio_is_not_watched`, `ending_a_take_clears_its_troubles`.
 **Pruebas que cambian:** la de `toast_for` gana los cuatro eventos.
 
-### E-2 La marca fija y el poco espacio (D21)
+### E-2 ✅ La marca fija y el poco espacio (D21)
 
 **Archivos:** `dockview-ui/src/rec.rs`; `controls/take_strip.rs`; `i18n.rs`; `shell/window.rs` (solo la llamada).
 

@@ -251,6 +251,10 @@ strings! {
     ToastTakeWithoutGameSound => "No game sound from a whole monitor: capture the game's window instead", "Un monitor entero va sin sonido del juego: captura la ventana del juego";
     TakeGame => "Game", "Juego";
     TakeMic => "Microphone", "Micrófono";
+    TroubleGame => "No game picture", "Sin imagen del juego";
+    TroubleMic => "Microphone lost", "Micrófono perdido";
+    TroubleCamera => "No camera", "Sin cámara";
+    TroubleDisk => "Low disk space", "Poco espacio";
     TakeNoGameSound => "No game sound", "Sin sonido del juego";
     TakeMicOff => "Microphone off", "Micrófono apagado";
     TakeTimeLeft => "{n} left", "Quedan {n}";

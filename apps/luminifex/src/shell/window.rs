@@ -291,6 +291,7 @@ impl Shell {
                             rec.seconds,
                             rec.state == RecState::Starting,
                             animations,
+                            dockview_ui::rec::trouble_label(&model).as_deref(),
                         );
                     }
                     toasts.frame(ui, &model.theme, dt, animations);
