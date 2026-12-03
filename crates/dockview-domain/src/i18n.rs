@@ -243,6 +243,10 @@ strings! {
     ToastTakeWithoutCamera => "The camera gives no picture yet: recording without it", "La cámara no da imagen: se graba sin ella";
     ToastTakeCameraFailed => "The camera could not be recorded: everything else goes on", "No se pudo grabar la cámara: lo demás sigue";
     ToastClipWithoutCamera => "The camera gives no picture now: the clip may go without it", "La cámara no da imagen ahora: el clip puede ir sin ella";
+    ToastTakeGameLost => "The game's picture is gone: the take goes on with its sound", "Se perdió la imagen del juego: la toma sigue con el sonido";
+    ToastTakeGameBack => "The game's picture is back", "Volvió la imagen del juego";
+    ToastTakeCameraLost => "The camera gives no picture: the rest of the take goes on", "La cámara no da imagen: el resto de la toma sigue";
+    ToastTakeCameraBack => "The camera is back in the take", "La cámara vuelve a la toma";
     ToastFinishTakeFirst => "Finish the take before going live", "Termina la toma antes de emitir";
     ToastTakeWithoutGameSound => "No game sound from a whole monitor: capture the game's window instead", "Un monitor entero va sin sonido del juego: captura la ventana del juego";
     TakeGame => "Game", "Juego";

@@ -195,6 +195,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - 2026-12-02: bloqueo de D-4 resuelto con la opción (a), por decisión del autor. Con ese cambio, 44 de 44 del grabador con GPU. Ninguna prueba cambia. No queda ninguna pendiente 🖥. Falta la lista del autor en la PAUSA D con la app real.
 - 2026-12-02 (planificador): **bloque E detallado** (D20, D21). La nota de D-5b sobre `fps()` se resuelve en E-0. **E-0 a E-3 no necesitan la M50 ni esperan al cable;** la PAUSA D puede revisarse junto con la PAUSA E. El bloque E se cierra cuando estén las dos pausas y «Con el cable». **Siguiente: E-0.**
 - 2026-12-02: E-0 hecho. Pruebas nuevas (`core/camera_buffer_tests.rs`): `a_camera_that_drops_keeps_its_rate_and_the_buffer_keeps_its_footage`, `hiding_the_window_does_not_make_the_buffer_forget_the_camera`, `another_camera_does_not_inherit_the_rate`. Cambiada solo la llamada a `fps()` de `camera_tests.rs`. Siguiente: E-1.
+- 2026-12-02: E-1 hecho. Pruebas nuevas: en `take_trouble.rs`, `a_trouble_counts_after_a_second_and_goes_at_once`, `a_short_gap_says_nothing`, `low_disk_counts_at_once`, `the_first_trouble_is_the_most_important`; en `core/take_watch_tests.rs`, las nueve del arnés. La de `toast_for` gana los cuatro avisos. Dos detalles de cómo quedó: `audio_is_lost()` solo dice que sí con una capturadora como fuente (si no, un sonido perdido antes de pasar a un monitor seguiría contando); y una toma empezada sin cámara sí avisa «La cámara vuelve a la toma» cuando llega, y a partir de ahí perderla se avisa. `take_strip.rs` solo gana el campo nuevo en su prueba. Siguiente: E-2.
 
 ## Bloque 0 — Antes de empezar
 
@@ -759,7 +760,7 @@ Primero, un commit solo con este plan. Después, la tarea.
 **Pruebas nuevas:** `a_camera_that_drops_keeps_its_rate_and_the_buffer_keeps_its_footage`, `hiding_the_window_does_not_make_the_buffer_forget_the_camera`, `another_camera_does_not_inherit_the_rate`.
 **Pruebas que cambian:** solo las llamadas a `fps()`, si las hay.
 
-### E-1 Saber qué le falta a una toma (D21)
+### E-1 ✅ Saber qué le falta a una toma (D21)
 
 **Archivos:** nuevos `dockview-domain/src/take_trouble.rs`, `core/take_watch.rs` y `core/take_watch_tests.rs`; `lib.rs`; `take.rs`; `core/{mod,api,take_view}.rs`; `sources_service/{mod,audio}.rs`; `replay_service/{mic,take_camera}.rs`; `events.rs`, `i18n.rs`, `shell/present.rs`; `test_model.rs`.
 

@@ -102,6 +102,12 @@ pub enum AppEvent {
     TakeCameraFailed,
     /// A clip by parts was asked for with the chosen camera giving no picture.
     ClipWithoutCamera,
+    /// The game of a take has been without picture for a moment.
+    TakeGameLost,
+    TakeGameBack,
+    /// The camera of a take has been without picture for a moment.
+    TakeCameraLost,
+    TakeCameraBack,
 }
 
 /// What to tell the user when a recording (or one of its files) ends, if

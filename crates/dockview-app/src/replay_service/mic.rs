@@ -27,6 +27,11 @@ impl ReplayService {
         self.mic.is_some()
     }
 
+    /// Whether the microphone that is on went away and has not come back.
+    pub fn mic_lost(&self) -> bool {
+        self.mic_lost
+    }
+
     /// The microphone's state, or `None` while it is off.
     pub fn mic_status(&self) -> Option<AudioStatus> {
         self.mic.as_ref().map(|m| m.status())

@@ -59,6 +59,9 @@ mod stream_tests;
 #[cfg(test)]
 mod take_tests;
 mod take_view;
+mod take_watch;
+#[cfg(test)]
+mod take_watch_tests;
 #[cfg(test)]
 mod tests;
 
@@ -170,6 +173,8 @@ pub struct Core {
     stream: StreamService,
     /// The picture of the game being taken (see `still_service`).
     stills: StillService,
+    /// What the take being recorded is missing (see `take_watch`).
+    take_watching: take_watch::TakeWatching,
     /// Judges how the stream's connection is doing.
     stream_health: HealthMonitor,
     /// The microphone Core picked by itself (the user had not chosen one),

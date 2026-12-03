@@ -70,9 +70,14 @@ impl ReplayService {
         self.camera.failure_told = false;
     }
 
+    /// Whether the camera the buffer was given could not be recorded.
+    pub fn camera_failed(&self) -> bool {
+        self.recorder.as_ref().is_some_and(|r| r.camera_failed())
+    }
+
     /// Says, once for each camera given, that it could not be recorded.
     pub(super) fn watch_camera(&mut self) {
-        let failed = self.recorder.as_ref().is_some_and(|r| r.camera_failed());
+        let failed = self.camera_failed();
         if failed && !self.camera.failure_told {
             self.camera.failure_told = true;
             self.emit(AppEvent::TakeCameraFailed);

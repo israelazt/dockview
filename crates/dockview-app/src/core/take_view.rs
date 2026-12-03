@@ -16,6 +16,7 @@ impl Core {
                 .replay
                 .free_bytes()
                 .map(|free| minutes_left(free, self.take_video_mbps())),
+            troubles: self.take_watching.troubles,
         }
     }
 }

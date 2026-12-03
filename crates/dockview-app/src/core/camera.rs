@@ -118,7 +118,9 @@ impl Core {
     /// no picture.
     pub(super) fn hand_camera_to_take(&mut self) {
         self.replay.set_take_camera(self.camera_feed());
-        if self.camera_without_picture() {
+        let missing = self.camera_without_picture();
+        self.take_watching.camera_missing_told = missing;
+        if missing {
             self.emit(AppEvent::TakeWithoutCamera);
         }
     }

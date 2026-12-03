@@ -114,6 +114,12 @@ impl SourcesService {
         self.audio.as_ref().map(|audio| audio.buffered_ms())
     }
 
+    /// Whether the card's sound was lost and has not come back. A screen has no
+    /// card to lose.
+    pub fn audio_is_lost(&self) -> bool {
+        self.source_kind == SourceKind::Capture && self.audio_lost
+    }
+
     /// Watches the card's sound. It reports when it was lost and when it is
     /// back (each once), and when to start it again: after a pause, and only
     /// while an input is selected (an unplugged one is waited for).

@@ -3,6 +3,7 @@
 //! they line up. The manifest is the contract with the editor (Motifex). The
 //! files themselves are written by `dockview-platform`.
 
+use crate::take_trouble::TakeTroubles;
 use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
@@ -142,6 +143,8 @@ pub struct TakeView {
     pub game_sound: bool,
     /// How long still fits on the disk, once it is known.
     pub minutes_left: Option<u64>,
+    /// What the take being recorded is missing (D21).
+    pub troubles: TakeTroubles,
 }
 
 /// How many minutes of a take fit in `free_bytes`, keeping what a recording

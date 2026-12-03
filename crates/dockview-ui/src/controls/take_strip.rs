@@ -142,6 +142,7 @@ mod tests {
             game_level: 0.5,
             game_sound: true,
             minutes_left: Some(200),
+            troubles: Default::default(),
         };
         m
     }
