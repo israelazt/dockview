@@ -147,12 +147,13 @@ fn feed(encoder: &mut H264Encoder, spec: Spec, seconds: u32) -> Result<Run, Stri
 fn load(spec: Spec, seconds: u32, ready: &Barrier) -> Result<Run, String> {
     let opened = MfSession::start()
         .and_then(|session| {
-            H264Encoder::new(&session, &spec.settings()).map(|encoder| (encoder, session))
+            H264Encoder::new(&session, &spec.settings()).map(|encoder| (session, encoder))
         })
         .map_err(|e| format!("the encoder did not open: {e}"));
     ready.wait();
-    // The encoder is dropped before its session.
-    let (mut encoder, _session) = opened?;
+    // The session first: what is bound last is dropped first, and the encoder
+    // has to go before its session.
+    let (_session, mut encoder) = opened?;
     feed(&mut encoder, spec, seconds)
 }
 

@@ -1,6 +1,7 @@
 """Summarises what a run of Dockview measured.
 
     python tools/stats_summary.py run.csv            # a --log-stats file
+    python tools/stats_summary.py run.csv 15 105     # only those seconds of it
     python tools/stats_summary.py --startup LOG      # the start-up milestones
                                                      # of the last run in dockview.log
 
@@ -37,11 +38,11 @@ def percentile(values: list[float], share: float) -> float:
     return ordered[index]
 
 
-def summarise_stats(path: Path) -> str:
+def summarise_stats(path: Path, start: float = WARM_UP, end: float = float("inf")) -> str:
     rows = list(csv.DictReader(path.open(encoding="utf-8")))
-    rows = [r for r in rows if float(r["seconds"]) >= WARM_UP]
+    rows = [r for r in rows if start <= float(r["seconds"]) <= end]
     if not rows:
-        return f"{path}: no rows after the first {WARM_UP:.0f} s"
+        return f"{path}: no rows between {start:.0f} s and {end:.0f} s"
     lines = [f"{path.name}: {len(rows)} seconds measured"]
     lines.append(f"  {'':<18}{'median':>10}{'p95':>10}")
     for key, label in COLUMNS:
@@ -104,8 +105,8 @@ def main(argv: list[str]) -> int:
     if len(argv) == 3 and argv[1] == "--startup":
         print(summarise_startup(Path(argv[2])))
         return 0
-    if len(argv) == 2 and not argv[1].startswith("-"):
-        print(summarise_stats(Path(argv[1])))
+    if len(argv) in (2, 4) and not argv[1].startswith("-"):
+        print(summarise_stats(Path(argv[1]), *map(float, argv[2:])))
         return 0
     print(__doc__)
     return 2

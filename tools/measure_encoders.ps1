@@ -7,7 +7,9 @@
   Runs the release program recording, three times: alone, with a second
   encoder loaded beside it (1920x1080@50, 12 Mbps, the camera) and with a
   third (1920x1080@60, 6 Mbps, a stream). The extra encoders are fed synthetic
-  pictures by the load_encoders example.
+  pictures by the load_encoders example. Only the seconds in which the extra
+  encoders are running are summarised, the same ones in the three runs: at the
+  end the program may hide in the tray before it is stopped.
 
   It OPENS THE PROGRAM WITH THE CAPTURE CARD and runs for several minutes: do
   not run it while playing on that PC. Close the program first and turn the
@@ -86,7 +88,9 @@ function Invoke-Run([string]$Name, [string[]]$Encoders, [double]$Seconds) {
         }
         if ($gpu -and -not $gpu.HasExited) { $gpu.Kill() }
     }
-    python $summary $csv | Tee-Object -FilePath (Join-Path $Out "$Name.txt")
+    $from = $margin + 5
+    $to = $Seconds - $margin - 5
+    python $summary $csv $from $to | Tee-Object -FilePath (Join-Path $Out "$Name.txt")
 }
 
 $camera = "1920x1080@50:12"

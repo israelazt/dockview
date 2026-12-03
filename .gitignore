@@ -9,6 +9,9 @@ dist/
 /Dockview.exe
 /Dockview.Tests/
 
+# What the measuring scripts write
+measurements/
+
 # IDE
 .idea/
 .vscode/
