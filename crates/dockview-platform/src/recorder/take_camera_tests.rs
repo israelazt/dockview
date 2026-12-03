@@ -152,3 +152,81 @@ fn closing_the_recorder_closes_the_camera_too() {
     assert_eq!(tracks(&manifest, TrackKind::CameraVideo).len(), 1);
     assert!(video_samples(&folder.join(CAMERA_VIDEO)).is_some_and(|(n, _)| n > 30));
 }
+
+/// How long the camera's footage held is, in seconds.
+fn kept(recorder: &ReplayRecorder) -> f64 {
+    recorder.shared.camera.footage().ring.duration_seconds()
+}
+
+#[test]
+fn the_camera_is_kept_without_a_take() {
+    let Some(take) = setup("camera-kept") else {
+        return;
+    };
+    let game_only = take.recorder.buffered_bytes();
+    let _camera = take.camera_source();
+    thread::sleep(Duration::from_secs(3));
+    assert!(kept(&take.recorder) > 2.0, "{}", kept(&take.recorder));
+    assert!(take.recorder.buffered_bytes() > game_only);
+    assert!(!take.recorder.camera_failed());
+}
+
+#[test]
+fn two_takes_in_a_row_have_their_camera() {
+    let Some(mut take) = setup("camera-twice") else {
+        return;
+    };
+    let _camera = take.camera_source();
+    thread::sleep(Duration::from_millis(500));
+    for name in ["first", "second"] {
+        take.folder = take.dir.path().join(name);
+        take.start();
+        thread::sleep(Duration::from_secs(3));
+        take.stop();
+        let (start, game, camera) = take.timing();
+        assert_eq!(start, 0, "{name}");
+        assert!(
+            (game - camera).abs() <= 40.0,
+            "{name}: game {game}, camera {camera}"
+        );
+        // The result arrives just before the recorder is free again.
+        thread::sleep(Duration::from_millis(200));
+    }
+}
+
+#[test]
+fn changing_the_camera_forgets_the_last_one() {
+    let Some(take) = setup("camera-changed") else {
+        return;
+    };
+    let _camera = take.camera_source();
+    thread::sleep(Duration::from_secs(2));
+    assert!(kept(&take.recorder) > 1.0);
+    take.recorder.set_camera(Some(CameraFeed {
+        slot: Arc::new(FrameSlot::new()),
+        fps: 30,
+        bitrate_mbps: 4,
+    }));
+    assert_eq!(kept(&take.recorder), 0.0);
+    take.recorder.set_camera(None);
+    assert_eq!(kept(&take.recorder), 0.0);
+}
+
+#[test]
+fn the_camera_cannot_be_changed_while_recording() {
+    let Some(take) = setup("camera-held") else {
+        return;
+    };
+    let _camera = take.camera_source();
+    thread::sleep(Duration::from_millis(500));
+    take.start();
+    thread::sleep(Duration::from_secs(1));
+    take.recorder.set_camera(None);
+    thread::sleep(Duration::from_secs(3));
+    take.stop();
+    let (_, game, camera) = take.timing();
+    assert!(
+        (game - camera).abs() <= 40.0,
+        "game {game}, camera {camera}"
+    );
+}

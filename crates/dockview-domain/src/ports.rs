@@ -42,12 +42,13 @@ pub trait ReplayBuffer {
     fn recording(&self) -> RecordingInfo;
     fn start_recording(&self, target: RecordTarget) -> Result<(), String>;
     fn stop_recording(&self);
-    /// The camera of the next take, or none.
+    /// The camera the buffer keeps and takes record, or none. While a
+    /// recording is asked for or running, nothing changes.
     fn set_camera(&self, camera: Option<CameraFeed>);
     /// How late the camera arrives compared to the game; it also counts for a
     /// take already running.
     fn set_camera_delay_ms(&self, ms: i32);
-    /// Whether the camera of the take could not be recorded.
+    /// Whether the camera could not be recorded.
     fn camera_failed(&self) -> bool;
     /// Reads other pictures from now on, without starting over.
     fn set_feed(&self, feed: FrameFeed);

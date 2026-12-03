@@ -162,7 +162,7 @@ pub(super) fn rec_commands(rec: &mut RecCtx, shared: &Shared) {
                 if rec.active.is_none() && rec.pending.is_none() && rec.take.is_none() =>
             {
                 if let RecordTarget::Take(folder) = &target {
-                    rec.camera = TakeCamera::start(&shared.camera, folder, shared.epoch);
+                    rec.camera = TakeCamera::start(&shared.camera, folder);
                 }
                 rec.pending = Some(target.video_path());
                 rec.target = Some(target);

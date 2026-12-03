@@ -5,6 +5,8 @@
 //! a window out of the ring and writes it to an MP4 *without re-encoding*, on
 //! its own short-lived thread so the live view is never held up.
 
+mod camera_feed;
+mod camera_video;
 mod clip;
 mod clip_take;
 #[cfg(test)]
@@ -21,6 +23,7 @@ mod take_tests;
 #[cfg(test)]
 mod tests;
 
+use camera_feed::CameraWorker;
 use clip::{audio_tracks, in_background, write_clip};
 use runner::run;
 use shared::{RecCommand, Shared};
@@ -89,6 +92,9 @@ pub struct ReplayRecorder {
     shared: Arc<Shared>,
     /// Dropped after `Drop::drop` has detached the tap: stops the thread.
     _worker: Worker,
+    /// The camera's thread, while there is a camera. After `_worker`, so a
+    /// take is closed before the camera stops.
+    camera: Mutex<Option<CameraWorker>>,
 }
 
 impl ReplayRecorder {
@@ -108,6 +114,11 @@ impl ReplayRecorder {
             PcmRing::new(settings.keep_seconds);
         *shared.ring.lock().unwrap_or_else(|e| e.into_inner()) =
             Some(ReplayRing::new(settings.keep_seconds));
+        shared
+            .camera
+            .footage()
+            .ring
+            .set_keep_seconds(settings.keep_seconds);
         shared.set_status(RecorderStatus::Starting);
         shared.note_feed(None, &feed);
 
@@ -142,6 +153,7 @@ impl ReplayRecorder {
             mic_tap,
             shared,
             _worker: worker,
+            camera: Mutex::new(None),
         }
     }
 
@@ -170,7 +182,7 @@ impl ReplayRecorder {
 
     /// Compressed bytes held right now.
     pub fn buffered_bytes(&self) -> usize {
-        self.with_ring(|r| r.bytes()).unwrap_or(0)
+        self.with_ring(|r| r.bytes()).unwrap_or(0) + self.shared.camera.footage().ring.bytes()
     }
 
     /// Frames compressed since the start.
@@ -221,6 +233,7 @@ impl ReplayRecorder {
 
     /// Changes how much footage is kept.
     pub fn set_keep_seconds(&self, seconds: f64) {
+        self.shared.camera.footage().ring.set_keep_seconds(seconds);
         self.shared
             .mic_pcm
             .lock()
@@ -396,5 +409,8 @@ impl Drop for ReplayRecorder {
         // No more frames for the thread; then the worker (dropped right after)
         // raises the stop flag and waits for it.
         self.feed.lock().unwrap_or_else(|e| e.into_inner()).detach();
+        if let Some(camera) = &*self.camera.lock().unwrap_or_else(|e| e.into_inner()) {
+            camera.detach();
+        }
     }
 }

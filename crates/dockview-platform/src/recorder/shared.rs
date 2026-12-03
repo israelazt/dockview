@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicBool, AtomicI32, AtomicI64, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
-use super::take_camera::CameraControls;
+use super::camera_feed::CameraControls;
 use crate::encode::EncodeSettings;
 use dockview_domain::frame_feed::FrameFeed;
 use dockview_domain::pcm::PcmRing;
@@ -55,7 +55,7 @@ pub(super) struct Shared {
     /// Since when, on the shared timeline, the buffer reads the clean source;
     /// `i64::MAX` while it reads the output.
     pub(super) clean_from: AtomicI64,
-    /// What is set and read about the camera of a take.
+    /// What is set and read about the camera, and its footage.
     pub(super) camera: Arc<CameraControls>,
 }
 
