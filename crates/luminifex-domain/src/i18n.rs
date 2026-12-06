@@ -199,7 +199,7 @@ strings! {
     StudioStats => "Statistics", "Estadísticas";
     TipStudio => "Open the Studio panel with every tool (Tab)", "Abrir el panel Estudio con todas las herramientas (Tab)";
     TipStudioClose => "Close the Studio panel (Tab)", "Cerrar el panel Estudio (Tab)";
-    StartupFailedTitle => "Dockview could not start", "Dockview no pudo iniciar";
+    StartupFailedTitle => "Luminifex could not start", "Luminifex no pudo iniciar";
     StartupFailedWindow => "The window could not be created.", "No se pudo crear la ventana.";
     StartupFailedGraphics => "Direct3D could not be started. Updating the graphics driver may fix it.", "No se pudo iniciar Direct3D. Actualizar el controlador de la tarjeta gráfica puede arreglarlo.";
     StartupFailedLog => "Details are in the log:", "Los detalles están en el registro:";
@@ -317,9 +317,9 @@ strings! {
     WindowMaximize => "Maximize", "Maximizar";
     WindowRestore => "Restore", "Restaurar";
     WindowClose => "Close", "Cerrar";
-    TrayTip => "Dockview", "Dockview";
+    TrayTip => "Luminifex", "Luminifex";
     TrayNewCapture => "New screenshot", "Nueva captura";
-    TrayOpen => "Open Dockview", "Abrir Dockview";
+    TrayOpen => "Open Luminifex", "Abrir Luminifex";
     TrayQuit => "Quit", "Salir";
     SnapModeRect => "Rectangle", "Rectángulo";
     SnapModeWindow => "Window", "Ventana";

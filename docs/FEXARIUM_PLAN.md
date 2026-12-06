@@ -14,8 +14,8 @@
 
 Lo que no se decidió y aquí se propone (se confirma al pasar por cada bloque):
 - **Crates compartidos:** `fexarium-kit`, `fexarium-ui`, `fexarium-win`. Los de cada app llevan su nombre (`luminifex-*`, `capifex-*`).
-- **Datos:** `%APPDATA%\Fexarium\<App>\` (`Luminifex`, `Capifex`, `Motifex`), con una carpeta común para lo compartido. Luminifex copia el `settings.json` viejo de `%APPDATA%\Dockview` la primera vez, sin borrarlo; Capifex lee de ahí la sección `capture` la primera vez.
-- **Clips y grabaciones:** la carpeta que el usuario ya eligió se respeta; la carpeta por defecto nueva es `Vídeos\Luminifex`. Lo que ya existe en `Vídeos\Dockview` no se mueve.
+- **Datos:** `%APPDATA%\Fexarium\<App>\` (`Luminifex`, `Capifex`, `Motifex`), con una carpeta común para lo compartido. Luminifex copia el `settings.json` viejo de `%APPDATA%\Fexarium\Luminifex` la primera vez, sin borrarlo; Capifex lee de ahí la sección `capture` la primera vez.
+- **Clips y grabaciones:** la carpeta que el usuario ya eligió se respeta; la carpeta por defecto nueva es `Vídeos\Luminifex`. Lo que ya existe en `Vídeos\Luminifex` no se mueve.
 - **Bandeja y atajos de replay en Luminifex:** se quedan (hacen falta para grabar con la ventana cerrada). Capifex tiene su propia bandeja y su propio atajo.
 
 ## Cómo queda el repositorio
@@ -24,7 +24,7 @@ Lo que no se decidió y aquí se propone (se confirma al pasar por cada bloque):
 /Cargo.toml                 el workspace
 /README.md  /ARCHITECTURE.md
 /docs/                      los planes (STUDIO_PLAN, REDESIGN_PLAN, HARDENING_PLAN…)
-/apps/luminifex/            binario  luminifex.exe   (hoy crates/dockview)
+/apps/luminifex/            binario  luminifex.exe   (hoy crates/luminifex)
 /apps/capifex/              binario  capifex.exe
 /apps/motifex/              solo README: reservado
 /crates/
@@ -62,10 +62,10 @@ Deja la app igual, pero con la estructura de carpetas final.
 
 | Tarea | Qué | Listo cuando |
 |---|---|---|
-| 0-1 | Borrar el C# de la raíz (`Dockview.csproj`, `Dockview.sln`, `Core/`, `ViewModels/`, `Services/`, `Themes/`, `Assets/`, `Properties/`, `Dockview.Tests/`, `*.xaml*`, `app.manifest`) y limpiar `.gitignore` | `git ls-files` sin C#; `cargo test` igual |
+| 0-1 | Borrar el C# de la raíz (`Luminifex.csproj`, `Luminifex.sln`, `Core/`, `ViewModels/`, `Services/`, `Themes/`, `Assets/`, `Properties/`, `Luminifex.Tests/`, `*.xaml*`, `app.manifest`) y limpiar `.gitignore` | `git ls-files` sin C#; `cargo test` igual |
 | 0-2 | Subir `rust/` a la raíz con `git mv` (`Cargo.toml`, `Cargo.lock`, `crates/`, `installer/`, `tools/`, `design/`, `ui-previews/`); los planes a `docs/`; `README.md` y `ARCHITECTURE.md` en la raíz | El workspace compila desde la raíz |
 | 0-3 | Arreglar las rutas: los tres flujos de `.github/workflows` (sin `working-directory: rust`), `installer/*.iss`, `tools/*.ps1`, `.gitignore`, `architecture.rs` y los documentos | La CI pasa en GitHub |
-| 0-4 | Mover `crates/dockview` a `apps/luminifex` (solo la carpeta; el paquete se sigue llamando `dockview`) | Compila y pasa |
+| 0-4 | Mover `crates/luminifex` a `apps/luminifex` (solo la carpeta; el paquete se sigue llamando `luminifex`) | Compila y pasa |
 
 **Pausa 0.**
 
@@ -76,7 +76,7 @@ Deja la app igual, pero con la estructura de carpetas final.
 | 1-1 | `fexarium-kit::brand`: `FAMILY = "Fexarium"` y `APP = "Luminifex"`; rutas de datos, nombres de archivo y título salen de ahí | Un solo sitio para cambiar el nombre |
 | 1-2 | Datos: `%APPDATA%\Fexarium\Luminifex\settings.json` y el registro; migración de lo viejo en el primer arranque (copiar, no borrar) | Test de migración; los ajustes de hoy aparecen |
 | 1-3 | Clips y grabaciones: carpeta por defecto `Vídeos\Luminifex` y nombres «Luminifex …»; lo ya guardado no se toca | Test de rutas |
-| 1-4 | Renombrar los paquetes de Luminifex: `luminifex-domain`→`luminifex-domain`, `-stream`, `-platform`, `-ui`, `-app`→`luminifex-core`, y el binario `dockview`→`luminifex` (ejecutable, instalador, CI, release) | `luminifex.exe` arranca; todo en verde |
+| 1-4 | Renombrar los paquetes de Luminifex: `luminifex-domain`→`luminifex-domain`, `-stream`, `-platform`, `-ui`, `-app`→`luminifex-core`, y el binario `luminifex`→`luminifex` (ejecutable, instalador, CI, release) | `luminifex.exe` arranca; todo en verde |
 
 **Pausa 1.**
 
@@ -121,7 +121,7 @@ Se saca de los crates de Luminifex lo que Capifex también va a necesitar, **sin
 |---|---|---|
 | 5-1 | CI y publicación por app: etiquetas `luminifex-v…` y `capifex-v…`, un artefacto por app | Una etiqueta de prueba produce los dos. **Ojo:** el CLI de Fexarium pide etiquetas `v<versión>`; ver «Distribución» en `ROADMAP.md` |
 | 5-2 | `apps/motifex/README.md`: qué será, qué formatos de Luminifex leerá (pistas de audio separadas, archivo lateral con marcas de escena y clips) | El contrato escrito |
-| 5-3 | `README.md` raíz, `ARCHITECTURE.md` y la memoria del proyecto al día | Docs sin referencias a `dockview` ni a `rust/` |
+| 5-3 | `README.md` raíz, `ARCHITECTURE.md` y la memoria del proyecto al día | Docs sin referencias a `luminifex` ni a `rust/` |
 
 **Motifex, entrada:** la toma de Luminifex ya tiene contrato: `toma.json`, definido en `crates/luminifex-domain/src/take.rs` (tarea B-1 de `CREATOR_PLAN.md`, con un ejemplo en `crates/luminifex-domain/tests/data/toma.json`). El editor coloca cada archivo en `start_ms + offset_ms`: la cámara que llega tarde trae un `offset_ms` negativo. Un clip guardado en el Creador es una carpeta con el mismo `toma.json` (`closed: true`), así que el editor abre igual una toma y un clip.
 

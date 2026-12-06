@@ -154,7 +154,7 @@ mod tests {
             vec![
                 WindowInfo {
                     handle: 1,
-                    title: "Dockview".into(),
+                    title: "Luminifex".into(),
                     process_id: 50,
                 },
                 WindowInfo {
@@ -306,7 +306,7 @@ mod tests {
         .unwrap();
         assert_eq!(*screen.window_grabs.borrow(), [2]);
         let e = take_plain(
-            &job(SnapTarget::Window("dockview".into()), Some("w.png"), false),
+            &job(SnapTarget::Window("luminifex".into()), Some("w.png"), false),
             &screen,
             &out,
             50,

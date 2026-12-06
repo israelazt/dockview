@@ -8,7 +8,7 @@
 
 **Decisiones del autor (2026-11-14):**
 1. Es la dirección para **toda** la aplicación, no solo para dos pantallas.
-2. El rediseño **incluye el rebrandeo completo** (Dockview → Luminifex): nombre, logo, ejecutable, datos, instalador, textos y documentos.
+2. El rediseño **incluye el rebrandeo completo** (Luminifex → Luminifex): nombre, logo, ejecutable, datos, instalador, textos y documentos.
 3. La maqueta es una **guía general**, no una especificación: se **adapta a lo que ya existe**. No se inventan funciones por parecerse a la imagen.
 
 **Qué cambia de la regla anterior:** el renombrado ya no espera al final del proyecto (nota de `LUMINIFEX.md`, «El renombrado»); pasa a ser la parte R de este plan. Las decisiones que esa nota dejaba abiertas (datos del usuario, alcance, identificador del instalador) se cierran en la parte R antes de tocar nada.
@@ -132,7 +132,7 @@ La ventana usa la **barra nativa de Windows** (`Window::default_attributes().wit
 6. **El nombre y el logo.** Hasta la parte R, el nombre visible sale de **una sola constante** (`APP_NAME`) para que el cambio sea una línea; la parte 1 la deja ya en «Luminifex». El **logo** se dibuja de la forma que permita nuestro renderizador (ver pregunta abierta).
 
 ### Estado (2026-11-14)
-Hecho y subido, **sin abrir la app** (el autor está jugando; todo se verificó con pruebas puras y `DOCKVIEW_NO_HARDWARE=1`): T-1.1 a T-1.6 en código (modelo de la ventana, textos y marca, dibujo de la barra, reglas del puntero, ventana sin decoraciones con sombra y esquinas, y el contenido colocado bajo la barra). **Falta la comprobación visual y táctil con la app real** (ver «Pausa de revisión») y T-1.7 (capturas). Las capturas de `ui-previews/` quedan obsoletas: todas llevan ahora la barra, hay que regenerar la línea base.
+Hecho y subido, **sin abrir la app** (el autor está jugando; todo se verificó con pruebas puras y `LUMINIFEX_NO_HARDWARE=1`): T-1.1 a T-1.6 en código (modelo de la ventana, textos y marca, dibujo de la barra, reglas del puntero, ventana sin decoraciones con sombra y esquinas, y el contenido colocado bajo la barra). **Falta la comprobación visual y táctil con la app real** (ver «Pausa de revisión») y T-1.7 (capturas). Las capturas de `ui-previews/` quedan obsoletas: todas llevan ahora la barra, hay que regenerar la línea base.
 
 ### Tareas (cada una, un commit + push)
 - **T-1.1** Modelo de la barra y su prueba de zonas (dominio, puro): tamaños, zonas, qué hay bajo un punto, estados.
@@ -166,7 +166,7 @@ Hecho y subido, **sin abrir la app** (el autor está jugando; todo se verificó 
 
 **Estructura:** el contenido ahora empieza bajo *barra + fila*. El modelo de la ventana (`window_chrome`) gana una zona `Nav` (el puntero ni llega al contenido ni a la barra), la interfaz dibuja la fila con el mismo `inset` de la parte 1, y el estado sale de un `NavView` en el modelo de vista.
 
-**Estado (2026-11-14):** T-2.1 a T-2.4 hechas y subidas, sin abrir la app (pruebas puras y `DOCKVIEW_NO_HARDWARE=1`). Falta la comprobación visual y táctil con la app real. Cambios respecto al diseño: el botón de cuenta no se dibuja; la pestaña que se recuerda es la última elegida; el estado `Unknown` del codificador no se muestra mientras Windows aún no ha respondido.
+**Estado (2026-11-14):** T-2.1 a T-2.4 hechas y subidas, sin abrir la app (pruebas puras y `LUMINIFEX_NO_HARDWARE=1`). Falta la comprobación visual y táctil con la app real. Cambios respecto al diseño: el botón de cuenta no se dibuja; la pestaña que se recuerda es la última elegida; el estado `Unknown` del codificador no se muestra mientras Windows aún no ha respondido.
 
 **Tareas:** T-2.1 dominio (zona `Nav`, pestañas, `NavView`, textos); T-2.2 dibujo y puntero de la fila (`luminifex-ui`, con pruebas de reparto en ventanas estrechas); T-2.3 `Core` y la plataforma (qué codificador hay, pérdidas, red, acciones de pestaña); T-2.4 cableado en el shell (inset, puntero, estado de la pestaña). Pausa de revisión con la app real al cerrar.
 
@@ -265,7 +265,7 @@ Las partes 7 a 9 (escenas y capas, lienzo y transiciones, emisión) rellenan esa
 - **Marco de la ventana: sin decoraciones**, todo propio (ver §5).
 
 **Abiertas:**
-1. **Parte R, datos del usuario:** migrar `%APPDATA%\Dockview\` a `%APPDATA%\Luminifex\` en el primer arranque sin borrar lo viejo (recomendado); la carpeta de clips (`Vídeos\Dockview`) y el prefijo de los nombres de archivo.
+1. **Parte R, datos del usuario:** migrar `%APPDATA%\Fexarium\Luminifex\` a `%APPDATA%\Luminifex\` en el primer arranque sin borrar lo viejo (recomendado); la carpeta de clips (`Vídeos\Luminifex`) y el prefijo de los nombres de archivo.
 2. **Parte R, alcance:** solo el proyecto Rust, o también el programa original en C# de la raíz (que ya no se desarrolla).
 3. **Parte R, fuera del código:** el repositorio de GitHub y la carpeta local los renombra el autor.
 4. ~~Tamaño mínimo de ventana~~ **decidido en la parte 0: 960 × 540.**

@@ -1,10 +1,10 @@
-//! Dockview's application: what the program does, without a window.
+//! Luminifex's application: what the program does, without a window.
 //!
 //! [`Core`] owns the state and the services (the sources, the replay, the
 //! scenes, the measurements), builds the [`luminifex_domain::view::Model`] the
 //! interface shows and carries out each [`luminifex_domain::view::Action`]. It
 //! works only against the ports of the domain, so it is tested with fakes. The
-//! `dockview` binary gives it the real window and the real machine.
+//! `luminifex` binary gives it the real window and the real machine.
 
 pub mod auto_switch;
 pub mod camera_service;

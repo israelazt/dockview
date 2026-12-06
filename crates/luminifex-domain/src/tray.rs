@@ -7,7 +7,7 @@ use crate::select::Mode;
 /// What the user did with the icon.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TrayEvent {
-    /// Open (or bring forward) the Dockview window: a click on the icon.
+    /// Open (or bring forward) the Luminifex window: a click on the icon.
     Open,
     /// Start a screenshot in this mode.
     Capture(Mode),
@@ -98,7 +98,7 @@ mod tests {
         assert_eq!(labels.menu[5], MenuEntry::Separator);
         assert_eq!(
             labels.menu[6],
-            MenuEntry::Item("Open Dockview".into(), TrayEvent::Open)
+            MenuEntry::Item("Open Luminifex".into(), TrayEvent::Open)
         );
         assert_eq!(
             labels.menu[7],

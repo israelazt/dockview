@@ -104,7 +104,7 @@ pub enum HotkeyError {
     /// Ctrl+Alt is AltGr on many keyboards: with a letter or digit it would
     /// steal characters such as `@` or `|`.
     AltGr,
-    /// Dockview already uses it (the replay and scene hotkeys).
+    /// Luminifex already uses it (the replay and scene hotkeys).
     Reserved,
 }
 
@@ -176,7 +176,7 @@ impl HotkeySpec {
         Ok(())
     }
 
-    /// The combinations Dockview itself registers: Ctrl+Alt+S and R (the replay
+    /// The combinations Luminifex itself registers: Ctrl+Alt+S and R (the replay
     /// and recording) and Ctrl+Alt+F1 to F9 and F12 (the scenes).
     pub fn is_reserved(&self) -> bool {
         if !(self.ctrl && self.alt && !self.shift && !self.win) {
@@ -286,7 +286,7 @@ mod tests {
     }
 
     #[test]
-    fn what_dockview_already_uses_is_reserved() {
+    fn what_luminifex_already_uses_is_reserved() {
         for taken in [
             "Ctrl+Alt+S",
             "Ctrl+Alt+R",

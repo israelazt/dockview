@@ -2,7 +2,7 @@
 
 ## Por qué
 
-Dockview debe funcionar también como capturador de pantallazos y hacer **todo lo que hace la app de Microsoft** (Herramienta Recortes / Snipping Tool de Windows 11). Hoy solo captura vídeo (capturadora, pantalla, ventana); no hay fotos fijas. El `--screenshot` actual es solo un volcado de la propia interfaz para las pruebas, no esta función.
+Luminifex debe funcionar también como capturador de pantallazos y hacer **todo lo que hace la app de Microsoft** (Herramienta Recortes / Snipping Tool de Windows 11). Hoy solo captura vídeo (capturadora, pantalla, ventana); no hay fotos fijas. El `--screenshot` actual es solo un volcado de la propia interfaz para las pruebas, no esta función.
 
 ## Qué hace la app de Microsoft (lo que hay que igualar)
 
@@ -17,7 +17,7 @@ Dockview debe funcionar también como capturador de pantallazos y hacer **todo l
 | **Acciones de imagen** | Copiar texto de la imagen (OCR), ocultar datos (redactar), selector de color |
 | **Salida** | Guardar como PNG/JPG/GIF, copiar, compartir, abrir con otra app, imprimir |
 | **Ajustes** | Copiar al portapapeles automáticamente, preguntar al cerrar sin guardar, incluir el borde de ventana, color del contorno de selección, incluir el cursor, ventanas de editor múltiples |
-| **Grabación de pantalla** | Grabar un área con audio. **Ya existe** en Dockview (fuentes + grabación): solo hay que ofrecerlo desde el mismo flujo de selección |
+| **Grabación de pantalla** | Grabar un área con audio. **Ya existe** en Luminifex (fuentes + grabación): solo hay que ofrecerlo desde el mismo flujo de selección |
 
 ## Diseño
 
@@ -76,7 +76,7 @@ Pedido: que el menú de captura sea igual al de la app (bordes curvos, iconos, a
 - **`platform/overlay_window.rs`:** ventana Win32 sin borde que solo recoge ratón y teclas (devuelve `Input`s del dominio); **`overlay_gpu.rs`:** una GPU mínima (swap chain propio y la captura congelada como una textura BGRA, pixel a pixel) con un gancho para dibujar encima.
 - **`ui/snip.rs`:** la barra y la selección se dibujan con el mismo motor y estilo que la app: píldora redondeada con sombra y borde, iconos Lucide (recortar, ventana, pantalla completa, lazo), texto Inter, el indicador del modo que se desliza entre botones, la barra que entra deslizándose y apareciendo, el brillo al pasar el ratón, el resaltado de ventana que viaja de una ventana a la siguiente, el atenuado que aparece suave y la pastilla con el tamaño (en píxeles reales). Respeta «Mostrar animaciones» de Windows. 8 tests.
 - **`domain/overlay_input.rs`:** qué hace cada pulsación (botón o selección), portátil y con tests.
-- **`dockview/capture_overlay.rs`:** el pegamento (ventana + GPU + motor de interfaz + controlador); el overlay GDI se eliminó.
+- **`luminifex/capture_overlay.rs`:** el pegamento (ventana + GPU + motor de interfaz + controlador); el overlay GDI se eliminó.
 - **Arreglo general descubierto por el camino:** `Ui::panel` pinta el borde como un rectángulo entero y el relleno encima, así que con relleno transparente o translúcido el color del borde tapaba todo. Se añadió `Ui::outline` (solo el marco) y se usa en la selección, en el editor de capas (**la capa elegida se veía rellena de azul sólido y tapaba su contenido: error de E-3c, ya corregido**) y el campo de renombrar usa un relleno opaco.
 - **Verificado con la app real y el ratón:** la barra en el monitor del cursor con el aspecto de la app, el indicador pasando a «Ventana», el resaltado de ventana con borde y tamaño, y la captura resultante (1280×800).
 - **Pendiente:** las animaciones solo se ven en movimiento (las capturas son fijas); monitores con distinta escala sin probar; los bordes de la selección son de esquinas rectas.
@@ -95,15 +95,15 @@ Pedido: que el menú de captura sea igual al de la app (bordes curvos, iconos, a
 
 **Pausa S-B.**
 
-## Bloque S-C — Lanzamiento y residencia (D1: Impr Pant; D2: dentro de Dockview)
+## Bloque S-C — Lanzamiento y residencia (D1: Impr Pant; D2: dentro de Luminifex)
 
 | Tarea | Qué | Listo cuando |
 |---|---|---|
-| S-C1 ✅ | `domain`: `HotkeySpec` (leer y escribir «Ctrl+Shift+S», reglas: tecla que escribe necesita modificador, Ctrl+Alt+letra se rechaza por AltGr, las de Dockview están reservadas) y `CaptureSettings` (atajo, guardar, carpeta, formato, copiar, cursor, retardo, modo, quedarse en la bandeja) dentro de `AppSettings`, con `job()` que arma el trabajo de captura. Un atajo mal escrito en el archivo no rompe la carga de los demás ajustes | Tests |
+| S-C1 ✅ | `domain`: `HotkeySpec` (leer y escribir «Ctrl+Shift+S», reglas: tecla que escribe necesita modificador, Ctrl+Alt+letra se rechaza por AltGr, las de Luminifex están reservadas) y `CaptureSettings` (atajo, guardar, carpeta, formato, copiar, cursor, retardo, modo, quedarse en la bandeja) dentro de `AppSettings`, con `job()` que arma el trabajo de captura. Un atajo mal escrito en el archivo no rompe la carga de los demás ajustes | Tests |
 | S-C2 ✅ | `platform`: atajo global configurable (puertos `CaptureHotkeys`/`CaptureTrigger` en el dominio, adaptador de Windows con hilo propio; dejar caer el objeto devuelve la combinación, así que cambiar el ajuste es soltar y registrar de nuevo); aviso si lo ocupa otra app. **Hallazgo con la máquina real:** Windows deja *registrar* Impr Pant pero no entrega la pulsación mientras esté activo el ajuste «Usar el botón Impr Pant para abrir la captura de pantalla» (activado por defecto; la Herramienta Recortes la intercepta y se abre). Por eso `windows_owns_print_screen()` lee ese ajuste del registro y `open_keyboard_settings()` abre la página de Windows donde se desactiva; el aviso al usuario llega con S-C4 | Tests (la combinación ocupada falla y se libera al soltar; el ajuste se lee) |
-| S-C3 ✅ | `platform`: icono de bandeja con menú (Nuevo recorte: rectángulo / ventana / pantalla completa / forma libre; Abrir Dockview; Salir) y sus eventos | Prueba real |
+| S-C3 ✅ | `platform`: icono de bandeja con menú (Nuevo recorte: rectángulo / ventana / pantalla completa / forma libre; Abrir Luminifex; Salir) y sus eventos | Prueba real |
 | S-C4 ✅ | Residente: cerrar la ventana la deja en la bandeja (`keepInTray`, por defecto sí), `--tray` arranca solo con el icono, y el atajo o el menú de la bandeja inician la captura (guarda en Imágenes\Screenshots o en la carpeta elegida, y copia). Piezas: `app::resident_service` (atajo y bandeja contra puertos, con dobles; el atajo se cambia soltando el viejo y registrando el nuevo, y se avisa una sola vez si otro programa lo tiene o si Windows se queda con Impr Pant), `Host::{start_capture, show_window, quit}`, `Core::keeps_in_tray`, `shell/capture.rs` | **Medido** (release, patrón de prueba): en la bandeja 54 MB y 1,9 % de un núcleo con la repetición instantánea apagada; **6 % y 112 MB con la repetición activa** (que captura y codifica sin parar: es su trabajo). Bajó de 104 % a esas cifras al dejar de girar el bucle de la ventana oculta |
-| S-C5 ✅ | Aviso tras capturar: con la ventana visible, el aviso (toast) de la app; con la ventana oculta en la bandeja, un globo nativo de Windows desde el icono («Captura guardada» / «Guardada y copiada» / «Captura copiada», con el nombre del archivo) y un clic en él muestra el archivo en el Explorador (`Tray::notify`, `TrayEvent::NotificationClicked`, `Host::reveal_file`, `Core::screenshot_taken`). El icono del globo es el del programa y la descripción del `.exe` pasó a ser «Dockview» | Prueba real: el globo aparece con el texto y el nombre. **Sin verificar:** el clic real en el globo y que la cabecera diga «Dockview» (Windows guarda en caché el nombre del programa; con el instalador y su acceso directo debería salir bien). La vista previa en miniatura y abrir el editor llegan con S-D |
+| S-C5 ✅ | Aviso tras capturar: con la ventana visible, el aviso (toast) de la app; con la ventana oculta en la bandeja, un globo nativo de Windows desde el icono («Captura guardada» / «Guardada y copiada» / «Captura copiada», con el nombre del archivo) y un clic en él muestra el archivo en el Explorador (`Tray::notify`, `TrayEvent::NotificationClicked`, `Host::reveal_file`, `Core::screenshot_taken`). El icono del globo es el del programa y la descripción del `.exe` pasó a ser «Luminifex» | Prueba real: el globo aparece con el texto y el nombre. **Sin verificar:** el clic real en el globo y que la cabecera diga «Luminifex» (Windows guarda en caché el nombre del programa; con el instalador y su acceso directo debería salir bien). La vista previa en miniatura y abrir el editor llegan con S-D |
 
 **Verificado con la app real (2026-11-14):** arranque con `--tray` (sin ventana), atajo global (Ctrl+Shift+F9, ya que Impr Pant la tiene Windows en esta máquina) → superposición → rectángulo arrastrado con el ratón → archivo de 400×300 en la carpeta elegida, y el proceso sigue vivo. **Sin verificar:** el menú del icono con un clic real, el aviso de Impr Pant con el ajuste de Windows activado, y «iniciar con Windows» (queda para la etapa del instalador).
 
@@ -139,7 +139,7 @@ Pedido: que el menú de captura sea igual al de la app (bordes curvos, iconos, a
 ## Decisiones (tomadas el 2026-11-14)
 
 1. **Atajo: Impr Pant, configurable.** Se registra Impr Pant (el usuario desactiva la de Windows en su configuración); si otro programa la tiene, la app avisa y deja elegir otra combinación en Ajustes. Win+Shift+S queda descartada (la reserva Windows).
-2. **Residente: dentro de Dockview.** Un solo programa; la ventana del visor se abre y se cierra y el proceso sigue en la bandeja. Se mide el reposo en S-C y solo si pesa se separa en un ejecutable ligero.
+2. **Residente: dentro de Luminifex.** Un solo programa; la ventana del visor se abre y se cierra y el proceso sigue en la bandeja. Se mide el reposo en S-C y solo si pesa se separa en un ejecutable ligero.
 3. **Cuándo:** S-C ahora (desbloqueado), luego S-D (editor) y S-E.
 4. **OCR y ocultar datos: segunda versión.** La primera versión llega con editor, guardar y copiar.
 5. **Plataformas:** Windows y Linux antes de 1.0 (iOS no aplica a este capturador). En Linux, captura y selección pasan por el portal `xdg-desktop-portal` en Wayland.

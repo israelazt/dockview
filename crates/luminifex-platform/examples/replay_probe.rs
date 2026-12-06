@@ -2,7 +2,7 @@
 //! encoder, keep the compressed frames, then write only the last few seconds
 //! to an MP4 *without re-encoding* and check the file by decoding it.
 //!
-//! Run with: `cargo run --release -p dockview-core --example replay_probe [seconds] [clip_seconds] [mbps]`
+//! Run with: `cargo run --release -p luminifex-core --example replay_probe [seconds] [clip_seconds] [mbps]`
 
 use std::path::PathBuf;
 use std::time::Instant;
@@ -31,7 +31,7 @@ fn main() -> windows::core::Result<()> {
     let seconds: u32 = args.next().and_then(|s| s.parse().ok()).unwrap_or(10);
     let clip_seconds: u32 = args.next().and_then(|s| s.parse().ok()).unwrap_or(4);
     let mbps: u32 = args.next().and_then(|s| s.parse().ok()).unwrap_or(40);
-    let path: PathBuf = std::env::temp_dir().join("dockview-replay-probe.mp4");
+    let path: PathBuf = std::env::temp_dir().join("luminifex-replay-probe.mp4");
 
     let session = MfSession::start()?;
     let settings = EncodeSettings {

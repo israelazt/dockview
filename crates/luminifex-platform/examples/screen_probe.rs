@@ -1,11 +1,11 @@
 //! Spike: capture a monitor or a window (Windows Graphics Capture) and the
 //! system's or one program's audio (WASAPI loopback), and report what it costs.
 //!
-//! No interface and no encoding: this only answers "can Dockview capture a PC
+//! No interface and no encoding: this only answers "can Luminifex capture a PC
 //! game, and how much does that take away from the game?".
 //!
 //! Run with:
-//! `cargo run --release -p dockview-core --example screen_probe -- [options]`
+//! `cargo run --release -p luminifex-core --example screen_probe -- [options]`
 //!
 //! Options:
 //!   --window <text>   capture the first visible window whose title contains

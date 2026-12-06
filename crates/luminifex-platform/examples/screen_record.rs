@@ -2,7 +2,7 @@
 //! sound and optionally the microphone, and reports what it cost.
 //!
 //! Run with:
-//! `cargo run --release -p dockview-core --example screen_record -- [options]`
+//! `cargo run --release -p luminifex-core --example screen_record -- [options]`
 //!
 //!   --window <text>   capture the first window whose title contains <text>
 //!                     (`=Title` must match exactly); default is a monitor
@@ -209,7 +209,7 @@ fn main() {
     let path = args
         .out
         .clone()
-        .unwrap_or_else(|| std::env::temp_dir().join("dockview-screen-record.mp4"));
+        .unwrap_or_else(|| std::env::temp_dir().join("luminifex-screen-record.mp4"));
     if let Err(e) = recorder.start_recording(path.clone()) {
         println!("Could not start: {e}");
         return;

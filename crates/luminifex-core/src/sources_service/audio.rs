@@ -26,7 +26,7 @@ pub struct AudioCheck {
 impl SourcesService {
     /// Points the recorder's game-sound input at the right place: the capture
     /// card's audio (fed to `tap`), or the loopback of the PC (a monitor) or of
-    /// one program (a window). Neither is played back by Dockview. With
+    /// one program (a window). Neither is played back by Luminifex. With
     /// `pc_sound` off, a monitor has no sound.
     pub fn route_audio(&mut self, tap: Option<Arc<AudioTap>>) {
         self.loopback = None;

@@ -75,19 +75,19 @@ pub fn stamp_ago(ago: Duration) -> String {
     stamp(earlier(system_time_now(), ago).into())
 }
 
-/// `Dockview 2026-11-11 21-04-33.mp4`: sorts by date, and uses no character
+/// `Luminifex 2026-11-11 21-04-33.mp4`: sorts by date, and uses no character
 /// that Windows forbids in file names.
 pub fn clip_file_name(t: LocalTime) -> String {
     format!(
-        "Dockview {:04}-{:02}-{:02} {:02}-{:02}-{:02}.mp4",
+        "Luminifex {:04}-{:02}-{:02} {:02}-{:02}-{:02}.mp4",
         t.year, t.month, t.day, t.hour, t.minute, t.second
     )
 }
 
-/// File name of a whole-session recording, e.g. `Dockview Recording 2026-11-05 09-04-03.mp4`.
+/// File name of a whole-session recording, e.g. `Luminifex Recording 2026-11-05 09-04-03.mp4`.
 pub fn recording_file_name(t: LocalTime) -> String {
     format!(
-        "Dockview Recording {:04}-{:02}-{:02} {:02}-{:02}-{:02}.mp4",
+        "Luminifex Recording {:04}-{:02}-{:02} {:02}-{:02}-{:02}.mp4",
         t.year, t.month, t.day, t.hour, t.minute, t.second
     )
 }
@@ -136,12 +136,12 @@ pub fn unique_path(dir: &Path, name: &str) -> PathBuf {
         .unwrap_or(first)
 }
 
-/// The folder clips are saved to: `<Videos>\Dockview`.
+/// The folder clips are saved to: `<Videos>\Luminifex`.
 pub fn default_folder() -> PathBuf {
     known_videos_folder()
         .or_else(|| std::env::var_os("USERPROFILE").map(|home| PathBuf::from(home).join("Videos")))
         .unwrap_or_else(std::env::temp_dir)
-        .join("Dockview")
+        .join("Luminifex")
 }
 
 fn known_videos_folder() -> Option<PathBuf> {
@@ -192,7 +192,7 @@ pub fn is_writable_folder(folder: &Path) -> bool {
     if std::fs::create_dir_all(folder).is_err() {
         return false;
     }
-    let probe = folder.join(format!(".dockview-write-test-{}", std::process::id()));
+    let probe = folder.join(format!(".luminifex-write-test-{}", std::process::id()));
     let ok = std::fs::write(&probe, b"x").is_ok();
     let _ = std::fs::remove_file(&probe);
     ok
@@ -243,7 +243,7 @@ mod tests {
     #[test]
     fn file_names_sort_by_time_and_avoid_forbidden_characters() {
         let name = clip_file_name(time());
-        assert_eq!(name, "Dockview 2026-11-05 09-04-03.mp4");
+        assert_eq!(name, "Luminifex 2026-11-05 09-04-03.mp4");
         assert!(!name.contains([':', '/', '\\', '*', '?', '"', '<', '>', '|']));
         let later = clip_file_name(LocalTime {
             second: 4,
@@ -292,7 +292,7 @@ mod tests {
 
     #[test]
     fn a_writable_folder_is_accepted_and_a_bad_one_is_not() {
-        let dir = std::env::temp_dir().join(format!("dockview-writable-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("luminifex-writable-{}", std::process::id()));
         assert!(is_writable_folder(&dir), "created on demand");
         assert!(is_writable_folder(&dir), "and fine when it exists");
         assert!(
@@ -301,7 +301,7 @@ mod tests {
         );
         let _ = std::fs::remove_dir(&dir);
         // A path whose parent is a file can never be a folder.
-        let file = std::env::temp_dir().join(format!("dockview-notadir-{}", std::process::id()));
+        let file = std::env::temp_dir().join(format!("luminifex-notadir-{}", std::process::id()));
         std::fs::write(&file, b"x").unwrap();
         assert!(!is_writable_folder(&file.join("inside")));
         let _ = std::fs::remove_file(&file);
@@ -310,14 +310,14 @@ mod tests {
     #[test]
     fn recordings_are_named_apart_from_clips() {
         let name = recording_file_name(time());
-        assert_eq!(name, "Dockview Recording 2026-11-05 09-04-03.mp4");
+        assert_eq!(name, "Luminifex Recording 2026-11-05 09-04-03.mp4");
         assert_ne!(name, clip_file_name(time()));
         assert!(!name.contains([':', '/', '\\', '*', '?', '"', '<', '>', '|']));
     }
 
     #[test]
     fn an_existing_file_gets_a_numbered_sibling() {
-        let dir = std::env::temp_dir().join(format!("dockview-clips-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("luminifex-clips-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let name = "clip.mp4";
         assert_eq!(unique_path(&dir, name), dir.join("clip.mp4"));
@@ -329,9 +329,9 @@ mod tests {
     }
 
     #[test]
-    fn the_default_folder_is_dockview_inside_videos() {
+    fn the_default_folder_is_luminifex_inside_videos() {
         let folder = default_folder();
-        assert_eq!(folder.file_name().unwrap(), "Dockview");
+        assert_eq!(folder.file_name().unwrap(), "Luminifex");
         assert!(folder.to_string_lossy().to_lowercase().contains("videos"));
     }
 

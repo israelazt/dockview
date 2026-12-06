@@ -179,7 +179,7 @@ mod tests {
     use super::*;
 
     fn scratch(name: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join("dockview-imagefile-tests");
+        let dir = std::env::temp_dir().join("luminifex-imagefile-tests");
         std::fs::create_dir_all(&dir).unwrap();
         dir.join(name)
     }

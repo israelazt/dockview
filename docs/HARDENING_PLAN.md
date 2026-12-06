@@ -117,7 +117,7 @@ Pruebas manuales pendientes de 2-9 (anotar el resultado en `CAPTURE_PLAN.md`):
 
 | Tarea | Qué | Listo cuando |
 |---|---|---|
-| 4-1 ✅ | Los tests que necesitan GPU o codificador por hardware se saltan con un mensaje claro cuando no los hay (una función común `hardware_or_skip()` en `platform`) | `cargo test` pasa con la variable `DOCKVIEW_NO_HARDWARE=1` |
+| 4-1 ✅ | Los tests que necesitan GPU o codificador por hardware se saltan con un mensaje claro cuando no los hay (una función común `hardware_or_skip()` en `platform`) | `cargo test` pasa con la variable `LUMINIFEX_NO_HARDWARE=1` |
 | 4-2 ✅ | `.github/workflows/rust.yml` en `windows-latest`: `fmt --check`, `clippy -D warnings`, `test --workspace`, con caché de cargo | El flujo pasa en GitHub en un push |
 | 4-3 ✅ | Sacar `.claude/settings.local.json` de git y añadirlo a `.gitignore` | `git ls-files` ya no lo lista |
 | 4-4 ✅ | Apuntar `origin` a `israelazt/dockview` | `git remote -v` muestra la URL nueva y el push funciona |
@@ -125,7 +125,7 @@ Pruebas manuales pendientes de 2-9 (anotar el resultado en `CAPTURE_PLAN.md`):
 | 4-6 ✅ | `README.md` raíz: aviso de que el desarrollo vive en `rust/` y quitar `your-username`; `PLAN.md`: cabecera «histórico» con enlace a los planes vigentes | Sin instrucciones falsas. La reescritura completa espera al cambio de nombre a Luminifex |
 
 **Hecho (2026-11-13), pendiente de ver el primer resultado de la CI en GitHub.** Diferencias con lo previsto:
-- 4-1: la variable es `DOCKVIEW_NO_HARDWARE=1`; además de la GPU y el codificador cubre pantalla, pantalla del escritorio y la codificación de Media Foundation. Con ella `platform` pasa en 0,13 s.
+- 4-1: la variable es `LUMINIFEX_NO_HARDWARE=1`; además de la GPU y el codificador cubre pantalla, pantalla del escritorio y la codificación de Media Foundation. Con ella `platform` pasa en 0,13 s.
 - 4-2: el flujo está en `.github/workflows/rust.yml` (raíz del repositorio) y corre en `windows-latest` con `fmt --check`, `clippy -D warnings` y `test --workspace`.
 - 4-3: el archivo sigue en tu disco; solo dejó de estar en git.
 - 4-4: `origin` ya apunta a `israelazt/dockview`.
@@ -171,23 +171,23 @@ Al quitar la consola desaparecen los `eprintln!`, así que el registro va antes.
 | Tarea | Qué | Listo cuando |
 |---|---|---|
 | 6-1 ✅ | `domain`: fachada de registro mínima (`log::info/warn/error` hacia un sumidero que fija el binario; sin sumidero no hace nada) | Tests con un sumidero en memoria |
-| 6-2 ✅ | `platform`: sumidero a `%APPDATA%\Dockview\dockview.log`, que rota al llegar a 1 MB y sigue escribiendo a la consola si la hay | Tests de escritura y rotación |
+| 6-2 ✅ | `platform`: sumidero a `%APPDATA%\Fexarium\Luminifex\luminifex.log`, que rota al llegar a 1 MB y sigue escribiendo a la consola si la hay | Tests de escritura y rotación |
 | 6-3 ✅ | Sustituir todos los `eprintln!` de producción por la fachada, y guarda en `architecture.rs` que los prohíbe fuera de tests y ejemplos | Guarda en verde |
 | 6-4 ✅ | `shell`: si Direct3D o la ventana no arrancan, mostrar un cuadro de mensaje con el motivo en vez de cerrarse en silencio | Prueba forzando el error |
 | 6-5 ✅ | Binario: `windows_subsystem = "windows"` solo en release, y engancharse a la consola del padre cuando se lanza desde una terminal (`--screenshot`, `--log-stats` siguen imprimiendo) | Doble clic sin ventana negra; `ui_shots.ps1` sigue funcionando |
 | 6-6 ✅ | `build.rs` en el binario: icono y manifiesto (DPI por monitor v2, sin elevación). La dependencia de compilación se añade a la guarda de dependencias | El `.exe` muestra el icono; nítido al 150 % |
 | 6-7 ✅ | `tools/`: guion que recorta `lucide.ttf` a los iconos usados e Inter a Latin; test que comprueba que cada icono usado existe en la fuente | Ejecutable más pequeño (hoy 5,3 MB, 2,2 MB son fuentes); capturas idénticas |
 | 6-8 ✅ | `.github/workflows/release.yml`: al crear una etiqueta, compila en release y adjunta `luminifex.exe` | Una etiqueta de prueba produce el artefacto |
-| 6-9 ⏳ | Prueba en un Windows limpio (T-6.4 de `PLAN.md`): arranca sin instalar nada y solo escribe en `%APPDATA%\Dockview` | Resultado anotado |
+| 6-9 ⏳ | Prueba en un Windows limpio (T-6.4 de `PLAN.md`): arranca sin instalar nada y solo escribe en `%APPDATA%\Fexarium\Luminifex` | Resultado anotado |
 
 **Hecho (2026-11-13), salvo 6-9 y las pruebas con ventana** (se hizo sin abrir la app: el autor estaba jugando; no se hizo ninguna compilación `--release`, que con LTO carga todos los núcleos durante minutos). Diferencias con lo previsto:
-- 6-1/6-2: la fachada es `luminifex_domain::{log_info!, log_warn!, log_error!}` y el sumidero (`platform/src/log_file.rs`) escribe `dockview.log` con hora local, rota a `dockview.log.old` al llegar a 1 MB y refleja cada línea a la consola si hay. Se instala lo primero en `run()`.
+- 6-1/6-2: la fachada es `luminifex_domain::{log_info!, log_warn!, log_error!}` y el sumidero (`platform/src/log_file.rs`) escribe `luminifex.log` con hora local, rota a `luminifex.log.old` al llegar a 1 MB y refleja cada línea a la consola si hay. Se instala lo primero en `run()`.
 - 6-3: sin `eprintln!` en producción. La guarda (`production_code_logs_instead_of_printing`) corta en `#[cfg(test)] mod tests` (no en el primer `#[cfg(test)]`, que dejaba pasar un `eprintln!` añadido tras `mod testing;`) y tiene 4 excepciones con motivo: la línea `saved …` de `--screenshot`, el espejo del propio registro, `build.rs` y un ayudante de tests.
 - 6-4: cuadro de mensaje (con el motivo, el detalle y la ruta del registro, en el idioma del sistema) si no arranca la ventana, el bucle de eventos o Direct3D; sale con código 1 y no muestra el cuadro en ejecuciones con `--screenshot`.
 - 6-5: `windows_subsystem = "windows"` solo en release; `console::attach_parent_console` se engancha a la terminal del padre y redirige stdout/stderr solo si no estaban redirigidos.
 - 6-6: `build.rs` con `winresource`: icono (el de la app original, 370 KB), manifiesto (PerMonitorV2, `asInvoker`, rutas largas) e información de versión. Comprobado en el `.exe` de debug (icono 32×32, manifiesto y versión presentes). La guarda de dependencias ahora también mira `[build-dependencies]`.
 - 6-7: `tools/subset_fonts.py` (fontTools) recorta Inter (latín con extensiones, griego, cirílico, puntuación, flechas y monedas, más cualquier carácter de los textos) y Lucide (solo los 22 iconos usados). Las fuentes completas están en `assets/fonts/full/` y no se compilan. **Las fuentes pasaron de 2,25 MB a 0,49 MB.** Se verificó volcando los glifos rasterizados de todos los textos (en/es, 3 pesos, 3 tamaños, cifras tabulares) con las fuentes completas y las recortadas: idénticos byte a byte **con hinting y todos los nombres conservados**; quitando el hinting cambian los píxeles, y quitando los nombres 16/17 los tres pesos caían en Regular (hay un test que lo vigila). Un único icono (el de cerrar, U+E1B2) se dibuja con una fila transparente más y unos píxeles tenues en las esquinas a 18 px; los otros 21 son idénticos. Tests permanentes: cobertura de glifos de todos los textos e iconos, y que los tres pesos sean caras distintas.
-- 6-8: `.github/workflows/release.yml`: con una etiqueta `v*` compila en release y publica `Dockview.exe` más su SHA-256; ejecutado a mano (`workflow_dispatch`) solo sube el artefacto, sin publicar. **No se ha lanzado ninguna etiqueta** (crearía una publicación pública).
+- 6-8: `.github/workflows/release.yml`: con una etiqueta `v*` compila en release y publica `Luminifex.exe` más su SHA-256; ejecutado a mano (`workflow_dispatch`) solo sube el artefacto, sin publicar. **No se ha lanzado ninguna etiqueta** (crearía una publicación pública).
 
 Comprobaciones pendientes (con la app real, fuera de una partida):
 1. Compilar en release y ver el tamaño del `.exe` (hoy 5,3 MB; se espera ~3,5 MB) y que no aparece consola al hacer doble clic.
@@ -215,7 +215,7 @@ Primero medir. Lo que no mejore las cifras no se fusiona.
 | 7-6 ⏳ | **Exploración:** mantener pantallas y escenas en la GPU (textura compartida entre compositor y renderer, sin `Nv12Target::publish` hacia la CPU) en un ejemplo; medir latencia | Cifras y decisión; si compensa, plan propio |
 
 **Estado (2026-11-13), sin abrir la app** (el autor estaba jugando; las tareas que necesitan la capturadora quedan pendientes):
-- **7-1 ⏳ herramientas listas, falta tomar las cifras.** `tools/measure.ps1` corre los cuatro escenarios (solo ver, grabando, escena con esquina, arranque en frío) con `--log-stats` y resume cada uno con `tools/stats_summary.py` (mediana y p95 de fps, latencia, CPU, GPU, memoria y búfer de audio, sin los 3 primeros segundos). El arranque en frío sale de nuevas marcas en el registro (`devices listed`, `application ready`, `window created`, `renderer ready`, `first picture shown`). **Abre la app con la capturadora durante ~16 minutos: ejecutarlo fuera de una partida** (`cargo build --release -p dockview` y luego `.\tools\measure.ps1`). Verificado con datos sintéticos.
+- **7-1 ⏳ herramientas listas, falta tomar las cifras.** `tools/measure.ps1` corre los cuatro escenarios (solo ver, grabando, escena con esquina, arranque en frío) con `--log-stats` y resume cada uno con `tools/stats_summary.py` (mediana y p95 de fps, latencia, CPU, GPU, memoria y búfer de audio, sin los 3 primeros segundos). El arranque en frío sale de nuevas marcas en el registro (`devices listed`, `application ready`, `window created`, `renderer ready`, `first picture shown`). **Abre la app con la capturadora durante ~16 minutos: ejecutarlo fuera de una partida** (`cargo build --release -p luminifex` y luego `.\tools\measure.ps1`). Verificado con datos sintéticos.
 - **7-2 ✅ hecho, falta la prueba con carga.** `platform/src/mmcss.rs` (`MmcssGuard`, clase «Pro Audio») en los hilos de captura y de salida de audio; si Windows no la concede, lo dice el registro y el hilo sigue como antes. Windows la concede en esta máquina. Pendiente: con la CPU cargada (juego más grabación) comprobar que no hay chasquidos y que las cifras de 7-1 no empeoran.
 - **7-3 ✖ descartada con cifras.** `Core::model()` cuesta **4,7 µs en un build de debug** (en release, bastante menos): a 60 fps son unas décimas de milisegundo por segundo (≈0,03 % de un núcleo). No hay nada que ganar con una caché.
 - **7-4 ✖ descartada por ahora con cifras.** Compilar los 4 sombreadores del vídeo cuesta **39 ms**, una vez al arrancar. Trasladarlo a `build.rs` (con `fxc` o `D3DCompile` en la compilación) añade complejidad por ≤ 60 ms. Se reabre solo si el arranque en frío medido en 7-1 muestra que pesan más del 5 %.

@@ -1,6 +1,6 @@
 //! The selection overlay for the screenshot tool, on Windows: the platform's
 //! window and graphics, the portable controller of the domain for what the
-//! pointer means, and Dockview's own interface engine (`luminifex_ui::snip`) for
+//! pointer means, and Luminifex's own interface engine (`luminifex_ui::snip`) for
 //! how it looks and moves. This glues them together and runs the short loop
 //! while the user chooses.
 

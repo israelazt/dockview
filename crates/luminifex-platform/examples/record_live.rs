@@ -1,7 +1,7 @@
 //! Records a real capture device to a file for a while (a normal recording,
 //! not the replay buffer) and reports what it cost.
 //!
-//! Run with: `cargo run --release -p dockview-core --example record_live [seconds] [output.mp4] [name_filter] [mbps] [--mic]`
+//! Run with: `cargo run --release -p luminifex-core --example record_live [seconds] [output.mp4] [name_filter] [mbps] [--mic]`
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -44,7 +44,7 @@ fn main() -> windows::core::Result<()> {
     let mut args = args.into_iter();
     let seconds: u64 = args.next().and_then(|s| s.parse().ok()).unwrap_or(30);
     let path: PathBuf = args.next().map_or_else(
-        || std::env::temp_dir().join("dockview-record-live.mp4"),
+        || std::env::temp_dir().join("luminifex-record-live.mp4"),
         PathBuf::from,
     );
     let filter = args

@@ -2,7 +2,7 @@
 //! and reports what it cost.
 //!
 //! Run with:
-//! `cargo run --release -p dockview-core --example compose_probe -- [options]`
+//! `cargo run --release -p luminifex-core --example compose_probe -- [options]`
 //!
 //!   --main <src>      the source drawn over the whole picture (default `monitor:0`)
 //!   --pip <src>       a second source in the bottom-right corner (default none)
@@ -224,7 +224,7 @@ fn main() {
         }
     }
 
-    let path = out.unwrap_or_else(|| std::env::temp_dir().join("dockview-compose-probe.mp4"));
+    let path = out.unwrap_or_else(|| std::env::temp_dir().join("luminifex-compose-probe.mp4"));
     if let Err(e) = recorder.start_recording(path) {
         println!("Could not start: {e}");
         return;

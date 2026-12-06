@@ -292,7 +292,7 @@ impl Host for NullHost {
 // Screenshots
 // ---------------------------------------------------------------------------
 //
-// Dockview is meant to run on Windows, Linux and iOS, so what a screenshot
+// Luminifex is meant to run on Windows, Linux and iOS, so what a screenshot
 // needs from the system is described here and each platform implements it:
 // grabbing the screen, writing the picture out, and showing the selection
 // overlay. Everything else (the target, the selector, cutting a shape) is in

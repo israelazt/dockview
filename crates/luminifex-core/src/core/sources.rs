@@ -12,7 +12,7 @@ impl Core {
         self.sources.route_audio(tap);
     }
 
-    /// Hides Dockview's own window from the capture, so a captured screen does
+    /// Hides Luminifex's own window from the capture, so a captured screen does
     /// not show the viewer inside itself.
     pub(super) fn set_capture_exclusion(&mut self, on: bool) {
         self.view.exclusion = Some(on);

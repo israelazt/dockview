@@ -148,7 +148,7 @@ impl Core {
         }
     }
 
-    /// Whether Dockview's own window must stay out of the captured picture:
+    /// Whether Luminifex's own window must stay out of the captured picture:
     /// only when a monitor being captured is the one the window is on (else
     /// the picture would show itself inside itself). A window being captured
     /// cannot show the viewer, and excluding the window needlessly breaks

@@ -39,7 +39,7 @@ ni preset de render.
 | Monitor / ventana | 144 Hz / 1280×720 |
 | Diagnóstico | "Este modo necesita un puerto USB 3 rápido" |
 
-Ajustes en `%APPDATA%\Dockview\settings.json`: `videoMode: auto`, `renderPreset: 2`,
+Ajustes en `%APPDATA%\Fexarium\Luminifex\settings.json`: `videoMode: auto`, `renderPreset: 2`,
 replay activo (120 s, 40 Mbps).
 
 ### Medido en los píxeles
@@ -64,7 +64,7 @@ No se revisó: la crominancia por separado, el frame YUV crudo, la evolución en
 referencia de la misma escena sin la capturadora. La conclusión sobre el rango tampoco se
 contrastó con lo que declara el dispositivo.
 
-### Log (`%APPDATA%\Dockview\dockview.log`)
+### Log (`%APPDATA%\Fexarium\Luminifex\luminifex.log`)
 
 Varias sesiones repiten esta secuencia (hoy, 16:32):
 
@@ -484,7 +484,7 @@ es ±1 código.
 ### Actualización: tipos nativos que ve Media Foundation (Opus, 2026-11-27)
 
 Con permiso del usuario, una sonda temporal (ya borrada; no está en el repositorio) abrió la
-UGREEN en modo compartido **con Dockview abierto a la vez (PID 17360)** y volcó todos los
+UGREEN en modo compartido **con Luminifex abierto a la vez (PID 17360)** y volcó todos los
 atributos de cada tipo nativo, sin leer fotogramas. Salida completa:
 `mf_types.txt` en el scratchpad de la sesión (127 tipos, 2472 líneas).
 

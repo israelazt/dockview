@@ -39,12 +39,12 @@ pub fn run() {
     luminifex_platform::console::attach_parent_console();
     // The log comes first, so whatever goes wrong afterwards is written down.
     luminifex_platform::log_file::install_default(true);
-    luminifex_domain::log_info!("Dockview {} starting", env!("CARGO_PKG_VERSION"));
+    luminifex_domain::log_info!("Luminifex {} starting", env!("CARGO_PKG_VERSION"));
     let slot = Arc::new(FrameSlot::new());
     let cli = match Cli::parse(std::env::args().skip(1)) {
         Ok(cli) => cli,
         Err(e) => {
-            luminifex_domain::log_error!("dockview: {e}");
+            luminifex_domain::log_error!("luminifex: {e}");
             std::process::exit(2);
         }
     };

@@ -1,4 +1,4 @@
-# Dockview — repetición instantánea y clips
+# Luminifex — repetición instantánea y clips
 
 ## Objetivo
 
@@ -14,7 +14,7 @@ Ejemplo del autor: jugando a Pokémon aparece un shiny muy raro sin estar graban
 | Duración | **Personalizable**: desde segundos hasta minutos (valores rápidos de 10 s, 30 s, 1, 2, 5 y 10 min, más un control libre). |
 | Dónde vive el búfer | **Memoria RAM**; nada se escribe a disco hasta guardar. Se vacía al cerrar la app. |
 | Codificación | H.264 por el **codificador de la GPU** (NVENC, Quick Sync o AMD) a través de Media Foundation: sin DLLs ni licencias extra y el `.exe` sigue siendo portable. |
-| Imagen | La que se ve en Dockview (lo que entrega la capturadora). |
+| Imagen | La que se ve en Luminifex (lo que entrega la capturadora). |
 | Audio | **Pistas separadas**: juego, micrófono y mezcla. El micrófono es opcional y se muestra un indicador mientras escucha. |
 | Privacidad | Todo local, sin telemetría ni cuentas. |
 | Calidad del búfer | Es el techo del clip: se graba a calidad alta (p. ej. 25–40 Mbps) y se recodifica solo al exportar. |
@@ -70,7 +70,7 @@ Cada fase es útil por sí sola.
 
 ## Nota de posicionamiento
 
-OBS ya ofrece un búfer de repetición. Lo que diferencia a Dockview es la **sencillez** (se abre y funciona), **que sirva a equipos modestos** y, sobre todo, el **editor vertical con marco móvil**.
+OBS ya ofrece un búfer de repetición. Lo que diferencia a Luminifex es la **sencillez** (se abre y funciona), **que sirva a equipos modestos** y, sobre todo, el **editor vertical con marco móvil**.
 
 ## Resultados de R-1.1 a R-1.3 (2026-11-11)
 

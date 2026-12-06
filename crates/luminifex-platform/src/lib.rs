@@ -1,4 +1,4 @@
-//! Dockview platform: the Windows side. Capture, audio, the encoder, the GPU,
+//! Luminifex platform: the Windows side. Capture, audio, the encoder, the GPU,
 //! the recorder and what is saved to disk. It implements the ports defined in
 //! `luminifex-domain`. See `ARCHITECTURE.md`.
 
@@ -16,6 +16,8 @@ pub mod clips;
 pub mod compose;
 #[cfg(windows)]
 pub mod console;
+#[cfg(windows)]
+pub mod data_dir;
 #[cfg(windows)]
 pub mod device_watch;
 #[cfg(windows)]

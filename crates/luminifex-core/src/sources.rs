@@ -444,7 +444,7 @@ mod tests {
         let windows = [
             window(1, "Notes - draft", 10),
             window(2, "Notes", 11),
-            window(3, "Dockview - Notes", 99),
+            window(3, "Luminifex - Notes", 99),
         ];
         // Exact beats "contains", whatever the order.
         assert_eq!(
@@ -457,7 +457,7 @@ mod tests {
             Some(1)
         );
         // …but never a window of our own process.
-        assert_eq!(find_window(&windows, "dockview", 99), None);
+        assert_eq!(find_window(&windows, "luminifex", 99), None);
         assert_eq!(find_window(&windows, "missing", 99), None);
     }
 

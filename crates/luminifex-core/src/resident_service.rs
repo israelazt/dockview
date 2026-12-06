@@ -1,4 +1,4 @@
-//! Dockview living on after its window is closed: the capture hotkey and the
+//! Luminifex living on after its window is closed: the capture hotkey and the
 //! tray icon. It keeps both in line with the settings (a new hotkey replaces the
 //! old one; the tray appears or goes away) and turns what they report into what
 //! the window should do. It only talks to the ports, so it is the same on every
@@ -52,7 +52,7 @@ impl ResidentService {
     }
 
     /// Whether the icon is in the tray, so closing the window can leave
-    /// Dockview running.
+    /// Luminifex running.
     pub fn keeps_in_tray(&self) -> bool {
         self.tray.is_some()
     }

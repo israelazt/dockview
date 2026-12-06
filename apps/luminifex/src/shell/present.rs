@@ -122,9 +122,9 @@ mod tests {
 
     #[test]
     fn the_start_up_failure_box_says_why_gives_the_detail_and_points_to_the_log() {
-        let log = Path::new(r"C:\Users\me\AppData\Roaming\Dockview\dockview.log");
+        let log = Path::new(r"C:\Users\me\AppData\Roaming\Fexarium\Luminifex\luminifex.log");
         let en = startup_failure_text(Lang::En, StartupFailure::Graphics, "E_FAIL", Some(log));
-        assert!(en.contains("Direct3D") && en.contains("E_FAIL") && en.contains("dockview.log"));
+        assert!(en.contains("Direct3D") && en.contains("E_FAIL") && en.contains("luminifex.log"));
         let es = startup_failure_text(Lang::Es, StartupFailure::Window, "no handle", None);
         assert!(es.contains("ventana") && es.contains("no handle"));
         assert!(!es.contains("registro"), "no log line without a log");

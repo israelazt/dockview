@@ -1,7 +1,7 @@
 //! Lists the audio inputs and measures each one's level for a couple of
 //! seconds (speak while it runs), plus the Windows default microphone.
 //!
-//! Run with: `cargo run --release -p dockview-core --example mic_level`
+//! Run with: `cargo run --release -p luminifex-core --example mic_level`
 
 use std::sync::Arc;
 use std::thread;

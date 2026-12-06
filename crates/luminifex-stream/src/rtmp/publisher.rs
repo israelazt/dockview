@@ -183,7 +183,7 @@ impl Publisher {
             ("type".into(), Value::str("nonprivate")),
             (
                 "flashVer".into(),
-                Value::str("FMLE/3.0 (compatible; Dockview)"),
+                Value::str("FMLE/3.0 (compatible; Luminifex)"),
             ),
             ("tcUrl".into(), Value::str(&target.tc_url)),
         ]);

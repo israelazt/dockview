@@ -1,11 +1,11 @@
 //! Helpers for the tests that need a GPU, a hardware encoder or a screen.
 //!
 //! Those tests already skip by themselves on a PC without the hardware. Setting
-//! `DOCKVIEW_NO_HARDWARE=1` skips them on purpose: a CI runner has none, and a
+//! `LUMINIFEX_NO_HARDWARE=1` skips them on purpose: a CI runner has none, and a
 //! quiet run (while the PC is busy with a game) must not load the GPU.
 
 /// Name of the variable that skips the hardware tests.
-pub(crate) const NO_HARDWARE: &str = "DOCKVIEW_NO_HARDWARE";
+pub(crate) const NO_HARDWARE: &str = "LUMINIFEX_NO_HARDWARE";
 
 /// Whether a value of the variable means "skip": anything but empty or `0`.
 fn means_skip(value: Option<&str>) -> bool {

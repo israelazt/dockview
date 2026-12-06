@@ -44,7 +44,7 @@ impl OverlayWindow {
         // it is freed in `Drop`, after the window is destroyed.
         unsafe {
             let instance = GetModuleHandleW(None).ok()?;
-            let class = w!("DockviewCaptureOverlay");
+            let class = w!("LuminifexCaptureOverlay");
             let wc = WNDCLASSW {
                 lpfnWndProc: Some(window_proc),
                 hInstance: instance.into(),
@@ -61,7 +61,7 @@ impl OverlayWindow {
             let hwnd = CreateWindowExW(
                 WS_EX_TOPMOST | WS_EX_TOOLWINDOW,
                 class,
-                w!("Dockview capture"),
+                w!("Luminifex capture"),
                 WS_POPUP,
                 bounds.x,
                 bounds.y,

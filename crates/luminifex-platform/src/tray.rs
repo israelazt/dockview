@@ -1,6 +1,6 @@
 //! The tray icon on Windows: an icon in the notification area with a menu, run
-//! by a hidden window on a thread of its own (so it works while Dockview's
-//! window is closed). A click on the icon opens Dockview; the right button shows
+//! by a hidden window on a thread of its own (so it works while Luminifex's
+//! window is closed). A click on the icon opens Luminifex; the right button shows
 //! the menu. Implements the `TrayHost` port.
 
 use std::ffi::c_void;
@@ -190,7 +190,7 @@ fn run(
             let _ = ready.send(Err("no module handle".into()));
             return;
         };
-        let class = w!("DockviewTrayWindow");
+        let class = w!("LuminifexTrayWindow");
         let wc = WNDCLASSW {
             lpfnWndProc: Some(window_proc),
             hInstance: instance.into(),
@@ -206,7 +206,7 @@ fn run(
         let hwnd = CreateWindowExW(
             Default::default(),
             class,
-            w!("Dockview tray"),
+            w!("Luminifex tray"),
             WS_POPUP,
             0,
             0,

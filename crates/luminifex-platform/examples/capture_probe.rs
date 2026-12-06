@@ -1,7 +1,7 @@
 //! Captures from the first video device for a few seconds and reports fps,
 //! dropped frames and timestamp behaviour.
 //!
-//! Run with: `cargo run -p dockview-core --example capture_probe [seconds] [mode_index] [name_filter]`
+//! Run with: `cargo run -p luminifex-core --example capture_probe [seconds] [mode_index] [name_filter]`
 
 use std::sync::Arc;
 use std::thread;

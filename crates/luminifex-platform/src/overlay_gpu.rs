@@ -1,7 +1,7 @@
 //! The graphics of the selection overlay: a swap chain on the overlay window,
 //! the frozen screenshot drawn as one picture, and a hook where the interface
 //! (the dimming, the buttons) is drawn on top with the same engine the rest of
-//! Dockview uses.
+//! Luminifex uses.
 
 use std::ffi::c_void;
 

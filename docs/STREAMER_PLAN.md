@@ -1,6 +1,6 @@
-# Dockview para gamers y streamers — qué tenemos y qué falta (2026-11-14)
+# Luminifex para gamers y streamers — qué tenemos y qué falta (2026-11-14)
 
-Objetivo (dicho por el autor): que Dockview sea **la aplicación completa para gamers streamers**. Este documento compara lo que hay con lo que un streamer usa a diario (OBS Studio, Streamlabs, Elgato 4K Capture Utility, Medal, ShadowPlay) y ordena lo que falta. El detalle de cada pieza irá a su propio plan cuando se empiece.
+Objetivo (dicho por el autor): que Luminifex sea **la aplicación completa para gamers streamers**. Este documento compara lo que hay con lo que un streamer usa a diario (OBS Studio, Streamlabs, Elgato 4K Capture Utility, Medal, ShadowPlay) y ordena lo que falta. El detalle de cada pieza irá a su propio plan cuando se empiece.
 
 ## Para quién
 
@@ -103,7 +103,7 @@ La brecha más grande es **emitir**. Todo lo demás (mezclador, superposiciones,
 4. **Cámara virtual** (D-1) y **cuentas** (D-2).
 5. Webcam (C-6), clips (E-1, E-2), automatización (F-1), plugins (G-1).
 
-**Un hito razonable, «Dockview 1.0 para streamers»:** A-1 a A-5, B-1/B-3/B-5, C-1/C-2/C-8, D-1, G-3 y Linux. Sin cuentas conectadas ni chat propio (el chat llega por la fuente de navegador y las herramientas de terceros).
+**Un hito razonable, «Luminifex 1.0 para streamers»:** A-1 a A-5, B-1/B-3/B-5, C-1/C-2/C-8, D-1, G-3 y Linux. Sin cuentas conectadas ni chat propio (el chat llega por la fuente de navegador y las herramientas de terceros).
 
 ## Qué cambia en la arquitectura
 

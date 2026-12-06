@@ -235,7 +235,7 @@ mod tests {
         }
         // Uses whatever encoder this machine has (hardware or software).
         let session = MfSession::start().expect("media foundation");
-        let path = std::env::temp_dir().join(format!("dockview-enc-{}.mp4", std::process::id()));
+        let path = std::env::temp_dir().join(format!("luminifex-enc-{}.mp4", std::process::id()));
         let settings = EncodeSettings {
             width: 640,
             height: 360,
@@ -262,7 +262,7 @@ mod tests {
         }
         let session = MfSession::start().expect("media foundation");
         let path =
-            std::env::temp_dir().join(format!("dockview-enc-small-{}.mp4", std::process::id()));
+            std::env::temp_dir().join(format!("luminifex-enc-small-{}.mp4", std::process::id()));
         let settings = EncodeSettings {
             width: 320,
             height: 180,

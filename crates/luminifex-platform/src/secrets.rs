@@ -12,9 +12,9 @@ use windows::Win32::Security::Cryptography::{
     CryptProtectData, CryptUnprotectData, CRYPTPROTECT_UI_FORBIDDEN, CRYPT_INTEGER_BLOB,
 };
 
-/// Where the secrets are kept: `%APPDATA%\Dockview\secrets`.
+/// Where the secrets are kept: `%APPDATA%\Fexarium\Luminifex\secrets`.
 pub fn secrets_dir() -> Option<PathBuf> {
-    std::env::var_os("APPDATA").map(|dir| PathBuf::from(dir).join("Dockview").join("secrets"))
+    crate::data_dir::data_dir().map(|dir| dir.join("secrets"))
 }
 
 pub struct DpapiSecrets {
@@ -127,7 +127,7 @@ mod tests {
 
     fn scratch(tag: &str) -> PathBuf {
         let dir =
-            std::env::temp_dir().join(format!("dockview-secrets-{tag}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("luminifex-secrets-{tag}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         dir
     }

@@ -1,4 +1,4 @@
-//! Settings kept in a file: `%APPDATA%\Dockview\settings.json`. This is the
+//! Settings kept in a file: `%APPDATA%\Fexarium\Luminifex\settings.json`. This is the
 //! real implementation of the domain's [`SettingsStore`] port.
 
 use std::fs;
@@ -6,9 +6,9 @@ use std::path::{Path, PathBuf};
 
 use luminifex_domain::settings::{AppSettings, SettingsStore};
 
-/// Location of the settings file: `%APPDATA%\Dockview\settings.json`.
+/// Location of the settings file: `%APPDATA%\Fexarium\Luminifex\settings.json`.
 pub fn settings_path() -> Option<PathBuf> {
-    std::env::var_os("APPDATA").map(|dir| PathBuf::from(dir).join("Dockview").join("settings.json"))
+    crate::data_dir::data_dir().map(|dir| dir.join("settings.json"))
 }
 
 /// Where a file that could not be read is kept, next to the settings file, so
@@ -69,7 +69,7 @@ pub struct FileSettingsStore {
 }
 
 impl FileSettingsStore {
-    /// The default location (`%APPDATA%\Dockview\settings.json`).
+    /// The default location (`%APPDATA%\Fexarium\Luminifex\settings.json`).
     pub fn at_default_location() -> Self {
         Self {
             path: settings_path(),
@@ -103,7 +103,8 @@ mod tests {
     use luminifex_domain::settings::RenderPreset;
 
     fn temp_file(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("dockview-test-{}-{name}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("luminifex-test-{}-{name}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         dir.join("settings.json")
     }

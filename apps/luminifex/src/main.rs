@@ -1,4 +1,4 @@
-//! Dockview: minimal low-latency viewer for UVC capture cards.
+//! Luminifex: minimal low-latency viewer for UVC capture cards.
 //!
 //! Keys: `F`/`F11` fullscreen · `Esc` leave fullscreen · `V` next video device
 //! · `A` next audio device · `↑`/`↓` volume · `←`/`→` audio sync (±10 ms)
@@ -30,14 +30,14 @@ fn main() {
     run::run();
 }
 
-/// Dockview only has its system adapters for Windows so far (Linux is a goal of
+/// Luminifex only has its system adapters for Windows so far (Linux is a goal of
 /// 1.0); elsewhere it says so and leaves.
 #[cfg(not(windows))]
 fn main() {
     use std::io::Write;
     let _ = writeln!(
         std::io::stderr(),
-        "Dockview does not have an adapter for this system yet."
+        "Luminifex does not have an adapter for this system yet."
     );
     std::process::exit(1);
 }

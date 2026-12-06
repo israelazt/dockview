@@ -214,11 +214,11 @@ mod tests {
 
     #[test]
     fn later_parts_get_numbered_names() {
-        let base = Path::new(r"C:\Videos\Dockview Recording 2026-11-05 09-04-03.mp4");
+        let base = Path::new(r"C:\Videos\Luminifex Recording 2026-11-05 09-04-03.mp4");
         assert_eq!(part_path(base, 1), base);
         assert_eq!(
             part_path(base, 2),
-            Path::new(r"C:\Videos\Dockview Recording 2026-11-05 09-04-03 (part 2).mp4")
+            Path::new(r"C:\Videos\Luminifex Recording 2026-11-05 09-04-03 (part 2).mp4")
         );
         assert_eq!(part_path(Path::new("clip"), 3), Path::new("clip (part 3)"));
     }

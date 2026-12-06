@@ -133,7 +133,9 @@ mod tests {
 
     #[test]
     fn saving_creates_the_folder() {
-        let dir = std::env::temp_dir().join("dockview-screen-io").join("deep");
+        let dir = std::env::temp_dir()
+            .join("luminifex-screen-io")
+            .join("deep");
         let _ = std::fs::remove_dir_all(&dir);
         let path = dir.join("x.png");
         PlatformScreen

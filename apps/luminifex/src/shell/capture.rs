@@ -43,7 +43,7 @@ impl Shell {
         self.needs_redraw = true;
     }
 
-    /// Hides the window and leaves Dockview in the tray.
+    /// Hides the window and leaves Luminifex in the tray.
     pub(super) fn hide_window(&mut self) {
         if let Some(window) = &self.window {
             window.set_visible(false);

@@ -61,7 +61,7 @@ fn modifiers(spec: &HotkeySpec) -> HOT_KEY_MODIFIERS {
 /// Whether Windows keeps Print Screen for its own Snipping Tool: the setting
 /// `Settings > Accessibility > Keyboard > Use the Print screen button to open
 /// screen capture` (on by default in Windows 11). While it is on, Windows lets a
-/// program register Print Screen but never delivers the key to it, so Dockview
+/// program register Print Screen but never delivers the key to it, so Luminifex
 /// has to ask the user to turn it off.
 pub fn windows_owns_print_screen() -> bool {
     owns_print_screen(read_snipping_setting())

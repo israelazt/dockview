@@ -104,7 +104,7 @@ pub const DELAYS: [u32; 4] = [0, 3, 5, 10];
 pub const MAX_DELAY_SECS: u32 = 60;
 
 /// The window to capture: the first whose title has `text`, never one of our
-/// own (`own_pid`), so that asking for "Dockview" does not take the tool itself.
+/// own (`own_pid`), so that asking for "Luminifex" does not take the tool itself.
 pub fn find_window<'a>(
     windows: &'a [WindowInfo],
     text: &str,
@@ -192,13 +192,13 @@ mod tests {
     #[test]
     fn the_window_is_found_by_part_of_its_title_but_never_our_own() {
         let list = [
-            window("Dockview", 10),
+            window("Luminifex", 10),
             window("Mi Juego - Chrome", 20),
             window("Mi juego 2", 30),
         ];
         assert_eq!(find_window(&list, "mi juego", 99).unwrap().process_id, 20);
-        assert_eq!(find_window(&list, "dockview", 10), None);
-        assert_eq!(find_window(&list, "dockview", 99).unwrap().process_id, 10);
+        assert_eq!(find_window(&list, "luminifex", 10), None);
+        assert_eq!(find_window(&list, "luminifex", 99).unwrap().process_id, 10);
         assert_eq!(find_window(&list, "nada", 99), None);
     }
 }

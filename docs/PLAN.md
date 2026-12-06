@@ -1,10 +1,10 @@
-# Plan de migración Dockview → Rust
+# Plan de migración Luminifex → Rust
 
 > **Documento histórico.** Es el plan de la migración a Rust, escrito el 2026-11-11, y no se mantiene. El estado actual está en `ARCHITECTURE.md`; el trabajo en curso, en `HARDENING_PLAN.md` y `STUDIO_PLAN.md`.
 
 ## Primary goal
 
-Abrir un único `Dockview.exe` (sin instalador, sin registro, sin cuenta) que muestre el video de una capturadora UVC económica a **1080p** con el audio sincronizado y **sin retraso perceptible**.
+Abrir un único `Luminifex.exe` (sin instalador, sin registro, sin cuenta) que muestre el video de una capturadora UVC económica a **1080p** con el audio sincronizado y **sin retraso perceptible**.
 
 Medida de "hecho": doble clic → imagen y sonido de la consola en pantalla; latencia vídeo ≤ ~2 frames de display (≈33 ms a 60 Hz) más la propia de la capturadora; sin saltos de audio en sesiones largas.
 
@@ -36,7 +36,7 @@ Pendiente: T-2.5 (MJPEG→NV12 con decodificador por hardware, hoy lo hace el re
 | Selección de stream | `Core/StreamSelector.cs:18-46` | Prefiere 1920×1080 con fps ≥ 55; si no existe, usa toda la lista. Perfiles LowLatency / Quality / Balanced. `PreferUncompressed` prioriza formatos no comprimidos. |
 | Captura | `Core/VideoCapture.cs:103-187` | `MF_LOW_LATENCY` + `ENABLE_VIDEO_PROCESSING`; elige tipo nativo; hilo propio MTA; fallback si falla 1080p. |
 | Audio | `Core/AudioEngine.cs:69-126, 153-177` | Captura WASAPI compartido → buffer 500 ms → salida con 40 ms. Deriva: cada 5 s (tras 3 s), objetivo 50 ms, zona muerta ±15 ms, corrige 1 ms. |
-| Ajustes | `Services/SettingsService.cs:64-83` | JSON en `%APPDATA%\Dockview\settings.json`, camelCase, omitir nulos, fallback silencioso a valores por defecto. Campos: `lastVideoDeviceSymbolicLink`, `lastAudioDeviceId`, `audioOffsetMs` (±300), `volume` (0–1), `wasFullscreen`, `renderPreset`. |
+| Ajustes | `Services/SettingsService.cs:64-83` | JSON en `%APPDATA%\Fexarium\Luminifex\settings.json`, camelCase, omitir nulos, fallback silencioso a valores por defecto. Campos: `lastVideoDeviceSymbolicLink`, `lastAudioDeviceId`, `audioOffsetMs` (±300), `volume` (0–1), `wasFullscreen`, `renderPreset`. |
 
 ### Versiones actuales en crates.io (consultadas con `cargo search`, 2026-11-11)
 
@@ -67,10 +67,10 @@ Pendiente: T-2.5 (MJPEG→NV12 con decodificador por hardware, hoy lo hace el re
 
 - **T-1.1** Decidir versión de `winit` (0.30 estable vs 0.31 beta) leyendo docs.rs; fijar en `Cargo.toml` del workspace.
 - **T-1.2** `settings.rs`: `AppSettings` + `RenderPreset` con `serde` (camelCase, omitir `None`). *Test:* valores por defecto, rango de `audio_offset_ms`.
-- **T-1.3** `settings.rs`: `load()`/`save()` en `%APPDATA%\Dockview\settings.json` con fallback silencioso. *Test:* archivo ausente y JSON corrupto → defaults. Portar `Dockview.Tests/AppSettingsTests.cs`.
+- **T-1.3** `settings.rs`: `load()`/`save()` en `%APPDATA%\Fexarium\Luminifex\settings.json` con fallback silencioso. *Test:* archivo ausente y JSON corrupto → defaults. Portar `Luminifex.Tests/AppSettingsTests.cs`.
 - **T-1.4** `stream.rs`: struct `StreamInfo` (ancho, alto, fps, comprimido, índice). 
-- **T-1.5** `stream.rs`: `select_best()` con perfiles. Portar `Dockview.Tests/StreamSelectorTests.cs` (118 líneas) tal cual.
-- **T-1.6** `device.rs`: emparejamiento audio↔video por palabras comunes del nombre. Portar `Dockview.Tests/DeviceMatcherTests.cs`.
+- **T-1.5** `stream.rs`: `select_best()` con perfiles. Portar `Luminifex.Tests/StreamSelectorTests.cs` (118 líneas) tal cual.
+- **T-1.6** `device.rs`: emparejamiento audio↔video por palabras comunes del nombre. Portar `Luminifex.Tests/DeviceMatcherTests.cs`.
 
 **Verificación:** `cargo test -p luminifex-platform` ≥ todos los casos de los 3 archivos C# portados. **Guarda:** no copiar la API de .NET; usar `Option`/`Result`.
 
@@ -145,7 +145,7 @@ Pendiente: T-2.5 (MJPEG→NV12 con decodificador por hardware, hoy lo hace el re
 - **T-6.1** Perfil release ya definido (LTO, `panic=abort`, `strip`); medir tamaño.
 - **T-6.2** Enlazar CRT estáticamente (`-C target-feature=+crt-static`) para no exigir redistribuibles de VC++.
 - **T-6.3** Icono y manifiesto (DPI-aware, sin pedir elevación) con `build.rs`/`winres`.
-- **T-6.4** Probar en máquina limpia: ninguna instalación, ninguna escritura fuera de `%APPDATA%\Dockview`.
+- **T-6.4** Probar en máquina limpia: ninguna instalación, ninguna escritura fuera de `%APPDATA%\Fexarium\Luminifex`.
 - **T-6.5** CI de release (GitHub Actions) que publique el `.exe`.
 
 **Verificación:** `.exe` único, arranca en un Windows limpio sin diálogos de registro. **Guarda:** sin telemetría, sin red.

@@ -1,4 +1,4 @@
-# Hoja de ruta de Dockview (2026-11-14)
+# Hoja de ruta de Luminifex (2026-11-14)
 
 Lo que falta, ordenado por dependencias. Cada plan (`STUDIO_PLAN.md`, `CAPTURE_PLAN.md`, `SNIP_PLAN.md`, `HARDENING_PLAN.md`...) guarda su propio detalle; esto es el mapa entre ellos. Tamaños: **S** = una sesión corta, **M** = un bloque entero, **L** = varios bloques.
 
@@ -20,7 +20,7 @@ Es lo que más riesgo acumula: mucho código verificado solo con tests y captura
 | 0-4 | Grabar con panel abierto y revisar las 3 pistas de audio (hace falta ffmpeg o similar) | STUDIO E-3 | S |
 | 0-5 | `tools/measure.ps1` (línea base, ~16 min) | HARDENING 7-1 | S |
 | 0-6 | Prueba de una hora grabando (CPU, GPU, RAM, deriva de audio, tamaño) | CAPTURE G-5 | S |
-| 0-7 | Un Windows limpio: arranca sin instalar nada y solo escribe en `%APPDATA%\Dockview` | HARDENING 6-9 | S |
+| 0-7 | Un Windows limpio: arranca sin instalar nada y solo escribe en `%APPDATA%\Fexarium\Luminifex` | HARDENING 6-9 | S |
 | 0-8 | Capturar con monitores a distinta escala (125/150 %) y con HDR, si tienes | SNIP S-A/S-B | S |
 
 ## Fase 1 · Decisiones (tomadas el 2026-11-14)
@@ -28,7 +28,7 @@ Es lo que más riesgo acumula: mucho código verificado solo con tests y captura
 | # | Decisión | Resultado |
 |---|---|---|
 | D1 | Atajo global de captura | **Impr Pant, configurable**: se registra Impr Pant (el usuario desactiva la de Windows en su configuración); si otro programa la tiene, la app avisa y deja elegir otra combinación en Ajustes |
-| D2 | Proceso residente | **Dentro de Dockview**: un solo programa; la ventana del visor se abre y se cierra y el proceso sigue en la bandeja. Se separa en un ejecutable ligero solo si pesa en reposo (se mide en S-C) |
+| D2 | Proceso residente | **Dentro de Luminifex**: un solo programa; la ventana del visor se abre y se cierra y el proceso sigue en la bandeja. Se separa en un ejecutable ligero solo si pesa en reposo (se mide en S-C) |
 | D3 | OCR y ocultar datos | **Segunda versión** del capturador: primero editor, guardar y copiar |
 | D4 | Plataformas antes de 1.0 | **Windows y Linux**; iOS se decide después de 1.0. Consecuencia: la Fase 5 pasa a ser requisito de 1.0 y conviene poner el renderizador y el codificador detrás de puertos pronto |
 | D5 | Firma de código | **Decidirlo antes del lanzamiento público**. Referencia de coste (2026, a confirmar): certificado OV ~220-300 $/año, EV ~290-500 $/año, Azure Artifact Signing ~10 $/mes (si eres elegible); alternativas por mirar: Microsoft Store y SignPath |
@@ -37,7 +37,7 @@ Es lo que más riesgo acumula: mucho código verificado solo con tests y captura
 ## Fase 2 · Capturador de pantallazos (`SNIP_PLAN.md`) — D1 y D2 decididas: desbloqueado
 
 ```
-S-C  bandeja + atajo global (Impr Pant) + residente dentro de Dockview
+S-C  bandeja + atajo global (Impr Pant) + residente dentro de Luminifex
      + aviso tras capturar                                       (M)   ← D1, D2 ✔
 S-D  editor: lienzo, capas, bolígrafo, resaltador, borrador, recorte,
      texto, regla, forma automática, guardar/copiar/compartir   (L)   ← S-C
@@ -60,7 +60,7 @@ S-E  sección «Capturas» en Estudio, selector de retardo con cuenta atrás,
 
 ## Producto: aplicación completa para gamers streamers (`STREAMER_PLAN.md`)
 
-El autor quiere que Dockview sea **la aplicación completa para gamers streamers**. La comparación completa con lo que usa un streamer está en `STREAMER_PLAN.md`; lo esencial para ordenar esta hoja:
+El autor quiere que Luminifex sea **la aplicación completa para gamers streamers**. La comparación completa con lo que usa un streamer está en `STREAMER_PLAN.md`; lo esencial para ordenar esta hoja:
 - **La brecha mayor es emitir en directo** (RTMP a Twitch/YouTube/Kick). Hoy codificamos para archivo, no para red. Va después de **5-0** (puertos del renderizador y el codificador) para no duplicarlo en Linux.
 - Después: audio de streamer (mezclador, supresión de ruido), fuentes de texto/imagen, **fuente de navegador** (alertas y chat de terceros), cámara virtual, cuentas conectadas.
 - La Fase 4 de abajo (streaming, plugins, Canon) se reabsorbe en ese plan; el streaming deja de ser opcional.
@@ -86,7 +86,7 @@ Hoy: solo Windows; el binario se niega a compilar en otro sistema. Hecho: la reg
 5-3  Captura de pantalla y audio en Linux (X11/Wayland con portal, PipeWire)   (L)
 5-4  Codificador y grabación en Linux (VAAPI/NVENC/software)                   (L)
 5-5  Atajos, bandeja y superposición del capturador en Linux                   (M)
-5-6  iOS: fuera de 1.0 (D4); decidir después qué sería Dockview allí           (—)
+5-6  iOS: fuera de 1.0 (D4); decidir después qué sería Luminifex allí           (—)
 ```
 **Riesgo grande:** el renderizador y el codificador están muy ligados a Direct3D 11 y Media Foundation; 5-2 y 5-4 son reescrituras, no portes. Con D4 (Linux en 1.0) hay que **abstraer ahora**: el renderizador y el codificador detrás de puertos (paso 5-0, ver abajo) antes de seguir añadiendo funciones que dependan de ellos.
 
@@ -118,7 +118,7 @@ Hoy: solo Windows; el binario se niega a compilar en otro sistema. Hecho: la reg
 | # | Qué |
 |---|---|
 | F-1 | Instalar de verdad: con el **CLI de Fexarium**, no con el instalador de Inno Setup (ver «Distribución»). Siguen pendientes la firma (D5) y, con S-C, el inicio con Windows |
-| F-2 | Renombrar a **Luminifex** (decidir qué pasa con `%APPDATA%\Dockview` y el alcance del cambio) |
+| F-2 | Renombrar a **Luminifex** (decidir qué pasa con `%APPDATA%\Fexarium\Luminifex` y el alcance del cambio) |
 | F-3 | Versión 1.0: congelar el formato de ajustes, notas de versión, primer release público |
 
 ### Distribución (decidido por el autor el 2026-12-02; por detallar, no empezar)
@@ -133,7 +133,7 @@ Hoy: solo Windows; el binario se niega a compilar en otro sistema. Hecho: la reg
 | I-2 | Adelgazar, de una medida en una: features de `windows` y dependencias sin usar, fuentes, y `opt-level` `"s"` **solo** en los crates que no tocan vídeo ni audio. Sin UPX ni otros compresores de `.exe`: suelen dar falsos positivos en los antivirus y gastan memoria al arrancar | Cada cambio con su antes y después; `tools/measure.ps1` sin perder fps ni latencia |
 | I-3 | Una guarda en la CI que falla si el zip pasa del tope | Vista fallar con un tope falso |
 | I-4 | Cumplir el contrato: `fexarium.json` con la versión del `Cargo.toml`; `--version` escribe exactamente `luminifex <versión>` y sale sin abrir ventana; funciona desde cualquier carpeta y por un *junction*; `WM_CLOSE` cierra en menos de 10 s, también con una toma en marcha | Una prueba por garantía |
-| I-5 | Datos en `%LOCALAPPDATA%\Fexarium\Luminifex`, con traslado de `%APPDATA%\Dockview` (ajustes, secretos, log). Va con F-2. Las tomas y los clips se quedan en la carpeta del usuario: `--purge` nunca los toca | Pruebas del traslado, también a medias |
+| I-5 | Datos en `%LOCALAPPDATA%\Fexarium\Luminifex`, con traslado de `%APPDATA%\Fexarium\Luminifex` (ajustes, secretos, log). Va con F-2. Las tomas y los clips se quedan en la carpeta del usuario: `--purge` nunca los toca | Pruebas del traslado, también a medias |
 | I-6 | La Release: `luminifex-<versión>-windows-x86_64.zip` sin carpeta raíz y su `.sha256`; una línea en `catalog.json` del CLI; retirar `installer/`, `build_installer.ps1`, `test_installer.ps1` e `installer.yml` | Instalar, actualizar, volver atrás y desinstalar con el CLI |
 
 **Por resolver con el plan del CLI antes de detallarlas:**

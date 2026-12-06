@@ -1,9 +1,9 @@
-"""Summarises what a run of Dockview measured.
+"""Summarises what a run of Luminifex measured.
 
     python tools/stats_summary.py run.csv            # a --log-stats file
     python tools/stats_summary.py run.csv 15 105     # only those seconds of it
     python tools/stats_summary.py --startup LOG      # the start-up milestones
-                                                     # of the last run in dockview.log
+                                                     # of the last run in luminifex.log
 
 For a stats file it prints the median and the 95th percentile of each column
 (the first seconds are left out: they include start-up work). For the log it

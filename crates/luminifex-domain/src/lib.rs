@@ -1,4 +1,4 @@
-//! Dockview's domain: the rules and the data, and nothing that touches the
+//! Luminifex's domain: the rules and the data, and nothing that touches the
 //! machine. No Windows, no threads of its own, no disk, no window.
 //!
 //! Everything that does touch the machine lives in `luminifex-platform` and

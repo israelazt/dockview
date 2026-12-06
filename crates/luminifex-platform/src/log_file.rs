@@ -1,8 +1,8 @@
-//! The log on disk: `%APPDATA%\Dockview\dockview.log`. It is the real
+//! The log on disk: `%APPDATA%\Fexarium\Luminifex\luminifex.log`. It is the real
 //! implementation of the domain's [`LogSink`]; it also mirrors every line to
 //! the console, which is there only when the program was started from one.
 //!
-//! The file turns over at 1 MB: the full one becomes `dockview.log.old` (and
+//! The file turns over at 1 MB: the full one becomes `luminifex.log.old` (and
 //! replaces an older copy), so the log never grows without limit and the last
 //! run or two are always there.
 
@@ -122,9 +122,9 @@ pub fn old_path(path: &Path) -> PathBuf {
     PathBuf::from(name)
 }
 
-/// The log file: `%APPDATA%\Dockview\dockview.log`.
+/// The log file: `%APPDATA%\Fexarium\Luminifex\luminifex.log`.
 pub fn default_log_path() -> Option<PathBuf> {
-    std::env::var_os("APPDATA").map(|dir| PathBuf::from(dir).join("Dockview").join("dockview.log"))
+    crate::data_dir::data_dir().map(|dir| dir.join("luminifex.log"))
 }
 
 /// The sink that writes the file and mirrors to the console.
@@ -168,9 +168,9 @@ mod tests {
     use super::*;
 
     fn temp_log(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("dockview-log-{}-{name}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("luminifex-log-{}-{name}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
-        dir.join("dockview.log")
+        dir.join("luminifex.log")
     }
 
     fn at() -> Timestamp {

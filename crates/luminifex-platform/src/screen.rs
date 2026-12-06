@@ -1,7 +1,7 @@
 //! Screen and window capture.
 //!
 //! Windows Graphics Capture hands over BGRA textures that live on the GPU. The
-//! rest of Dockview (viewer, replay, recordings) works on NV12 frames in a
+//! rest of Luminifex (viewer, replay, recordings) works on NV12 frames in a
 //! [`FrameSlot`], so each captured texture is converted on the GPU with the
 //! D3D11 video processor, which also scales it and pads it with black bars to a
 //! fixed output size. Only the finished NV12 frame (about 3 MB at 1080p) is

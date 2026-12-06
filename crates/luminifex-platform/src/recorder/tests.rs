@@ -41,7 +41,7 @@ fn it_records_and_saves_a_clip_that_is_longer_than_zero() {
     );
     assert!(recorder.buffered_bytes() > 0);
 
-    let path = std::env::temp_dir().join(format!("dockview-rec-{}.mp4", std::process::id()));
+    let path = std::env::temp_dir().join(format!("luminifex-rec-{}.mp4", std::process::id()));
     let saved = recorder
         .save(2.0, path.clone())
         .wait(Duration::from_secs(20))
@@ -162,7 +162,7 @@ fn a_saved_clip_carries_the_recorded_audio_at_the_right_length_and_level() {
         recorder.buffered_audio_seconds()
     );
 
-    let path = std::env::temp_dir().join(format!("dockview-rec-av-{}.mp4", std::process::id()));
+    let path = std::env::temp_dir().join(format!("luminifex-rec-av-{}.mp4", std::process::id()));
     let saved = recorder
         .save(2.0, path.clone())
         .wait(Duration::from_secs(20))
@@ -217,7 +217,7 @@ fn a_clip_with_a_microphone_has_mix_game_and_mic_tracks() {
     ];
     thread::sleep(Duration::from_secs(4));
 
-    let path = std::env::temp_dir().join(format!("dockview-rec-mic-{}.mp4", std::process::id()));
+    let path = std::env::temp_dir().join(format!("luminifex-rec-mic-{}.mp4", std::process::id()));
     let saved = recorder
         .save(2.0, path.clone())
         .wait(Duration::from_secs(20))
@@ -233,7 +233,8 @@ fn a_clip_with_a_microphone_has_mix_game_and_mic_tracks() {
         let _ = f.join();
     }
     recorder.clear_mic();
-    let path2 = std::env::temp_dir().join(format!("dockview-rec-nomic-{}.mp4", std::process::id()));
+    let path2 =
+        std::env::temp_dir().join(format!("luminifex-rec-nomic-{}.mp4", std::process::id()));
     recorder
         .save(2.0, path2.clone())
         .wait(Duration::from_secs(20))
@@ -350,7 +351,7 @@ fn a_resolution_change_closes_the_file_and_goes_on_in_a_new_one() {
     let Some((recorder, slot, source)) = recorder_with_slot() else {
         return;
     };
-    let path = std::env::temp_dir().join(format!("dockview-parts-{}.mp4", std::process::id()));
+    let path = std::env::temp_dir().join(format!("luminifex-parts-{}.mp4", std::process::id()));
     let second_path = part_path(&path, 2);
     recorder.start_recording(path.clone()).expect("starts");
     thread::sleep(Duration::from_secs(6));
@@ -399,7 +400,7 @@ fn a_signal_that_drops_and_returns_stays_one_valid_file() {
     let Some((recorder, slot, source)) = recorder_with_slot() else {
         return;
     };
-    let path = std::env::temp_dir().join(format!("dockview-gap-{}.mp4", std::process::id()));
+    let path = std::env::temp_dir().join(format!("luminifex-gap-{}.mp4", std::process::id()));
     recorder.start_recording(path.clone()).expect("starts");
     thread::sleep(Duration::from_secs(4));
     drop(source); // the capture card goes away...
@@ -438,7 +439,7 @@ fn asking_to_record_without_video_gives_up_with_no_signal() {
     };
     drop(source); // no video from now on
     recorder.set_no_signal_timeout(Duration::from_secs(1));
-    let path = std::env::temp_dir().join(format!("dockview-nosig-{}.mp4", std::process::id()));
+    let path = std::env::temp_dir().join(format!("luminifex-nosig-{}.mp4", std::process::id()));
     recorder.start_recording(path.clone()).expect("starts");
     let outcome = wait_for_outcome(&recorder);
     let _ = std::fs::remove_file(&path);
@@ -453,7 +454,7 @@ fn a_recording_stops_cleanly_when_the_disk_is_about_to_fill() {
     let Some((recorder, _slot, _source)) = recorder_with_slot() else {
         return;
     };
-    let path = std::env::temp_dir().join(format!("dockview-full-{}.mp4", std::process::id()));
+    let path = std::env::temp_dir().join(format!("luminifex-full-{}.mp4", std::process::id()));
     recorder.start_recording(path.clone()).expect("starts");
     thread::sleep(Duration::from_secs(2));
     // Pretend the disk needs more free space than it has.
@@ -481,7 +482,7 @@ fn a_recording_is_a_fragmented_file_with_video_and_three_audio_tracks() {
     ];
     thread::sleep(Duration::from_secs(2)); // let audio reach the rings first
 
-    let path = std::env::temp_dir().join(format!("dockview-recording-{}.mp4", std::process::id()));
+    let path = std::env::temp_dir().join(format!("luminifex-recording-{}.mp4", std::process::id()));
     recorder.start_recording(path.clone()).expect("starts");
     assert!(
         recorder.start_recording(path.clone()).is_err(),
@@ -533,9 +534,9 @@ fn a_recording_cut_off_halfway_still_plays() {
     let feeder = feed_sine(recorder.audio_tap(), 0.5, 440.0, Arc::clone(&stop));
     thread::sleep(Duration::from_secs(2));
 
-    let path = std::env::temp_dir().join(format!("dockview-cutoff-{}.mp4", std::process::id()));
+    let path = std::env::temp_dir().join(format!("luminifex-cutoff-{}.mp4", std::process::id()));
     let copy =
-        std::env::temp_dir().join(format!("dockview-cutoff-copy-{}.mp4", std::process::id()));
+        std::env::temp_dir().join(format!("luminifex-cutoff-copy-{}.mp4", std::process::id()));
     recorder.start_recording(path.clone()).expect("starts");
     thread::sleep(Duration::from_secs(6));
     // What is on disk right now is what a crash would leave behind.
@@ -561,7 +562,7 @@ fn a_recording_asked_for_but_stopped_at_once_reports_an_error() {
     while recorder.status() != RecorderStatus::Recording && Instant::now() < ready {
         thread::sleep(Duration::from_millis(20));
     }
-    let path = std::env::temp_dir().join(format!("dockview-never-{}.mp4", std::process::id()));
+    let path = std::env::temp_dir().join(format!("luminifex-never-{}.mp4", std::process::id()));
     recorder.start_recording(path.clone()).expect("starts");
     recorder.stop_recording();
     // Either it never began (a quiet cancel) or a keyframe was so close
@@ -591,7 +592,7 @@ fn a_clip_without_audio_is_still_valid() {
     let Some((recorder, _source)) = record(3.0) else {
         return;
     };
-    let path = std::env::temp_dir().join(format!("dockview-rec-v-{}.mp4", std::process::id()));
+    let path = std::env::temp_dir().join(format!("luminifex-rec-v-{}.mp4", std::process::id()));
     let saved = recorder
         .save(2.0, path.clone())
         .wait(Duration::from_secs(20))
@@ -608,7 +609,7 @@ fn saving_before_anything_is_recorded_reports_it() {
     let slot = Arc::new(FrameSlot::new());
     let recorder = ReplayRecorder::start(slot, ReplaySettings::default());
     let result = recorder
-        .save(5.0, std::env::temp_dir().join("dockview-never.mp4"))
+        .save(5.0, std::env::temp_dir().join("luminifex-never.mp4"))
         .wait(Duration::from_secs(5))
         .expect("finished");
     assert_eq!(result.unwrap_err(), "nothing has been recorded yet");
@@ -646,7 +647,7 @@ fn saved_and_played(source_fps: u32) -> Option<(f64, f64)> {
         eprintln!("skipped: {:?}", recorder.status());
         return None;
     }
-    let name = format!("dockview-length-{source_fps}-{}.mp4", std::process::id());
+    let name = format!("luminifex-length-{source_fps}-{}.mp4", std::process::id());
     let path = std::env::temp_dir().join(name);
     recorder.start_recording(path.clone()).expect("starts");
     thread::sleep(Duration::from_secs(8));

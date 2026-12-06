@@ -33,7 +33,7 @@ pub struct CaptureSettings {
     pub delay_secs: u32,
     /// How the area is chosen when a capture starts.
     pub mode: Mode,
-    /// Closing the window leaves Dockview in the tray (so the hotkey keeps
+    /// Closing the window leaves Luminifex in the tray (so the hotkey keeps
     /// working) instead of quitting.
     pub keep_in_tray: bool,
 }

@@ -158,7 +158,7 @@ mod tests {
         let existing = std::env::temp_dir();
         assert!(disk_free_bytes(&existing).is_some_and(|b| b > 0));
         let missing = existing
-            .join("dockview-no-such-folder")
+            .join("luminifex-no-such-folder")
             .join("deeper")
             .join("x.mp4");
         assert!(disk_free_bytes(&missing).is_some());

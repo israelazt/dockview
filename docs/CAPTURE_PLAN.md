@@ -1,6 +1,6 @@
 # Captura desde el propio PC, webcam y escenas — plan
 
-Objetivo: que Dockview sea la herramienta única para grabar y transmitir (LoL y otros juegos en este mismo PC, capturadora, webcam), con un editor rápido. Se avanza por pasos y **cada paso se mide antes de construir encima**. No se persigue la amplitud de OBS; se compite en sencillez, replay siempre activo, editor vertical, bajo consumo y diagnóstico claro.
+Objetivo: que Luminifex sea la herramienta única para grabar y transmitir (LoL y otros juegos en este mismo PC, capturadora, webcam), con un editor rápido. Se avanza por pasos y **cada paso se mide antes de construir encima**. No se persigue la amplitud de OBS; se compite en sencillez, replay siempre activo, editor vertical, bajo consumo y diagnóstico claro.
 
 ## Orden
 
@@ -9,7 +9,7 @@ Objetivo: que Dockview sea la herramienta única para grabar y transmitir (LoL y
 | 1 ✅ | Micrófono en su pista del replay | Un clip trae mezcla, juego y micrófono |
 | 2 | **Spike** (hecho salvo la prueba con LoL): captura de pantalla/ventana + audio del sistema o del proceso, sin interfaz | Se conoce el coste en FPS, CPU y la sincronía con LoL abierto |
 | 2b | Spike de la Canon M50 Mark II como webcam | Se sabe si aparece en Media Foundation, y con qué resolución, FPS y retraso |
-| 3 | **Captura de pantalla y de aplicaciones** (fuentes): ver la sección de abajo | Dockview graba un monitor o una app con su audio y el micrófono |
+| 3 | **Captura de pantalla y de aplicaciones** (fuentes): ver la sección de abajo | Luminifex graba un monitor o una app con su audio y el micrófono |
 | 4 | **Grabación normal** (inicio/fin): ver la sección de abajo | Una partida entera sin perder FPS |
 | 5 | Editor rápido (recorte, exportación horizontal y vertical) | Un clip listo para redes en menos de un minuto |
 | 6 | Escenas (6a, plan abajo) y streaming (RTMP) | Transmitir con una escena de dos capas |
@@ -39,7 +39,7 @@ Riesgos a vigilar: el anti-trampas de LoL (la captura de monitor suele funcionar
 
 ## Resultados del spike (2026-11-12, GTX 1660 Ti, monitor 144 Hz)
 
-Con la ventana de Dockview (60 fps reales de la UGREEN) y con Edge reproduciendo video:
+Con la ventana de Luminifex (60 fps reales de la UGREEN) y con Edge reproduciendo video:
 
 | Medida | Resultado |
 |---|---|
@@ -91,9 +91,9 @@ Decisiones: se codifica **una sola vez** (la grabación reutiliza los frames com
 ### Resultados de G-2
 
 - **Botón** en la píldora, junto a «guardar clip»: círculo rojo en reposo, cuadrado rojo (que parpadea mientras arranca) al grabar. **Atajo global Ctrl+Alt+R**, que funciona con otra ventana en primer plano.
-- **Indicador siempre visible** arriba a la derecha (punto rojo que late una vez por segundo y cronómetro `MM:SS`, o `H:MM:SS` desde la primera hora). Solo se dibuja en la ventana de Dockview, nunca en el video grabado. Sigue en pantalla aunque la píldora se oculte.
+- **Indicador siempre visible** arriba a la derecha (punto rojo que late una vez por segundo y cronómetro `MM:SS`, o `H:MM:SS` desde la primera hora). Solo se dibuja en la ventana de Luminifex, nunca en el video grabado. Sigue en pantalla aunque la píldora se oculte.
 - **Avisos**: «Grabación iniciada», «Grabación guardada», «No se pudo grabar».
-- Los archivos se llaman `Dockview Recording AAAA-MM-DD HH-MM-SS.mp4` (los clips sueltos siguen siendo `Dockview AAAA-…`) y van a la misma carpeta que los clips.
+- Los archivos se llaman `Luminifex Recording AAAA-MM-DD HH-MM-SS.mp4` (los clips sueltos siguen siendo `Luminifex AAAA-…`) y van a la misma carpeta que los clips.
 - Si el replay estaba apagado, pulsar grabar lo enciende y empieza en cuanto el codificador está listo. Mientras se graba, apagar el replay se rechaza con un aviso (cortaría la grabación).
 - Cerrar la app grabando finaliza el archivo (con su índice final), no lo deja a medias.
 - Verificado con la UGREEN: el atajo inició y detuvo una grabación de 8,28 s, 497 frames (60 fps) y tres pistas de audio.
@@ -101,7 +101,7 @@ Decisiones: se codifica **una sola vez** (la grabación reutiliza los frames com
 
 ### Resultados de G-3
 
-| Caso | Qué hace Dockview | Cómo se comprobó |
+| Caso | Qué hace Luminifex | Cómo se comprobó |
 |---|---|---|
 | **Poco espacio en disco** | Comprueba cada 2 s el disco del archivo. Avisa una vez por debajo de 5 GB libres («Poco espacio en disco…»), y **cierra el archivo con limpieza por debajo de 1 GB** («Grabación detenida: el disco está casi lleno»). No deja empezar con menos de 2 GB libres | Test con el umbral elevado (no se llenó un disco de verdad) |
 | **La señal se corta y vuelve** | La grabación **sigue**, es un solo archivo y el video **mantiene el último frame durante el corte**; el audio rellena con silencio, así que no se desincronizan | Test que apaga la fuente 3 s y la vuelve a encender |
@@ -134,13 +134,13 @@ Lo que se quiere: capturar **un monitor completo o una aplicación concreta**, c
 3. **Tamaño de salida fijo**: el del origen al empezar, par y con tope de 1080 px de alto. Si una ventana se redimensiona, la imagen se reescala dentro del mismo lienzo: la grabación no se parte en partes.
 4. **Ritmo**: se pide a Windows 11 un intervalo mínimo entre frames ligeramente menor que el objetivo (hallazgo del spike: por defecto se pierde ~20 %). Windows entrega el último estado aunque la pantalla se quede quieta.
 5. **Audio**: monitor → loopback del **sistema**; ventana → loopback **solo del proceso** de esa app (y sus procesos hijos). Va a la pista «juego» del replay y la grabación, **sin reproducirse** (el audio ya suena por sí solo). El micrófono sigue siendo su propia pista.
-6. **La ventana de Dockview se excluye de la captura** cuando captura pantalla, para que la vista previa no se refleje a sí misma.
+6. **La ventana de Luminifex se excluye de la captura** cuando captura pantalla, para que la vista previa no se refleje a sí misma.
 
 ### Fases
 | Fase | Qué | Se comprueba con |
 |---|---|---|
 | S-1 ✅ | Núcleo: listar monitores y ventanas; `ScreenCapture` (monitor o ventana → NV12 por GPU); captura de audio por loopback del sistema o de un proceso; herramienta `screen_record` | Grabar Edge y un monitor con audio; medir FPS, CPU y sincronía; ver que los colores son correctos |
-| S-2 ✅ | App: elegir la fuente (capturadora, monitor, ventana), enrutar el audio y excluir la ventana de Dockview | Con clics reales |
+| S-2 ✅ | App: elegir la fuente (capturadora, monitor, ventana), enrutar el audio y excluir la ventana de Luminifex | Con clics reales |
 | S-3 ✅ | Casos: ventana cerrada o minimizada, el programa se cierra, monitor que cambia, cursor | Pruebas |
 | S-4 | Prueba con LoL (anti-trampas, FPS del juego, coste) | La haces tú |
 
@@ -160,9 +160,9 @@ Los frames de pantalla pasan por el mismo `FrameSlot`, así que el visor, el rep
 
 ### Resultados de S-2
 
-- **Botón de fuente** en la píldora (icono de monitor, a la izquierda de Ajustes). Abre un popover con tres listas: **Capturadora** (los dispositivos de siempre), **Pantalla** («Pantalla 1 · 1920×1080 (principal)», «Pantalla 2 …») y **Ventana de aplicación** (las 8 ventanas más al frente; se actualiza cada 1,5 s mientras está abierto; no lista las ventanas de Dockview). Elegir una cambia la fuente al instante y el popover sigue abierto.
-- **Audio enrutado solo**: con la capturadora suena y se graba el audio de la tarjeta (como siempre); con un **monitor** se graba el **sonido del sistema**; con una **ventana**, **solo el sonido de ese programa**. En pantalla y ventana Dockview **no reproduce** ese audio (ya suena solo) y detiene el de la tarjeta. El micrófono sigue siendo su propia pista. Al volver a la capturadora, su audio se reanuda.
-- **La ventana de Dockview se excluye de la captura** mientras captura pantalla (`WDA_EXCLUDEFROMCAPTURE`) y se restablece al volver a la capturadora.
+- **Botón de fuente** en la píldora (icono de monitor, a la izquierda de Ajustes). Abre un popover con tres listas: **Capturadora** (los dispositivos de siempre), **Pantalla** («Pantalla 1 · 1920×1080 (principal)», «Pantalla 2 …») y **Ventana de aplicación** (las 8 ventanas más al frente; se actualiza cada 1,5 s mientras está abierto; no lista las ventanas de Luminifex). Elegir una cambia la fuente al instante y el popover sigue abierto.
+- **Audio enrutado solo**: con la capturadora suena y se graba el audio de la tarjeta (como siempre); con un **monitor** se graba el **sonido del sistema**; con una **ventana**, **solo el sonido de ese programa**. En pantalla y ventana Luminifex **no reproduce** ese audio (ya suena solo) y detiene el de la tarjeta. El micrófono sigue siendo su propia pista. Al volver a la capturadora, su audio se reanuda.
+- **La ventana de Luminifex se excluye de la captura** mientras captura pantalla (`WDA_EXCLUDEFROMCAPTURE`) y se restablece al volver a la capturadora.
 - Si **la ventana capturada se cierra o no se puede capturar**, sale un aviso y se vuelve a la capturadora.
 - Se recuerda el **último monitor** (no las ventanas, que son volátiles): si la última sesión fue un monitor, arranca en él. Para arrancar directamente: `--screen N` (monitor) o `--window "texto del título"`.
 - El replay, la grabación, el micrófono, las partes por cambio de resolución y el aviso de disco funcionan igual con cualquier fuente.
@@ -173,7 +173,7 @@ Los frames de pantalla pasan por el mismo `FrameSlot`, así que el visor, el rep
 
 | Caso | Cómo se probó | Resultado |
 |---|---|---|
-| **Cerrar Dockview mientras graba** | `--test-pattern --record`, cierre normal de la ventana (`CloseMainWindow`, como la X) a los 9 s | La app salió en **0,22 s** y el MP4 es legible (191 frames, 6,35 s). El `Drop` del grabador cierra el archivo |
+| **Cerrar Luminifex mientras graba** | `--test-pattern --record`, cierre normal de la ventana (`CloseMainWindow`, como la X) a los 9 s | La app salió en **0,22 s** y el MP4 es legible (191 frames, 6,35 s). El `Drop` del grabador cierra el archivo |
 | **La ventana capturada se cierra durante una grabación** | `--window` sobre un formulario que se cierra solo, con `--record` | Sale el aviso, la app vuelve a la capturadora y **la grabación sigue** en el mismo archivo: 28 s, audio y video terminan juntos (1497 frames) |
 | **La ventana capturada se minimiza durante una grabación** | `screen_record`, minimizada 6 s a mitad | Archivo continuo de 24,96 s: audio y video terminan con 20 ms de diferencia; al restaurar, la captura se reanuda sola. Mientras está minimizada el video queda en el último frame (Windows no entrega frames) |
 | **Monitor o ventana que cambia de tamaño** | Revisión del código (`screen.rs`): al cambiar `ContentSize` se recrean los buffers y la imagen se reescala al tamaño fijo del video | No se provocó un cambio real de resolución en el monitor del autor |
@@ -289,7 +289,7 @@ Regla del autor: **módulos pequeños**. Por eso el modelo vive en `luminifex-do
 - Activar, ocultar, quitar o añadir una capa **no reinicia el grabador ni el replay**; ocultar es instantáneo y no reabre la fuente. Si la escena queda con una sola capa a pantalla completa, el compositor se apaga solo.
 - **Verificado con la app real y clics de ratón:** abrir el popover, crear la escena, añadir «Pantalla 1», ocultarla, mostrarla y quitarla, comprobando el `settings.json` tras cada paso. 11 tests nuevos (clics, un solo popover abierto, la lista de añadir, el ajuste a 720p con muchas fuentes, tooltips). `--open-scenes` abre el popover para capturas.
 - **Límites conocidos:** borrar una escena no pide confirmación; la lista de escenas muestra 6 y la de añadir 4 capturadoras, 4 pantallas y 6 ventanas, para que quepa en una ventana de 720p; aún no se puede cambiar el nombre de una escena desde la interfaz (se puede en `settings.json`); la posición y el tamaño de cada capa se editan en E-3c.
-- **Aviso para probar:** mientras alguna capa es una pantalla, la ventana de Dockview se excluye de las capturas de pantalla de Windows (por diseño), así que una captura externa muestra lo que hay detrás. Para comprobar el estado sin depender de capturas se vuelca `settings.json`.
+- **Aviso para probar:** mientras alguna capa es una pantalla, la ventana de Luminifex se excluye de las capturas de pantalla de Windows (por diseño), así que una captura externa muestra lo que hay detrás. Para comprobar el estado sin depender de capturas se vuelca `settings.json`.
 
 ### Transición «morph» entre escenas (hecha antes de E-3c)
 
@@ -307,13 +307,13 @@ La app ya puede tener **dos fuentes vivas** y dibujarlas con el compositor. Toda
 
 - **Cómo está montado.** Sin escena todo sigue igual que antes. Con escena, la fuente principal publica en un slot de entrada propio (`input_slot`) y el compositor dibuja en `slot`, el mismo de siempre, que leen el visor, el replay y la grabación. Por eso G-1..G-4 y S-1..S-3 no se tocaron. Cambiar la fuente principal con la interfaz sigue funcionando durante una escena.
 - **Fuente de la esquina.** Abajo a la derecha, 16:9, 28 % del ancho por defecto. Una capturadora que se desconecta se reabre sola cada 2 s; una pantalla o ventana que termina se quita de la imagen con un aviso. Si se pide como esquina la misma capturadora que ya es la principal, se rechaza con un mensaje.
-- **La ventana de Dockview se excluye de la captura** mientras cualquier capa sea una pantalla. De paso se corrigió un fallo antiguo: una pantalla pedida por la línea de comandos arrancaba antes de que existiera la ventana y no se excluía.
+- **La ventana de Luminifex se excluye de la captura** mientras cualquier capa sea una pantalla. De paso se corrigió un fallo antiguo: una pantalla pedida por la línea de comandos arrancaba antes de que existiera la ventana y no se excluía.
 - **Audio.** Igual que antes: el de la fuente principal. La esquina no aporta sonido todavía.
 - **Verificado con la app real:** patrón de prueba + monitor 0 en la esquina (captura de pantalla correcta); ventana de Edge como principal; C7 + monitor 1 grabando 12 s (603 frames a 50,5 fps, audio y video, cierre limpio en 0,45 s).
 
 | Coste (C7 1080p50, grabando, monitor 1 con video en la esquina) | Sin escena | Con escena |
 |---|---|---|
-| CPU de Dockview | 35 % de un núcleo | 56 % de un núcleo (+21 puntos) |
+| CPU de Luminifex | 35 % de un núcleo | 56 % de un núcleo (+21 puntos) |
 | Latencia propia | 2,0 ms | 3,9 ms |
 | Memoria | 163 MB | 216 MB |
 
@@ -328,7 +328,7 @@ Capturadora muy económica (VID 345F, PID 2131, USB 3). Se midió con la Switch 
 | Modos | NV12 hasta **1080p a 50 fps** (sin 1080p60); 60 fps solo hasta 1280×720 (NV12 y MJPEG); YUY2 solo 10 fps a 1080p |
 | FPS reales | Exactos en 1080p50, 1080p30, 720p60 y 720×480@60, con 0 frames perdidos |
 | Color | Rango completo correcto: negros 0-4, blancos 255 |
-| Coste de Dockview a 1080p50 | 25 % de un núcleo (2,1 % del total), 1,4 ms de latencia propia |
+| Coste de Luminifex a 1080p50 | 25 % de un núcleo (2,1 % del total), 1,4 ms de latencia propia |
 | Prueba de juego real (autor) | Audio y video sincronizados, una misión de campaña sin problemas; se nota el límite de 50 fps y una ligera pérdida de calidad. Sirve para jugar en casa |
 
 Pensada también como entrada de la **Canon M50 Mark II por HDMI limpio** (una cámara rara vez pasa de 30 fps, así que el tope de 50 no importa). Pendiente el spike 2b: modos, FPS reales y retraso de la cámara.
@@ -337,7 +337,7 @@ Pensada también como entrada de la **Canon M50 Mark II por HDMI limpio** (una c
 
 ### Nombres de las capturadoras (2026-11-12)
 
-El nombre que Windows muestra viene del firmware de la tarjeta («C7 USB3.0 Video») y no se puede cambiar de forma segura ni viaja con ella a otro PC. Por eso Dockview **reconoce las tarjetas por su VID/PID USB**, que es igual en cualquier ordenador y puerto, y muestra un nombre mejor. Solo cambia lo que se muestra: el dispositivo se sigue buscando por su nombre real.
+El nombre que Windows muestra viene del firmware de la tarjeta («C7 USB3.0 Video») y no se puede cambiar de forma segura ni viaja con ella a otro PC. Por eso Luminifex **reconoce las tarjetas por su VID/PID USB**, que es igual en cualquier ordenador y puerto, y muestra un nombre mejor. Solo cambia lo que se muestra: el dispositivo se sigue buscando por su nombre real.
 
 - **Orden de prioridad:** el alias del usuario, luego el nombre de la tabla de tarjetas conocidas, luego el de Windows.
 - **Tabla integrada** (`luminifex-domain/src/device_names.rs`): `345f:2131` → «Pacoxi Budget HDMI Capture (USB3)». Cualquiera puede añadir la suya.

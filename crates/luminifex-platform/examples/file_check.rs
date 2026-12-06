@@ -2,7 +2,7 @@
 //! loudness of every audio track. Useful to see what survived a crashed
 //! recording, and whether the right sound was recorded.
 //!
-//! Run with: `cargo run --release -p dockview-core --example file_check -- <file.mp4>`
+//! Run with: `cargo run --release -p luminifex-core --example file_check -- <file.mp4>`
 
 use luminifex_platform::mf::MfSession;
 use windows::core::HSTRING;

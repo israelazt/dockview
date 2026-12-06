@@ -1,10 +1,10 @@
 # Inspección del proyecto: qué se puede desacoplar (2026-11-12)
 
-Revisión de solo lectura de los dos crates (`dockview-core` y `luminifex-core`, ≈ 22.800 líneas con tests y ejemplos). Se midieron tamaños, funciones largas, qué toca qué campo de `App`, funciones duplicadas, dependencias entre módulos y densidad de tests.
+Revisión de solo lectura de los dos crates (`luminifex-core` y `luminifex-core`, ≈ 22.800 líneas con tests y ejemplos). Se midieron tamaños, funciones largas, qué toca qué campo de `App`, funciones duplicadas, dependencias entre módulos y densidad de tests.
 
 ## Veredicto
 
-**La arquitectura de base es sana; los problemas están en cuatro puntos concretos.** El núcleo (`dockview-core`) no depende de la interfaz, y dentro de la app las dependencias van en un solo sentido, sin ciclos. Lo que se ha vuelto difícil de mantener es:
+**La arquitectura de base es sana; los problemas están en cuatro puntos concretos.** El núcleo (`luminifex-core`) no depende de la interfaz, y dentro de la app las dependencias van en un solo sentido, sin ciclos. Lo que se ha vuelto difícil de mantener es:
 
 1. **`App` en `main.rs`** es un objeto «dios»: 64 campos, 75 métodos, casi sin tests.
 2. **Código repetido en el núcleo** (hilos, GPU, estado), que cada fuente nueva copia otra vez.
@@ -39,7 +39,7 @@ Síntomas: `apply` es un `match` gigante que conoce a todos los demás; los mét
 
 **Propuesta:** repartir `App` en **servicios que poseen su estado** (`Sources`, `ReplayService`, `StatsService`; `Scenes` ya casi lo es), cada uno con sus métodos y su propio archivo, y con una interfaz pequeña. `App` solo los coordina. Los servicios devuelven **eventos** («grabación terminada», «fuente perdida») en vez de llamar a `toast` directamente; la interfaz decide cómo mostrarlos. Ese mismo bus de eventos es el paso P-3 del plan de plugins.
 
-### B. Código repetido en `dockview-core`
+### B. Código repetido en `luminifex-core`
 | Qué se repite | Dónde | Cuánto |
 |---|---|---|
 | **Arrancar un hilo, guardar un `stop`, un `status` y esperarlo al soltar** (`Drop` con tiempo límite) | `ScreenCapture`, `VideoCapture`, `SceneCompositor`, `ReplayRecorder`, `TapCapture`, `AudioEngine` | 6 copias del `Drop` y 6 `set_status` |
@@ -84,12 +84,12 @@ Cada paso: sin cambio visible, comprobado con los mismos tests y, en la interfaz
 **Orden recomendado:** D-1, D-2, D-7 (rápidos y sin riesgo), luego D-4 y D-5 con D-6 (el núcleo del desacoplamiento), y D-3 y D-8 cuando estorben. Cada uno se puede intercalar con funciones nuevas sin bloquearlas.
 
 ### Resultado de D-1 (2026-11-12)
-`dockview-core/src/worker.rs`: `Worker` (uno o varios hilos con una bandera de parada y un plazo de cierre; al soltarlo espera y, si un hilo sigue bloqueado en el controlador, lo deja terminar solo) y `StatusCell<T>` (estado compartido que no se envenena). Migrados `TestSource`, `VideoCapture`, `ScreenCapture`, `SceneCompositor`, `TapCapture`, `ReplayRecorder` y `AudioEngine`: siete `Drop` y tres `set_status` menos. 5 tests nuevos. Comprobado con los 351 tests y con la app real (capturadora + pantalla en la esquina + grabación; cierre en 326 ms, vídeo bien cerrado).
+`luminifex-core/src/worker.rs`: `Worker` (uno o varios hilos con una bandera de parada y un plazo de cierre; al soltarlo espera y, si un hilo sigue bloqueado en el controlador, lo deja terminar solo) y `StatusCell<T>` (estado compartido que no se envenena). Migrados `TestSource`, `VideoCapture`, `ScreenCapture`, `SceneCompositor`, `TapCapture`, `ReplayRecorder` y `AudioEngine`: siete `Drop` y tres `set_status` menos. 5 tests nuevos. Comprobado con los 351 tests y con la app real (capturadora + pantalla en la esquina + grabación; cierre en 326 ms, vídeo bien cerrado).
 
 Cambio pequeño de comportamiento: `TestSource` esperaba a su hilo sin límite; ahora espera como máximo 2 s como las demás. `AudioEngine`, `TapCapture` y `ReplayRecorder` siguen con su estado propio dentro de `Shared`, porque guarda además otras cosas (ganancia, nivel, anillos).
 
 ### Resultado de D-2 (2026-11-12)
-`dockview-core/src/gpu.rs`: `create_device` (dispositivo con soporte de BGRA y de vídeo, protegido para varios hilos), `nv12_texture`, `Nv12Target` (textura de salida, su vista, la copia de lectura y `publish`, que devuelve la imagen como `Frame`), más `even`, `rect` y `failed`. `screen.rs` (`Converter`) y `compose.rs` (`Compositor`) dejaron de llevar cada uno su copia. 3 tests nuevos, uno con la GPU real.
+`luminifex-core/src/gpu.rs`: `create_device` (dispositivo con soporte de BGRA y de vídeo, protegido para varios hilos), `nv12_texture`, `Nv12Target` (textura de salida, su vista, la copia de lectura y `publish`, que devuelve la imagen como `Frame`), más `even`, `rect` y `failed`. `screen.rs` (`Converter`) y `compose.rs` (`Compositor`) dejaron de llevar cada uno su copia. 3 tests nuevos, uno con la GPU real.
 
 Se quedaron fuera a propósito `render.rs` y el ejemplo `screen_probe`: crean el dispositivo con otras opciones (sin soporte de vídeo, nivel de características fijo), así que compartirlo obligaría a parametrizarlo sin ganar nada. Comprobado con 354 tests y con la app real (capturadora + pantalla en la esquina + grabación, cierre en 512 ms, vídeo de 13,7 MB).
 

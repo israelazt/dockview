@@ -144,6 +144,6 @@ Bloques A, B, C, D y E hechos, con dos cosas aplazadas a propósito: partir `Mod
 - Línea base de rendimiento (`tools\measure.ps1`, ~16 min con la capturadora) y las pruebas manuales de los bloques 5 y 6 de `HARDENING_PLAN.md`.
 - Posible banda negra bajo la fila de pestañas con el tema claro: revisar a mano.
 
-**Restos locales** (no están en git): carpeta `rust/` vacía, `bin/`, `obj/`, `coverage/`, `Dockview.Tests/` y `Dockview.exe` del C# antiguo.
+**Restos locales** (no están en git): carpeta `rust/` vacía, `bin/`, `obj/`, `coverage/`, `Luminifex.Tests/` y `Luminifex.exe` del C# antiguo.
 
 **Verificación hecha hoy con la app real:** pantalla completa (arreglo de las franjas con la ventana maximizada y animación), Ajustes como vista propia, el visor y el Estudio sin mezclarse, el flujo de la tarjeta de fuente y la etiqueta de duración (en captura interna). **Sin ver aún en vivo:** la sección Emisión por dentro (solo en captura) y el selector de duración abierto.

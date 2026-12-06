@@ -1,7 +1,7 @@
 //! What the screenshot overlay shows on top of the dimmed screen: the dimming
 //! with the chosen part left clear, its border and size, the free-form path
 //! and the bar of mode buttons. It is drawn with the same interface engine and
-//! the same look as the rest of Dockview (rounded panels, Lucide icons, the
+//! the same look as the rest of Luminifex (rounded panels, Lucide icons, the
 //! sliding indicator), and moves the same way: the bar slides in, the buttons
 //! light up as the pointer reaches them, and the highlighted window glides to
 //! the next one.

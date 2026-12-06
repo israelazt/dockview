@@ -1,4 +1,4 @@
-# Dockview UI — diseño y plan
+# Luminifex UI — diseño y plan
 
 > Reorganización con panel lateral: ver `STUDIO_PLAN.md`. **Desde el bloque D del modo Estudio ya no hay popovers**: sus contenidos viven en las secciones del panel (`ui/studio/`) y los botones de la píldora abren el panel en su sección. Lo que sigue describe el diseño original y la estructura previa a ese cambio.
 

@@ -1,4 +1,4 @@
-"""Cuts the bundled fonts down to what Dockview draws.
+"""Cuts the bundled fonts down to what Luminifex draws.
 
 Inter (the text) keeps Latin, Greek and Cyrillic (a captured window's title
 can be in any of them), punctuation, arrows and currency signs, plus every

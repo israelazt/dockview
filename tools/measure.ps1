@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Takes the performance baseline of Dockview (block 7 of HARDENING_PLAN.md).
+  Takes the performance baseline of Luminifex (block 7 of HARDENING_PLAN.md).
 
 .DESCRIPTION
   Runs the release program through four situations and summarises each one:
@@ -35,7 +35,7 @@ if (-not (Test-Path $exe)) { throw "Build it first: cargo build --release -p lum
 $summary = Join-Path $PSScriptRoot "stats_summary.py"
 New-Item -ItemType Directory -Force $Out | Out-Null
 $Out = (Resolve-Path $Out).Path
-$log = Join-Path $env:APPDATA "Dockview\dockview.log"
+$log = Join-Path $env:APPDATA "Fexarium\Luminifex\luminifex.log"
 
 function Invoke-Run([string]$Name, [string[]]$Arguments, [double]$Seconds) {
     Write-Host "== $Name ($Seconds s)" -ForegroundColor Cyan

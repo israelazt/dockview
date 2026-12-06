@@ -7,7 +7,7 @@ use super::*;
 use crate::resident_service::ResidentEvent;
 
 impl Core {
-    /// Whether closing the window should leave Dockview in the tray instead of
+    /// Whether closing the window should leave Luminifex in the tray instead of
     /// quitting (the icon is there to bring it back).
     pub fn keeps_in_tray(&self) -> bool {
         self.resident.keeps_in_tray()

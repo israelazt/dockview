@@ -1,7 +1,7 @@
 //! Lists video capture devices and every native stream mode they expose,
 //! marking which mode each capture profile would select.
 //!
-//! Run with: `cargo run -p dockview-core --example list_devices`
+//! Run with: `cargo run -p luminifex-core --example list_devices`
 
 use luminifex_domain::stream::{select_best, CaptureProfile};
 use luminifex_platform::mf::{enumerate_stream_types, enumerate_video_devices, MfSession};

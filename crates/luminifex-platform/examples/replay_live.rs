@@ -1,7 +1,7 @@
 //! Records a real capture device into the replay buffer for a while, then
 //! saves the last few seconds and checks the file.
 //!
-//! Run with: `cargo run --release -p dockview-core --example replay_live [record_seconds] [clip_seconds] [name_filter] [mbps]`
+//! Run with: `cargo run --release -p luminifex-core --example replay_live [record_seconds] [clip_seconds] [name_filter] [mbps]`
 
 use std::sync::Arc;
 use std::thread;
@@ -95,7 +95,7 @@ fn main() -> windows::core::Result<()> {
         return Ok(());
     }
 
-    let path = std::env::temp_dir().join("dockview-live-clip.mp4");
+    let path = std::env::temp_dir().join("luminifex-live-clip.mp4");
     let t = Instant::now();
     let saved = recorder
         .save(clip_seconds, path.clone())

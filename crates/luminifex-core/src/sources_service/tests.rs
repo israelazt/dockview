@@ -66,7 +66,7 @@ fn refreshing_lists_the_monitors_and_the_windows_of_other_programs_only() {
     {
         let mut world = world.lock().unwrap();
         world.monitors = vec![monitor(1)];
-        world.windows = vec![window("A game", 7), window("Dockview", std::process::id())];
+        world.windows = vec![window("A game", 7), window("Luminifex", std::process::id())];
     }
     assert!(service.monitors.is_empty() && service.windows.is_empty());
 

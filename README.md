@@ -9,7 +9,7 @@ A family of Windows apps for people who play, stream and record:
 This repository is a Rust workspace (a monorepo). The plan to split the app into the family is
 [`docs/FEXARIUM_PLAN.md`](docs/FEXARIUM_PLAN.md). The old C#/WPF viewer was removed from this
 branch; it is still in `main`. Until the split is done, the code still uses the old name
-(`dockview-*` crates, `luminifex.exe`).
+(`luminifex-*` crates, `luminifex.exe`).
 
 ## Modes
 
@@ -67,7 +67,7 @@ guards it):
 | `luminifex-platform` | The Windows side: capture, audio, H.264 encoder, GPU, compositor, recorder, hotkeys, settings on disk. Implements the ports |
 | `luminifex-ui` | The interface: it builds a frame of controls from a `Model` and returns `Action`s |
 | `luminifex-core` | `Core`: the services and what each action does, against ports only. Has a test rig (`src/testing/`) with fakes of every port |
-| `dockview` | The program: the window, the event loop and the wiring of the real adapters |
+| `luminifex` | The program: the window, the event loop and the wiring of the real adapters |
 
 Read `ARCHITECTURE.md` before adding anything: it has the rules and the recipe
 for a new feature. What the product is and what it aims for (under its future name,
@@ -95,25 +95,25 @@ cargo test --workspace
 
 Developing does not change: `cargo run`, `target/release/luminifex.exe` and the
 tools work exactly as above, with or without the installer. A development run
-and an installed copy share the same settings (`%APPDATA%\Dockview`).
+and an installed copy share the same settings (`%APPDATA%\Fexarium\Luminifex`).
 
 To make what a user gets, `tools/build_installer.ps1` builds the release and
-packages it into `dist/`: an installer (`Dockview-Setup-<version>.exe`,
+packages it into `dist/`: an installer (`Luminifex-Setup-<version>.exe`,
 per user by default, no administrator, Start menu entry, uninstaller that asks
-whether to delete the settings) and a portable zip with just `Dockview.exe`,
+whether to delete the settings) and a portable zip with just `Luminifex.exe`,
 each with a `.sha256`. It needs [Inno Setup 6](https://jrsoftware.org/isdl.php)
 (`winget install JRSoftware.InnoSetup`). `tools/test_installer.ps1` installs it
 into a scratch folder, checks it and uninstalls; the CI does both whenever the
 installer changes (`installer.yml`) and on each release tag (`release.yml`).
 The version is the one in `Cargo.toml`; `luminifex.exe --version` prints it.
 An unsigned installer makes SmartScreen warn: `build_installer.ps1 -Sign` signs it
-when a certificate is given (`DOCKVIEW_SIGN_PFX`, `DOCKVIEW_SIGN_PASSWORD`).
+when a certificate is given (`LUMINIFEX_SIGN_PFX`, `LUMINIFEX_SIGN_PASSWORD`).
 
 Some tests use the GPU and the H.264 encoder and take about a quarter of a
 minute. To skip them (a CI runner, or a PC that is busy with a game):
 
 ```powershell
-$env:DOCKVIEW_NO_HARDWARE = "1"; cargo test --workspace
+$env:LUMINIFEX_NO_HARDWARE = "1"; cargo test --workspace
 ```
 
 ## Going live
@@ -134,9 +134,9 @@ Keys: `F`/`F11` full screen, `Esc` leave it, `V` next card, `A` next audio
 input, `Up`/`Down` volume, `Left`/`Right` audio sync, `P` render preset,
 `I` statistics.
 
-Settings are kept in `%APPDATA%\Dockview\settings.json` (a damaged file is kept
-as `settings.corrupt.json`). The log is `%APPDATA%\Dockview\dockview.log` (it turns
-over at 1 MB into `dockview.log.old`); the release build has no console window,
+Settings are kept in `%APPDATA%\Fexarium\Luminifex\settings.json` (a damaged file is kept
+as `settings.corrupt.json`). The log is `%APPDATA%\Fexarium\Luminifex\luminifex.log` (it turns
+over at 1 MB into `luminifex.log.old`); the release build has no console window,
 but from a terminal it prints there as well.
 
 The fonts are cut down to what the interface draws: after adding an icon or a

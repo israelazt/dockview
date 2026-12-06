@@ -225,7 +225,7 @@ struct ViewState {
     layer_selected: Option<usize>,
     /// The layer editor is on, over the picture.
     scene_editing: bool,
-    /// The window is hidden: Dockview is only in the tray.
+    /// The window is hidden: Luminifex is only in the tray.
     window_hidden: bool,
     /// The file of the last screenshot, if it was saved.
     last_screenshot: Option<std::path::PathBuf>,

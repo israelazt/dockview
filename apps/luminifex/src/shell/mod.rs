@@ -96,7 +96,7 @@ pub struct Shell {
     cursor_icon: CursorIcon,
     /// The layer editor over the picture, and the keys that modify its drags.
     scene_editor: SceneEditor,
-    /// The window is hidden: Dockview is only in the tray.
+    /// The window is hidden: Luminifex is only in the tray.
     hidden: bool,
     edit_mods: luminifex_domain::layer_edit::Modifiers,
     /// Ctrl is held (it turns letters into chords).

@@ -1,8 +1,8 @@
-; Dockview installer (Inno Setup 6). Build it with tools\build_installer.ps1.
+; Luminifex installer (Inno Setup 6). Build it with tools\build_installer.ps1.
 ;
 ; It installs for the current user by default (no administrator needed, into
-; %LOCALAPPDATA%\Programs\Dockview); the wizard offers "for all users" too.
-; Settings and the log live in %APPDATA%\Dockview and are never touched by an
+; %LOCALAPPDATA%\Programs\Luminifex); the wizard offers "for all users" too.
+; Settings and the log live in %APPDATA%\Fexarium\Luminifex and are never touched by an
 ; update; uninstalling asks whether to delete them.
 
 #ifndef AppVersion
@@ -18,20 +18,20 @@
 [Setup]
 ; Never change this id: it is how Windows knows an update from another program.
 AppId={{26C04BD3-242C-49E2-A47B-9EB9D0FC3522}
-AppName=Dockview
+AppName=Luminifex
 AppVersion={#AppVersion}
-AppVerName=Dockview {#AppVersion}
-AppPublisher=Dockview
-DefaultDirName={autopf}\Dockview
-DefaultGroupName=Dockview
+AppVerName=Luminifex {#AppVersion}
+AppPublisher=Luminifex
+DefaultDirName={autopf}\Luminifex
+DefaultGroupName=Luminifex
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 OutputDir={#OutputDir}
-OutputBaseFilename=Dockview-Setup-{#AppVersion}
+OutputBaseFilename=Luminifex-Setup-{#AppVersion}
 SetupIconFile=..\apps\luminifex\assets\icon.ico
-UninstallDisplayIcon={app}\Dockview.exe
-UninstallDisplayName=Dockview
+UninstallDisplayIcon={app}\Luminifex.exe
+UninstallDisplayName=Luminifex
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 Compression=lzma2/max
@@ -41,7 +41,7 @@ WizardStyle=modern
 CloseApplications=yes
 RestartApplications=yes
 VersionInfoVersion={#AppVersion}
-VersionInfoProductName=Dockview
+VersionInfoProductName=Luminifex
 MinVersion=10.0
 
 [Languages]
@@ -52,14 +52,14 @@ Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-Source: "{#SourceExe}"; DestDir: "{app}"; DestName: "Dockview.exe"; Flags: ignoreversion
+Source: "{#SourceExe}"; DestDir: "{app}"; DestName: "Luminifex.exe"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\Dockview"; Filename: "{app}\Dockview.exe"
-Name: "{autodesktop}\Dockview"; Filename: "{app}\Dockview.exe"; Tasks: desktopicon
+Name: "{autoprograms}\Luminifex"; Filename: "{app}\Luminifex.exe"
+Name: "{autodesktop}\Luminifex"; Filename: "{app}\Luminifex.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\Dockview.exe"; Description: "{cm:LaunchProgram,Dockview}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Luminifex.exe"; Description: "{cm:LaunchProgram,Luminifex}"; Flags: nowait postinstall skipifsilent
 
 [Code]
 // On uninstall, the settings and the log stay unless the user says otherwise
@@ -70,9 +70,9 @@ var
 begin
   if CurUninstallStep = usPostUninstall then
   begin
-    DataDir := ExpandConstant('{userappdata}\Dockview');
+    DataDir := ExpandConstant('{userappdata}\Fexarium\Luminifex');
     if DirExists(DataDir) and not UninstallSilent() then
-      if MsgBox('Delete the Dockview settings and log too?' + #13#10 + DataDir,
+      if MsgBox('Delete the Luminifex settings and log too?' + #13#10 + DataDir,
                 mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
         DelTree(DataDir, True, True, True);
   end;

@@ -106,7 +106,7 @@ mod tests {
 
     #[test]
     fn the_file_gets_a_header_and_one_line_per_record() {
-        let path = std::env::temp_dir().join(format!("dockview-log-{}.csv", std::process::id()));
+        let path = std::env::temp_dir().join(format!("luminifex-log-{}.csv", std::process::id()));
         let mut log = StatsLog::create(&path).unwrap();
         log.record(&Stats::default());
         log.record(&Stats::default());

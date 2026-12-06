@@ -1,7 +1,7 @@
 //! Encodes the synthetic 1080p60 pattern to an MP4 as fast as the encoder
 //! allows, then reads the file back and reports what came out.
 //!
-//! Run with: `cargo run --release -p dockview-core --example encode_probe [seconds] [mbps] [file.mp4]`
+//! Run with: `cargo run --release -p luminifex-core --example encode_probe [seconds] [mbps] [file.mp4]`
 
 use std::path::PathBuf;
 use std::time::Instant;
@@ -31,7 +31,7 @@ fn main() -> windows::core::Result<()> {
     let path: PathBuf = args
         .next()
         .map(PathBuf::from)
-        .unwrap_or_else(|| std::env::temp_dir().join("dockview-probe.mp4"));
+        .unwrap_or_else(|| std::env::temp_dir().join("luminifex-probe.mp4"));
 
     let session = MfSession::start()?;
     let encoders = hardware_h264_encoders(&session)?;

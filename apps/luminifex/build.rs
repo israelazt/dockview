@@ -14,9 +14,9 @@ fn main() {
     resource
         .set_icon("assets/icon.ico")
         .set_manifest_file("assets/luminifex.manifest")
-        .set("ProductName", "Dockview")
+        .set("ProductName", "Luminifex")
         // The name Windows shows for the program (notifications, Task Manager).
-        .set("FileDescription", "Dockview")
+        .set("FileDescription", "Luminifex")
         .set("LegalCopyright", "MIT License");
     // Without the Windows SDK's resource compiler the program still builds,
     // only with no icon: a contributor should not be blocked by that.

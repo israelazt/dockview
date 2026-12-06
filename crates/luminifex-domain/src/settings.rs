@@ -1,6 +1,6 @@
 //! User preferences: the model, its defaults and the rules that keep it in
 //! range. Reading and writing the file is the platform's job (see the
-//! [`SettingsStore`] port); the file lives at `%APPDATA%\Dockview\settings.json`.
+//! [`SettingsStore`] port); the file lives at `%APPDATA%\Fexarium\Luminifex\settings.json`.
 //!
 //! The on-disk format is compatible with the original C# app (camelCase keys,
 //! `renderPreset` stored as a number) so both versions can share one file
@@ -306,7 +306,7 @@ pub struct AppSettings {
     pub replay_seconds: u32,
     /// Video bitrate of the instant-replay buffer, in Mbps.
     pub replay_bitrate_mbps: u32,
-    /// Where clips are saved; `None` means the Videos\\Dockview folder.
+    /// Where clips are saved; `None` means the Videos\\Luminifex folder.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub replay_folder: Option<String>,
     /// The scenes the user made.

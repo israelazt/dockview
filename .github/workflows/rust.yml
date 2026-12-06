@@ -13,7 +13,7 @@ env:
   CARGO_TERM_COLOR: always
   # A hosted runner has no capture card, GPU encoder or screen: the tests that
   # need them skip on purpose (see crates/luminifex-platform/src/test_support.rs).
-  DOCKVIEW_NO_HARDWARE: "1"
+  LUMINIFEX_NO_HARDWARE: "1"
 
 jobs:
   check:

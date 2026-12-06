@@ -1,6 +1,6 @@
 # Luminifex — qué es y qué objetivo tiene
 
-> **Sobre el nombre.** El producto se llamará **Luminifex**. Hoy el proyecto, el código, el ejecutable y la carpeta de datos todavía se llaman *Dockview*, y seguirán así hasta el final del desarrollo (ver «El renombrado» al final). Este documento habla del producto con su nombre futuro; cuando aparezca «Dockview» es porque se habla del código tal como está hoy.
+> **Sobre el nombre.** El producto se llamará **Luminifex**. Hoy el proyecto, el código, el ejecutable y la carpeta de datos todavía se llaman *Luminifex*, y seguirán así hasta el final del desarrollo (ver «El renombrado» al final). Este documento habla del producto con su nombre futuro; cuando aparezca «Luminifex» es porque se habla del código tal como está hoy.
 
 ## En una frase
 
@@ -117,9 +117,9 @@ El detalle y el orden están en `ROADMAP.md` y `STREAMER_PLAN.md`.
 
 ## El renombrado (para el final)
 
-Cuando llegue el momento de pasar de *Dockview* a *Luminifex* hay que decidir, y confirmar antes de tocar nada:
-- **Datos del usuario:** hoy los ajustes están en `%APPDATA%\Dockview\settings.json` y los clips en `Vídeos\Dockview`. Lo recomendado es migrar los ajustes solos al primer arranque (sin borrar lo viejo).
-- **Alcance:** los crates (`dockview-*`), el ejecutable, el título de la ventana, el instalador, el identificador de la aplicación, los textos y los documentos; y si se incluye o no el programa original en C# de la raíz, que ya no se desarrolla.
+Cuando llegue el momento de pasar de *Luminifex* a *Luminifex* hay que decidir, y confirmar antes de tocar nada:
+- **Datos del usuario:** hoy los ajustes están en `%APPDATA%\Fexarium\Luminifex\settings.json` y los clips en `Vídeos\Luminifex`. Lo recomendado es migrar los ajustes solos al primer arranque (sin borrar lo viejo).
+- **Alcance:** los crates (`luminifex-*`), el ejecutable, el título de la ventana, el instalador, el identificador de la aplicación, los textos y los documentos; y si se incluye o no el programa original en C# de la raíz, que ya no se desarrolla.
 - **Fuera del código:** el repositorio de GitHub y la carpeta local, que renombra el autor.
 - **Instalador y actualizaciones:** el identificador del instalador no debe cambiar (así una actualización reconoce la instalación anterior).
 
