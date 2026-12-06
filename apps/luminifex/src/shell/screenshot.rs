@@ -1,6 +1,6 @@
 //! The `--screenshot` of the program: what was on the window, saved as a PNG.
 
-use dockview_domain::presenter::Screenshot;
+use luminifex_domain::presenter::Screenshot;
 
 use super::Shell;
 
@@ -27,7 +27,7 @@ impl Shell {
             });
         match result {
             Ok(()) => println!("saved {}", path.display()),
-            Err(e) => dockview_domain::log_error!("could not save {}: {e}", path.display()),
+            Err(e) => luminifex_domain::log_error!("could not save {}: {e}", path.display()),
         }
     }
 }

@@ -1,7 +1,7 @@
 //! The mouse and the cursor of the window: which part of the window a press
 //! belongs to, and the shape of the cursor over each part.
 
-use dockview_domain::window_chrome::Zone;
+use luminifex_domain::window_chrome::Zone;
 use winit::event::ElementState;
 use winit::event_loop::ActiveEventLoop;
 use winit::window::CursorIcon;
@@ -51,7 +51,7 @@ impl Shell {
             return;
         };
         // Settings has a view of its own: only it and the tabs can be pointed at.
-        let pointer = if self.core.mode() == dockview_domain::navigation::AppMode::Settings {
+        let pointer = if self.core.mode() == luminifex_domain::navigation::AppMode::Settings {
             self.settings_page.wants_pointer() || self.navbar.wants_pointer()
         } else {
             self.controls.wants_pointer()

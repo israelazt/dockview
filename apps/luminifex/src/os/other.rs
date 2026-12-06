@@ -3,9 +3,9 @@
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use dockview_domain::i18n::Lang;
-use dockview_domain::presenter::{PresentError, Presenter};
-use dockview_domain::snap::SnapJob;
+use luminifex_domain::i18n::Lang;
+use luminifex_domain::presenter::{PresentError, Presenter};
+use luminifex_domain::snap::SnapJob;
 use winit::window::{Window, WindowAttributes};
 
 use super::NativeWindow;

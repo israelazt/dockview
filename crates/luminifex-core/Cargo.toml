@@ -1,0 +1,11 @@
+[package]
+name = "luminifex-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# The application: `Core` holds the state, the services and what each action
+# does, and works only against the ports of the domain. No window, no Windows,
+# no interface. See ARCHITECTURE.md.
+[dependencies]
+luminifex-domain = { path = "../luminifex-domain" }

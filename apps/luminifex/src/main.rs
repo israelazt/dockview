@@ -5,7 +5,7 @@
 //! · `P` render preset · `Tab` Studio panel.
 //!
 //! This crate is only the window and the wiring: it creates the real adapters,
-//! hands them to the application (`dockview-app`) and draws what it asks to
+//! hands them to the application (`luminifex-core`) and draws what it asks to
 //! show. The decisions are not here. See `ARCHITECTURE.md`.
 
 // The release build is a window program: no console appears on a double click

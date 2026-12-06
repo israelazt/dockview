@@ -67,7 +67,7 @@ Cada elemento de la maqueta se clasifica así:
 
 ## 3. Sistema de diseño (parte 0 — hecha)
 
-**Estado (2026-11-14):** hecha y subida, sin abrir la app. Los valores viven en `dockview-domain` (`theme.rs` para los colores, `design.rs` para las medidas) con pruebas.
+**Estado (2026-11-14):** hecha y subida, sin abrir la app. Los valores viven en `luminifex-domain` (`theme.rs` para los colores, `design.rs` para las medidas) con pruebas.
 
 **Los grises (oscuro), una sola familia neutra construida sobre `#202020`** (el color de las tarjetas de la maqueta, que el autor eligió como base):
 
@@ -126,7 +126,7 @@ La ventana usa la **barra nativa de Windows** (`Window::default_attributes().wit
 ### Qué se hace
 1. **Marco de la ventana: sin decoraciones (decidido 2026-11-14).** Se quita la barra nativa con `with_decorations(false)` y la ventana es **toda propia**, igual en Windows y en Linux. Se conserva lo que `winit` da sin esfuerzo: sombra (`with_undecorated_shadow(true)` en Windows) y esquinas redondeadas de Windows 11 (`DwmSetWindowAttribute`, desde `os/windows.rs`). Lo que se hace a mano: **arrastrar** (`drag_window`), **redimensionar** desde una banda de unos 6 px en los cuatro lados y las esquinas (`drag_resize_window`, con el cursor de cada zona), el **menú del sistema** con clic derecho en la barra (`show_window_menu`), minimizar, maximizar/restaurar y cerrar. **Se pierde** el menú de ajuste de ventanas de Windows 11 al pasar por maximizar (el ajuste con `Win + flechas` y arrastrar a los bordes de la pantalla siguen funcionando con ventanas sin decoraciones; se comprueba). Alternativa descartada: conservar el marco de Windows con `WM_NCCALCSIZE` / `WM_NCHITTEST`, más fiel pero mucho más delicada.
 2. **Portabilidad.** Como la ventana es la misma en todas las plataformas, casi todo es portátil: el dominio tiene el **modelo de la ventana** (alto de la barra, zonas de arrastre / logo / etiqueta / botones, banda de redimensionado, estado maximizada / pantalla completa) y funciones puras que dicen **qué hay bajo un punto** y **qué cursor corresponde**. Solo las esquinas redondeadas y la sombra viven en `os/` (Windows; Linux las hace el compositor).
-3. **Dibujo.** Un componente nuevo en `dockview-ui` (`titlebar`) construye la barra a partir del modelo: logo, nombre, etiqueta y tres botones con estados (reposo, hover, pulsado; cerrar en rojo). Respeta tema claro/oscuro, español/inglés, `--scale` y los ajustes de animación del sistema.
+3. **Dibujo.** Un componente nuevo en `luminifex-ui` (`titlebar`) construye la barra a partir del modelo: logo, nombre, etiqueta y tres botones con estados (reposo, hover, pulsado; cerrar en rojo). Respeta tema claro/oscuro, español/inglés, `--scale` y los ajustes de animación del sistema.
 4. **Comportamiento.** Arrastrar desde la zona libre mueve la ventana; **doble clic** maximiza/restaura; clic derecho abre el menú del sistema; botón cerrar mantiene el comportamiento actual (bandeja si está activada); en **pantalla completa la barra se oculta** y el vídeo vuelve a ocupar todo; al maximizar se compensa el borde invisible de Windows.
 5. **La etiqueta.** `v{versión del crate} · D3D11` con datos reales (versión desde `Cargo.toml`, no escrita a mano). «Vulkan» ✂ hasta que el renderizador de Linux lo haga cierto (Fase 5): la etiqueta dirá el renderizador que de verdad se usa.
 6. **El nombre y el logo.** Hasta la parte R, el nombre visible sale de **una sola constante** (`APP_NAME`) para que el cambio sea una línea; la parte 1 la deja ya en «Luminifex». El **logo** se dibuja de la forma que permita nuestro renderizador (ver pregunta abierta).
@@ -137,7 +137,7 @@ Hecho y subido, **sin abrir la app** (el autor está jugando; todo se verificó 
 ### Tareas (cada una, un commit + push)
 - **T-1.1** Modelo de la barra y su prueba de zonas (dominio, puro): tamaños, zonas, qué hay bajo un punto, estados.
 - **T-1.2** Textos y la constante de nombre/versión (i18n ES/EN; la etiqueta con datos reales).
-- **T-1.3** Dibujo de la barra en `dockview-ui` (sin conectar): logo provisional, nombre, etiqueta, tres botones, hover y pulsado.
+- **T-1.3** Dibujo de la barra en `luminifex-ui` (sin conectar): logo provisional, nombre, etiqueta, tres botones, hover y pulsado.
 - **T-1.4** Acciones: `WindowAction` (minimizar, maximizar/restaurar, cerrar, arrastrar) y su ruteo del puntero en el shell; en el dominio y en `app` con pruebas.
 - **T-1.5** Quitar la barra nativa: `with_decorations(false)`, sombra y esquinas redondeadas (`os/windows.rs`), y la banda de redimensionado con su cursor.
 - **T-1.6** Doble clic, menú del sistema, pantalla completa (se oculta), ventana maximizada (sin banda de redimensionado) y arrastre; comprobar `Win + flechas` y el ajuste a los bordes de la pantalla.
@@ -168,7 +168,7 @@ Hecho y subido, **sin abrir la app** (el autor está jugando; todo se verificó 
 
 **Estado (2026-11-14):** T-2.1 a T-2.4 hechas y subidas, sin abrir la app (pruebas puras y `DOCKVIEW_NO_HARDWARE=1`). Falta la comprobación visual y táctil con la app real. Cambios respecto al diseño: el botón de cuenta no se dibuja; la pestaña que se recuerda es la última elegida; el estado `Unknown` del codificador no se muestra mientras Windows aún no ha respondido.
 
-**Tareas:** T-2.1 dominio (zona `Nav`, pestañas, `NavView`, textos); T-2.2 dibujo y puntero de la fila (`dockview-ui`, con pruebas de reparto en ventanas estrechas); T-2.3 `Core` y la plataforma (qué codificador hay, pérdidas, red, acciones de pestaña); T-2.4 cableado en el shell (inset, puntero, estado de la pestaña). Pausa de revisión con la app real al cerrar.
+**Tareas:** T-2.1 dominio (zona `Nav`, pestañas, `NavView`, textos); T-2.2 dibujo y puntero de la fila (`luminifex-ui`, con pruebas de reparto en ventanas estrechas); T-2.3 `Core` y la plataforma (qué codificador hay, pérdidas, red, acciones de pestaña); T-2.4 cableado en el shell (inset, puntero, estado de la pestaña). Pausa de revisión con la app real al cerrar.
 
 ## 5.3. Parte 3 — Barra lateral (diseño y estado)
 
@@ -201,7 +201,7 @@ Hecho y subido, **sin abrir la app** (el autor está jugando; todo se verificó 
 2. **5.2 · Salud del pipeline.** El panel de estadísticas actual pasa a ser la tarjeta flotante de la derecha, con el mismo diagnóstico en lenguaje llano y los datos de la capturadora y el audio. Los dos interruptores de la maqueta (filtro bicúbico, compensador de VSync) **no se dibujan**: no existen como ajustes (el filtro lo da el preajuste de calidad).
 3. **5.3 · Barra flotante.** La píldora actual se rediseña con la forma de la maqueta (Guardar clip con su atajo y relleno de marca, Grabar con el estado, volumen, sincronía, botón de HUD, pantalla completa) sin perder lo que hace hoy ni su ocultación automática. **Captura desplegable** y **medidor de volumen en la barra** ⏳ salvo que se pidan.
 
-**Estado (2026-11-14):** **5.1 hecho y subido** (sin abrir la app): `hud.rs` en `dockview-ui`, ajuste `hud` guardado, acción `ToggleHud`, tecla `H`, textos en ES/EN, niveles de latencia con pruebas. Lo que está arriba a la izquierda (estadísticas, avisos, marca de grabación) baja bajo la fila mientras está visible. Falta 5.2 (salud del pipeline) y 5.3 (barra flotante), y la revisión con la app real.
+**Estado (2026-11-14):** **5.1 hecho y subido** (sin abrir la app): `hud.rs` en `luminifex-ui`, ajuste `hud` guardado, acción `ToggleHud`, tecla `H`, textos en ES/EN, niveles de latencia con pruebas. Lo que está arriba a la izquierda (estadísticas, avisos, marca de grabación) baja bajo la fila mientras está visible. Falta 5.2 (salud del pipeline) y 5.3 (barra flotante), y la revisión con la app real.
 
 ## 5.6. Parte 5.3 — La barra flotante (el «controlador») — diseño
 

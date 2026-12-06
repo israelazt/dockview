@@ -39,7 +39,7 @@ Una interfaz elegante y mínima que casi no se ve: el video ocupa toda la ventan
 ## Tareas
 
 ### U-0 · Spike de texto — HECHO
-- **U-0.1** ✅ Inter 4.1 (Regular, Medium, SemiBold) y Lucide (iconos) con sus licencias en `crates/dockview-app/assets/fonts/`. Pendiente más adelante: recortar (subset) las fuentes para reducir ~2,7 MB a unos cientos de KB.
+- **U-0.1** ✅ Inter 4.1 (Regular, Medium, SemiBold) y Lucide (iconos) con sus licencias en `crates/luminifex-core/assets/fonts/`. Pendiente más adelante: recortar (subset) las fuentes para reducir ~2,7 MB a unos cientos de KB.
 - **U-0.2** ✅ Comparación a 11/13/16 px. **Decisión: `cosmic-text`.** Aplica el kerning de Inter (`AVATAR`, `Toy`, `Ty` más ajustados), ligaduras (`fi`, `fl`), espaciado más uniforme y permite números tabulares con `font_features` (`tnum`), cosa que `fontdue` no hace. Coste: un binario de prueba de 3,5 MB con ambas librerías y las dos fuentes; asumible.
 
 ### U-1 · Capa de dibujo — HECHO
@@ -74,9 +74,9 @@ Una interfaz elegante y mínima que casi no se ve: el video ocupa toda la ventan
 ## Cómo ver la interfaz
 
 ```powershell
-dockview.exe --ui-preview --theme dark|light|auto --lang en|es|auto --scale 1.5
-dockview.exe --ui-preview --studio-section settings  # con el panel Estudio abierto en Ajustes
-dockview.exe --ui-preview --screenshot salida.png   # guarda la ventana y sale
+luminifex.exe --ui-preview --theme dark|light|auto --lang en|es|auto --scale 1.5
+luminifex.exe --ui-preview --studio-section settings  # con el panel Estudio abierto en Ajustes
+luminifex.exe --ui-preview --screenshot salida.png   # guarda la ventana y sale
 ```
 
 Las capturas de referencia están en `ui-previews/`.
@@ -88,7 +88,7 @@ Se abre con la tecla `I` o desde la fila «Estadísticas» del popover (`--stats
 - **Video:** modo del dispositivo, datos que necesita ese modo por USB, frames recibidos, mostrados y saltados.
 - **Rendimiento:** latencia interna de la app (desde que llega el frame hasta que se entrega a la pantalla; no incluye la capturadora ni el USB), CPU de la app, tiempo de GPU por frame (consultas de temporización de D3D11) y memoria.
 - **Pantalla:** frecuencia del monitor, tamaño de la ventana, búfer de audio.
-- **Diagnóstico** en lenguaje claro (`dockview-domain/src/diagnostics.rs`): sin dispositivo, dispositivo perdido, modo que necesita USB 3, dispositivo que entrega menos frames de los anunciados, frames saltados, CPU alta, GPU lenta y audio perdido.
+- **Diagnóstico** en lenguaje claro (`luminifex-domain/src/diagnostics.rs`): sin dispositivo, dispositivo perdido, modo que necesita USB 3, dispositivo que entrega menos frames de los anunciados, frames saltados, CPU alta, GPU lenta y audio perdido.
 
 Todo se mide localmente; no hay telemetría ni se envía nada.
 

@@ -336,65 +336,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "dockview"
-version = "0.1.0"
-dependencies = [
- "dockview-app",
- "dockview-domain",
- "dockview-platform",
- "dockview-ui",
- "png",
- "windows",
- "winit",
- "winresource",
-]
-
-[[package]]
-name = "dockview-app"
-version = "0.1.0"
-dependencies = [
- "dockview-domain",
-]
-
-[[package]]
-name = "dockview-domain"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "dockview-platform"
-version = "0.1.0"
-dependencies = [
- "dockview-domain",
- "dockview-stream",
- "serde",
- "serde_json",
- "wasapi",
- "windows",
-]
-
-[[package]]
-name = "dockview-stream"
-version = "0.1.0"
-dependencies = [
- "dockview-domain",
- "rcgen",
- "rustls",
- "webpki-roots",
-]
-
-[[package]]
-name = "dockview-ui"
-version = "0.1.0"
-dependencies = [
- "cosmic-text",
- "dockview-domain",
-]
-
-[[package]]
 name = "downcast-rs"
 version = "1.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -761,6 +702,65 @@ name = "log"
 version = "0.4.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
+
+[[package]]
+name = "luminifex"
+version = "0.1.0"
+dependencies = [
+ "luminifex-core",
+ "luminifex-domain",
+ "luminifex-platform",
+ "luminifex-ui",
+ "png",
+ "windows",
+ "winit",
+ "winresource",
+]
+
+[[package]]
+name = "luminifex-core"
+version = "0.1.0"
+dependencies = [
+ "luminifex-domain",
+]
+
+[[package]]
+name = "luminifex-domain"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "luminifex-platform"
+version = "0.1.0"
+dependencies = [
+ "luminifex-domain",
+ "luminifex-stream",
+ "serde",
+ "serde_json",
+ "wasapi",
+ "windows",
+]
+
+[[package]]
+name = "luminifex-stream"
+version = "0.1.0"
+dependencies = [
+ "luminifex-domain",
+ "rcgen",
+ "rustls",
+ "webpki-roots",
+]
+
+[[package]]
+name = "luminifex-ui"
+version = "0.1.0"
+dependencies = [
+ "cosmic-text",
+ "luminifex-domain",
+]
 
 [[package]]
 name = "memchr"

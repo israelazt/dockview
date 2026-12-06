@@ -10,8 +10,8 @@
 //!
 //! This is only the clock and the arithmetic; the shell does the rest.
 
-use dockview_domain::layout::Rect;
-use dockview_ui::motion::ease_out_cubic;
+use luminifex_domain::layout::Rect;
+use luminifex_ui::motion::ease_out_cubic;
 
 /// How long the frame takes to fade out before the window changes, in seconds.
 const RETRACT_SECS: f32 = 0.18;

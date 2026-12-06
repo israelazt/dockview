@@ -32,7 +32,7 @@ Modo Ver                         Modo Estudio
 - El panel respeta «Mostrar animaciones» de Windows: se abre con fundido y deslizamiento de ~180 ms, o al instante.
 - Pantalla completa oculta el panel (se ve solo el video); al salir, vuelve el modo que había.
 - La latencia del visor (~1,8 ms sin grabar) no puede empeorar; se mide en el bloque E.
-- Dónde vive cada cosa: reglas y estado en `dockview-domain` (con tests), el panel y sus widgets en `dockview-ui`, el rectángulo del video en `dockview-platform` (renderer), el cableado en `shell/`. Las guardas de tamaño (400 líneas) y de dependencias siguen vigentes.
+- Dónde vive cada cosa: reglas y estado en `luminifex-domain` (con tests), el panel y sus widgets en `luminifex-ui`, el rectángulo del video en `luminifex-platform` (renderer), el cableado en `shell/`. Las guardas de tamaño (400 líneas) y de dependencias siguen vigentes.
 
 ## Cómo se trabaja
 

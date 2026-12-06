@@ -11,8 +11,8 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use crate::os::{self, NativeWindow};
-use dockview_domain::ports::Host;
-use dockview_domain::settings::RenderPreset;
+use luminifex_domain::ports::Host;
+use luminifex_domain::settings::RenderPreset;
 
 /// Something the application asked the window to do.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -21,7 +21,7 @@ pub enum HostRequest {
     Preset(RenderPreset),
     Redraw,
     /// Start a screenshot in this mode.
-    Capture(dockview_domain::select::Mode),
+    Capture(luminifex_domain::select::Mode),
     /// Show the window and bring it forward.
     ShowWindow,
     /// End the program.
@@ -97,7 +97,7 @@ impl Host for ShellHost {
         self.ask(HostRequest::Redraw);
     }
 
-    fn start_capture(&self, mode: dockview_domain::select::Mode) {
+    fn start_capture(&self, mode: luminifex_domain::select::Mode) {
         self.ask(HostRequest::Capture(mode));
     }
 

@@ -8,7 +8,7 @@
     dist\Dockview-<version>-portable.zip   Dockview.exe alone, no install
     dist\*.sha256                         a hash file for each
   The version is the one in Cargo.toml. Development is unchanged: this only
-  packages; `cargo run` and the plain `target\release\dockview.exe` still work.
+  packages; `cargo run` and the plain `target\release\luminifex.exe` still work.
 
   Needs Inno Setup 6 (https://jrsoftware.org/isdl.php, or
   `winget install JRSoftware.InnoSetup`). GitHub's Windows runners have it.
@@ -35,10 +35,10 @@ if (-not $version) { throw "Could not read the version from Cargo.toml" }
 "Dockview $version"
 
 if (-not $SkipBuild) {
-    cargo build --release -p dockview
+    cargo build --release -p luminifex
     if ($LASTEXITCODE -ne 0) { throw "cargo build failed" }
 }
-$exe = Join-Path $root "target\release\dockview.exe"
+$exe = Join-Path $root "target\release\luminifex.exe"
 if (-not (Test-Path $exe)) { throw "Missing $exe (build it first, or run without -SkipBuild)" }
 
 $candidates = @(
@@ -57,7 +57,7 @@ $dist = Join-Path $root "dist"
 New-Item -ItemType Directory -Force $dist | Out-Null
 Remove-Item (Join-Path $dist "Dockview-*") -Force -ErrorAction SilentlyContinue
 
-& $iscc "/DAppVersion=$version" "/DSourceExe=$exe" "/DOutputDir=$dist" (Join-Path $root "installer\dockview.iss")
+& $iscc "/DAppVersion=$version" "/DSourceExe=$exe" "/DOutputDir=$dist" (Join-Path $root "installer\luminifex.iss")
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
 $setup = Join-Path $dist "Dockview-Setup-$version.exe"
 

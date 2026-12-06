@@ -17,8 +17,8 @@
   --record opens on the Creator), which you can delete.
 
   Needs Python and two release builds:
-    cargo build --release -p dockview
-    cargo build --release -p dockview-platform --example load_encoders
+    cargo build --release -p luminifex
+    cargo build --release -p luminifex-platform --example load_encoders
   With nvidia-smi on the PATH, the GPU's use is saved for each run.
 
 .PARAMETER Minutes
@@ -46,11 +46,11 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$exe = Join-Path $PSScriptRoot "..\target\release\dockview.exe"
-if (-not (Test-Path $exe)) { throw "Build it first: cargo build --release -p dockview" }
+$exe = Join-Path $PSScriptRoot "..\target\release\luminifex.exe"
+if (-not (Test-Path $exe)) { throw "Build it first: cargo build --release -p luminifex" }
 $probe = Join-Path $PSScriptRoot "..\target\release\examples\load_encoders.exe"
 if (-not (Test-Path $probe)) {
-    throw "Build it first: cargo build --release -p dockview-platform --example load_encoders"
+    throw "Build it first: cargo build --release -p luminifex-platform --example load_encoders"
 }
 # The probe starts this long after the program and ends this long before it.
 $margin = 10

@@ -136,7 +136,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 8. Sin dependencias nuevas. Textos en `i18n.rs`, en inglés y español. Nada de lógica en `main.rs`.
 9. Límite de 400 líneas de código por archivo (lo vigila `architecture.rs`). Van justos (2026-12-02) `shell/mod.rs` 392, `scenes_service/mod.rs` 390, `core/actions.rs` 386, `core/camera_tests.rs` 374, `settings.rs` 375, `recorder/mod.rs` 377, `shell/window.rs` 371, `i18n.rs` 357, `ports.rs` 356, `core/replay.rs` 354 y `view.rs` 351: lo nuevo va en archivos nuevos, no ahí.
 10. Los nombres de archivo y función de las tareas se comprobaron el 2026-12-02. Si uno se movió, búscalo; si ya no existe, es un bloqueo.
-11. **🖥** marca las pruebas que usan el codificador de la GPU. Con `DOCKVIEW_NO_HARDWARE=1` se saltan solas, así que en verde **no las prueba**. Pide permiso al autor para correrlas en la pausa sin esa variable y **en serie** (`cargo test -p dockview-platform -j 4 recorder -- --test-threads=1`): en paralelo abren demasiados codificadores a la vez y fallan por eso. Hasta entonces, en «Estado»: `pendiente 🖥: <prueba>`.
+11. **🖥** marca las pruebas que usan el codificador de la GPU. Con `DOCKVIEW_NO_HARDWARE=1` se saltan solas, así que en verde **no las prueba**. Pide permiso al autor para correrlas en la pausa sin esa variable y **en serie** (`cargo test -p luminifex-platform -j 4 recorder -- --test-threads=1`): en paralelo abren demasiados codificadores a la vez y fallan por eso. Hasta entonces, en «Estado»: `pendiente 🖥: <prueba>`.
 12. Al terminar una tarea, en el mismo commit: márcala ✅ y anota en «Estado» las pruebas nuevas. Al terminar el bloque, **para** y resume en 5 líneas qué se hizo y qué tiene que mirar el autor.
 
 ### Estado
@@ -144,7 +144,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - 2026-12-02: plan listo para el bloque A. Siguiente: 0-1.
 - 2026-12-02: 0-1 hecho (prueba nueva: `nv12_chroma_sits_on_the_first_pixel_of_each_pair`). Pendiente de ver: el color NV12 alineado, en la imagen y en la foto. Siguiente: A-1.
 - 2026-12-02: A-1 hecho. Pruebas nuevas: `the_viewer_and_the_creator_are_the_modes_to_play_in`, `the_four_tabs_fit_in_the_smallest_window_in_both_languages`, `full_screen_stays_between_the_viewer_and_the_creator`, `escape_does_not_leave_the_creator`, `the_studio_goes_back_to_the_creator_it_was_opened_from`, `settings_go_back_to_the_creator`, `the_creator_is_not_remembered`. Cambiadas: la lista de pestañas de `navbar.rs` (cuatro), `the_volume_keys_work_in_every_mode` (recorre `AppMode::ALL`). Pendiente de ver: las cuatro pestañas. Siguiente: A-2.
-- **Bloqueo (2026-12-02, A-2):** el «Hecho cuando» no se cumple. La guarda de modos corta cada archivo en el primer `#[cfg(test)]` seguido de `mod tests`, también si es la declaración `mod tests;`. En `controls.rs` está en la línea 17, así que casi todo su código queda sin mirar. Qué se intentó: `use crate::studio;` debajo de los `mod` → la guarda sigue en verde; encima del `#[cfg(test)]` → falla como debe. Con la guarda cortando solo en `mod tests {` (prueba temporal, deshecha): la de modos y la de `println!` siguen en verde; la de tamaño falla en `dockview-app/src/replay_service/mod.rs` (431 líneas) y `dockview-platform/src/recorder/mod.rs` (406). Opciones: (a) corregir la guarda y partir esos dos archivos en una tarea previa a A-2 (recomendada: A-3 y A-4 tocan el replay); (b) corregir solo la guarda de modos y dejar la de tamaño para otra tarea; (c) aceptar A-2 así y anotar el hueco. Los cambios de A-2 (nombre en `MODE_MODULES` y comentarios) están hechos, en verde y subidos; la tarea sigue sin marcar hasta decidir.
+- **Bloqueo (2026-12-02, A-2):** el «Hecho cuando» no se cumple. La guarda de modos corta cada archivo en el primer `#[cfg(test)]` seguido de `mod tests`, también si es la declaración `mod tests;`. En `controls.rs` está en la línea 17, así que casi todo su código queda sin mirar. Qué se intentó: `use crate::studio;` debajo de los `mod` → la guarda sigue en verde; encima del `#[cfg(test)]` → falla como debe. Con la guarda cortando solo en `mod tests {` (prueba temporal, deshecha): la de modos y la de `println!` siguen en verde; la de tamaño falla en `luminifex-core/src/replay_service/mod.rs` (431 líneas) y `luminifex-platform/src/recorder/mod.rs` (406). Opciones: (a) corregir la guarda y partir esos dos archivos en una tarea previa a A-2 (recomendada: A-3 y A-4 tocan el replay); (b) corregir solo la guarda de modos y dejar la de tamaño para otra tarea; (c) aceptar A-2 así y anotar el hueco. Los cambios de A-2 (nombre en `MODE_MODULES` y comentarios) están hechos, en verde y subidos; la tarea sigue sin marcar hasta decidir.
 - 2026-12-02: bloqueo resuelto con la opción (a). A-2a hecho (prueba nueva: `a_declared_tests_module_does_not_end_the_production_code`; las existentes pasan sin tocarse). A-2 hecho: comprobado a mano que la guarda falla con `use crate::studio;` en `controls.rs`, y deshecho. El micrófono del replay vive ahora en `replay_service/mic.rs`. Siguiente: A-3.
 - 2026-12-02: A-3 hecho. Pruebas nuevas (`core/follow_mode_tests.rs`): `the_creator_shows_the_main_source_and_leaving_it_brings_the_scene_back`, `pausing_and_restoring_a_scene_does_not_reopen_the_main_card`, `settings_opened_from_the_creator_keep_the_clean_picture`, `a_live_scene_is_left_alone_until_the_stream_ends`, `a_recording_made_in_the_creator_stays_clean_in_the_studio`, `the_scene_hotkey_does_nothing_in_the_creator`, `an_empty_scene_gives_way_to_the_main_source_in_the_creator`. Además de `activate_scene`, `run_scene` quita `scene_paused` (una escena que corre no está parada). `CreatorShowsOutput` sale al cambiar el modo base al Creador: volver de Ajustes no lo repite. Pendiente de ver: la imagen limpia con la capturadora real. Siguiente: A-4.
 - 2026-12-02: A-4 hecho. Pruebas nuevas: la tabla de `replay_should_run` (`the_replay_runs_when_wanted_and_in_the_viewer_only_while_in_use`), `the_viewer_does_not_run_the_replay_and_the_creator_does`, `going_to_the_viewer_keeps_the_choice_of_the_replay`, `a_recording_survives_the_change_to_the_viewer_and_the_buffer_stops_after_it`, `the_streams_microphone_survives_the_change_to_the_viewer`, `the_microphone_comes_back_with_the_creator`, `the_record_hotkey_in_the_viewer_starts_nothing_but_stops_a_recording`, `the_clip_hotkey_in_the_viewer_says_where_clips_are_made`, `no_recording_starts_in_the_creator_while_live`, `between_the_creator_and_the_studio_the_buffer_is_not_restarted` y, además, `a_new_encoder_while_live_keeps_the_buffer_and_opens_the_microphone_once` (`restart_recorder` decide con el búfer que había antes de apagarlo: si no, cambiar la calidad en el visor mientras se emite lo dejaba apagado). Cambiadas, solo con el paso al Creador al principio: `the_encoder_is_unknown_until_the_machine_says_and_then_ready`, `no_encoder_or_a_replay_that_cannot_record_says_so`, `the_sound_goes_to_the_replay_and_also_to_the_stream`, `an_unchosen_microphone_moves_to_the_new_default_input`, `capturing_a_monitor_listens_to_the_sound_of_the_pc`, `lost_sound_is_started_again_after_a_pause_and_the_user_is_told`, `the_replay_cannot_be_turned_off_while_recording`. Para el planificador: el grabador pone `Idle` justo antes de entregar el resultado (`recorder/session.rs`); en el visor, si el tick cae en ese hueco, el búfer se apaga y se pierde el aviso de «guardada» (no el archivo). Pendiente de ver: micrófono y búfer reales al cambiar de modo. Siguiente: A-5.
@@ -159,22 +159,22 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - 2026-12-02: B-5 hecho. Pruebas nuevas (`core/take_tests.rs`): `recording_in_the_creator_makes_a_take_and_in_the_studio_a_movie`, `a_take_asked_for_stays_a_take_when_the_mode_changes_before_it_starts`, `a_take_goes_on_in_the_studio_and_stops_from_there`, `a_take_without_microphone_starts_and_says_so`, `going_live_waits_for_the_take_to_end`, `a_take_started_while_a_clip_is_saved_reads_the_clean_source`. Cambiadas solo en las llamadas del servicio, que ganan `RecordKind::Movie`; ninguna prueba de emisión necesitó cambiar. Siguiente: B-6.
 - 2026-12-02: B-6 hecho. Pruebas nuevas (`core/take_tests.rs`): `the_creator_never_listens_to_the_whole_pc`, `a_window_keeps_its_own_sound_in_the_creator`, `leaving_the_creator_brings_the_sound_of_the_pc_back`, `a_stream_of_a_monitor_keeps_its_sound_when_the_creator_is_entered`, `a_take_of_a_monitor_says_it_has_no_game_sound`. Cambiada: `capturing_a_monitor_listens_to_the_sound_of_the_pc` pasa al Estudio. Siguiente: B-7.
 - 2026-12-02: B-7 hecho. Pruebas nuevas: `a_peak_is_read_once_and_then_forgotten`, `the_game_meter_follows_the_sound_and_falls`, `the_strip_shows_in_the_creator_and_not_in_the_viewer`, `the_strip_hides_with_the_bar`, `the_strip_fits_the_smallest_window_in_both_languages`, `the_strip_does_not_change_its_width_with_the_numbers`, `the_open_length_selector_takes_the_place_of_the_strip`, `the_strip_is_not_a_button`. Interpretación: sin sonido del juego o con el micrófono apagado, el aviso sustituye al nombre y al medidor (si no, «Micrófono» se repetía). Pendiente de ver: la franja y los medidores, en claro y oscuro. Siguiente: B-8.
-- 2026-12-02: B-8 hecho, sin pruebas nuevas. **Bloque B completo: en la PAUSA B.** Falta el permiso del autor para las pruebas 🖥 (`cargo test -p dockview-platform -j 4 recorder`, sin `DOCKVIEW_NO_HARDWARE`) y su prueba con la app real. Después va la sonda 0-2a. Los bloques C-F no se empiezan.
-- 2026-12-02: **pruebas 🖥 pasadas** por el autor (`cargo test -p dockview-platform -j 4 recorder`, con GPU): 20 de 20, incluidas las cuatro de la toma y las del grabador que ya había. No queda ninguna pendiente 🖥. Falta su prueba con la app real (PAUSA B).
+- 2026-12-02: B-8 hecho, sin pruebas nuevas. **Bloque B completo: en la PAUSA B.** Falta el permiso del autor para las pruebas 🖥 (`cargo test -p luminifex-platform -j 4 recorder`, sin `DOCKVIEW_NO_HARDWARE`) y su prueba con la app real. Después va la sonda 0-2a. Los bloques C-F no se empiezan.
+- 2026-12-02: **pruebas 🖥 pasadas** por el autor (`cargo test -p luminifex-platform -j 4 recorder`, con GPU): 20 de 20, incluidas las cuatro de la toma y las del grabador que ya había. No queda ninguna pendiente 🖥. Falta su prueba con la app real (PAUSA B).
 - 2026-12-02: cambio del autor en la PAUSA B: **el visor no sabe de escenas** (salía «Una parte de la escena no está disponible ahora» al volver del Creador). R6, R7 y D7 actualizadas; la tira de atajos del visor ya no lista las escenas. Pruebas nuevas: `opening_the_app_in_the_viewer_says_nothing_of_the_saved_scene`, `a_scene_whose_main_source_appears_later_gets_it_in_the_studio`. Cambiadas: `the_creator_shows_the_main_source_and_leaving_it_brings_the_scene_back`, `pausing_and_restoring_a_scene_does_not_reopen_the_main_card`, `the_scene_hotkey_does_nothing_in_the_modes_to_play_in` y `an_empty_scene_gives_way_to_the_main_source_outside_the_studio` (renombradas), las demás con escena (arrancan en el Estudio), `the_creator_records_the_clean_source_and_the_studio_the_output`, `the_scene_hotkeys_pick_a_scene_the_plain_source_or_nothing`, `a_scene_hotkey_is_a_scene_change_and_gets_saved`, `each_mode_lists_the_keys_it_uses` y `a_hotkey_the_machine_did_not_give_is_not_listed`.
 - 2026-12-02: **PAUSA B cerrada** (autor: «todo funciona bien»).
 - 2026-12-02: 0-2a hecho. `load_encoders` compila en release; pruebas nuevas: `an_encoder_is_written_as_size_rate_and_megabits`, `what_is_not_an_encoder_is_refused`, `it_needs_a_duration_and_at_least_one_encoder`, `the_report_says_what_share_was_delivered`. **No se ha ejecutado**, ni el guion (solo se comprobó su sintaxis). Desde B-5, `--record` abre en el Creador: las tres pasadas dejan **tomas**, no MP4 sueltos (si el Estudio quedó abierto, graban un MP4 desde él). **Siguiente: 0-2b (👤 el autor).**
 - 2026-12-02: 0-2b, primera pasada (autor): **incompleta**. La sonda caía al cerrar (soltaba la sesión de Media Foundation antes que el codificador) y se perdió lo que entregó cada codificador; arreglado y comprobado tres veces con dos codificadores (100 % entregado, 3 s cada vez, sin la app). El resto, de los segundos 15 a 105 (`uno` / `dos` / `tres`): fps mostrados 120,00 / 120,00 / 119,95; saltados/s mediana 0 / 0 / 0; latencia p95 3,53 / 2,53 / 2,64 ms; uso del codificador de la GPU 28 / 40 / 54 %: esas tres condiciones de la puerta se cumplen. El guion ahora resume solo esos segundos: al cerrar, la app se esconde en la bandeja y el guion la mata, así que sus tomas quedan con `closed: false`. Siguiente: repetir 0-2b.
 - 2026-12-02: 0-2b hecho (autor, segunda pasada): **la puerta se pasa en `dos` y en `tres`.** Segundos 15 a 105 (`uno` / `dos` / `tres`): fps mostrados, mediana 120,00 / 120,00 / 120,00; saltados/s, mediana 0 / 0 / 0 (media 0,53 / 0,30 / 0,38); latencia p95 3,77 / 3,72 / 3,84 ms; uso del codificador de la GPU 28 / 40 / 54 %; CPU, mediana 75,5 / 78,1 / 77,1 % de un núcleo. La sonda entregó 99,96 % (1080p50 en `dos`), 100 % y 99,88 % (1080p50 y 1080p60 en `tres`), con 1,5 ms de mediana por imagen y 2,6 ms de p95 como mucho. Medido sin juego en el PC. El bloque C puede detallarse, y F no queda frenado por el codificador. Siguiente: el planificador detalla el bloque C.
 - 2026-12-02 (planificador): **bloque C detallado** (D13-D16, R13). Al mirar las tomas de 0-2b, un **fallo real** que no es de la cámara: en la de las 18:24, con la fuente a 120 fps, `juego.mp4` dura 137,46 s y `audio-juego.wav` 133,93 s. El MP4 fragmentado no lleva la hora de cada fragmento (`tfdt`), y la última imagen de cada uno se apunta con la duración nominal (16,67 ms a 60 fps) en vez de la real (8,33 ms): unos 8 ms de más por fragmento, 434 fragmentos. A 60 fps no se nota. Lo arregla C-0. **Siguiente: C-0.**
-- 2026-12-02: C-0 hecho. Prueba nueva 🖥, **pasada** con permiso del autor: `a_recording_lasts_what_it_lasted_whatever_the_rate`. Sin el arreglo falla a 120 fps (guardado 7,083 s, el archivo dura 4,753: en esta prueba salía **más corto**, no más largo como en la toma); con él, 7,100 y 7,100 s a 120 fps y 5,777 y 5,777 s a 50. Cambiada: `a_frame_before_a_long_gap_is_stretched_over_it` pasa a `a_frame_lasts_until_the_next_one`. pendiente 🖥: repetir las demás de `cargo test -p dockview-platform -j 4 recorder` (cambió cómo se escribe cada MP4). Siguiente: C-1.
+- 2026-12-02: C-0 hecho. Prueba nueva 🖥, **pasada** con permiso del autor: `a_recording_lasts_what_it_lasted_whatever_the_rate`. Sin el arreglo falla a 120 fps (guardado 7,083 s, el archivo dura 4,753: en esta prueba salía **más corto**, no más largo como en la toma); con él, 7,100 y 7,100 s a 120 fps y 5,777 y 5,777 s a 50. Cambiada: `a_frame_before_a_long_gap_is_stretched_over_it` pasa a `a_frame_lasts_until_the_next_one`. pendiente 🖥: repetir las demás de `cargo test -p luminifex-platform -j 4 recorder` (cambió cómo se escribe cada MP4). Siguiente: C-1.
 - 2026-12-02: C-1 hecho. Pruebas nuevas: `the_delay_moves_by_steps_and_stays_in_range`, `the_vertical_guide_is_centred_and_never_wider_than_the_picture`, `the_camera_settings_are_kept_and_put_in_range` (en `camera.rs`), `a_camera_is_always_delivered_as_nv12`. Cambiadas: `the_manifest_is_written_as_the_contract_says` (y las que comparan con el mismo manifiesto) y, solo porque escribe todos los campos, `round_trip_preserves_all_fields` gana los tres de la cámara. Siguiente: C-2.
 - 2026-12-02: C-2 hecho. Pruebas nuevas (`core/camera_tests.rs`): las doce de la tarea. Una cámara elegida, conectada y libre que aún no se ha abierto (fuera del Creador) se describe como `Starting`, no como `None`. Pendiente de ver: la cámara real abriéndose y cerrándose al cambiar de modo. Siguiente: C-3.
 - 2026-12-02: C-3 hecho. Pruebas nuevas: `only_the_creator_offers_a_camera`, `the_main_card_is_not_offered_as_the_camera`, `picking_a_camera_asks_for_the_card_at_its_own_place_in_the_list`. Pendiente de ver: la lista de fuentes del Creador con el grupo «Cámara». Siguiente: C-4.
-- 2026-12-02: C-4 hecho. Pruebas nuevas: `the_camera_goes_after_the_games_videos_with_its_delay_turned_around` (take.rs) y, en `core/camera_tests.rs`, `a_take_carries_the_chosen_camera`, `a_take_without_a_camera_asks_for_none`, `a_camera_without_picture_is_said_and_the_take_starts`, `a_camera_that_fails_is_said_once_and_the_take_goes_on`, `the_time_left_counts_the_camera`. En `take_tests.rs` solo cambia la visibilidad de `manifest` y `tracks`. Pendiente 🖥: las cinco de `recorder/take_camera_tests.rs` (sin correr; con `cargo test -p dockview-platform -j 4 recorder`). Siguiente: C-5a.
+- 2026-12-02: C-4 hecho. Pruebas nuevas: `the_camera_goes_after_the_games_videos_with_its_delay_turned_around` (take.rs) y, en `core/camera_tests.rs`, `a_take_carries_the_chosen_camera`, `a_take_without_a_camera_asks_for_none`, `a_camera_without_picture_is_said_and_the_take_starts`, `a_camera_that_fails_is_said_once_and_the_take_goes_on`, `the_time_left_counts_the_camera`. En `take_tests.rs` solo cambia la visibilidad de `manifest` y `tracks`. Pendiente 🖥: las cinco de `recorder/take_camera_tests.rs` (sin correr; con `cargo test -p luminifex-platform -j 4 recorder`). Siguiente: C-5a.
 - 2026-12-02: C-5a hecho. Prueba nueva: `the_view_is_placed_in_window_pixels`. En la guarda de arquitectura, la excepción del `println!` de `--screenshot` cambia de ruta (`window.rs` → `screenshot.rs`) porque la función se movió. Pendiente de ver: nada hasta C-5b (la vista todavía no se pide). Siguiente: C-5b.
 - 2026-12-02: C-5b hecho. Pruebas nuevas: `the_camera_shows_in_the_creator_and_hides_with_the_bar`, `the_camera_button_is_there_only_with_a_camera`, `a_bar_with_no_room_drops_the_camera_button_after_the_hotkeys`, `the_view_does_not_touch_the_bar_or_the_strip`, `only_a_live_camera_leaves_room_for_the_picture`, `the_delay_buttons_ask_for_a_step` (en `controls/camera.rs`), `hiding_the_view_keeps_the_camera_in_the_take` y `the_delay_chosen_reaches_the_take` (arnés). Para el retraso, además de los archivos de la tarea, cambian `core/{camera,replay}.rs` y `replay_service/take_camera.rs`. Pendiente de ver: la vista, las guías y el botón en claro, oscuro y pantalla completa. Siguiente: C-6a.
-- 2026-12-02: C-6a hecho, sin pruebas nuevas; `measure_encoders.ps1` solo se ha analizado, no ejecutado. **Bloque C hasta C-6a: en la PAUSA C.** Falta el permiso del autor para las pruebas 🖥 (`cargo test -p dockview-platform -j 4 recorder`, sin `DOCKVIEW_NO_HARDWARE`), su lista de la PAUSA C con la app real y C-6b. Los bloques D-F no se empiezan.
+- 2026-12-02: C-6a hecho, sin pruebas nuevas; `measure_encoders.ps1` solo se ha analizado, no ejecutado. **Bloque C hasta C-6a: en la PAUSA C.** Falta el permiso del autor para las pruebas 🖥 (`cargo test -p luminifex-platform -j 4 recorder`, sin `DOCKVIEW_NO_HARDWARE`), su lista de la PAUSA C con la app real y C-6b. Los bloques D-F no se empiezan.
 - 2026-12-02: el autor usó el visor directo un rato: todo como se espera. Pruebas 🖥 del grabador (GTX 1660 Ti): las cinco de la cámara pasan juntas (`take_camera`) y las demás del grabador pasan en serie. En `a_camera_that_appears_later_says_when` la cámara aparece a los 4 s y no a los 3: la prueba suponía que la toma empieza como mucho 1,5 s después de pedirla, y espera hasta 2 s por una imagen clave del juego; lo exigido no cambia. Con todo `recorder` en paralelo, las pruebas de la cámara fallan al usar su codificador («No se admite el tipo de entrada para un dispositivo D3D»); con solo las suyas, o en serie (`--test-threads=1`), no.
 - **Bloqueo (2026-12-02, C-0):** `a_recording_lasts_what_it_lasted_whatever_the_rate` falla a veces: a 120 fps, «saved 7.100 s, the file lasts 4.625 s», las mismas cifras las dos veces. Qué se intentó: pasó al cerrar C-0, en una corrida en paralelo y en una en serie; falló en otra en paralelo (con `--nocapture`) y, sola, 1 de 5 (las otras 4: archivo y guardado difieren en 1 ms o menos). Es una grabación normal, sin toma ni cámara. O sea: el arreglo de C-0 no cubre todos los casos, y una grabación de una fuente a 120 fps puede salir corta. Sin tocar el código. Opciones: (a) investigar en el archivo que falla cuántas muestras tiene y en qué fragmento se pierde la duración, antes de decidir el arreglo; (b) que el MP4 grabado lleve `tfdt` o se vuelva a remuxar al cerrar, para no depender de sumar duraciones; (c) seguir con la PAUSA C a 60 fps o menos y dejar los 120 fps para el planificador.
 - 2026-12-02: el autor deja fuera, hasta que llegue el cable HDMI de la M50, las pruebas con la cámara de verdad: de la PAUSA C, la palmada y el retraso, y C-6b. No están hechas ni descartadas. El bloqueo de C-0 sigue abierto y no depende del cable.
@@ -188,7 +188,7 @@ Salen de contrastar el plan con el código el 2026-12-02. Las tareas las citan p
 - 2026-12-02: D-5a hecho (D17), sin pruebas que corran sin GPU. **pendiente 🖥:** `a_clip_by_parts_has_the_camera_from_the_same_instant`, `a_camera_that_arrived_late_says_when_in_the_clip`, `a_camera_gone_before_the_clip_is_not_in_it`, `the_clip_carries_the_delay_turned_around`. En `clip_take_tests.rs`, lo que ya había solo gana `camera: None`. Siguiente: D-5b.
 - 2026-12-02: D-5b hecho (D17). Pruebas nuevas: `the_buffer_has_the_camera_in_the_creator_and_not_outside`, `the_buffer_is_told_of_the_camera_once_until_it_changes`, `a_buffer_turned_on_again_gets_the_camera`, `the_camera_is_not_taken_from_a_take_by_changing_mode`, `the_real_rate_of_the_camera_reaches_the_buffer`, `the_memory_counts_the_chosen_camera`, `choosing_a_camera_shortens_a_replay_that_no_longer_fits` (en `core/camera_buffer_tests.rs`, archivo nuevo porque `camera_tests.rs` pasaba de 400 líneas), `a_clip_without_the_cameras_picture_says_so`, `a_clip_of_the_studio_says_nothing_of_the_camera` (`clip_tests.rs`). Cambiadas: en `camera_tests.rs`, las que comparaban `cameras` miran la cámara que había al pedir la grabación (el doble gana `camera_at_start`) y varias ayudas pasan a `pub(super)`; la de `toast_for` gana el evento. `CameraFeed::same_as` (domain) es la única comparación de dos feeds. pendiente de ver: la memoria mostrada, el aviso y el clip con una cámara real. **Para el planificador:** `CameraService::fps()` vuelve a 30 en cuanto la cámara deja de dar imagen o se cierra; con una cámara que no va a 30, ese cambio de feed hace que el búfer empiece de nuevo y **olvide lo que tenía de ella** (al caerse la señal, o al esconder la ventana en la bandeja desde el Creador). El plan no dice otra cosa y no se ha tocado; si debe conservarse, una opción es que `fps()` recuerde el último real de esa cámara. Siguiente: D-6.
 - 2026-12-02: D-6 hecho, sin pruebas nuevas. `tools/measure_encoders.ps1` **sigue valiendo sin cambios** (comprobado leyendo, sin ejecutarlo): graba siempre desde el arranque, así que con la cámara elegida el hilo permanente comprime lo mismo que antes durante la toma, y con «Sin cámara» no hay hilo. Dos avisos al comparar: para C-6b, las pasadas `dos` y `tres` son con «Sin cámara» (si no, la cámara se cuenta dos veces, como ya pasaba); y desde D-0a un juego a 120 fps se comprime a 60, así que sus cifras no se comparan con las de 0-2b.
-- 2026-12-02: **Bloque D completo salvo D-0b: en la PAUSA D.** **pendiente 🖥** (con permiso, en serie: `cargo test -p dockview-platform -j 4 recorder -- --test-threads=1`): las de D-2 (tres), D-4 (cuatro nuevas y repetir `take_camera_tests.rs` y `take_tests.rs`), D-5a (cuatro) y las demás del grabador; y D-0b (diez veces `a_recording_lasts`). Falta la lista del autor en la PAUSA D con la app real. «Con el cable» y los bloques E y F no se empiezan.
+- 2026-12-02: **Bloque D completo salvo D-0b: en la PAUSA D.** **pendiente 🖥** (con permiso, en serie: `cargo test -p luminifex-platform -j 4 recorder -- --test-threads=1`): las de D-2 (tres), D-4 (cuatro nuevas y repetir `take_camera_tests.rs` y `take_tests.rs`), D-5a (cuatro) y las demás del grabador; y D-0b (diez veces `a_recording_lasts`). Falta la lista del autor en la PAUSA D con la app real. «Con el cable» y los bloques E y F no se empiezan.
 - 2026-12-02: **pruebas 🖥 corridas** con permiso del autor (GTX 1660 Ti, en serie), sobre lo subido: 41 de 44 del grabador. Pasan las siete del clip por partes con y sin cámara que usan la GPU (D-2 y D-5a), las de la toma, las del grabador y las demás de la cámara. Fallan tres de la cámara: ver el bloqueo.
 - **Bloqueo (2026-12-02, D-4):** no se cumplen `the_camera_starts_with_the_game_and_lasts_the_same` (existente: juego 3,800 s, cámara 3,860 s; admite 40 ms) ni las nuevas `two_takes_in_a_row_have_their_camera` (1,800 y 1,860 s) y `the_camera_cannot_be_changed_while_recording` (2,800 y 2,862 s). Qué se vio, con trazas temporales ya quitadas: la parada se pide a los 6,0955 s y `juego.mp4` acaba ahí; el hilo de la cámara, esperando la siguiente imagen, mete en la toma una que llega 22 ms **después** y `camara.mp4` acaba a los 6,1509 s. Es un fallo de cómo se programó D-4, no de lo que pide el plan. Qué se intentó, **sin subir**: el enlace apunta cuándo terminó la toma, y una imagen llegada después cierra el archivo de la toma antes de comprimirse y va solo al búfer. Con ese cambio (`recorder/take_camera.rs` y `camera_video.rs`) pasan 44 de 44 con GPU, y en verde sin hardware. Opciones: (a) subir ese cambio (recomendada); (b) otra regla de corte que decida el planificador.
 - 2026-12-02: D-0b hecho: `a_recording_lasts_what_it_lasted_whatever_the_rate` **pasa 10 de 10**. A 120 fps, guardado entre 6,083 y 6,100 s y el archivo igual; a 50 fps, entre 5,776 y 5,797 s, con 1 ms de diferencia como mucho. **El bloqueo de C-0 se cierra:** a 60 fps o menos no se ha visto fallar.
@@ -207,7 +207,7 @@ Tres commits, en este orden. Revisa cada diff antes; si hay algo más que lo des
 
 1. `docs/CREATOR_PLAN.md` (este plan).
 2. Siempre encima en pantalla completa: `apps/luminifex/src/os/other.rs`, `os/windows.rs`, `shell/events.rs`, `shell/mod.rs`. El autor ya lo probó y funciona.
-3. Alineación horizontal de la crominancia NV12: `crates/dockview-domain/src/frame_image.rs` y `crates/dockview-platform/src/render.hlsl`.
+3. Alineación horizontal de la crominancia NV12: `crates/luminifex-domain/src/frame_image.rs` y `crates/luminifex-platform/src/render.hlsl`.
 
 **Hecho cuando:** `git status` solo muestra `docs/PURIFEX_PLAN.md` y los tres commits están subidos.
 
@@ -217,7 +217,7 @@ El bloque B usa **un** codificador, como hoy: 0-2 **ya no lo bloquea**. Bloquea 
 
 #### 0-2a ✅ La sonda y el guion (Sonnet)
 
-**Archivos:** nuevos `crates/dockview-platform/examples/load_encoders.rs` y `tools/measure_encoders.ps1`.
+**Archivos:** nuevos `crates/luminifex-platform/examples/load_encoders.rs` y `tools/measure_encoders.ps1`.
 
 - `load_encoders <segundos> <ancho>x<alto>@<fps>:<mbps> [otro…]`: un hilo por codificador, cada uno con su `MfSession` y su `H264Encoder::new`, alimentado con `testsrc::nv12_bars` y `overlay_stripe`. No abre capturadoras ni escribe archivos: descarta lo comprimido.
 - Cada hilo envía el frame `i` en `inicio + i/fps` (`thread::sleep` hasta esa hora, sin espera activa). Si va más de un periodo tarde, se salta ese frame y lo cuenta.
@@ -225,12 +225,12 @@ El bloque B usa **un** codificador, como hoy: 0-2 **ya no lo bloquea**. Bloquea 
 - `measure_encoders.ps1 [-Minutes 2] [-Video UGREEN]`: copia la forma de `measure.ps1` (`Invoke-Run`, `stats_summary.py`, carpeta en `measurements\`). Tres pasadas de la app con `--video $Video --record --log-stats <csv>`: `uno` (sola), `dos` (sonda `1920x1080@50:12`) y `tres` (además `1920x1080@60:6`). La sonda empieza 10 s después de la app y acaba antes que ella. Si `nvidia-smi` está en el PATH, `nvidia-smi dmon -s u` a un archivo por pasada; si no, lo dice y sigue.
 - La cabecera del guion avisa: abre la app con la capturadora y deja tres grabaciones en la carpeta de clips, que el autor puede borrar.
 
-**Pruebas nuevas:** en el ejemplo, la lectura de `1920x1080@50:12` y sus errores, en un `mod tests` (`cargo test -p dockview-platform --example load_encoders`).
+**Pruebas nuevas:** en el ejemplo, la lectura de `1920x1080@50:12` y sus errores, en un `mod tests` (`cargo test -p luminifex-platform --example load_encoders`).
 **Hecho cuando:** compila en release y las pruebas pasan. **No la ejecutes:** eso es 0-2b.
 
 #### 0-2b ✅ La medida (👤 con el autor)
 
-El autor cierra la app, enciende la consola y corre `cargo build --release -p dockview`, `cargo build --release -p dockview-platform --example load_encoders` y `tools\measure_encoders.ps1`. Los números van a «Estado».
+El autor cierra la app, enciende la consola y corre `cargo build --release -p dockview`, `cargo build --release -p luminifex-platform --example load_encoders` y `tools\measure_encoders.ps1`. Los números van a «Estado».
 
 **Puerta**, comparando `dos` y `tres` con `uno`: mediana de fps mostrados no más de un 1 % por debajo; saltados/s como mucho 0,1 más; latencia p95 como mucho 1 ms más; cada codificador de la sonda entrega al menos el 99 %. Si `dos` no la pasa, C no se empieza y decide el planificador. Si solo falla `tres`, afecta a F.
 
@@ -240,7 +240,7 @@ Hasta el bloque B, Grabar en el Creador usa el grabador de hoy: un solo MP4, con
 
 ### A-1 ✅ El modo Creador y la navegación
 
-**Archivos:** `dockview-domain/src/navigation.rs`, `i18n.rs`; `dockview-app/src/core/{nav,mod,startup}.rs`; `dockview-ui/src/navbar.rs`; `apps/luminifex/src/shell/window.rs`.
+**Archivos:** `luminifex-domain/src/navigation.rs`, `i18n.rs`; `luminifex-core/src/core/{nav,mod,startup}.rs`; `luminifex-ui/src/navbar.rs`; `apps/luminifex/src/shell/window.rs`.
 
 - `AppMode::Creator`, entre `Viewer` y `Studio` en `ALL` (que pasa a 4). Texto `NavCreator => "Creator", "Creador"`.
 - `AppMode::is_player(self) -> bool`: `Viewer` o `Creator`. `shows_panel` no cambia.
@@ -258,7 +258,7 @@ El corte de las guardas es solo `mod tests { … }`, no la declaración `mod tes
 
 ### A-2 ✅ La barra y las lecturas son del juego, no del visor
 
-**Archivos:** `crates/dockview-domain/tests/architecture.rs`; comentarios de cabecera de `controls.rs`, `controls/pill.rs` y `hud.rs`.
+**Archivos:** `crates/luminifex-domain/tests/architecture.rs`; comentarios de cabecera de `controls.rs`, `controls/pill.rs` y `hud.rs`.
 
 - En `MODE_MODULES`, `"the viewer"` pasa a llamarse `"the player (viewer and Creator)"`, con los mismos módulos. No se crea `creator/` todavía: lo propio del Creador (cámara, medidores) nace en los bloques B y C.
 - Los comentarios dicen que los usan los dos modos. Sin cambios de comportamiento.
@@ -267,7 +267,7 @@ El corte de las guardas es solo `mod tests { … }`, no la declaración `mod tes
 
 ### A-3 ✅ La imagen limpia en el Creador (R2, R3, R6)
 
-**Archivos:** nuevo `dockview-app/src/core/follow_mode.rs` y `core/follow_mode_tests.rs`; `core/{mod,nav,api,startup,scene_runtime,replay}.rs`; `dockview-domain/src/{events,i18n}.rs`; `shell/present.rs` (`toast_for`).
+**Archivos:** nuevo `luminifex-core/src/core/follow_mode.rs` y `core/follow_mode_tests.rs`; `core/{mod,nav,api,startup,scene_runtime,replay}.rs`; `luminifex-domain/src/{events,i18n}.rs`; `shell/present.rs` (`toast_for`).
 
 - En `follow_mode.rs`:
   - `fn base_mode(&self) -> AppMode` (R2).
@@ -301,7 +301,7 @@ El corte de las guardas es solo `mod tests { … }`, no la declaración `mod tes
 
 ### A-5 ✅ El visor, solo para jugar
 
-**Archivos:** `dockview-ui/src/controls/{pill,buttons,tooltip}.rs`, `controls.rs`, `hud.rs` o `hud_cards.rs`, `strip.rs`, y sus pruebas.
+**Archivos:** `luminifex-ui/src/controls/{pill,buttons,tooltip}.rs`, `controls.rs`, `hud.rs` o `hud_cards.rs`, `strip.rs`, y sus pruebas.
 
 - La barra del **Creador** es la de hoy, entera. La del **visor** tiene volumen, foto, lecturas y pantalla completa (y Captura si `m.snip`). Sin Guardar clip, duración, Grabar ni micrófono, y sin divisores sueltos.
 - `bar_metrics` calcula el ancho según `m.mode`. Al pasar al visor se cierra el selector de duración.
@@ -332,7 +332,7 @@ El corte de las guardas es solo `mod tests { … }`, no la declaración `mod tes
 
 Primero, un commit solo con los documentos ya cambiados (`CREATOR_PLAN.md`, `ROADMAP.md` y `FEXARIUM_PLAN.md`). Después, la tarea.
 
-**Archivos:** `recorder/session.rs`; `replay_service/mod.rs` y nuevo `replay_service/recording.rs`; `replay_service/tests.rs`; `core/follow_mode_tests.rs`; `dockview-ui/src/strip.rs` (solo la prueba).
+**Archivos:** `recorder/session.rs`; `replay_service/mod.rs` y nuevo `replay_service/recording.rs`; `replay_service/tests.rs`; `core/follow_mode_tests.rs`; `luminifex-ui/src/strip.rs` (solo la prueba).
 
 - **La causa:** en un tick, `poll_replay` recoge los resultados y *después* `follow_mode` mira si la salida está libre. Si el hilo termina justo entre los dos, `follow_mode` ve `Idle`, apaga el búfer y el resultado se va con él. Hacen falta los dos arreglos:
   1. `rec_end` pone el resultado en `rec_result` **antes** de cambiar `rec_state`. Un comentario dice por qué.
@@ -343,7 +343,7 @@ Primero, un commit solo con los documentos ya cambiados (`CREATOR_PLAN.md`, `ROA
 
 ### B-1 ✅ Las reglas de la toma (`domain`)
 
-**Archivos:** nuevo `dockview-domain/src/take.rs`; `lib.rs`.
+**Archivos:** nuevo `luminifex-domain/src/take.rs`; `lib.rs`.
 
 - `enum RecordTarget { Movie(PathBuf), Take(PathBuf) }`: el archivo, o la carpeta de la toma. `fn video_path(&self) -> PathBuf`: el archivo, o `carpeta/juego.mp4`. `fn is_take(&self) -> bool`.
 - `enum RecordKind { Movie, Take }` (`Copy`), lo que se pide antes de tener ruta.
@@ -369,11 +369,11 @@ Primero, un commit solo con los documentos ya cambiados (`CREATOR_PLAN.md`, `ROA
   - `started` es la hora local. `closed` es `false` mientras se graba: si queda así, la app se cerró a mitad. `offset_ms` es el ajuste que el editor debe aplicar; en el bloque B siempre 0 (C-4 lo usa). Los campos que no son de una pista no se escriben (`skip_serializing_if`). `TakeManifest::to_json` y `from_json`.
 - `fn minutes_left(free_bytes: u64, video_mbps: u32) -> u64`: `(libre − DISK_STOP_BYTES)`, sin bajar de 0, entre los bytes por minuto del vídeo más dos WAV (48000 × 4 bytes/s cada uno).
 
-**Pruebas nuevas:** `a_take_names_its_files_inside_its_folder`, `the_manifest_is_written_as_the_contract_says` (compara con el JSON de arriba, en un `include_str!` de `crates/dockview-domain/tests/data/toma.json`), `a_manifest_is_read_back_the_same`, `fields_that_are_unknown_are_ignored_on_reading`, `the_time_left_counts_video_and_both_sounds_and_never_goes_below_zero`.
+**Pruebas nuevas:** `a_take_names_its_files_inside_its_folder`, `the_manifest_is_written_as_the_contract_says` (compara con el JSON de arriba, en un `include_str!` de `crates/luminifex-domain/tests/data/toma.json`), `a_manifest_is_read_back_the_same`, `fields_that_are_unknown_are_ignored_on_reading`, `the_time_left_counts_video_and_both_sounds_and_never_goes_below_zero`.
 
 ### B-2 ✅ El búfer puede leer la fuente limpia (R11)
 
-**Archivos:** `dockview-domain/src/frame.rs`; nuevo `dockview-domain/src/frame_feed.rs`; `ports.rs`; `recorder/mod.rs`; `replay_machine.rs`; `testing/replay.rs`; `replay_service/mod.rs`; `core/{mod,replay,follow_mode}.rs`.
+**Archivos:** `luminifex-domain/src/frame.rs`; nuevo `luminifex-domain/src/frame_feed.rs`; `ports.rs`; `recorder/mod.rs`; `replay_machine.rs`; `testing/replay.rs`; `replay_service/mod.rs`; `core/{mod,replay,follow_mode}.rs`.
 
 - `FrameSlot` gana `clean_tap` y `set_clean_tap`. `publish` le ofrece el frame **lo primero, antes de mirar `forward`**, con `arrived` ya puesto. Las escenas y el reenvío no cambian.
 - `frame_feed.rs`: `enum FrameFeed { Output(Arc<FrameSlot>), Clean(Arc<FrameSlot>) }`, con `attach(&self, Arc<FrameTap>)` y `detach(&self)`, que usan `set_tap` o `set_clean_tap`.
@@ -387,7 +387,7 @@ Primero, un commit solo con los documentos ya cambiados (`CREATOR_PLAN.md`, `ROA
 
 ### B-3 ✅ Los WAV de la toma (sin GPU)
 
-**Archivos:** nuevos `dockview-platform/src/wav.rs` y `dockview-platform/src/take_audio.rs`; `lib.rs`.
+**Archivos:** nuevos `luminifex-platform/src/wav.rs` y `luminifex-platform/src/take_audio.rs`; `lib.rs`.
 
 - `WavWriter` (solo `std::fs`): PCM de 16 bits, 48 kHz, estéreo, cabecera de 44 bytes. `create(path)`, `write(&[i16])`, `frames() -> u64`, `sync()` (reescribe los tamaños de la cabecera y vuelve al final), `finish(total_frames)` (rellena con silencio o recorta con `set_len`, reescribe la cabecera y cierra). Entre `BufWriter` y `seek`, vacía el búfer antes.
 - `WAV_MAX_BYTES = 4_000_000_000` de datos (unas 5,8 horas): `is_full()`.
@@ -443,7 +443,7 @@ Primero, un commit solo con los documentos ya cambiados (`CREATOR_PLAN.md`, `ROA
 
 ### B-7 ✅ Los medidores y el espacio, sobre la barra del Creador
 
-**Archivos:** `dockview-domain/src/{pcm,take,view}.rs`; `replay_service/mic.rs` y nuevo `replay_service/take.rs`; nuevo `core/take_view.rs`; `core/actions.rs` (una línea en `model()`); nuevo `dockview-ui/src/controls/take_strip.rs`; `controls.rs`, `controls/{pill,interaction,tooltip}.rs`; `test_model.rs` y el modelo de prueba de `view.rs`; `i18n.rs`.
+**Archivos:** `luminifex-domain/src/{pcm,take,view}.rs`; `replay_service/mic.rs` y nuevo `replay_service/take.rs`; nuevo `core/take_view.rs`; `core/actions.rs` (una línea en `model()`); nuevo `luminifex-ui/src/controls/take_strip.rs`; `controls.rs`, `controls/{pill,interaction,tooltip}.rs`; `test_model.rs` y el modelo de prueba de `view.rs`; `i18n.rs`.
 
 - `AudioTap::take_peak(&self) -> f32`: el pico (0-1) de lo ofrecido desde la última llamada, y lo pone a 0. `offer` lo apunta aunque la cola esté llena. Sin bloqueos nuevos: un `AtomicU32` con los bits del `f32`.
 - El servicio suaviza el pico del juego con `smooth_level`, como el del micrófono, en `poll`. Mira el espacio libre de la carpeta cada 2 s y solo con el búfer encendido.
@@ -489,7 +489,7 @@ Primero, un commit solo con este plan. Después, la tarea.
 
 ### C-1 ✅ Las reglas de la cámara (`domain`)
 
-**Archivos:** nuevo `dockview-domain/src/camera.rs`; `lib.rs`; `settings.rs` y nuevo `settings/store.rs`; `sources.rs`; `take.rs`; `tests/data/toma.json`; `platform/src/capture.rs`.
+**Archivos:** nuevo `luminifex-domain/src/camera.rs`; `lib.rs`; `settings.rs` y nuevo `settings/store.rs`; `sources.rs`; `take.rs`; `tests/data/toma.json`; `platform/src/capture.rs`.
 
 - `camera.rs`:
   - `CAMERA_MBPS: u32 = 20`, `MAX_DELAY_MS: i32 = 500`, `DELAY_STEP_MS: i32 = 10`. `fn step_delay(ms, steps) -> i32`, dentro de ±500.
@@ -532,7 +532,7 @@ Primero, un commit solo con este plan. Después, la tarea.
 
 ### C-3 ✅ Elegir la cámara
 
-**Archivos:** `dockview-ui/src/source_picker.rs`; `i18n.rs`.
+**Archivos:** `luminifex-ui/src/source_picker.rs`; `i18n.rs`.
 
 - En el Creador, la lista de fuentes tiene **al principio** el grupo «Cámara»: «Sin cámara» y las capturadoras, menos la que es la fuente principal (`CurrentSource::Capture` y `video_selected`). `Pick::Camera(Option<usize>)` → `Action::SelectCamera`. En el visor el grupo no está.
 - Los índices son los de `video_devices`, no los de la lista filtrada. Los títulos de los grupos que ya hay no cambian.
@@ -594,7 +594,7 @@ Primero, un commit solo con este plan. Después, la tarea.
 - `ARCHITECTURE.md`: la cámara y sus archivos. `README.md`: elegir la cámara, la vista, el retraso y `camara.mp4`. `FEXARIUM_PLAN.md`: en la línea de Motifex, que cada archivo va en `start_ms + offset_ms`.
 - `tools/measure_encoders.ps1` gana `-Only uno|dos|tres` (por defecto, las tres). No lo ejecutes.
 
-**PAUSA C.** Resume, pide permiso para las 🖥 pendientes (`cargo test -p dockview-platform -j 4 recorder`) y para. El autor:
+**PAUSA C.** Resume, pide permiso para las 🖥 pendientes (`cargo test -p luminifex-platform -j 4 recorder`) y para. El autor:
 - conecta la Canon a `pacoxi-budget`, la elige y mira la vista y las guías en claro, oscuro y pantalla completa;
 - da una palmada ante la cámara y el micrófono, graba 10 s, mide en un editor cuánto llega tarde la imagen, pone ese retraso y comprueba en otra toma que `toma.json` lo lleva en negativo;
 - graba unos 5 minutos: juego, cámara y audios alineados al principio **y al final**. Repite con la fuente a 120 fps (C-0);
@@ -634,7 +634,7 @@ Primero, un commit solo con este plan. Después, la tarea.
 
 Cuando el autor diga que sí, y no antes. Compila y corre diez veces:
 
-`cargo test -p dockview-platform -j 4 a_recording_lasts -- --test-threads=1 --nocapture`
+`cargo test -p luminifex-platform -j 4 a_recording_lasts -- --test-threads=1 --nocapture`
 
 - **10 de 10:** el bloqueo se cierra en «Estado» con las cifras: a 60 fps o menos no se ha visto fallar.
 - **Alguna falla:** `python tools/mp4_times.py` sobre el archivo que quedó. Escribe en «Estado» lo guardado, lo que lee Windows y lo que dicen las cajas, y cuál de estos es: **(1)** las cajas cuadran con lo guardado (se equivoca el lector de Windows, no el archivo); **(2)** hay menos muestras que `saved.frames` (se pierden al escribir); **(3)** están todas, pero la suma es menor (duraciones mal escritas). Guarda el archivo, **no arregles nada** y sigue con la tarea que toque: el planificador decide con esos datos.
@@ -739,7 +739,7 @@ Todo lo que espera al cable, en este orden. **Nada de esto frena otra tarea**, p
 
 1. **De la PAUSA C:** la lista entera con la cámara real (vista y guías, palmada y retraso, 5 minutos alineados, apagarla y encenderla a media toma). «Repite con la fuente a 120 fps» sigue valiendo: se graba a 60 y tiene que quedar alineado al final.
 2. **C-6b.**
-3. **D-7 · El coste de tenerla siempre.** En release, en el Creador, sin grabar y con el replay encendido: dos pasadas de unos 2 minutos: «Sin cámara» y con la M50 elegida. Ningún guion entra en el Creador sin grabar: abre `target/release/dockview.exe --video UGREEN --log-stats measurements/<nombre>.csv --stats`, el autor entra en el Creador antes del segundo 15, y al acabar `python tools/stats_summary.py <nombre>.csv 15 105`. Con un juego en marcha si el autor lo usa en el PC. Los números, a «Estado». **Puerta:** la de C-6b. Si no pasa, decide el planificador.
+3. **D-7 · El coste de tenerla siempre.** En release, en el Creador, sin grabar y con el replay encendido: dos pasadas de unos 2 minutos: «Sin cámara» y con la M50 elegida. Ningún guion entra en el Creador sin grabar: abre `target/release/luminifex.exe --video UGREEN --log-stats measurements/<nombre>.csv --stats`, el autor entra en el Creador antes del segundo 15, y al acabar `python tools/stats_summary.py <nombre>.csv 15 105`. Con un juego en marcha si el autor lo usa en el PC. Los números, a «Estado». **Puerta:** la de C-6b. Si no pasa, decide el planificador.
 4. **El clip con la M50:** el de un momento inesperado lleva `camara.mp4`, alineado con el retraso elegido, y uno guardado justo al encenderla lo dice en `start_ms`.
 5. **La cámara apagada con la capturadora conectada (E-1).** Apaga la M50 a media toma sin tocar el USB y anota en «Estado» qué pasa: ¿sale «Sin cámara», o la capturadora sigue mandando imagen (negra o un cartel)? En el segundo caso el programa no puede saberlo hoy: decide el planificador.
 
@@ -764,7 +764,7 @@ Primero, un commit solo con este plan. Después, la tarea.
 
 ### E-1 ✅ Saber qué le falta a una toma (D21)
 
-**Archivos:** nuevos `dockview-domain/src/take_trouble.rs`, `core/take_watch.rs` y `core/take_watch_tests.rs`; `lib.rs`; `take.rs`; `core/{mod,api,take_view}.rs`; `sources_service/{mod,audio}.rs`; `replay_service/{mic,take_camera}.rs`; `events.rs`, `i18n.rs`, `shell/present.rs`; `test_model.rs`.
+**Archivos:** nuevos `luminifex-domain/src/take_trouble.rs`, `core/take_watch.rs` y `core/take_watch_tests.rs`; `lib.rs`; `take.rs`; `core/{mod,api,take_view}.rs`; `sources_service/{mod,audio}.rs`; `replay_service/{mic,take_camera}.rs`; `events.rs`, `i18n.rs`, `shell/present.rs`; `test_model.rs`.
 
 - `take_trouble.rs` (puro):
   - `enum TakeTrouble { Game, Mic, Camera, GameSound, Disk }`, con `ALL` en ese orden, que es el de importancia.
@@ -785,7 +785,7 @@ Primero, un commit solo con este plan. Después, la tarea.
 
 ### E-2 ✅ La marca fija y el poco espacio (D21)
 
-**Archivos:** `dockview-ui/src/rec.rs`; `controls/take_strip.rs`; `i18n.rs`; `shell/window.rs` (solo la llamada).
+**Archivos:** `luminifex-ui/src/rec.rs`; `controls/take_strip.rs`; `i18n.rs`; `shell/window.rs` (solo la llamada).
 
 - `rec::draw` gana `trouble: Option<&str>`. Sin problema, se dibuja **igual que hoy, píxel a píxel**. Con él: el texto va tras el reloj, separado por 10 px, en `theme.warn`; el punto y el borde pasan a `theme.warn`; la insignia crece hacia la izquierda y su borde derecho no se mueve. Si no cabe con 18 px a cada lado, el texto se corta con puntos suspensivos.
 - `pub fn trouble_label(m: &Model) -> Option<String>`: el texto del primero y, si hay más, ` +N` con los demás. Textos: `Game` «No game picture» / «Sin imagen del juego»; `Mic` «Microphone lost» / «Micrófono perdido»; `Camera` «No camera» / «Sin cámara»; `GameSound` «No game sound» / «Sin sonido del juego»; `Disk` «Low disk space» / «Poco espacio».
@@ -797,7 +797,7 @@ Primero, un commit solo con este plan. Después, la tarea.
 
 ### E-3 El contrato de `toma.json`, y los documentos
 
-**Archivos:** nuevos `dockview-domain/tests/data/clip.json` y `tests/data/toma-cortada.json`; `take.rs`; `docs/FEXARIUM_PLAN.md`; `ARCHITECTURE.md`; `README.md`.
+**Archivos:** nuevos `luminifex-domain/tests/data/clip.json` y `tests/data/toma-cortada.json`; `take.rs`; `docs/FEXARIUM_PLAN.md`; `ARCHITECTURE.md`; `README.md`.
 
 - **`VERSION` sigue en 1:** desde B-1 solo se han añadido pistas y nadie lo lee todavía. Escríbelo en su comentario junto a la regla: añadir un campo opcional o un `kind` no la sube; cambiar lo que significa algo, sí.
 - `clip.json`: un clip de 32 s con `closed: true`; juego, cámara con `start_ms: 4200` y `offset_ms: -120`, y los dos sonidos. `toma-cortada.json`: una toma con `closed: false`, `juego.mp4`, `juego (part 2).mp4` con su `start_ms`, la cámara y solo `audio-juego.wav`.

@@ -8,7 +8,7 @@
   cold start. It OPENS THE PROGRAM WITH THE CAPTURE CARD and runs for several
   minutes: do not run it while playing on that PC.
 
-  Needs a release build (cargo build --release -p dockview) and Python.
+  Needs a release build (cargo build --release -p luminifex) and Python.
 
 .PARAMETER Minutes
   How long each of the three long runs lasts (default 5).
@@ -30,8 +30,8 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$exe = Join-Path $PSScriptRoot "..\target\release\dockview.exe"
-if (-not (Test-Path $exe)) { throw "Build it first: cargo build --release -p dockview" }
+$exe = Join-Path $PSScriptRoot "..\target\release\luminifex.exe"
+if (-not (Test-Path $exe)) { throw "Build it first: cargo build --release -p luminifex" }
 $summary = Join-Path $PSScriptRoot "stats_summary.py"
 New-Item -ItemType Directory -Force $Out | Out-Null
 $Out = (Resolve-Path $Out).Path

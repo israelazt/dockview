@@ -24,7 +24,7 @@ impl Shell {
             .chain(self.side.take_actions())
             .chain(editor)
         {
-            if action == dockview_domain::view::Action::OpenStats {
+            if action == luminifex_domain::view::Action::OpenStats {
                 // The Studio opens on its statistics.
                 self.studio.open_section(StudioSection::Stats);
                 self.side.open_section(StudioSection::Stats);

@@ -20,7 +20,7 @@ pixelado **en todos los colores oscuros**. El ejemplo más claro: arriba y abajo
 ## 2. Pruebas
 
 Capturas con la tecla C (1920×1080, en `C:\Users\Israel\Pictures\Screenshots\`). Salen del frame
-de la capturadora, convertido en CPU (`crates/dockview-domain/src/frame_image.rs`), sin escalado
+de la capturadora, convertido en CPU (`crates/luminifex-domain/src/frame_image.rs`), sin escalado
 ni preset de render.
 
 - `Screenshot 2026-11-27 165130.png`: menú HOME.
@@ -87,12 +87,12 @@ también posibles ráfagas o repetidos). No se ha comprobado ninguna.
 
 | Qué | Dónde |
 |---|---|
-| Elección del modo (`select_best`, `Balanced`) | `crates/dockview-domain/src/stream.rs` |
-| Apertura de la capturadora y formato de salida | `crates/dockview-platform/src/capture.rs` |
-| Opciones de captura según ajustes | `crates/dockview-app/src/core/sources.rs` (`capture_options`) |
-| Cambio automático a comprimido | `crates/dockview-app/src/auto_switch.rs`, `core/stats.rs` |
-| YUV → RGB en pantalla | `crates/dockview-platform/src/render.hlsl` |
-| Selector "Modo de video" (solo Automático / Comprimido) | `crates/dockview-ui/src/options.rs` |
+| Elección del modo (`select_best`, `Balanced`) | `crates/luminifex-domain/src/stream.rs` |
+| Apertura de la capturadora y formato de salida | `crates/luminifex-platform/src/capture.rs` |
+| Opciones de captura según ajustes | `crates/luminifex-core/src/core/sources.rs` (`capture_options`) |
+| Cambio automático a comprimido | `crates/luminifex-core/src/auto_switch.rs`, `core/stats.rs` |
+| YUV → RGB en pantalla | `crates/luminifex-platform/src/render.hlsl` |
+| Selector "Modo de video" (solo Automático / Comprimido) | `crates/luminifex-ui/src/options.rs` |
 
 - El perfil por defecto, `Balanced`, filtra los modos 1920×1080 a ≥55 fps, prefiere los no
   comprimidos y toma el de más píxeles × fps. No mira el ancho de banda ni limita los fps.

@@ -1,5 +1,5 @@
 [package]
-name = "dockview"
+name = "luminifex"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -7,10 +7,10 @@ license.workspace = true
 # The program: the window and the event loop, and the wiring of the real
 # adapters into the application. No logic. See ARCHITECTURE.md.
 [dependencies]
-dockview-domain = { path = "../../crates/dockview-domain" }
-dockview-platform = { path = "../../crates/dockview-platform" }
-dockview-ui = { path = "../../crates/dockview-ui" }
-dockview-app = { path = "../../crates/dockview-app" }
+luminifex-domain = { path = "../../crates/luminifex-domain" }
+luminifex-platform = { path = "../../crates/luminifex-platform" }
+luminifex-ui = { path = "../../crates/luminifex-ui" }
+luminifex-core = { path = "../../crates/luminifex-core" }
 winit.workspace = true
 png = "0.18"
 

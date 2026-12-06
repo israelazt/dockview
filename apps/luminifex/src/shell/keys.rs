@@ -1,7 +1,7 @@
 //! Which key asks for what.
 
-use dockview_app::keys::KeyCommand;
-use dockview_ui::studio::TextKey;
+use luminifex_core::keys::KeyCommand;
+use luminifex_ui::studio::TextKey;
 use winit::keyboard::{Key, NamedKey};
 
 /// The command for `key`, if it has one. Letters ignore case.

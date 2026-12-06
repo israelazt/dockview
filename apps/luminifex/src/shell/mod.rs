@@ -25,23 +25,23 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use dockview_app::Core;
-use dockview_domain::chrome_input::{ChromeInput, WindowCommand};
-use dockview_domain::i18n;
-use dockview_domain::presenter::Presenter;
-use dockview_domain::window_chrome::{Chrome, Zone};
-use dockview_ui::canvas_bar::CanvasBar;
-use dockview_ui::controls::Controls;
-use dockview_ui::hud::Hud;
-use dockview_ui::input::Pointer;
-use dockview_ui::navbar::NavBar;
-use dockview_ui::rail::Rail;
-use dockview_ui::scene_editor::SceneEditor;
-use dockview_ui::source_picker::SourcePicker;
-use dockview_ui::strip::ShortcutStrip;
-use dockview_ui::studio::{Scope, StudioPanel, StudioSection};
-use dockview_ui::toast::{ToastHost, ToastKind};
-use dockview_ui::Ui;
+use luminifex_core::Core;
+use luminifex_domain::chrome_input::{ChromeInput, WindowCommand};
+use luminifex_domain::i18n;
+use luminifex_domain::presenter::Presenter;
+use luminifex_domain::window_chrome::{Chrome, Zone};
+use luminifex_ui::canvas_bar::CanvasBar;
+use luminifex_ui::controls::Controls;
+use luminifex_ui::hud::Hud;
+use luminifex_ui::input::Pointer;
+use luminifex_ui::navbar::NavBar;
+use luminifex_ui::rail::Rail;
+use luminifex_ui::scene_editor::SceneEditor;
+use luminifex_ui::source_picker::SourcePicker;
+use luminifex_ui::strip::ShortcutStrip;
+use luminifex_ui::studio::{Scope, StudioPanel, StudioSection};
+use luminifex_ui::toast::{ToastHost, ToastKind};
+use luminifex_ui::Ui;
 use winit::window::{CursorIcon, Window};
 
 use crate::os::system_animations_enabled;
@@ -89,7 +89,7 @@ pub struct Shell {
     motion: fs_motion::FullscreenMotion,
     /// Where the picture was on the desktop in the last frame at rest (physical
     /// pixels): where the motion starts from.
-    video_desktop: dockview_domain::layout::Rect,
+    video_desktop: luminifex_domain::layout::Rect,
     /// A frame has been drawn: from then on full screen is animated.
     rendered_any: bool,
     needs_redraw: bool,
@@ -98,7 +98,7 @@ pub struct Shell {
     scene_editor: SceneEditor,
     /// The window is hidden: Dockview is only in the tray.
     hidden: bool,
-    edit_mods: dockview_domain::layer_edit::Modifiers,
+    edit_mods: luminifex_domain::layer_edit::Modifiers,
     /// Ctrl is held (it turns letters into chords).
     ctrl: bool,
     cursor_hidden: bool,
@@ -106,7 +106,7 @@ pub struct Shell {
     /// The transition bar under the video in the Studio mode.
     canvas_bar: CanvasBar,
     /// The Settings mode.
-    settings_page: dockview_ui::settings::SettingsPage,
+    settings_page: luminifex_ui::settings::SettingsPage,
     /// The side panel of the Studio mode.
     studio: StudioPanel,
     /// The column on the left of the video with the scenes and the sources,
@@ -145,7 +145,7 @@ impl Shell {
         let animations = core.cli().screenshot.is_none() && system_animations_enabled();
         let mut controls = Controls::new(preview);
         controls.set_animations(animations);
-        let mut settings_page = dockview_ui::settings::SettingsPage::new();
+        let mut settings_page = luminifex_ui::settings::SettingsPage::new();
         settings_page.set_animations(animations);
         let mut studio = StudioPanel::new();
         studio.set_animations(animations);
@@ -177,7 +177,7 @@ impl Shell {
             last_on_top: Instant::now(),
             last_video: Instant::now(),
             motion: fs_motion::FullscreenMotion::default(),
-            video_desktop: dockview_domain::layout::Rect {
+            video_desktop: luminifex_domain::layout::Rect {
                 x: 0.0,
                 y: 0.0,
                 w: 0.0,
@@ -294,7 +294,7 @@ impl Shell {
         let top = (chrome.bar_height() + chrome.nav_height()) / self.ui_scale.max(0.1);
         // While it slides, its icons are that much to the left.
         let slide =
-            dockview_domain::window_chrome::RAIL_WIDTH * (1.0 - chrome.rail_out.clamp(0.0, 1.0));
+            luminifex_domain::window_chrome::RAIL_WIDTH * (1.0 - chrome.rail_out.clamp(0.0, 1.0));
         Pointer {
             pos: if over_rail && !self.chrome_held {
                 self.pointer.pos.map(|(x, y)| (x + slide, y - top))

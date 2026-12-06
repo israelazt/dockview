@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/dockview-domain", "crates/dockview-stream", "crates/dockview-platform", "crates/dockview-ui", "crates/dockview-app", "apps/luminifex"]
+members = ["crates/luminifex-domain", "crates/luminifex-stream", "crates/luminifex-platform", "crates/luminifex-ui", "crates/luminifex-core", "apps/luminifex"]
 
 [workspace.package]
 version = "0.1.0"

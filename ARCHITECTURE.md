@@ -6,19 +6,19 @@ Definida el 2026-11-12, después de desacoplar la app una vez (ver `docs/ARCHITE
 
 | Crate | Es | Contiene | No puede |
 |---|---|---|---|
-| `dockview-domain` | El **qué** | Reglas y datos puros: escenas, transiciones, geometría, ajustes, grabación como datos, diagnóstico, textos (`i18n`), paleta (`theme`), el **modelo de vista** (`Model`, `Action` y sus vistas), los **eventos** (`AppEvent`), los datos de dibujo (`Vertex`, `GlyphUpload`) y los **puertos** (traits) | Windows, hilos propios, disco, ventana |
-| `dockview-stream` | El **salir en directo** (portátil) | Empaquetado FLV, protocolo RTMP y el servicio que mantiene la emisión, sobre el puerto `Transport` (TCP/TLS). Solo depende de `domain`; se escribe una vez para Windows y Linux | Windows, Direct3D, la ventana |
-| `dockview-platform` | El **cómo** en Windows | Adaptadores: captura, audio, codificador, GPU, compositor, grabador, renderizador de vídeo y de interfaz (Direct3D), atajos, ajustes en disco, carpeta de clips, contadores. Implementa los puertos | Conocer la app o la interfaz |
-| `dockview-ui` | El **cómo se ve** | Construye un fotograma de interfaz (`Ui`, controles, panel de estadísticas, avisos) a partir de un `Model` y devuelve `Action`s y una lista de dibujo. Texto con cosmic-text | Windows, Direct3D, servicios, la ventana |
-| `dockview-app` | El **cuándo** (biblioteca) | `Core`: los servicios (`Replay`, `Sources`, `Scenes`, `SettingsStorage`, `Telemetry`, `AutoSwitch`…), cómo se compone el `Model` y qué hace cada `Action`. Trabaja **solo contra puertos** | winit, Windows, la interfaz, `platform` |
+| `luminifex-domain` | El **qué** | Reglas y datos puros: escenas, transiciones, geometría, ajustes, grabación como datos, diagnóstico, textos (`i18n`), paleta (`theme`), el **modelo de vista** (`Model`, `Action` y sus vistas), los **eventos** (`AppEvent`), los datos de dibujo (`Vertex`, `GlyphUpload`) y los **puertos** (traits) | Windows, hilos propios, disco, ventana |
+| `luminifex-stream` | El **salir en directo** (portátil) | Empaquetado FLV, protocolo RTMP y el servicio que mantiene la emisión, sobre el puerto `Transport` (TCP/TLS). Solo depende de `domain`; se escribe una vez para Windows y Linux | Windows, Direct3D, la ventana |
+| `luminifex-platform` | El **cómo** en Windows | Adaptadores: captura, audio, codificador, GPU, compositor, grabador, renderizador de vídeo y de interfaz (Direct3D), atajos, ajustes en disco, carpeta de clips, contadores. Implementa los puertos | Conocer la app o la interfaz |
+| `luminifex-ui` | El **cómo se ve** | Construye un fotograma de interfaz (`Ui`, controles, panel de estadísticas, avisos) a partir de un `Model` y devuelve `Action`s y una lista de dibujo. Texto con cosmic-text | Windows, Direct3D, servicios, la ventana |
+| `luminifex-core` | El **cuándo** (biblioteca) | `Core`: los servicios (`Replay`, `Sources`, `Scenes`, `SettingsStorage`, `Telemetry`, `AutoSwitch`…), cómo se compone el `Model` y qué hace cada `Action`. Trabaja **solo contra puertos** | winit, Windows, la interfaz, `platform` |
 | `dockview` (binario) | La **raíz de composición** y la ventana | `main`, la ventana y el bucle de eventos (winit), el cursor y la pantalla completa. Crea los adaptadores reales, se los da a `Core`, y conecta `Core` ↔ `ui` ↔ renderizador | Lógica |
 
 ```
                        dockview (binario)
                  /          |          |         \
-         dockview-ui   dockview-app   |   dockview-platform
+         luminifex-ui   luminifex-core   |   luminifex-platform
                  \          |          |         /
-                          dockview-domain
+                          luminifex-domain
 ```
 
 Las flechas solo van hacia abajo. `ui`, `app` y `platform` no se ven entre sí: se hablan por `Model`, `Action`, `AppEvent`, los puertos y los datos de dibujo, que viven en `domain`, y solo el binario los conecta. Como son crates distintos, romper la regla **no compila**.
@@ -60,7 +60,7 @@ El modo es **un solo valor** (`AppMode`, en `domain::navigation`) en el modelo y
 
 Las escenas son del Estudio (R6): en los modos de juego la escena se para y se ve la fuente principal, y abrir la app en el visor no la arranca ni avisa de lo que le falte.
 
-Esto vive en `dockview-app/src/core/follow_mode.rs`. Lo compartido (el motor de interfaz, el texto, las opciones, el marco de la ventana) no es de ningún modo. **Una guarda** (`architecture.rs`, `a_mode_of_the_interface_never_reaches_into_another`) falla si un archivo de un modo nombra un módulo de otro.
+Esto vive en `luminifex-core/src/core/follow_mode.rs`. Lo compartido (el motor de interfaz, el texto, las opciones, el marco de la ventana) no es de ningún modo. **Una guarda** (`architecture.rs`, `a_mode_of_the_interface_never_reaches_into_another`) falla si un archivo de un modo nombra un módulo de otro.
 
 Pendiente de este diseño: que `Model` y `Action` también se partan por modo (`ViewerView`/`ViewerAction`, `StudioView`/`StudioAction`); hoy solo Ajustes tiene los suyos.
 
@@ -71,7 +71,7 @@ Pendiente de este diseño: que `Model` y `Action` también se partan por modo (`
 3. **Receta de una función nueva**, siempre en este orden:
    1. Modelo y reglas puras en `domain`, con tests.
    2. Un puerto, si necesita hardware, disco o ventana.
-   3. El servicio en `app`, probado con un doble falso del puerto, y su parte del `Model`. Lo que cambia el comportamiento de `Core` (una acción, una tecla, un `tick`) se prueba con el **`Rig`** (`dockview-app/src/testing/`): un `Core` completo sobre dobles de todos los puertos y un reloj manual (`Core::tick_at`), sin tocar sus campos internos.
+   3. El servicio en `app`, probado con un doble falso del puerto, y su parte del `Model`. Lo que cambia el comportamiento de `Core` (una acción, una tecla, un `tick`) se prueba con el **`Rig`** (`luminifex-core/src/testing/`): un `Core` completo sobre dobles de todos los puertos y un reloj manual (`Core::tick_at`), sin tocar sus campos internos.
    4. El adaptador en `platform`.
    5. La vista en `ui`: lee del `Model`, emite `Action`s.
    6. El cableado en el binario (y solo eso).
@@ -79,7 +79,7 @@ Pendiente de este diseño: que `Model` y `Action` también se partan por modo (`
    Si una función no cabe en esta receta, se discute antes de escribirla.
 4. **Guardas automáticas** (tests que corren con `cargo test`): ninguna fuente de más de **400 líneas** (los de tests, de 1000) y las dependencias de cada `Cargo.toml` solo las permitidas por la tabla de arriba. Una excepción se escribe en el propio test, con su motivo.
 5. **Convenciones**
-   - Un error que el usuario debe conocer es un `AppEvent`; uno que no, se registra con `log_warn!` / `log_error!` / `log_info!` (de `dockview-domain`; van a `%APPDATA%\Dockview\dockview.log`). Una guarda prohíbe `println!`/`eprintln!` en el código de producción. Los fallos de hardware se devuelven como `Result<_, String>` a través de los puertos.
+   - Un error que el usuario debe conocer es un `AppEvent`; uno que no, se registra con `log_warn!` / `log_error!` / `log_info!` (de `luminifex-domain`; van a `%APPDATA%\Dockview\dockview.log`). Una guarda prohíbe `println!`/`eprintln!` en el código de producción. Los fallos de hardware se devuelven como `Result<_, String>` a través de los puertos.
    - Un puerto se llama por lo que **necesita** el servicio (`ReplayBuffer`), no por cómo se implementa (`Mf…`).
    - Un servicio expone **datos** (`buffer_info()`), no vistas; la vista la compone `Core`.
    - Una función pura que decide algo va en `domain` o en el servicio, con su test; nunca en `Core::apply` ni en el binario.
@@ -111,15 +111,15 @@ Pendiente de este diseño: que `Model` y `Action` también se partan por modo (`
 ## Estado de la migración
 
 - [x] Desacoplar `App` en módulos y servicios con tests (D-1…D-8).
-- [x] Paso 1: `dockview-domain` con los módulos puros.
-- [x] Paso 2: `dockview-core` → `dockview-platform`, importar el dominio directamente, `settings` y `replay` al dominio, `SettingsStore` como primer puerto.
+- [x] Paso 1: `luminifex-domain` con los módulos puros.
+- [x] Paso 2: `dockview-core` → `luminifex-platform`, importar el dominio directamente, `settings` y `replay` al dominio, `SettingsStore` como primer puerto.
 - [x] Paso 3a–3c: `clips`, `hotkey` y `perf` a `platform`; tipos de grabación al dominio; puertos y eventos del replay; `ReplayService` probado con dobles falsos.
 - [x] Paso 4: `Model`, `Action` y todas sus vistas (`domain::view`), `i18n` y `theme` están en el dominio; la búsqueda del idioma de Windows pasó a `platform::system_lang`. Los datos de dibujo (`Vertex`, `GlyphUpload`) se mueven con la interfaz en el paso 5.
 - [x] Paso 5: los datos de dibujo (`Vertex`, `GlyphUpload`, `DrawList`) y `Stats` están en el dominio; `UiGpu` recibe una `DrawList` en lugar del `Ui` entero; y los renderizadores de Direct3D (`render`, `ui_gpu`) viven en `platform`.
-- [x] Paso 6: crate `dockview-ui` (la interfaz, sin Windows ni Direct3D; solo depende de `domain` y de cosmic-text). Lleva sus fuentes y sus 105 tests.
+- [x] Paso 6: crate `luminifex-ui` (la interfaz, sin Windows ni Direct3D; solo depende de `domain` y de cosmic-text). Lleva sus fuentes y sus 105 tests.
 - [x] Paso 7: puertos hechos: `SourceMachine`, `SystemProbe`, `StatsSink`, el resto de `ReplayMachine` y `Host` (la ventana). Todos los mensajes al usuario son `AppEvent`.
-- [x] Paso 8: `dockview-app` es una **biblioteca** que solo depende de `dockview-domain` (`Core`, con su API pública: `model`, `apply`, `on_key`, `tick`, `take_events`…), y el binario `dockview` es solo la ventana (`Shell`, el `Host` real y la raíz de composición `run`). Los cinco crates de la tabla existen y el compilador impone las dependencias.
-- [x] Paso 9: guardas automáticas (`crates/dockview-domain/tests/architecture.rs`): dependencias permitidas por crate y límite de 400 líneas de código por archivo (1000 en `tests.rs`). Se partieron `encode`, `compose`, `render`, `scene_runtime` y `controls/scenes`.
+- [x] Paso 8: `luminifex-core` es una **biblioteca** que solo depende de `luminifex-domain` (`Core`, con su API pública: `model`, `apply`, `on_key`, `tick`, `take_events`…), y el binario `dockview` es solo la ventana (`Shell`, el `Host` real y la raíz de composición `run`). Los cinco crates de la tabla existen y el compilador impone las dependencias.
+- [x] Paso 9: guardas automáticas (`crates/luminifex-domain/tests/architecture.rs`): dependencias permitidas por crate y límite de 400 líneas de código por archivo (1000 en `tests.rs`). Se partieron `encode`, `compose`, `render`, `scene_runtime` y `controls/scenes`.
 
 - [x] Arnés de `Core` (bloque 1 de `docs/HARDENING_PLAN.md`): `testing/` con dobles de `ReplayMachine`, `SourceMachine`, `SystemProbe`, `StatsSink` y `Host`, y `Rig` para construir un `Core` sobre ellos. Los tests de conjunto están en `core/tests.rs`.
 

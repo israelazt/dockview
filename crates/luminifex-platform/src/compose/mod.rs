@@ -1,0 +1,455 @@
+//! Draws several video sources into one picture on the GPU: the scene
+//! compositor.
+//!
+//! Every source keeps publishing to its own [`FrameSlot`]. A [`Compositor`]
+//! uploads the newest frame of each one, lets Direct3D 11's video processor
+//! draw them, bottom layer first, into one NV12 texture (it also converts,
+//! scales and crops), and publishes the result to an output slot. The viewer,
+//! the replay and the recorder read that output exactly as they read a single
+//! source today.
+//!
+//! No shaders are needed: the video processor composites up to
+//! [`Compositor::max_layers`] streams in one call, straight to NV12.
+
+mod scene;
+
+pub use scene::{SceneCompositor, OUTPUT_FPS};
+
+use std::mem::ManuallyDrop;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+use std::thread;
+use std::time::{Duration, Instant};
+
+use windows::core::{Interface, BOOL};
+use windows::Win32::Foundation::RECT;
+use windows::Win32::Graphics::Direct3D11::{
+    ID3D11Device, ID3D11DeviceContext, ID3D11Texture2D, ID3D11VideoContext, ID3D11VideoDevice,
+    ID3D11VideoProcessor, ID3D11VideoProcessorEnumerator, ID3D11VideoProcessorInputView,
+    D3D11_BIND_RENDER_TARGET, D3D11_BIND_SHADER_RESOURCE, D3D11_TEX2D_VPIV, D3D11_TEXTURE2D_DESC,
+    D3D11_USAGE_DEFAULT, D3D11_VIDEO_FRAME_FORMAT_PROGRESSIVE, D3D11_VIDEO_PROCESSOR_CAPS,
+    D3D11_VIDEO_PROCESSOR_COLOR_SPACE, D3D11_VIDEO_PROCESSOR_CONTENT_DESC,
+    D3D11_VIDEO_PROCESSOR_INPUT_VIEW_DESC, D3D11_VIDEO_PROCESSOR_INPUT_VIEW_DESC_0,
+    D3D11_VIDEO_PROCESSOR_STREAM, D3D11_VIDEO_USAGE_PLAYBACK_NORMAL,
+    D3D11_VPIV_DIMENSION_TEXTURE2D,
+};
+use windows::Win32::Graphics::Dxgi::Common::{
+    DXGI_FORMAT, DXGI_FORMAT_NV12, DXGI_FORMAT_YUY2, DXGI_RATIONAL, DXGI_SAMPLE_DESC,
+};
+use windows::Win32::Media::{timeBeginPeriod, timeEndPeriod};
+
+use crate::gpu::{create_device, failed, Nv12Target};
+use crate::worker::{StatusCell, Worker};
+use luminifex_domain::frame::{Frame, FrameSlot, PixelFormat};
+use luminifex_domain::geometry::{even, layer_geometry, PixelRect};
+use luminifex_domain::sources::{Layer, SceneStatus};
+
+pub use luminifex_domain::scene::{Fit, NormRect};
+
+fn rect_of(r: PixelRect) -> RECT {
+    RECT {
+        left: r.x as i32,
+        top: r.y as i32,
+        right: (r.x + r.w) as i32,
+        bottom: (r.y + r.h) as i32,
+    }
+}
+
+/// Says which step failed, keeping the original error code.
+fn step(what: &'static str) -> impl Fn(windows::core::Error) -> windows::core::Error {
+    move |e| windows::core::Error::new(e.code(), format!("{what}: {}", e.message()))
+}
+
+/// The newest frame of one source, as a texture the video processor can read.
+struct Input {
+    texture: ID3D11Texture2D,
+    view: ID3D11VideoProcessorInputView,
+    width: u32,
+    height: u32,
+    format: PixelFormat,
+}
+
+/// Draws layers into an NV12 picture. Used from one thread at a time.
+pub struct Compositor {
+    device: ID3D11Device,
+    context: ID3D11DeviceContext,
+    video_device: ID3D11VideoDevice,
+    video_context: ID3D11VideoContext,
+    enumerator: ID3D11VideoProcessorEnumerator,
+    processor: ID3D11VideoProcessor,
+    target: Nv12Target,
+    out_w: u32,
+    out_h: u32,
+    max_layers: usize,
+    /// One slot per layer position; kept between frames so a quiet source
+    /// stays on screen.
+    inputs: Vec<Option<Input>>,
+}
+
+// SAFETY: the device is created with multithread protection and the compositor
+// is only ever used by one thread at a time (it is moved into that thread).
+unsafe impl Send for Compositor {}
+
+impl Compositor {
+    /// A compositor for an `out_w` × `out_h` picture (rounded down to even).
+    pub fn new(out_w: u32, out_h: u32) -> windows::core::Result<Self> {
+        let (out_w, out_h) = (even(out_w).max(2), even(out_h).max(2));
+        let (device, context) = create_device()?;
+        let video_device: ID3D11VideoDevice = device.cast()?;
+        let video_context: ID3D11VideoContext = context.cast()?;
+        let rate = DXGI_RATIONAL {
+            Numerator: 60,
+            Denominator: 1,
+        };
+        let content = D3D11_VIDEO_PROCESSOR_CONTENT_DESC {
+            InputFrameFormat: D3D11_VIDEO_FRAME_FORMAT_PROGRESSIVE,
+            InputFrameRate: rate,
+            InputWidth: out_w,
+            InputHeight: out_h,
+            OutputFrameRate: rate,
+            OutputWidth: out_w,
+            OutputHeight: out_h,
+            Usage: D3D11_VIDEO_USAGE_PLAYBACK_NORMAL,
+        };
+        // SAFETY: documented video-processor setup with valid descriptions.
+        unsafe {
+            let enumerator = video_device.CreateVideoProcessorEnumerator(&content)?;
+            let mut caps = D3D11_VIDEO_PROCESSOR_CAPS::default();
+            enumerator.GetVideoProcessorCaps(&mut caps)?;
+            let max_layers = (caps.MaxInputStreams as usize).max(1);
+            let processor = video_device.CreateVideoProcessor(&enumerator, 0)?;
+
+            let target =
+                Nv12Target::new(&device, &context, &video_device, &enumerator, out_w, out_h)?;
+
+            // Everything is BT.709 limited range in and out: the colours the
+            // capture card's NV12 already uses.
+            let space = D3D11_VIDEO_PROCESSOR_COLOR_SPACE {
+                _bitfield: (1 << 2) | (1 << 4),
+            };
+            video_context.VideoProcessorSetOutputColorSpace(&processor, &space);
+            target.prepare(&video_context, &processor);
+
+            Ok(Self {
+                device,
+                context,
+                video_device,
+                video_context,
+                enumerator,
+                processor,
+                target,
+                out_w,
+                out_h,
+                max_layers,
+                inputs: Vec::new(),
+            })
+        }
+    }
+
+    /// Most layers one scene can have on this graphics card.
+    pub fn max_layers(&self) -> usize {
+        self.max_layers
+    }
+
+    pub fn size(&self) -> (u32, u32) {
+        (self.out_w, self.out_h)
+    }
+
+    /// Uploads `frame` as layer `index`'s picture.
+    fn upload(&mut self, index: usize, frame: &Frame) -> windows::core::Result<()> {
+        if self.inputs.len() <= index {
+            self.inputs.resize_with(index + 1, || None);
+        }
+        let (width, height) = (even(frame.width).max(2), even(frame.height).max(2));
+        let reuse = self.inputs[index]
+            .as_ref()
+            .is_some_and(|i| (i.width, i.height, i.format) == (width, height, frame.format));
+        if !reuse {
+            let format: DXGI_FORMAT = match frame.format {
+                PixelFormat::Nv12 => DXGI_FORMAT_NV12,
+                PixelFormat::Yuy2 => DXGI_FORMAT_YUY2,
+            };
+            let desc = D3D11_TEXTURE2D_DESC {
+                Width: width,
+                Height: height,
+                MipLevels: 1,
+                ArraySize: 1,
+                Format: format,
+                SampleDesc: DXGI_SAMPLE_DESC {
+                    Count: 1,
+                    Quality: 0,
+                },
+                Usage: D3D11_USAGE_DEFAULT,
+                BindFlags: (D3D11_BIND_SHADER_RESOURCE.0 | D3D11_BIND_RENDER_TARGET.0) as u32,
+                CPUAccessFlags: 0,
+                MiscFlags: 0,
+            };
+            // SAFETY: valid descriptions and out-pointers; the video-processor
+            // objects belong to this device.
+            unsafe {
+                let mut texture = None;
+                self.device
+                    .CreateTexture2D(&desc, None, Some(&mut texture))
+                    .map_err(step("creating a source texture"))?;
+                let texture: ID3D11Texture2D = texture.ok_or_else(failed)?;
+                let view_desc = D3D11_VIDEO_PROCESSOR_INPUT_VIEW_DESC {
+                    FourCC: 0,
+                    ViewDimension: D3D11_VPIV_DIMENSION_TEXTURE2D,
+                    Anonymous: D3D11_VIDEO_PROCESSOR_INPUT_VIEW_DESC_0 {
+                        Texture2D: D3D11_TEX2D_VPIV {
+                            MipSlice: 0,
+                            ArraySlice: 0,
+                        },
+                    },
+                };
+                let mut view = None;
+                self.video_device
+                    .CreateVideoProcessorInputView(
+                        &texture,
+                        &self.enumerator,
+                        &view_desc,
+                        Some(&mut view),
+                    )
+                    .map_err(step("creating a source view"))?;
+                self.inputs[index] = Some(Input {
+                    texture,
+                    view: view.ok_or_else(failed)?,
+                    width,
+                    height,
+                    format: frame.format,
+                });
+            }
+        }
+        if let Some(input) = &self.inputs[index] {
+            // SAFETY: the frame holds a complete picture of the declared
+            // layout (the capture paths only publish complete buffers) and
+            // outlives the call; planar formats take both planes in one go.
+            unsafe {
+                self.context.UpdateSubresource(
+                    &input.texture,
+                    0,
+                    None,
+                    frame.data.as_ptr().cast(),
+                    frame.stride,
+                    0,
+                );
+            }
+        }
+        Ok(())
+    }
+
+    /// Draws `layers` (bottom first) and publishes the picture to `out`.
+    ///
+    /// Layers whose source has not published yet are skipped. Returns how many
+    /// layers were drawn.
+    pub fn compose(
+        &mut self,
+        layers: &[Layer],
+        out: &FrameSlot,
+        timestamp: i64,
+    ) -> windows::core::Result<usize> {
+        // Fresh pictures first; a layer keeps its previous one otherwise.
+        for (index, layer) in layers.iter().enumerate() {
+            if let Some(frame) = layer.slot.take_latest() {
+                let result = self.upload(index, &frame);
+                layer.slot.recycle(frame);
+                result?;
+            }
+        }
+        // Layers beyond the card's limit are ignored rather than failing.
+        let shown: Vec<(usize, &Layer)> = layers
+            .iter()
+            .enumerate()
+            .filter(|(i, l)| l.visible && self.inputs.get(*i).is_some_and(Option::is_some))
+            .take(self.max_layers)
+            .collect();
+
+        // SAFETY: video-processor calls on resources of this device. The
+        // streams hold extra references to the views, released right after.
+        let mut streams = Vec::with_capacity(shown.len());
+        unsafe {
+            for (stream, (index, layer)) in shown.iter().enumerate() {
+                let Some(input) = self.inputs[*index].as_ref() else {
+                    continue;
+                };
+                let (source, dest) = layer_geometry(
+                    layer.rect,
+                    layer.fit,
+                    (input.width, input.height),
+                    (self.out_w, self.out_h),
+                );
+                let n = stream as u32;
+                let space = D3D11_VIDEO_PROCESSOR_COLOR_SPACE {
+                    _bitfield: (1 << 2) | (1 << 4),
+                };
+                self.video_context
+                    .VideoProcessorSetStreamColorSpace(&self.processor, n, &space);
+                self.video_context.VideoProcessorSetStreamFrameFormat(
+                    &self.processor,
+                    n,
+                    D3D11_VIDEO_FRAME_FORMAT_PROGRESSIVE,
+                );
+                self.video_context.VideoProcessorSetStreamAlpha(
+                    &self.processor,
+                    n,
+                    layer.opacity < 1.0,
+                    layer.opacity.clamp(0.0, 1.0),
+                );
+                self.video_context.VideoProcessorSetStreamSourceRect(
+                    &self.processor,
+                    n,
+                    true,
+                    Some(&rect_of(source)),
+                );
+                self.video_context.VideoProcessorSetStreamDestRect(
+                    &self.processor,
+                    n,
+                    true,
+                    Some(&rect_of(dest)),
+                );
+                streams.push(D3D11_VIDEO_PROCESSOR_STREAM {
+                    Enable: BOOL(1),
+                    pInputSurface: ManuallyDrop::new(Some(input.view.clone())),
+                    ..Default::default()
+                });
+            }
+            let result = self.video_context.VideoProcessorBlt(
+                &self.processor,
+                self.target.view(),
+                0,
+                &streams,
+            );
+            for stream in streams {
+                drop(ManuallyDrop::into_inner(stream.pInputSurface));
+            }
+            result.map_err(step("drawing the layers"))?;
+            self.target.publish(out, timestamp)?;
+        }
+        Ok(shown.len())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_support::hardware_or_skip;
+
+    /// A solid NV12 picture of the given luma.
+    fn solid(width: u32, height: u32, luma: u8) -> Frame {
+        let (w, h) = (width as usize, height as usize);
+        let mut data = vec![128u8; PixelFormat::Nv12.buffer_len(w, h)];
+        data[..w * h].fill(luma);
+        Frame {
+            width,
+            height,
+            stride: width,
+            format: PixelFormat::Nv12,
+            color: Default::default(),
+            data,
+            timestamp: 0,
+            arrived: Instant::now(),
+        }
+    }
+
+    #[test]
+    fn two_layers_are_drawn_in_order_and_in_place() {
+        if !hardware_or_skip("a GPU") {
+            return;
+        }
+        let Ok(mut compositor) = Compositor::new(640, 360) else {
+            eprintln!("no video processor on this machine; skipping");
+            return;
+        };
+        let (back, front) = (Arc::new(FrameSlot::new()), Arc::new(FrameSlot::new()));
+        back.publish(solid(640, 360, 100));
+        front.publish(solid(320, 180, 220));
+        let layers = vec![
+            Layer::full(Arc::clone(&back)),
+            Layer {
+                slot: Arc::clone(&front),
+                rect: NormRect::new(0.5, 0.5, 0.5, 0.5),
+                fit: Fit::Stretch,
+                visible: true,
+                opacity: 1.0,
+            },
+        ];
+        let out = FrameSlot::new();
+        let drawn = compositor.compose(&layers, &out, 0).expect("compose");
+        assert_eq!(drawn, 2);
+        let frame = out.take_latest().expect("a picture");
+        let luma = |x: usize, y: usize| i32::from(frame.data[y * 640 + x]);
+        // The back layer shows where the front one is not...
+        assert!((luma(100, 100) - 100).abs() <= 6, "back {}", luma(100, 100));
+        // ...and the front one covers the bottom-right quarter.
+        assert!(
+            (luma(500, 300) - 220).abs() <= 6,
+            "front {}",
+            luma(500, 300)
+        );
+
+        // A quiet source stays on screen, and a hidden layer disappears.
+        let mut layers = layers;
+        layers[1].visible = false;
+        compositor.compose(&layers, &out, 1).expect("compose again");
+        let frame = out.take_latest().expect("a picture");
+        assert!((i32::from(frame.data[300 * 640 + 500]) - 100).abs() <= 6);
+    }
+
+    #[test]
+    fn a_half_transparent_layer_lets_the_one_below_show_through() {
+        if !hardware_or_skip("a GPU") {
+            return;
+        }
+        let Ok(mut compositor) = Compositor::new(640, 360) else {
+            eprintln!("no video processor on this machine; skipping");
+            return;
+        };
+        let (back, front) = (Arc::new(FrameSlot::new()), Arc::new(FrameSlot::new()));
+        back.publish(solid(640, 360, 60));
+        front.publish(solid(640, 360, 200));
+        let mut layers = vec![Layer::full(back), Layer::full(front)];
+        layers[1].opacity = 0.5;
+        let out = FrameSlot::new();
+        compositor.compose(&layers, &out, 0).expect("compose");
+        let frame = out.take_latest().expect("a picture");
+        let luma = i32::from(frame.data[100 * 640 + 100]);
+        // Halfway between 60 and 200 (with some room for the colour maths).
+        assert!((luma - 130).abs() <= 12, "mixed luma {luma}");
+    }
+
+    #[test]
+    fn a_yuy2_source_can_be_a_layer_too() {
+        if !hardware_or_skip("a GPU") {
+            return;
+        }
+        let Ok(mut compositor) = Compositor::new(640, 360) else {
+            eprintln!("no video processor on this machine; skipping");
+            return;
+        };
+        // Packed Y0 U Y1 V, luma 200 everywhere.
+        let (w, h) = (320u32, 180u32);
+        let mut data = vec![0u8; PixelFormat::Yuy2.buffer_len(w as usize * 2, h as usize)];
+        for quad in data.as_chunks_mut::<4>().0 {
+            *quad = [200, 128, 200, 128];
+        }
+        let slot = Arc::new(FrameSlot::new());
+        slot.publish(Frame {
+            width: w,
+            height: h,
+            stride: w * 2,
+            format: PixelFormat::Yuy2,
+            color: Default::default(),
+            data,
+            timestamp: 0,
+            arrived: Instant::now(),
+        });
+        let out = FrameSlot::new();
+        let drawn = compositor
+            .compose(&[Layer::full(slot)], &out, 0)
+            .expect("compose");
+        assert_eq!(drawn, 1);
+        let frame = out.take_latest().expect("a picture");
+        let luma = i32::from(frame.data[180 * 640 + 320]);
+        assert!((luma - 200).abs() <= 6, "luma {luma}");
+    }
+}

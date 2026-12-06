@@ -31,11 +31,11 @@ Lo que no se decidió y aquí se propone (se confirma al pasar por cada bloque):
     fexarium-kit/           compartido, portable: tema, tamaños, logo, registro, geometría, datos de dibujo, atajos (texto), traducciones (mecanismo)
     fexarium-ui/            compartido: el motor de interfaz (Ui, texto, entrada, movimiento, avisos)
     fexarium-win/           compartido, Windows: GPU y dibujo de la interfaz, ventana de presentación, atajos globales, bandeja, registro en archivo
-    luminifex-domain/       lo de Luminifex que hoy está en dockview-domain
-    luminifex-stream/       hoy dockview-stream
-    luminifex-platform/     hoy dockview-platform, sin lo compartido ni lo de Capifex
+    luminifex-domain/       lo de Luminifex que hoy está en luminifex-domain
+    luminifex-stream/       hoy luminifex-stream
+    luminifex-platform/     hoy luminifex-platform, sin lo compartido ni lo de Capifex
     luminifex-ui/           las pantallas de Luminifex (controles, HUD, Estudio…)
-    luminifex-core/         hoy dockview-app (Core y servicios), sin el capturador
+    luminifex-core/         hoy luminifex-core (Core y servicios), sin el capturador
     capifex-core/           reglas y servicio del capturador (selección, objetivo, ajustes, servicio)
     capifex-win/            captura de pantalla fija, ventana de selección, portapapeles, archivo de imagen
 /installer/  /tools/  /design/
@@ -76,7 +76,7 @@ Deja la app igual, pero con la estructura de carpetas final.
 | 1-1 | `fexarium-kit::brand`: `FAMILY = "Fexarium"` y `APP = "Luminifex"`; rutas de datos, nombres de archivo y título salen de ahí | Un solo sitio para cambiar el nombre |
 | 1-2 | Datos: `%APPDATA%\Fexarium\Luminifex\settings.json` y el registro; migración de lo viejo en el primer arranque (copiar, no borrar) | Test de migración; los ajustes de hoy aparecen |
 | 1-3 | Clips y grabaciones: carpeta por defecto `Vídeos\Luminifex` y nombres «Luminifex …»; lo ya guardado no se toca | Test de rutas |
-| 1-4 | Renombrar los paquetes de Luminifex: `dockview-domain`→`luminifex-domain`, `-stream`, `-platform`, `-ui`, `-app`→`luminifex-core`, y el binario `dockview`→`luminifex` (ejecutable, instalador, CI, release) | `luminifex.exe` arranca; todo en verde |
+| 1-4 | Renombrar los paquetes de Luminifex: `luminifex-domain`→`luminifex-domain`, `-stream`, `-platform`, `-ui`, `-app`→`luminifex-core`, y el binario `dockview`→`luminifex` (ejecutable, instalador, CI, release) | `luminifex.exe` arranca; todo en verde |
 
 **Pausa 1.**
 
@@ -123,7 +123,7 @@ Se saca de los crates de Luminifex lo que Capifex también va a necesitar, **sin
 | 5-2 | `apps/motifex/README.md`: qué será, qué formatos de Luminifex leerá (pistas de audio separadas, archivo lateral con marcas de escena y clips) | El contrato escrito |
 | 5-3 | `README.md` raíz, `ARCHITECTURE.md` y la memoria del proyecto al día | Docs sin referencias a `dockview` ni a `rust/` |
 
-**Motifex, entrada:** la toma de Luminifex ya tiene contrato: `toma.json`, definido en `crates/dockview-domain/src/take.rs` (tarea B-1 de `CREATOR_PLAN.md`, con un ejemplo en `crates/dockview-domain/tests/data/toma.json`). El editor coloca cada archivo en `start_ms + offset_ms`: la cámara que llega tarde trae un `offset_ms` negativo. Un clip guardado en el Creador es una carpeta con el mismo `toma.json` (`closed: true`), así que el editor abre igual una toma y un clip.
+**Motifex, entrada:** la toma de Luminifex ya tiene contrato: `toma.json`, definido en `crates/luminifex-domain/src/take.rs` (tarea B-1 de `CREATOR_PLAN.md`, con un ejemplo en `crates/luminifex-domain/tests/data/toma.json`). El editor coloca cada archivo en `start_ms + offset_ms`: la cámara que llega tarde trae un `offset_ms` negativo. Un clip guardado en el Creador es una carpeta con el mismo `toma.json` (`closed: true`), así que el editor abre igual una toma y un clip.
 
 **Pausa 5.**
 

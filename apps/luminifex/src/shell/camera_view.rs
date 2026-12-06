@@ -3,10 +3,10 @@
 
 use std::time::Duration;
 
-use dockview_domain::frame::FrameSlot;
-use dockview_domain::layout::Rect as PhysicalRect;
-use dockview_domain::presenter::{PresentError, Presenter};
-use dockview_ui::Rect;
+use luminifex_domain::frame::FrameSlot;
+use luminifex_domain::layout::Rect as PhysicalRect;
+use luminifex_domain::presenter::{PresentError, Presenter};
+use luminifex_ui::Rect;
 
 /// `view` (logical pixels, from `origin`, the corner of the video's room) in
 /// physical pixels of the window.
@@ -54,7 +54,7 @@ mod tests {
 
     #[test]
     fn the_camera_asks_for_a_redraw_only_while_the_game_is_quiet() {
-        use dockview_domain::frame::{ColorInfo, Frame, PixelFormat};
+        use luminifex_domain::frame::{ColorInfo, Frame, PixelFormat};
         let slot = FrameSlot::default();
         assert!(!needs_redraw(true, GAME_QUIET, &slot), "nothing new");
         slot.publish(Frame {

@@ -1,6 +1,6 @@
 # Inspección del proyecto: qué se puede desacoplar (2026-11-12)
 
-Revisión de solo lectura de los dos crates (`dockview-core` y `dockview-app`, ≈ 22.800 líneas con tests y ejemplos). Se midieron tamaños, funciones largas, qué toca qué campo de `App`, funciones duplicadas, dependencias entre módulos y densidad de tests.
+Revisión de solo lectura de los dos crates (`dockview-core` y `luminifex-core`, ≈ 22.800 líneas con tests y ejemplos). Se midieron tamaños, funciones largas, qué toca qué campo de `App`, funciones duplicadas, dependencias entre módulos y densidad de tests.
 
 ## Veredicto
 

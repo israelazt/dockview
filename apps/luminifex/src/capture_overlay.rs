@@ -1,21 +1,21 @@
 //! The selection overlay for the screenshot tool, on Windows: the platform's
 //! window and graphics, the portable controller of the domain for what the
-//! pointer means, and Dockview's own interface engine (`dockview_ui::snip`) for
+//! pointer means, and Dockview's own interface engine (`luminifex_ui::snip`) for
 //! how it looks and moves. This glues them together and runs the short loop
 //! while the user chooses.
 
 use std::time::Instant;
 
-use dockview_domain::desktop::{Desktop, PxRect};
-use dockview_domain::image::Image;
-use dockview_domain::overlay_input::OverlayController;
-use dockview_domain::ports::{PickOptions, SelectionOverlay};
-use dockview_domain::select::{Mode, Selection, Step};
-use dockview_platform::overlay_gpu::OverlayGpu;
-use dockview_platform::overlay_window::{cursor_position, OverlayWindow};
-use dockview_platform::ui_gpu::UiGpu;
-use dockview_ui::snip::{SnipChrome, SnipView};
-use dockview_ui::Ui;
+use luminifex_domain::desktop::{Desktop, PxRect};
+use luminifex_domain::image::Image;
+use luminifex_domain::overlay_input::OverlayController;
+use luminifex_domain::ports::{PickOptions, SelectionOverlay};
+use luminifex_domain::select::{Mode, Selection, Step};
+use luminifex_platform::overlay_gpu::OverlayGpu;
+use luminifex_platform::overlay_window::{cursor_position, OverlayWindow};
+use luminifex_platform::ui_gpu::UiGpu;
+use luminifex_ui::snip::{SnipChrome, SnipView};
+use luminifex_ui::Ui;
 
 use crate::os::system_animations_enabled;
 
@@ -83,11 +83,11 @@ impl SelectionOverlay for CaptureOverlay {
                 ui.begin(size, scale);
                 chrome.frame(&mut ui, &snip, dt, animations);
                 if let Err(e) = ui_gpu.render(context, &ui.draw_list()) {
-                    dockview_domain::log_warn!("the capture overlay could not draw: {e}");
+                    luminifex_domain::log_warn!("the capture overlay could not draw: {e}");
                 }
             });
             if let Err(e) = drawn {
-                dockview_domain::log_warn!("the capture overlay stopped: {e}");
+                luminifex_domain::log_warn!("the capture overlay stopped: {e}");
                 return None;
             }
         }

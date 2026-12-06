@@ -34,7 +34,7 @@ Los bloques 1 a 4 van primero: son la red de seguridad. Después se puede retoma
 
 ## Bloque 1 — Arnés de pruebas de `Core`
 
-Hoy `Core::new` solo se llama desde `run.rs`. Son ~2.300 líneas (`dockview-app/src/core/*`) sin un test que las ejercite juntas. Este bloque no cambia el comportamiento.
+Hoy `Core::new` solo se llama desde `run.rs`. Son ~2.300 líneas (`luminifex-core/src/core/*`) sin un test que las ejercite juntas. Este bloque no cambia el comportamiento.
 
 | Tarea | Qué | Listo cuando |
 |---|---|---|
@@ -53,7 +53,7 @@ Hoy `Core::new` solo se llama desde `run.rs`. Son ~2.300 líneas (`dockview-app/
 
 **Pausa 1:** revisar que el `Rig` es cómodo de usar antes de escribir más tests sobre él.
 
-**Hecho (2026-11-13).** Diferencias con lo previsto: el reloj entra por `tick_at` en `maintain_source`, `maintain_overlays` y `update_stats`; las transiciones de escena (`scene_transition`) y el servicio del replay (`replay_service`) aún leen `Instant::now()` y se inyectarán cuando un bloque los necesite. Los tests de conjunto viven en `core/tests.rs` (16 tests; el total de `dockview-app` pasó de 58 a 81).
+**Hecho (2026-11-13).** Diferencias con lo previsto: el reloj entra por `tick_at` en `maintain_source`, `maintain_overlays` y `update_stats`; las transiciones de escena (`scene_transition`) y el servicio del replay (`replay_service`) aún leen `Instant::now()` y se inyectarán cuando un bloque los necesite. Los tests de conjunto viven en `core/tests.rs` (16 tests; el total de `luminifex-core` pasó de 58 a 81).
 
 ---
 
@@ -177,11 +177,11 @@ Al quitar la consola desaparecen los `eprintln!`, así que el registro va antes.
 | 6-5 ✅ | Binario: `windows_subsystem = "windows"` solo en release, y engancharse a la consola del padre cuando se lanza desde una terminal (`--screenshot`, `--log-stats` siguen imprimiendo) | Doble clic sin ventana negra; `ui_shots.ps1` sigue funcionando |
 | 6-6 ✅ | `build.rs` en el binario: icono y manifiesto (DPI por monitor v2, sin elevación). La dependencia de compilación se añade a la guarda de dependencias | El `.exe` muestra el icono; nítido al 150 % |
 | 6-7 ✅ | `tools/`: guion que recorta `lucide.ttf` a los iconos usados e Inter a Latin; test que comprueba que cada icono usado existe en la fuente | Ejecutable más pequeño (hoy 5,3 MB, 2,2 MB son fuentes); capturas idénticas |
-| 6-8 ✅ | `.github/workflows/release.yml`: al crear una etiqueta, compila en release y adjunta `dockview.exe` | Una etiqueta de prueba produce el artefacto |
+| 6-8 ✅ | `.github/workflows/release.yml`: al crear una etiqueta, compila en release y adjunta `luminifex.exe` | Una etiqueta de prueba produce el artefacto |
 | 6-9 ⏳ | Prueba en un Windows limpio (T-6.4 de `PLAN.md`): arranca sin instalar nada y solo escribe en `%APPDATA%\Dockview` | Resultado anotado |
 
 **Hecho (2026-11-13), salvo 6-9 y las pruebas con ventana** (se hizo sin abrir la app: el autor estaba jugando; no se hizo ninguna compilación `--release`, que con LTO carga todos los núcleos durante minutos). Diferencias con lo previsto:
-- 6-1/6-2: la fachada es `dockview_domain::{log_info!, log_warn!, log_error!}` y el sumidero (`platform/src/log_file.rs`) escribe `dockview.log` con hora local, rota a `dockview.log.old` al llegar a 1 MB y refleja cada línea a la consola si hay. Se instala lo primero en `run()`.
+- 6-1/6-2: la fachada es `luminifex_domain::{log_info!, log_warn!, log_error!}` y el sumidero (`platform/src/log_file.rs`) escribe `dockview.log` con hora local, rota a `dockview.log.old` al llegar a 1 MB y refleja cada línea a la consola si hay. Se instala lo primero en `run()`.
 - 6-3: sin `eprintln!` en producción. La guarda (`production_code_logs_instead_of_printing`) corta en `#[cfg(test)] mod tests` (no en el primer `#[cfg(test)]`, que dejaba pasar un `eprintln!` añadido tras `mod testing;`) y tiene 4 excepciones con motivo: la línea `saved …` de `--screenshot`, el espejo del propio registro, `build.rs` y un ayudante de tests.
 - 6-4: cuadro de mensaje (con el motivo, el detalle y la ruta del registro, en el idioma del sistema) si no arranca la ventana, el bucle de eventos o Direct3D; sale con código 1 y no muestra el cuadro en ejecuciones con `--screenshot`.
 - 6-5: `windows_subsystem = "windows"` solo en release; `console::attach_parent_console` se engancha a la terminal del padre y redirige stdout/stderr solo si no estaban redirigidos.
@@ -191,7 +191,7 @@ Al quitar la consola desaparecen los `eprintln!`, así que el registro va antes.
 
 Comprobaciones pendientes (con la app real, fuera de una partida):
 1. Compilar en release y ver el tamaño del `.exe` (hoy 5,3 MB; se espera ~3,5 MB) y que no aparece consola al hacer doble clic.
-2. Desde una terminal, `dockview.exe --screenshot x.png` imprime `saved …` y `ui_shots.ps1` sigue funcionando.
+2. Desde una terminal, `luminifex.exe --screenshot x.png` imprime `saved …` y `ui_shots.ps1` sigue funcionando.
 3. `ui_shots.ps1` + `ui_compare.py` antes y después de las fuentes recortadas.
 4. Forzar un fallo de arranque (por ejemplo, sin GPU) y ver el cuadro de mensaje.
 5. 6-9: probar el `.exe` en un Windows limpio y anotar el resultado.
@@ -242,7 +242,7 @@ Primero medir. Lo que no mejore las cifras no se fusiona.
 - **Qué se movió.** El **estado** y todo lo que no necesita el contexto de `Core` pasó a servicios; lo que además toca ajustes, ventana o eventos se quedó en `Core` (`core/`), que le da al servicio lo que necesita. `SourcesService` (8-1 a 8-3) posee dispositivos, monitores y ventanas, la fuente principal, el audio y su recuperación y la máquina de fuentes; `ScenesService` (8-4) posee el compositor, las capas superpuestas, la capa base y la transición, y recibe un `SceneEnv` (máquina y las dos ranuras) para trabajar; `SettingsStorage` (8-5) posee el guardado agrupado y el aviso único de fallo.
 - **8-5, menos de 15 campos.** `Core` pasó de 23 a **12**: además de los servicios, se agruparon `ViewState` (lo que la ventana muestra y sabe de sí misma) y `Measurements` (estadísticas, telemetría, cambio automático de modo).
 - **Los `use super::*` se quedaron** en los nueve archivos de `core/`: siguen siendo la forma natural de repartir `impl Core` por responsabilidades y hacerlos explícitos solo sumaría unas 100 líneas de imports sin cambiar nada.
-- **Tests.** `dockview-app` pasó de 104 a **132**: 28 nuevos (7 de `SourcesService`, 7 de su audio, 10 de `ScenesService` y 4 de `SettingsStorage`). Los 104 anteriores, que ejercitan `Core` entero, no se tocaron y siguen en verde: el refactor no cambió el comportamiento.
+- **Tests.** `luminifex-core` pasó de 104 a **132**: 28 nuevos (7 de `SourcesService`, 7 de su audio, 10 de `ScenesService` y 4 de `SettingsStorage`). Los 104 anteriores, que ejercitan `Core` entero, no se tocaron y siguen en verde: el refactor no cambió el comportamiento.
 - **Una guarda arreglada de paso.** El límite de 400 líneas cortaba en el primer `#[cfg(test)]` del archivo, así que un módulo con `#[cfg(test)] mod tests;` arriba no se contaba. Ahora corta en `#[cfg(test)] mod tests`; con eso ningún archivo supera el límite.
 - **Una trampa de los dobles, otra vez.** Pedir el mismo `Mutex` dos veces en una misma expresión de un test (`a.lock().x, a.lock().y`) bloquea el test para siempre; me pasó dos veces. Los tests nuevos bloquean una sola vez.
 

@@ -12,7 +12,7 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
   # A hosted runner has no capture card, GPU encoder or screen: the tests that
-  # need them skip on purpose (see crates/dockview-platform/src/test_support.rs).
+  # need them skip on purpose (see crates/luminifex-platform/src/test_support.rs).
   DOCKVIEW_NO_HARDWARE: "1"
 
 jobs:
@@ -45,11 +45,11 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Clippy (portable layers)
         run: >
-          cargo clippy -p dockview-domain -p dockview-stream -p dockview-app -p dockview-ui --all-targets -- -D warnings
-          && cargo clippy -p dockview-platform --lib --tests -- -D warnings
+          cargo clippy -p luminifex-domain -p luminifex-stream -p luminifex-core -p luminifex-ui --all-targets -- -D warnings
+          && cargo clippy -p luminifex-platform --lib --tests -- -D warnings
       - name: Tests (portable layers)
-        run: cargo test -p dockview-domain -p dockview-stream -p dockview-app -p dockview-ui -p dockview-platform --lib --tests
+        run: cargo test -p luminifex-domain -p luminifex-stream -p luminifex-core -p luminifex-ui -p luminifex-platform --lib --tests
       # The program builds on Linux too (it only says it has no adapters yet); its
       # window code is checked and its own tests run.
       - name: The program builds and its tests pass
-        run: cargo test -p dockview
+        run: cargo test -p luminifex

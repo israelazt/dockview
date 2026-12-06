@@ -1,0 +1,11 @@
+[package]
+name = "luminifex-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# The interface: it builds a frame of controls from a Model and returns Actions
+# and a draw list. No Windows, no Direct3D, no services. See ARCHITECTURE.md.
+[dependencies]
+luminifex-domain = { path = "../luminifex-domain" }
+cosmic-text = "0.19"

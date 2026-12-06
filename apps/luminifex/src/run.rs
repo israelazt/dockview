@@ -5,21 +5,21 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use dockview_app::cli::Cli;
-use dockview_app::{Core, Ports};
-use dockview_domain::frame::FrameSlot;
-use dockview_domain::ports::StatsSink;
-use dockview_domain::settings::{AppSettings, SettingsStore};
-use dockview_platform::capture_hotkey::PlatformCaptureHotkeys;
-use dockview_platform::live_stream::PlatformStream;
-use dockview_platform::perf::PlatformSystem;
-use dockview_platform::replay_machine::PlatformReplay;
-use dockview_platform::secrets::{secrets_dir, DpapiSecrets};
-use dockview_platform::settings_store::FileSettingsStore;
-use dockview_platform::source_machine::PlatformSources;
-use dockview_platform::stats_log::StatsLog;
-use dockview_platform::system_lang::detect_system_lang;
-use dockview_platform::tray::PlatformTrayHost;
+use luminifex_core::cli::Cli;
+use luminifex_core::{Core, Ports};
+use luminifex_domain::frame::FrameSlot;
+use luminifex_domain::ports::StatsSink;
+use luminifex_domain::settings::{AppSettings, SettingsStore};
+use luminifex_platform::capture_hotkey::PlatformCaptureHotkeys;
+use luminifex_platform::live_stream::PlatformStream;
+use luminifex_platform::perf::PlatformSystem;
+use luminifex_platform::replay_machine::PlatformReplay;
+use luminifex_platform::secrets::{secrets_dir, DpapiSecrets};
+use luminifex_platform::settings_store::FileSettingsStore;
+use luminifex_platform::source_machine::PlatformSources;
+use luminifex_platform::stats_log::StatsLog;
+use luminifex_platform::system_lang::detect_system_lang;
+use luminifex_platform::tray::PlatformTrayHost;
 use winit::event_loop::{ControlFlow, EventLoop};
 
 use crate::shell::host::{HostShared, ShellHost};
@@ -29,22 +29,22 @@ use crate::shell::Shell;
 /// The real machine, once it has listed the devices (which can take a moment).
 fn devices_listed() -> PlatformSources {
     let sources = PlatformSources::new();
-    dockview_domain::log_info!("devices listed");
+    luminifex_domain::log_info!("devices listed");
     sources
 }
 
 /// Reads the command line, finds the devices and runs the event loop.
 pub fn run() {
     // A window program has no console; from a terminal, use that terminal's.
-    dockview_platform::console::attach_parent_console();
+    luminifex_platform::console::attach_parent_console();
     // The log comes first, so whatever goes wrong afterwards is written down.
-    dockview_platform::log_file::install_default(true);
-    dockview_domain::log_info!("Dockview {} starting", env!("CARGO_PKG_VERSION"));
+    luminifex_platform::log_file::install_default(true);
+    luminifex_domain::log_info!("Dockview {} starting", env!("CARGO_PKG_VERSION"));
     let slot = Arc::new(FrameSlot::new());
     let cli = match Cli::parse(std::env::args().skip(1)) {
         Ok(cli) => cli,
         Err(e) => {
-            dockview_domain::log_error!("dockview: {e}");
+            luminifex_domain::log_error!("dockview: {e}");
             std::process::exit(2);
         }
     };
@@ -56,8 +56,8 @@ pub fn run() {
     }
     // A screenshot from the command line: take it and leave, with no window.
     if let Some(job) = &cli.snap {
-        if !dockview_domain::snap::ENABLED {
-            dockview_domain::log_error!("snap: the screenshot tool is turned off");
+        if !luminifex_domain::snap::ENABLED {
+            luminifex_domain::log_error!("snap: the screenshot tool is turned off");
             std::process::exit(2);
         }
         std::process::exit(crate::snap::run(job));
@@ -66,7 +66,7 @@ pub fn run() {
     let event_loop = match EventLoop::new() {
         Ok(l) => l,
         Err(e) => {
-            dockview_domain::log_error!("could not create event loop: {e}");
+            luminifex_domain::log_error!("could not create event loop: {e}");
             report_startup_failure(
                 detect_system_lang(),
                 StartupFailure::Window,
@@ -100,16 +100,16 @@ pub fn run() {
         capture_hotkeys: Box::new(PlatformCaptureHotkeys),
         tray: Box::new(PlatformTrayHost),
         stream: Box::new(PlatformStream),
-        stills: Arc::new(dockview_platform::screen_io::PlatformScreen),
+        stills: Arc::new(luminifex_platform::screen_io::PlatformScreen),
         secrets: Box::new(DpapiSecrets::new(
             secrets_dir().unwrap_or_else(|| std::path::PathBuf::from("secrets")),
         )),
     };
     let core = Core::new(slot, saved, ports, cli, detect_system_lang());
-    dockview_domain::log_info!("application ready");
+    luminifex_domain::log_info!("application ready");
     let mut shell = Shell::new(core, host);
     if let Err(e) = event_loop.run_app(&mut shell) {
-        dockview_domain::log_error!("event loop error: {e}");
+        luminifex_domain::log_error!("event loop error: {e}");
     }
     if shell.failed() {
         std::process::exit(1);

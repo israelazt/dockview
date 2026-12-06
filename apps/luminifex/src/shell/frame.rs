@@ -1,16 +1,16 @@
 //! Drawing the window's own frame: the tabs and the status, the icon rail, the
 //! shortcuts strip and the title bar, over everything else.
 
-use dockview_ui::input::Pointer;
-use dockview_ui::navbar::NavBar;
-use dockview_ui::rail::Rail;
-use dockview_ui::strip::ShortcutStrip;
-use dockview_ui::studio::StudioSection;
-use dockview_ui::titlebar::TitleBarState;
-use dockview_ui::Ui;
+use luminifex_ui::input::Pointer;
+use luminifex_ui::navbar::NavBar;
+use luminifex_ui::rail::Rail;
+use luminifex_ui::strip::ShortcutStrip;
+use luminifex_ui::studio::StudioSection;
+use luminifex_ui::titlebar::TitleBarState;
+use luminifex_ui::Ui;
 
-use dockview_domain::view::Model;
-use dockview_domain::window_chrome::{Chrome, RAIL_WIDTH};
+use luminifex_domain::view::Model;
+use luminifex_domain::window_chrome::{Chrome, RAIL_WIDTH};
 
 /// The pieces of the frame and what they need to know about the pointer.
 pub struct Parts<'a> {
@@ -42,7 +42,7 @@ pub fn draw(ui: &mut Ui, model: &Model, chrome: &Chrome, parts: Parts<'_>, scale
             // has taken so far.
             let slide = RAIL_WIDTH * (1.0 - chrome.rail_out.clamp(0.0, 1.0));
             let (_, rail_h) = ui.logical_size();
-            ui.set_clip(Some(dockview_ui::Rect::new(
+            ui.set_clip(Some(luminifex_ui::Rect::new(
                 0.0,
                 0.0,
                 rail_px / scale,
@@ -62,12 +62,12 @@ pub fn draw(ui: &mut Ui, model: &Model, chrome: &Chrome, parts: Parts<'_>, scale
     // The window's own title bar, over everything.
     ui.set_inset_top(0.0);
     if bar_px > 0.0 {
-        dockview_ui::titlebar::draw(
+        luminifex_ui::titlebar::draw(
             ui,
             &model.theme,
             model.lang,
             parts.bar_state,
-            &dockview_domain::brand::version_label(crate::os::renderer_name()),
+            &luminifex_domain::brand::version_label(crate::os::renderer_name()),
         );
     }
 }

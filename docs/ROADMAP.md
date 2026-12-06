@@ -101,7 +101,7 @@ Hoy: solo Windows; el binario se niega a compilar en otro sistema. Hecho: la reg
   5-0c ✅ Módulo `os` del binario (`os/windows.rs` real y `os/other.rs` «no
           disponible»): ventana nativa, gráficos, cuadro de mensaje, ajuste de
           animaciones, selector de carpeta, pantallazos. El shell ya no usa
-          `windows::` ni `dockview_platform::`
+          `windows::` ni `luminifex_platform::`
   5-0d ✅ El binario completo compila en Linux (solo dice que aún no tiene
           adaptadores) y sus tests pasan allí; el CI de Linux lo comprueba
   5-0e ✅ Revisión del codificador: la grabación y la repetición ya estaban tras
@@ -109,7 +109,7 @@ Hoy: solo Windows; el binario se niega a compilar en otro sistema. Hecho: la reg
           dominio). Diseño de la emisión fijado en `STREAMER_PLAN.md`: puertos
           `VideoEncoder`/`AudioEncoder`, servicio portátil `StreamOutput` (FLV + RTMP +
           reconexión) sobre un puerto `Transport` (TCP/TLS, igual en Windows y Linux)
-          en un crate nuevo `dockview-stream`
+          en un crate nuevo `luminifex-stream`
 ```
 (El codificador y la grabación ya estaban detrás de `ReplayMachine`; lo que faltaba era el renderizador, que el shell usaba directamente.)
 

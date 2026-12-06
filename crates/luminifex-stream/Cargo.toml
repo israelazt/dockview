@@ -1,0 +1,17 @@
+[package]
+name = "luminifex-stream"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# Going live: the FLV packaging, the RTMP protocol and the service that keeps a
+# stream running, over a `Transport` port. No Windows and no threads of its own
+# beyond what the transport does, so it is written once for every system and
+# tested against a fake server. See docs/STREAMER_PLAN.md.
+[dependencies]
+luminifex-domain = { path = "../luminifex-domain" }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+webpki-roots = "1"
+
+[dev-dependencies]
+rcgen = { version = "0.13", default-features = false, features = ["ring", "pem"] }

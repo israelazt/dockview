@@ -1,6 +1,6 @@
 //! Where the picture is drawn in the window.
 
-use dockview_domain::layout::Rect as PhysicalRect;
+use luminifex_domain::layout::Rect as PhysicalRect;
 
 use super::studio::StudioPlace;
 

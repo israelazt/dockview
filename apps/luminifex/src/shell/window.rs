@@ -1,10 +1,10 @@
 //! The window: drawing a frame and the cursor.
 
-use dockview_domain::render_plan::{render_plan, video_frame_due};
-use dockview_domain::view::RecState;
-use dockview_ui::input::Pointer;
-use dockview_ui::studio::{route_pointer, Scope};
-use dockview_ui::titlebar::TitleBarState;
+use luminifex_domain::render_plan::{render_plan, video_frame_due};
+use luminifex_domain::view::RecState;
+use luminifex_ui::input::Pointer;
+use luminifex_ui::studio::{route_pointer, Scope};
+use luminifex_ui::titlebar::TitleBarState;
 
 use super::*;
 
@@ -16,7 +16,7 @@ impl Shell {
         let Some(window) = &self.window else {
             return;
         };
-        dockview_domain::log_warn!("the graphics device was lost: building the renderer again");
+        luminifex_domain::log_warn!("the graphics device was lost: building the renderer again");
         // The old swap chain has to go before a new one can use the window.
         self.presenter = None;
         self.last_graphics_try = Instant::now();
@@ -27,7 +27,7 @@ impl Shell {
                 self.ui.text.reset_atlas();
                 self.presenter = Some(presenter);
             }
-            Err(e) => dockview_domain::log_warn!("could not build the renderer yet: {e}"),
+            Err(e) => luminifex_domain::log_warn!("could not build the renderer yet: {e}"),
         }
         self.needs_redraw = true;
     }
@@ -46,7 +46,7 @@ impl Shell {
         }
         self.refresh_host_info();
         let model = self.core.model();
-        let settings_mode = model.mode == dockview_domain::navigation::AppMode::Settings;
+        let settings_mode = model.mode == luminifex_domain::navigation::AppMode::Settings;
         let rec = model.rec;
         let now = Instant::now();
         let dt = now.duration_since(self.last_frame).as_secs_f32().min(0.1);
@@ -148,12 +148,12 @@ impl Shell {
         if let Some(frame) = slot.take_latest() {
             arrived = Some(frame.arrived);
             if let Err(e) = presenter.upload(&frame) {
-                dockview_domain::log_warn!("upload failed: {e}");
+                luminifex_domain::log_warn!("upload failed: {e}");
                 graphics_lost |= e.device_lost;
             }
             self.core.frame_uploaded((frame.width, frame.height));
             if self.core.rendered_frames() == 1 {
-                dockview_domain::log_info!("first picture shown");
+                luminifex_domain::log_info!("first picture shown");
             }
             slot.recycle(frame);
             self.last_video_shown = now;
@@ -199,7 +199,7 @@ impl Shell {
                     settings_page.frame(
                         ui,
                         &model,
-                        dockview_ui::Rect::new(0.0, 0.0, w, h),
+                        luminifex_ui::Rect::new(0.0, 0.0, w, h),
                         &pointer,
                         dt,
                     );
@@ -285,13 +285,13 @@ impl Shell {
                     ui.set_inset_top(top_l + vl.y + hud_h);
                     ui.limit_height(Some((vl.h - hud_h).max(0.0)));
                     if rec.is_on() {
-                        dockview_ui::rec::draw(
+                        luminifex_ui::rec::draw(
                             ui,
                             &model.theme,
                             rec.seconds,
                             rec.state == RecState::Starting,
                             animations,
-                            dockview_ui::rec::trouble_label(&model).as_deref(),
+                            luminifex_ui::rec::trouble_label(&model).as_deref(),
                         );
                     }
                     toasts.frame(ui, &model.theme, dt, animations);
@@ -345,14 +345,14 @@ impl Shell {
         }
         let area = camera.map(|(view, origin)| camera_view::inset_rect(view, origin, scale));
         if let Err(e) = camera_view::show(presenter.as_mut(), &camera_slot, area) {
-            dockview_domain::log_warn!("camera upload failed: {e}");
+            luminifex_domain::log_warn!("camera upload failed: {e}");
             graphics_lost |= e.device_lost;
         }
         match presenter.present(&ui.draw_list(), capture) {
             Ok(Some(shot)) => self.save_screenshot(&shot),
             Ok(None) => {}
             Err(e) => {
-                dockview_domain::log_warn!("present failed: {e}");
+                luminifex_domain::log_warn!("present failed: {e}");
                 graphics_lost |= e.device_lost;
             }
         }

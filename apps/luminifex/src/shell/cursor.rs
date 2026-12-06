@@ -1,7 +1,7 @@
 //! The shape of the mouse cursor over the layer editor.
 
-use dockview_domain::layer_edit::Handle;
-use dockview_domain::window_chrome::{ChromeCursor, Edge};
+use luminifex_domain::layer_edit::Handle;
+use luminifex_domain::window_chrome::{ChromeCursor, Edge};
 use winit::window::{CursorIcon, ResizeDirection};
 
 /// The cursor for a zone of the window's frame.

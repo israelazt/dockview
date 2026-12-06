@@ -1,9 +1,9 @@
 //! Puts the icon, the manifest (per-monitor DPI, no elevation) and the version
-//! information into `dockview.exe`.
+//! information into `luminifex.exe`.
 
 fn main() {
     println!("cargo:rerun-if-changed=assets/icon.ico");
-    println!("cargo:rerun-if-changed=assets/dockview.manifest");
+    println!("cargo:rerun-if-changed=assets/luminifex.manifest");
     println!("cargo:rerun-if-changed=build.rs");
 
     // The build script runs on the host; only a Windows target gets resources.
@@ -13,7 +13,7 @@ fn main() {
     let mut resource = winresource::WindowsResource::new();
     resource
         .set_icon("assets/icon.ico")
-        .set_manifest_file("assets/dockview.manifest")
+        .set_manifest_file("assets/luminifex.manifest")
         .set("ProductName", "Dockview")
         // The name Windows shows for the program (notifications, Task Manager).
         .set("FileDescription", "Dockview")

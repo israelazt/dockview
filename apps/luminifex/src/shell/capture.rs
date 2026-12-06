@@ -3,8 +3,8 @@
 //! run here, and what came of it is told to the application.
 
 use crate::os;
-use dockview_domain::events::AppEvent;
-use dockview_domain::select::Mode;
+use luminifex_domain::events::AppEvent;
+use luminifex_domain::select::Mode;
 
 use super::*;
 
@@ -18,13 +18,13 @@ impl Shell {
         let job = settings.job(mode, &folder, date, time);
         let lang = self.core.ui_lang();
         match os::take_screenshot(&job, lang) {
-            Ok(done) if done == dockview_app::snap_service::CANCELLED => {}
+            Ok(done) if done == luminifex_core::snap_service::CANCELLED => {}
             Ok(done) => {
-                dockview_domain::log_info!("screenshot: {done}");
+                luminifex_domain::log_info!("screenshot: {done}");
                 self.core.screenshot_taken(job.out.clone(), job.copy);
             }
             Err(e) => {
-                dockview_domain::log_error!("screenshot: {e}");
+                luminifex_domain::log_error!("screenshot: {e}");
                 self.core.report(AppEvent::ScreenshotFailed);
             }
         }

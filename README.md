@@ -9,7 +9,7 @@ A family of Windows apps for people who play, stream and record:
 This repository is a Rust workspace (a monorepo). The plan to split the app into the family is
 [`docs/FEXARIUM_PLAN.md`](docs/FEXARIUM_PLAN.md). The old C#/WPF viewer was removed from this
 branch; it is still in `main`. Until the split is done, the code still uses the old name
-(`dockview-*` crates, `dockview.exe`).
+(`dockview-*` crates, `luminifex.exe`).
 
 ## Modes
 
@@ -63,10 +63,10 @@ guards it):
 
 | Crate | What it is |
 |---|---|
-| `dockview-domain` | Rules and data without Windows, disk or window: scenes, settings, recording, diagnosis, texts, the view model and the ports (traits) |
-| `dockview-platform` | The Windows side: capture, audio, H.264 encoder, GPU, compositor, recorder, hotkeys, settings on disk. Implements the ports |
-| `dockview-ui` | The interface: it builds a frame of controls from a `Model` and returns `Action`s |
-| `dockview-app` | `Core`: the services and what each action does, against ports only. Has a test rig (`src/testing/`) with fakes of every port |
+| `luminifex-domain` | Rules and data without Windows, disk or window: scenes, settings, recording, diagnosis, texts, the view model and the ports (traits) |
+| `luminifex-platform` | The Windows side: capture, audio, H.264 encoder, GPU, compositor, recorder, hotkeys, settings on disk. Implements the ports |
+| `luminifex-ui` | The interface: it builds a frame of controls from a `Model` and returns `Action`s |
+| `luminifex-core` | `Core`: the services and what each action does, against ports only. Has a test rig (`src/testing/`) with fakes of every port |
 | `dockview` | The program: the window, the event loop and the wiring of the real adapters |
 
 Read `ARCHITECTURE.md` before adding anything: it has the rules and the recipe
@@ -84,8 +84,8 @@ status:
 Windows 10/11 x64 and a recent stable Rust toolchain.
 
 ```powershell
-cargo build --release -p dockview      # target\release\dockview.exe, one file
-cargo run -p dockview                  # run it (debug build)
+cargo build --release -p luminifex      # target\release\luminifex.exe, one file
+cargo run -p luminifex                  # run it (debug build)
 cargo fmt --all
 cargo clippy --workspace --all-targets
 cargo test --workspace
@@ -93,7 +93,7 @@ cargo test --workspace
 
 ### Installing, and developing as before
 
-Developing does not change: `cargo run`, `target/release/dockview.exe` and the
+Developing does not change: `cargo run`, `target/release/luminifex.exe` and the
 tools work exactly as above, with or without the installer. A development run
 and an installed copy share the same settings (`%APPDATA%\Dockview`).
 
@@ -105,7 +105,7 @@ each with a `.sha256`. It needs [Inno Setup 6](https://jrsoftware.org/isdl.php)
 (`winget install JRSoftware.InnoSetup`). `tools/test_installer.ps1` installs it
 into a scratch folder, checks it and uninstalls; the CI does both whenever the
 installer changes (`installer.yml`) and on each release tag (`release.yml`).
-The version is the one in `Cargo.toml`; `dockview.exe --version` prints it.
+The version is the one in `Cargo.toml`; `luminifex.exe --version` prints it.
 An unsigned installer makes SmartScreen warn: `build_installer.ps1 -Sign` signs it
 when a certificate is given (`DOCKVIEW_SIGN_PFX`, `DOCKVIEW_SIGN_PASSWORD`).
 
@@ -122,7 +122,7 @@ Studio mode, **Stream** section: choose the service (Twitch, YouTube, Kick or an
 
 ## Command line
 
-`dockview.exe [options]`: `--video NAME` (a card, by part of its name),
+`luminifex.exe [options]`: `--video NAME` (a card, by part of its name),
 `--screen N` or `--window TEXT` (capture a monitor or a window instead),
 `--pip KIND:VALUE` and `--pip-size N` (a second source in a corner),
 `--record`, `--mic`, `--stats`, `--log-stats FILE.csv`, `--theme auto|dark|light`,
@@ -141,7 +141,7 @@ but from a terminal it prints there as well.
 
 The fonts are cut down to what the interface draws: after adding an icon or a
 new kind of text, run `python tools/subset_fonts.py` (needs `pip install
-fonttools`; the full fonts are in `crates/dockview-ui/assets/fonts/full/`). Tests
+fonttools`; the full fonts are in `crates/luminifex-ui/assets/fonts/full/`). Tests
 fail if a text or an icon is missing from the cut fonts.
 
 ## Checking the interface

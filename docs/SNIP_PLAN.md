@@ -21,10 +21,10 @@ Dockview debe funcionar también como capturador de pantallazos y hacer **todo l
 
 ## Diseño
 
-- **La captura reutiliza lo que ya hay.** Windows Graphics Capture ya sirve monitores y ventanas en `dockview-platform`; una foto fija es un fotograma de esa fuente. La ventana se captura aunque esté tapada.
+- **La captura reutiliza lo que ya hay.** Windows Graphics Capture ya sirve monitores y ventanas en `luminifex-platform`; una foto fija es un fotograma de esa fuente. La ventana se captura aunque esté tapada.
 - **Selección con superposición.** Al lanzar, se congela una imagen de todos los monitores y se muestra en ventanas sin borde encima de cada uno, atenuada. Se recorta de la imagen congelada (nunca de la pantalla en vivo), así que lo capturado es exactamente lo que se vio.
 - **Residente.** Para el atajo global la app debe seguir viva sin ventana: icono en la bandeja y opción «iniciar con Windows». Es un modo nuevo de ejecución (arranque oculto), con su coste en memoria que hay que medir.
-- **Editor propio.** Documento de capas vectoriales sobre la imagen (trazos, formas, texto, recorte) con deshacer/rehacer. Reglas y estado en `dockview-domain` (con tests); dibujo y herramientas en `dockview-ui`; captura, portapapeles y bandeja en `dockview-platform`; cableado en `shell/`. Las guardas de tamaño (400 líneas) y de dependencias siguen vigentes, y `main.rs` solo orquesta.
+- **Editor propio.** Documento de capas vectoriales sobre la imagen (trazos, formas, texto, recorte) con deshacer/rehacer. Reglas y estado en `luminifex-domain` (con tests); dibujo y herramientas en `luminifex-ui`; captura, portapapeles y bandeja en `luminifex-platform`; cableado en `shell/`. Las guardas de tamaño (400 líneas) y de dependencias siguen vigentes, y `main.rs` solo orquesta.
 - **Dónde vive en la interfaz.** Botón «Captura» en la píldora y sección **Capturas** en el panel de Estudio (modo, retardo, carpeta, ajustes). El editor es una ventana propia.
 
 ## Multiplataforma

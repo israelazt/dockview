@@ -1,10 +1,10 @@
 //! Small functions of the window side: what the system says about the theme and
 //! how the video is filtered.
 
-use dockview_domain::render_plan::render_plan;
-pub use dockview_domain::render_plan::ScaleFilter;
-use dockview_domain::settings::RenderPreset;
-use dockview_domain::theme::Appearance;
+use luminifex_domain::render_plan::render_plan;
+pub use luminifex_domain::render_plan::ScaleFilter;
+use luminifex_domain::settings::RenderPreset;
+use luminifex_domain::theme::Appearance;
 use winit::window::Theme as WindowTheme;
 
 /// How the video is scaled for a preset.

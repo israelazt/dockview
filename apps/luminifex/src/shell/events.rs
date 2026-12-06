@@ -20,12 +20,12 @@ impl ApplicationHandler for Shell {
             return;
         }
         let title = if self.core.cli().ui_preview {
-            format!("{} — UI preview", dockview_domain::brand::APP_NAME)
+            format!("{} — UI preview", luminifex_domain::brand::APP_NAME)
         } else {
-            dockview_domain::brand::APP_NAME.to_string()
+            luminifex_domain::brand::APP_NAME.to_string()
         };
         // The window has no system title bar: the program draws its own.
-        let (min_w, min_h) = dockview_domain::design::MIN_WINDOW;
+        let (min_w, min_h) = luminifex_domain::design::MIN_WINDOW;
         let mut attributes =
             crate::os::style_window(Window::default_attributes().with_title(title))
                 .with_min_inner_size(LogicalSize::new(f64::from(min_w), f64::from(min_h)));
@@ -39,14 +39,14 @@ impl ApplicationHandler for Shell {
         let window = match event_loop.create_window(attributes) {
             Ok(w) => w,
             Err(e) => {
-                dockview_domain::log_error!("could not create window: {e}");
+                luminifex_domain::log_error!("could not create window: {e}");
                 self.fail_startup(StartupFailure::Window, &e.to_string());
                 event_loop.exit();
                 return;
             }
         };
 
-        dockview_domain::log_info!("window created");
+        luminifex_domain::log_info!("window created");
         crate::os::set_window_frame(&window, false);
         match crate::os::create_presenter(&window) {
             Ok(mut presenter) => {
@@ -54,13 +54,13 @@ impl ApplicationHandler for Shell {
                 self.presenter = Some(presenter);
             }
             Err(e) => {
-                dockview_domain::log_error!("could not initialise Direct3D: {e}");
+                luminifex_domain::log_error!("could not initialise Direct3D: {e}");
                 self.fail_startup(StartupFailure::Graphics, &e.to_string());
                 event_loop.exit();
                 return;
             }
         }
-        dockview_domain::log_info!("renderer ready");
+        luminifex_domain::log_info!("renderer ready");
         self.ui_scale = self
             .core
             .cli()
@@ -89,7 +89,7 @@ impl ApplicationHandler for Shell {
                 self.needs_redraw = true;
                 if let Some(presenter) = self.presenter.as_mut() {
                     if let Err(e) = presenter.resize(size.width, size.height) {
-                        dockview_domain::log_warn!("resize failed: {e}");
+                        luminifex_domain::log_warn!("resize failed: {e}");
                     }
                 }
             }
@@ -105,7 +105,7 @@ impl ApplicationHandler for Shell {
             WindowEvent::ModifiersChanged(modifiers) => {
                 let state = modifiers.state();
                 self.ctrl = state.control_key();
-                self.edit_mods = dockview_domain::layer_edit::Modifiers {
+                self.edit_mods = luminifex_domain::layer_edit::Modifiers {
                     keep_aspect: state.shift_key(),
                     no_snap: state.alt_key(),
                     // The grid is a setting; the editor adds it from the model.

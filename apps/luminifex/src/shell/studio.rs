@@ -1,16 +1,16 @@
 //! The Studio panel in the window: how the window is shared between the video
 //! and the panel, in the two units the pieces speak. The sharing itself is
-//! `dockview_domain::layout::studio_layout` (physical pixels, for the
+//! `luminifex_domain::layout::studio_layout` (physical pixels, for the
 //! renderer); the interface works in logical pixels, so this converts.
 
-use dockview_domain::layout::{studio_layout, Rect as PhysicalRect};
-use dockview_ui::Rect;
+use luminifex_domain::layout::{studio_layout, Rect as PhysicalRect};
+use luminifex_ui::Rect;
 
 /// Space around the video and the panel while the Studio is open, in logical
 /// pixels: both become cards with air around them (it grows with the opening).
 pub const CARD_MARGIN: f32 = 12.0;
-pub use dockview_ui::canvas_bar::BAR_H;
-pub use dockview_ui::studio_status::STATUS_H;
+pub use luminifex_ui::canvas_bar::BAR_H;
+pub use luminifex_ui::studio_status::STATUS_H;
 
 /// The room the video and the panel have in this frame.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -109,26 +109,26 @@ pub fn place(window: (u32, u32), scale: f32, openness: f32) -> StudioPlace {
 
 /// The status strip over the cards, fading in with the Studio.
 pub fn draw_status(
-    ui: &mut dockview_ui::Ui,
-    model: &dockview_domain::view::Model,
-    stats: &dockview_domain::stats::Stats,
+    ui: &mut luminifex_ui::Ui,
+    model: &luminifex_domain::view::Model,
+    stats: &luminifex_domain::stats::Stats,
     place: &StudioPlace,
     openness: f32,
 ) {
     if let Some(area) = place.status.filter(|a| a.h > 0.0) {
         ui.set_opacity(openness.clamp(0.0, 1.0));
-        dockview_ui::studio_status::draw(ui, model, stats, area);
+        luminifex_ui::studio_status::draw(ui, model, stats, area);
         ui.set_opacity(1.0);
     }
 }
 
 /// The transition bar under the video, fading in with the Studio.
 pub fn draw_bar(
-    ui: &mut dockview_ui::Ui,
-    bar: &mut dockview_ui::canvas_bar::CanvasBar,
-    model: &dockview_domain::view::Model,
+    ui: &mut luminifex_ui::Ui,
+    bar: &mut luminifex_ui::canvas_bar::CanvasBar,
+    model: &luminifex_domain::view::Model,
     place: &StudioPlace,
-    pointer: &dockview_ui::input::Pointer,
+    pointer: &luminifex_ui::input::Pointer,
     openness: f32,
 ) {
     match place.bar.filter(|a| a.h > 0.0) {
@@ -146,8 +146,8 @@ pub fn draw_bar(
 /// video. `content` is the size of the area they share, in logical pixels, and
 /// `openness` how far the panel is out (0 draws nothing).
 pub fn draw_card_frame(
-    ui: &mut dockview_ui::Ui,
-    theme: &dockview_domain::theme::Theme,
+    ui: &mut luminifex_ui::Ui,
+    theme: &luminifex_domain::theme::Theme,
     place: &StudioPlace,
     content: (f32, f32),
     openness: f32,
@@ -183,7 +183,7 @@ pub fn draw_card_frame(
     ui.outline(v, 1.0, theme.border);
     ui.shadow(
         panel,
-        dockview_domain::design::RADIUS_CARD,
+        luminifex_domain::design::RADIUS_CARD,
         18.0,
         theme.shadow,
     );

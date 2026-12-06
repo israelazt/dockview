@@ -12,7 +12,7 @@
   python tools\ui_compare.py C:\temp\before C:\temp\after
 #>
 param([Parameter(Mandatory = $true)][string]$Out)
-$exe = Join-Path $PSScriptRoot "..\target\release\dockview.exe"
+$exe = Join-Path $PSScriptRoot "..\target\release\luminifex.exe"
 New-Item -ItemType Directory -Force $Out | Out-Null
 $looks = @(
   @{ name = "dark-en";  args = @("--theme","dark","--lang","en") },

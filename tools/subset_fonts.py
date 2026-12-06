@@ -4,16 +4,16 @@ Inter (the text) keeps Latin, Greek and Cyrillic (a captured window's title
 can be in any of them), punctuation, arrows and currency signs, plus every
 non-ASCII character that appears in the interface texts. Lucide (the icons)
 keeps only the icons the interface uses, found as `\\u{eXXX}` in the sources of
-`dockview-ui`.
+`luminifex-ui`.
 
-The full fonts live in `crates/dockview-ui/assets/fonts/full/` (they are not
+The full fonts live in `crates/luminifex-ui/assets/fonts/full/` (they are not
 compiled into the program); the cut ones are written next to them, where
 `text.rs` includes them. Run it again after adding an icon or a new kind of
 text:
 
     python tools/subset_fonts.py
 
-It needs fontTools (`pip install fonttools`). A test in `dockview-ui` checks
+It needs fontTools (`pip install fonttools`). A test in `luminifex-ui` checks
 that every icon and every interface text has its glyphs in the cut fonts.
 """
 
@@ -25,7 +25,7 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parent.parent
-FONTS = ROOT / "crates" / "dockview-ui" / "assets" / "fonts"
+FONTS = ROOT / "crates" / "luminifex-ui" / "assets" / "fonts"
 FULL = FONTS / "full"
 
 # What Inter keeps, besides the characters found in the texts.
@@ -48,7 +48,7 @@ INTER_FILES = ["Inter-Regular.ttf", "Inter-Medium.ttf", "Inter-SemiBold.ttf"]
 def icon_codepoints() -> set[int]:
     """The private-use code points of the icons written as `\\u{eXXX}`."""
     found: set[int] = set()
-    for source in (ROOT / "crates" / "dockview-ui" / "src").rglob("*.rs"):
+    for source in (ROOT / "crates" / "luminifex-ui" / "src").rglob("*.rs"):
         for match in re.finditer(r"\\u\{(e[0-9a-fA-F]{3})\}", source.read_text(encoding="utf-8")):
             found.add(int(match.group(1), 16))
     return found
@@ -56,7 +56,7 @@ def icon_codepoints() -> set[int]:
 
 def text_codepoints() -> set[int]:
     """Every non-ASCII character in the interface texts."""
-    text = (ROOT / "crates" / "dockview-domain" / "src" / "i18n.rs").read_text(encoding="utf-8")
+    text = (ROOT / "crates" / "luminifex-domain" / "src" / "i18n.rs").read_text(encoding="utf-8")
     return {ord(c) for c in text if ord(c) > 127 and not 0xE000 <= ord(c) <= 0xF8FF}
 
 

@@ -3,12 +3,12 @@
 use std::ffi::c_void;
 use std::path::{Path, PathBuf};
 
-use dockview_domain::i18n::Lang;
-use dockview_domain::presenter::{PresentError, Presenter};
-use dockview_domain::snap::SnapJob;
-use dockview_platform::presenter::D3dPresenter;
-use dockview_platform::screen_io::{local_time as clock, pictures_screenshots_folder};
-use dockview_platform::{clips, log_file};
+use luminifex_domain::i18n::Lang;
+use luminifex_domain::presenter::{PresentError, Presenter};
+use luminifex_domain::snap::SnapJob;
+use luminifex_platform::presenter::D3dPresenter;
+use luminifex_platform::screen_io::{local_time as clock, pictures_screenshots_folder};
+use luminifex_platform::{clips, log_file};
 use windows::core::{BOOL, HSTRING};
 use windows::Win32::Foundation::HWND;
 use windows::Win32::UI::WindowsAndMessaging::{
@@ -154,7 +154,7 @@ pub fn exclude_from_capture(window: NativeWindow, on: bool) {
 
 /// The text on the clipboard, for pasting.
 pub fn clipboard_text() -> Option<String> {
-    dockview_platform::clipboard_text::read()
+    luminifex_platform::clipboard_text::read()
 }
 
 /// Lets the user pick a folder, starting at `start`.

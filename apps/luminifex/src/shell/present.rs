@@ -2,9 +2,9 @@
 
 use std::path::Path;
 
-use dockview_domain::events::AppEvent;
-use dockview_domain::i18n::{self, Key, Lang};
-use dockview_ui::toast::ToastKind;
+use luminifex_domain::events::AppEvent;
+use luminifex_domain::i18n::{self, Key, Lang};
+use luminifex_ui::toast::ToastKind;
 
 /// Why the program could not start.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -116,7 +116,7 @@ pub fn toast_for(event: AppEvent) -> (Key, ToastKind) {
 
 #[cfg(test)]
 mod tests {
-    use dockview_domain::i18n;
+    use luminifex_domain::i18n;
 
     use super::*;
 
