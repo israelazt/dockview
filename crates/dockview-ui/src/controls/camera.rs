@@ -1,6 +1,7 @@
 //! The small view of the camera over the Creator's bar: its picture with the
-//! 9:16 guide, or why there is none, and how late it arrives. The picture
-//! itself is not drawn here: the graphics put it under the interface.
+//! 9:16 guide, or why there is none, and how late it arrives. The view stays
+//! while it is on; only the delay's row goes with the bar. The picture itself
+//! is not drawn here: the graphics put it under the interface.
 
 use dockview_domain::camera::{vertical_guide, CameraState};
 
@@ -20,12 +21,13 @@ const AIR: f32 = 8.0;
 /// Opacity of the guide's lines.
 const GUIDE: f32 = 0.8;
 
-/// Where the view goes over `pill`, picture and row; `None` if it does not
-/// fit. Its place is the same with the strip of meters and without it.
-fn view_rect(screen_w: f32, pill: Rect) -> Option<Rect> {
+/// Where the view goes over a bar whose top is `bar_top`, picture and row;
+/// `None` if it does not fit. Its place is the same with the strip of meters
+/// and without it, and with the bar on screen or away.
+fn view_rect(screen_w: f32, bar_top: f32) -> Option<Rect> {
     let w = (screen_w * SHARE).clamp(MIN_W, MAX_W).round();
     let h = (w * 9.0 / 16.0).round() + ROW_H;
-    let bottom = pill.y - take_strip::ABOVE_BAR - take_strip::HEIGHT - AIR;
+    let bottom = bar_top - take_strip::ABOVE_BAR - take_strip::HEIGHT - AIR;
     let rect = Rect::new((screen_w - RIGHT - w).round(), bottom - h, w, h);
     (rect.y >= AIR && rect.x >= 0.0).then_some(rect)
 }
@@ -75,23 +77,23 @@ fn draw_message(ui: &mut Ui, t: &Theme, text: &str, area: Rect) {
 }
 
 impl Controls {
-    /// Where the camera's picture goes, while there is one to put there and
-    /// the bar can be seen.
+    /// Where the camera's picture goes, while there is one to put there.
     pub fn camera_picture(&self) -> Option<Rect> {
-        self.picture.filter(|_| self.visibility > 0.5)
+        self.picture
     }
 
-    /// Draws the view over `pill`, in the Creator with a camera and the view on.
-    pub(super) fn draw_camera(&mut self, ui: &mut Ui, m: &Model, pill: Rect) {
+    /// Draws the view, in the Creator with a camera and the view on. The
+    /// picture does not fade; the delay's row is there only with the bar.
+    pub(super) fn draw_camera(&mut self, ui: &mut Ui, m: &Model) {
         if !records(m) || !m.camera.show || !m.camera.chosen() {
             return;
         }
-        let (screen_w, _) = ui.logical_size();
-        let Some(view) = view_rect(screen_w, pill) else {
+        let (screen_w, screen_h) = ui.logical_size();
+        let Some(view) = view_rect(screen_w, pill::bar_top(screen_h)) else {
             return;
         };
         let t = &m.theme;
-        self.register(Hit::CameraPanel, view);
+        ui.set_opacity(1.0);
         let picture = Rect::new(view.x, view.y, view.w, view.h - ROW_H);
         match instead_of_picture(m.camera.state) {
             Some(key) => draw_message(ui, t, tr(m.lang, key), picture),
@@ -100,6 +102,12 @@ impl Controls {
                 draw_guide(ui, t, picture);
             }
         }
+        outline(ui, picture, t.border);
+        if self.visibility <= 0.0 {
+            return;
+        }
+        ui.set_opacity(self.visibility);
+        self.register(Hit::CameraPanel, view);
         let row = Rect::new(view.x, picture.y + picture.h, view.w, ROW_H);
         ui.rect(row, 0.0, t.surface_solid);
         self.delay_row(ui, m, row);
@@ -189,18 +197,26 @@ mod tests {
     }
 
     #[test]
-    fn the_camera_shows_in_the_creator_and_hides_with_the_bar() {
+    fn the_camera_stays_in_the_creator_when_the_bar_hides() {
         let mut rig = rig(false);
         rig.move_to(10.0, 10.0);
         rig.frame(0.1);
         rig.frame(0.1);
         assert!(drawn(&rig.controls, Hit::CameraPanel).is_some());
-        assert!(rig.controls.camera_picture().is_some());
+        let with_bar = rig.controls.camera_picture().expect("a picture");
         for _ in 0..60 {
             rig.frame(0.1);
         }
+        assert!(!rig.controls.is_visible());
         assert!(drawn(&rig.controls, Hit::CameraPanel).is_none());
-        assert!(rig.controls.camera_picture().is_none());
+        assert_eq!(
+            rig.controls.camera_picture(),
+            Some(with_bar),
+            "in its place"
+        );
+        rig.model.camera.show = false;
+        rig.frame(0.1);
+        assert!(rig.controls.camera_picture().is_none(), "turned off");
 
         let mut m = with_camera(model(), CameraState::Live);
         m.mode = AppMode::Viewer;

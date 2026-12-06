@@ -1,6 +1,8 @@
 //! The camera's picture over the video: where it goes on the window and
 //! handing its newest frame to the graphics.
 
+use std::time::Duration;
+
 use dockview_domain::frame::FrameSlot;
 use dockview_domain::layout::Rect as PhysicalRect;
 use dockview_domain::presenter::{PresentError, Presenter};
@@ -15,6 +17,16 @@ pub fn inset_rect(view: Rect, origin: (f32, f32), scale: f32) -> PhysicalRect {
         w: view.w * scale,
         h: view.h * scale,
     }
+}
+
+/// With no picture from the game for this long, the camera's own ask for the
+/// window to be drawn.
+const GAME_QUIET: Duration = Duration::from_millis(100);
+
+/// Whether a new picture of the camera needs a redraw of its own. While the
+/// game gives pictures, the view moves with them and the game pays nothing more.
+pub fn needs_redraw(shown: bool, since_game: Duration, camera: &FrameSlot) -> bool {
+    shown && since_game >= GAME_QUIET && camera.wait_for_frame(Duration::ZERO)
 }
 
 /// Puts the camera's picture in `area` with the newest frame of `slot`; with
@@ -39,6 +51,26 @@ pub fn show(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_camera_asks_for_a_redraw_only_while_the_game_is_quiet() {
+        use dockview_domain::frame::{ColorInfo, Frame, PixelFormat};
+        let slot = FrameSlot::default();
+        assert!(!needs_redraw(true, GAME_QUIET, &slot), "nothing new");
+        slot.publish(Frame {
+            width: 2,
+            height: 2,
+            stride: 2,
+            format: PixelFormat::Nv12,
+            color: ColorInfo::default(),
+            data: vec![0; 6],
+            timestamp: 0,
+            arrived: std::time::Instant::now(),
+        });
+        assert!(needs_redraw(true, GAME_QUIET, &slot));
+        assert!(!needs_redraw(false, GAME_QUIET, &slot), "no view");
+        assert!(!needs_redraw(true, Duration::from_millis(20), &slot));
+    }
 
     #[test]
     fn the_view_is_placed_in_window_pixels() {

@@ -114,6 +114,11 @@ fn round_buttons(m: &Model, camera: bool) -> f32 {
     ITEM_H * rounds + GAP * (rounds - 1.0)
 }
 
+/// Where the top of the bar is in a window `screen_h` high.
+pub(super) fn bar_top(screen_h: f32) -> f32 {
+    (screen_h - BOTTOM_MARGIN - PILL_HEIGHT).round()
+}
+
 /// Space between the save button and the length chip.
 const LENGTH_GAP: f32 = 4.0;
 
@@ -154,7 +159,7 @@ impl Controls {
 
         let pill = Rect::new(
             ((screen_w - metrics.width) / 2.0).round().max(8.0),
-            (screen_h - BOTTOM_MARGIN - PILL_HEIGHT).round(),
+            bar_top(screen_h),
             metrics.width.round(),
             PILL_HEIGHT,
         );
@@ -185,7 +190,6 @@ impl Controls {
         x = self.pill_volume(ui, m, &metrics, row, x);
         x = divider_at(ui, t, x, cy);
         self.pill_toggles(ui, m, &metrics, row, x);
-        self.draw_camera(ui, m, pill);
         // The selector opens where the strip is.
         if self.length_open {
             self.draw_length_selector(ui, m, pill);

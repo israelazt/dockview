@@ -192,6 +192,8 @@ impl Controls {
             self.hits.clear();
             self.hovered = None;
             self.pressed = None;
+            self.draw_camera(ui, model);
+            ui.set_opacity(1.0);
             return;
         }
 
@@ -202,6 +204,7 @@ impl Controls {
         ui.set_opacity(self.visibility);
         self.next_hits.clear();
         self.draw_pill(ui, model);
+        self.draw_camera(ui, model);
         ui.set_opacity(self.visibility);
         self.draw_tooltip(ui, model);
         std::mem::swap(&mut self.hits, &mut self.next_hits);

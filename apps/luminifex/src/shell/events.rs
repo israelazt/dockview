@@ -230,6 +230,14 @@ impl ApplicationHandler for Shell {
             }
             new_frame = false;
         }
+        if new_frame {
+            self.last_video = Instant::now();
+        }
+        let camera = super::camera_view::needs_redraw(
+            self.controls.camera_picture().is_some(),
+            self.last_video.elapsed(),
+            self.core.camera_slot(),
+        );
         let animating = self.controls.is_visible()
             || self.toasts.is_visible()
             || self.core.rec_is_on()
@@ -237,7 +245,7 @@ impl ApplicationHandler for Shell {
             || self.side.is_animating()
             || self.hud_moving
             || self.motion.is_active();
-        if new_frame || animating || std::mem::take(&mut self.needs_redraw) {
+        if new_frame || camera || animating || std::mem::take(&mut self.needs_redraw) {
             if let Some(window) = &self.window {
                 window.request_redraw();
             }

@@ -44,10 +44,11 @@ most; a 120 Hz source is still shown at 120.
 
 The Creator can also record a **camera**: choose it in the list of sources (any
 capture card or webcam other than the main source; its sound is never used). A
-small view of it sits over the bar, with two lines marking the 9:16 box, and a
+small view of it sits above where the bar is and stays there when the bar hides,
+with two lines marking the 9:16 box, and a
 button shows or hides it without taking it out of the take. In a take it goes to
 `camara.mp4`, from the same instant as the game. If it arrives late compared to
-the game, set the **delay** under its view: the file is left as it is and
+the game, set the **delay** under its view (it shows with the bar): the file is left as it is and
 `toma.json` carries the adjustment for the editor.
 
 So that a clip has it too, in the Creator the chosen camera is compressed all the
