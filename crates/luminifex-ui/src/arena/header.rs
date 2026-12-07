@@ -13,6 +13,10 @@ use crate::fit::fit_text;
 use crate::icons;
 use crate::{Rect, Ui};
 
+/// The lean of the name, 12 degrees: it follows the slanted logo beside it, with
+/// less of an angle so that it still reads well. Only the name leans.
+const NAME_SLANT: f32 = 0.2126;
+
 /// Height of the left piece.
 pub fn height() -> f32 {
     rem(4.0)
@@ -136,7 +140,8 @@ pub fn draw(
     ui.rect(l.left, panel);
     ui.rect(l.right, panel);
     (content.logo.draw)(ui, t, l.logo.x, l.logo.y);
-    BRAND.draw(ui, content.brand, l.brand.0, l.brand.1, t.ink);
+    let name = BRAND.shown(content.brand);
+    ui.text_slanted(&name, l.brand.0, l.brand.1, BRAND.style, t.ink, NAME_SLANT);
 
     for (i, (rect, label)) in l.links.iter().zip(content.links).enumerate() {
         let on = i == content.active;
