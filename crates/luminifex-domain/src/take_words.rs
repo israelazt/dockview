@@ -1,6 +1,7 @@
 //! The words of the fault notice (F21): a title for the first trouble and a
 //! line that names only the sources that really keep recording.
 
+use crate::events::AppEvent;
 use crate::i18n::{tr, Key, Lang};
 use crate::take_trouble::{TakeTrouble, TakeTroubles};
 
@@ -79,9 +80,104 @@ pub fn fault_words(lang: Lang, troubles: &TakeTroubles, sources: Sources) -> Opt
     })
 }
 
+/// How many files the take and the clip being written have, remembered from
+/// when each one started: the sources may be others by the time it is saved.
+#[derive(Debug, Default)]
+pub struct TakeCounts {
+    take: Option<u8>,
+    clip: Option<u8>,
+}
+
+fn counted(lang: Lang, one: Key, many: Key, n: u8) -> String {
+    if n == 1 {
+        tr(lang, one).to_owned()
+    } else {
+        tr(lang, many).replace("{n}", &n.to_string())
+    }
+}
+
+impl TakeCounts {
+    /// The words for `event` when it is about a take of several files;
+    /// `None` leaves the usual notice. `now` is how many files a take started
+    /// at this moment would have, and `None` where there are no takes.
+    pub fn words(&mut self, lang: Lang, event: AppEvent, now: Option<u8>) -> Option<String> {
+        match event {
+            AppEvent::RecordingStarted => {
+                self.take = now;
+                let n = self.take?;
+                Some(counted(
+                    lang,
+                    Key::NoticeRecordingOne,
+                    Key::NoticeRecordingMany,
+                    n,
+                ))
+            }
+            // Only said once the files are safe.
+            AppEvent::RecordingSaved => {
+                let n = self.take.take()?;
+                Some(counted(lang, Key::NoticeSavedOne, Key::NoticeSavedMany, n))
+            }
+            AppEvent::RecordingFailed | AppEvent::RecordingNoSpace => {
+                self.take = None;
+                None
+            }
+            AppEvent::ClipSaving => {
+                self.clip = now;
+                None
+            }
+            AppEvent::ClipSaved => {
+                let n = self.clip.take()?;
+                Some(counted(lang, Key::NoticeClipOne, Key::NoticeClipMany, n))
+            }
+            AppEvent::ClipFailed => {
+                self.clip = None;
+                None
+            }
+            _ => None,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn saved_is_only_said_when_the_files_are_safe_with_the_takes_own_count() {
+        let mut counts = TakeCounts::default();
+        let started = counts.words(Lang::Es, AppEvent::RecordingStarted, Some(4));
+        assert_eq!(started.as_deref(), Some("Grabando 4 archivos separados"));
+        // The sources changed since: the take still has its four.
+        let saved = counts.words(Lang::Es, AppEvent::RecordingSaved, Some(2));
+        assert_eq!(saved.as_deref(), Some("Guardado en 4 archivos separados"));
+        assert_eq!(
+            counts.words(Lang::Es, AppEvent::RecordingSaved, Some(2)),
+            None
+        );
+    }
+
+    #[test]
+    fn a_clip_counts_what_there_was_when_it_was_asked_for() {
+        let mut counts = TakeCounts::default();
+        assert_eq!(counts.words(Lang::En, AppEvent::ClipSaving, Some(1)), None);
+        let saved = counts.words(Lang::En, AppEvent::ClipSaved, Some(3));
+        assert_eq!(saved.as_deref(), Some("Clip saved as 1 file"));
+    }
+
+    #[test]
+    fn outside_the_creator_and_after_a_failure_the_usual_notice_stays() {
+        let mut counts = TakeCounts::default();
+        assert_eq!(
+            counts.words(Lang::En, AppEvent::RecordingStarted, None),
+            None
+        );
+        counts.words(Lang::En, AppEvent::RecordingStarted, Some(2));
+        counts.words(Lang::En, AppEvent::RecordingFailed, Some(2));
+        assert_eq!(
+            counts.words(Lang::En, AppEvent::RecordingSaved, Some(2)),
+            None
+        );
+    }
 
     const BOTH: Sources = Sources {
         camera: true,

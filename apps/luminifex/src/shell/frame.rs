@@ -2,6 +2,7 @@
 
 use luminifex_ui::input::Pointer;
 use luminifex_ui::shell::header::{ButtonState, Header};
+use luminifex_ui::viewer::Viewer;
 use luminifex_ui::Ui;
 
 use luminifex_domain::stats::Stats;
@@ -15,6 +16,8 @@ pub struct Parts<'a> {
     pub pointer: &'a Pointer,
     pub buttons: ButtonState,
     pub stats: &'a Stats,
+    /// In the viewer, the header goes away with the viewer's pieces.
+    pub hides_with: Option<&'a Viewer>,
 }
 
 /// Draws the frame. `scale` is the interface scale; the frame is not drawn in
@@ -26,9 +29,16 @@ pub fn draw(ui: &mut Ui, model: &Model, chrome: &Chrome, parts: Parts<'_>, scale
     ui.set_inset_left(0.0);
     ui.set_inset_top(0.0);
     let width = chrome.size.0 as f32 / scale.max(0.1);
+    if let Some(viewer) = parts.hides_with {
+        let size = (width, chrome.size.1 as f32 / scale.max(0.1));
+        let height = chrome.header_height() / scale.max(0.1);
+        let (x, y) = viewer.header_offset(height, size);
+        ui.set_offset(x, y);
+    }
     parts
         .header
         .frame(ui, model, parts.stats, parts.pointer, parts.buttons, width);
+    ui.set_offset(0.0, 0.0);
 }
 
 /// The fault notice, while a take lacks something. The caller has set the

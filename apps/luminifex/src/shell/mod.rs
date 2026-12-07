@@ -17,6 +17,7 @@ pub mod fs_motion;
 pub mod hand_over;
 pub mod helpers;
 pub mod host;
+mod notices;
 pub mod picture;
 pub mod present;
 
@@ -27,7 +28,6 @@ use std::time::{Duration, Instant};
 
 use luminifex_core::Core;
 use luminifex_domain::chrome_input::{ChromeInput, WindowCommand};
-use luminifex_domain::i18n;
 use luminifex_domain::presenter::Presenter;
 use luminifex_domain::window_chrome::{Chrome, Zone};
 use luminifex_ui::arena::toast::{ToastHost, ToastKind};
@@ -43,7 +43,7 @@ use winit::window::{CursorIcon, Window};
 use crate::os::system_animations_enabled;
 use helpers::filter_for;
 use host::{HostRequest, HostShared};
-use present::{report_startup_failure, toast_for, StartupFailure};
+use present::{report_startup_failure, StartupFailure};
 
 /// How long the event loop waits for a new frame before checking events.
 const FRAME_WAIT: Duration = Duration::from_millis(4);
@@ -106,6 +106,7 @@ pub struct Shell {
     animations: bool,
     /// The transition bar under the video in the Studio mode.
     canvas_bar: CanvasBar,
+    take_counts: luminifex_domain::take_words::TakeCounts,
     /// The Settings mode.
     settings_page: luminifex_ui::settings::SettingsPage,
     /// The side panel of the Studio mode.
@@ -194,6 +195,7 @@ impl Shell {
             cursor_hidden: false,
             animations,
             canvas_bar: CanvasBar::new(),
+            take_counts: Default::default(),
             settings_page,
             studio,
             side,
@@ -404,20 +406,5 @@ impl Shell {
                 .map(|mhz| mhz as f32 / 1000.0);
         }
         shared.gpu_ms = self.presenter.as_ref().and_then(|p| p.gpu_ms());
-    }
-
-    /// Shows what the core says happened.
-    fn show_events(&mut self) {
-        for event in self.core.take_events() {
-            let (key, kind) = toast_for(event);
-            self.toast(key, kind);
-        }
-    }
-
-    fn toast(&mut self, key: i18n::Key, kind: ToastKind) {
-        let lang = self.core.lang();
-        let creator = self.core.mode() == luminifex_domain::navigation::AppMode::Creator;
-        self.toasts.show(i18n::tr(lang, key), kind, creator);
-        self.needs_redraw = true;
     }
 }

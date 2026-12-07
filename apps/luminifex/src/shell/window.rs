@@ -356,6 +356,7 @@ impl Shell {
                         pointer: &header_pointer,
                         buttons,
                         stats,
+                        hides_with: viewer_mode.then_some(&*viewer),
                     },
                     scale,
                 );

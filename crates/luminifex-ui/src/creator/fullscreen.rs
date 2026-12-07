@@ -9,7 +9,7 @@ use luminifex_domain::view::{Action, MicState, Model, RecState};
 
 use super::{Creator, Views};
 use crate::arena::autohide::Keep;
-use crate::arena::type_scale::{BODY, SECTION};
+use crate::arena::type_scale::{BODY, DATA, SECTION};
 use crate::arena::{focus_outline, status_dot};
 use crate::input::Pointer;
 use crate::rec::clock_label;
@@ -18,6 +18,21 @@ use crate::{Rect, Ui};
 const ID_EXIT: u32 = 340;
 const ID_SAVE: u32 = 341;
 const ID_RECORD: u32 = 342;
+const ID_MONITOR: u32 = 343;
+
+/// With the layer away, the take still says it is going: a dot and its clock
+/// at the top left. A fault notice says more and takes its place.
+fn small_clock(ui: &mut Ui, m: &Model) {
+    let t = &m.theme;
+    let clock = clock_label(m.rec.seconds);
+    let (width, line_h) = DATA.measure(ui, &clock);
+    let piece = Rect::new(0.0, rem(2.0), width + rem(1.0) * 2.0 + rem(1.5), rem(3.0));
+    ui.rect(piece, t.panel_viewer);
+    let top = piece.y + (piece.h - rem(1.0)) / 2.0;
+    ui.rect(Rect::new(rem(1.0), top, rem(1.0), rem(1.0)), t.rec_dot);
+    let text_y = piece.y + (piece.h - line_h) / 2.0;
+    DATA.draw(ui, &clock, rem(2.5), text_y, t.ink);
+}
 
 /// The monitor's picture: 19 rem wide, 16:9.
 pub fn monitor_view(window: (f32, f32)) -> Rect {
@@ -115,7 +130,31 @@ pub(super) fn draw(c: &mut Creator, ui: &mut Ui, m: &Model, p: &Pointer, dt: f32
     // Draw.
     ui.rect(state, t.panel);
     let mut x = state.x + rem(2.0);
-    for ((name, dot), width) in items.iter().zip(&widths) {
+    for (i, ((name, dot), width)) in items.iter().zip(&widths).enumerate() {
+        // The camera's state is also the button of its monitor.
+        if i == 1 && m.camera.chosen() {
+            let button = Rect::new(x - rem(0.5), state.y, width + rem(1.0), state.h);
+            let key = if m.camera.show {
+                Key::FsHideMonitor
+            } else {
+                Key::FsShowMonitor
+            };
+            let st = ui
+                .focus
+                .state(ID_MONITOR, button, tr(lang, key), hover(button), input);
+            if st.hover {
+                ui.rect(button, t.ink.with_alpha(0.1));
+            }
+            if st.focused {
+                focus_outline(ui, button, t.ink);
+            }
+            if input {
+                c.areas.push(button);
+                if c.clicked(ID_MONITOR, button, p) || ui.focus.take_press(ID_MONITOR) {
+                    c.actions.push(Action::ToggleCameraView);
+                }
+            }
+        }
         let side = status_dot::draw(ui, t, *dot, x, state.y + (state.h - rem(1.0)) / 2.0);
         let ny = state.y + (state.h - BODY.measure(ui, name).1) / 2.0;
         BODY.draw(ui, name, x + side + rem(0.5), ny, t.ink);
@@ -175,9 +214,13 @@ pub(super) fn draw(c: &mut Creator, ui: &mut Ui, m: &Model, p: &Pointer, dt: f32
         BODY.draw(ui, &fitted, note.x + rem(2.0), note.y + rem(1.0), t.ink);
         if c.hide.is_visible() {
             c.views.camera = Some(Rect::new(view.x + away.0, view.y + away.1, view.w, view.h));
+            super::draw_guide(ui, t, view);
         }
     }
     ui.set_offset(0.0, 0.0);
+    if recording && !c.hide.is_visible() && m.take.troubles.first().is_none() {
+        small_clock(ui, m);
+    }
     c.views = Views {
         console: None,
         ..c.views

@@ -273,6 +273,7 @@ fn camera_view(c: &mut Creator, ui: &mut Ui, m: &Model, view: Rect) {
             let pic = fit(view, 16.0 / 9.0);
             bands(ui, t, view, Some(pic));
             c.views.camera = Some(pic);
+            super::draw_guide(ui, t, pic);
         }
         Some(key) => {
             ui.rect(view, t.behind_video);

@@ -168,7 +168,9 @@ impl Header {
         };
         // Only the viewer and the Creator let the picture show between the
         // pieces; the other modes have a background of their own.
-        if matches!(model.mode, AppMode::Studio | AppMode::Settings) {
+        // Over the viewer's picture the header floats; elsewhere it has the
+        // background between its two pieces.
+        if model.mode != AppMode::Viewer {
             let h = luminifex_domain::design::rem(4.0);
             ui.rect(Rect::new(0.0, 0.0, width, h), model.theme.bg);
         }

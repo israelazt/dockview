@@ -97,6 +97,12 @@ impl Viewer {
         !self.hide.is_visible()
     }
 
+    /// How far a header `height` high, across a window of `size`, is off the
+    /// screen: it hides with the pieces, towards the top.
+    pub fn header_offset(&self, height: f32, size: (f32, f32)) -> (f32, f32) {
+        self.hide.offset(Rect::new(0.0, 0.0, size.0, height), size)
+    }
+
     /// Draws the viewer's pieces (and, with no signal, its screen).
     pub fn frame(&mut self, ui: &mut Ui, m: &Model, pointer: &Pointer, dt: f32, animations: bool) {
         let t = &m.theme;

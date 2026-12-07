@@ -103,7 +103,7 @@ strings! {
     StudioRecord => "Record", "Grabar";
     StudioStopRecording => "Stop recording", "Detener grabación";
     StudioSources => "Sources", "Fuentes";
-    StudioScenes => "Scenes", "Escenas";
+    StudioScenes => "Scenes", "Escenas";
     StudioAudio => "Audio", "Audio";
     StudioRecording => "Recording", "Grabación";
     StudioStream => "Stream", "Emisión";
@@ -148,7 +148,7 @@ strings! {
     SceneLayerMany => "layers", "capas";
     ScenePlainNote => "Direct source", "Fuente directa";
     SceneDefaultName => "Scene {n}", "Escena {n}";
-    TipScenes => "Scenes: arrange several sources in one picture", "Escenas: combina varias fuentes en una sola imagen";
+    TipScenes => "Scenes: arrange several sources in one picture", "Escenas: combina varias fuentes en una sola imagen";
     ToastHotkeyBusy => "The capture hotkey is used by another program", "Otro programa usa el atajo de captura";
     ToastPrintScreenWindows => "Windows keeps Print Screen: turn off \"Use the Print screen button to open screen capture\" in Accessibility > Keyboard", "Windows se queda con Impr Pant: desactiva «Usar el botón Impr Pant para abrir la captura de pantalla» en Accesibilidad > Teclado";
     ToastScreenshotSaved => "Screenshot saved", "Captura guardada";
@@ -216,6 +216,14 @@ strings! {
     TileAlwaysRecorded => "Always recorded", "Siempre se graba";
     ToastStopToChange => "Stop recording to change the sources", "Detén la grabación para cambiar las fuentes";
     TileBack => "Back", "Volver";
+    FsShowMonitor => "Show the camera monitor", "Mostrar monitor de cámara";
+    FsHideMonitor => "Hide the camera monitor", "Ocultar monitor de cámara";
+    NoticeRecordingOne => "Recording 1 file", "Grabando 1 archivo";
+    NoticeRecordingMany => "Recording {n} separate files", "Grabando {n} archivos separados";
+    NoticeSavedOne => "Saved as 1 file", "Guardado en 1 archivo";
+    NoticeSavedMany => "Saved as {n} separate files", "Guardado en {n} archivos separados";
+    NoticeClipOne => "Clip saved as 1 file", "Clip guardado en 1 archivo";
+    NoticeClipMany => "Clip saved as {n} separate files", "Clip guardado en {n} archivos separados";
     FilesOne => "1 file", "1 archivo";
     FilesMany => "{n} separate files", "{n} archivos separados";
     FilesUnmixed => "Unmixed, all starting together", "Sin mezclar y con el mismo inicio";
@@ -322,7 +330,7 @@ strings! {
     StudioMore => "More", "Más";
     StudioMainSource => "Main source", "Fuente principal";
     StudioData => "Stats", "Datos";
-    SceneDeleteYes => "Delete", "Borrar";
+    SceneDeleteYes => "Delete", "Borrar";
     TipSources => "Choose what to capture: a capture card, a screen or an application", "Elegir qué capturar: una capturadora, una pantalla o una aplicación";
     TipReplay => "Instant replay options", "Opciones de la repetición instantánea";
     TipSave => "Save the last {seconds} as a clip ({hotkey})", "Guardar los últimos {seconds} como clip ({hotkey})";

@@ -10,7 +10,9 @@ mod tiles;
 
 use std::collections::VecDeque;
 
+use luminifex_domain::camera::vertical_guide;
 use luminifex_domain::i18n::Key;
+use luminifex_domain::theme::Theme;
 use luminifex_domain::view::{Action, Model};
 
 use crate::arena::autohide::Autohide;
@@ -36,6 +38,15 @@ pub enum Which {
 pub struct Views {
     pub console: Option<Rect>,
     pub camera: Option<Rect>,
+}
+
+/// The two lines of the 9:16 box over the camera's picture.
+fn draw_guide(ui: &mut Ui, t: &Theme, picture: Rect) {
+    let (left, width) = vertical_guide(picture.w, picture.h);
+    let color = t.accent.with_alpha(0.7);
+    for x in [left, left + width - 1.0] {
+        ui.rect(Rect::new(picture.x + x, picture.y, 1.0, picture.h), color);
+    }
 }
 
 #[derive(Debug, Default)]

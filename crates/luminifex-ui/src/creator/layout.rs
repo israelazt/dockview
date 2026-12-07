@@ -37,14 +37,15 @@ pub struct Layout {
 fn footer(w: f32, h: f32) -> ([Rect; 4], f32) {
     let m = rem(MARGIN);
     let (bar, gap) = (rem(BAR), rem(PIECE_GAP));
-    let inner = w - 2.0 * m;
+    // It touches both sides of the window.
+    let inner = w;
     let widths = [rem(16.0), rem(18.0), rem(22.0), rem(28.0)];
     if w >= rem(WIDE) {
         let fixed = widths[1] + widths[2] + widths[3] + 3.0 * gap;
         let summary = (inner - fixed).max(widths[0]);
         let ws = [summary, widths[1], widths[2], widths[3]];
         let y = h - m - bar;
-        let mut x = m;
+        let mut x = 0.0;
         let mut out = [Rect::new(0.0, 0.0, 0.0, 0.0); 4];
         for (r, wd) in out.iter_mut().zip(ws) {
             *r = Rect::new(x, y, wd, bar);
@@ -58,8 +59,8 @@ fn footer(w: f32, h: f32) -> ([Rect; 4], f32) {
             let room = inner - gap;
             let wa = room * a / (a + b);
             (
-                Rect::new(m, y, wa, bar),
-                Rect::new(m + wa + gap, y, room - wa, bar),
+                Rect::new(0.0, y, wa, bar),
+                Rect::new(wa + gap, y, room - wa, bar),
             )
         };
         let (s, c) = row(widths[0], widths[1], y1);
@@ -166,6 +167,8 @@ mod tests {
             assert_eq!(l.console.view.x, 32.0);
             assert_eq!(l.camera.view.x + l.camera.view.w, w - 32.0);
             assert_eq!(l.footer[3].y + l.footer[3].h, h - 32.0);
+            assert_eq!(l.footer[0].x, 0.0);
+            assert_eq!(l.footer[3].x + l.footer[3].w, w);
         }
     }
 
