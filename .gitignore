@@ -26,3 +26,6 @@ Thumbs.db
 
 # Local Claude Code permissions (each person has their own)
 .claude/settings.local.json
+
+# Design references and screenshots (local only)
+design/

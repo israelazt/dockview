@@ -188,7 +188,7 @@ Otros hechos que el plan usa:
 | F23 | **«Más del Estudio»**: junto al título CAPAS, un botón de 3 × 3rem con `sliders-horizontal` (nombre «Más opciones del Estudio») sustituye la lista de capas por cinco filas de 4rem: Fuente principal, Audio, Grabación, Emisión, Datos. Elegir una muestra su contenido actual restilizado en la columna, con «Volver a las capas» arriba | Mismo patrón que «+ Añadir fuente»; nada ocupa sitio fijo |
 | F24 | **Deslizador**: pista de 0.5rem de alto (llena: `acento-texto`; vacía: `panel2` del modo), mando rectangular de 1rem × 2rem en `acento-texto`; área pulsable de 3rem de alto. Valor en 1.25rem 600 tabular | Sin redondeos; la imagen lo dibuja redondo |
 | F25 | **Cadenas**: el contenido de `strings!` pasa a `luminifex-domain/src/i18n/strings.rs` (solo la tabla), con una excepción con motivo en la guarda de tamaño («es una tabla de datos») | Arena añade ≈120 textos y `i18n.rs` ya va cerca del límite |
-| F26 | **Capturas de referencia** a 1440 × 810 (Ajustes 1440 × 900), en oscuro y claro, español e inglés, escala 1, 1.25 y 1.5, en `design/shots/` (no en `ui-previews/`, que queda como histórico) | Guía §9 |
+| F26 | **Capturas de referencia** a 1440 × 810 (Ajustes 1440 × 900), en oscuro y claro, español e inglés, escala 1, 1.25 y 1.5, en `design/shots/`, solo en local (`design/` está en `.gitignore`; `ui-previews/` queda como histórico) | Guía §9 |
 
 ---
 
@@ -358,7 +358,7 @@ Formato de cada bloque: **Objetivo · Archivos · Toca · Pasos · Valores · Co
   4. `--window-size` fija el tamaño interior inicial de la ventana en píxeles lógicos.
   5. `ui_shots.ps1`: recorre modos (`viewer`, `creator`, `studio`, `settings`) × temas (`dark`, `light`) × idiomas (`es`, `en`) × escalas (`1`, `1.25`, `1.5`), con `--window-size 1440x810` (Ajustes `1440x900`), y además los estados: `viewer+no-signal`, `creator+recording`, `creator+fullscreen`, `creator+mic-fault`, `studio+move-layers`. Nombre: `<modo>[-<estado>]-<tema>-<idioma>-<escala>.png`.
   6. `ui_compare.py`: el tamaño y la máscara del texto de resolución ya no aplican; que compare solo imágenes del mismo nombre y tamaño y salte las de `stats` y `sources` como hoy.
-- **Comprobación:** CB. `cargo build -p luminifex` y `tools\ui_shots.ps1 -Out design\shots\antes` producen todas las capturas sin «MISSING». Se guardan como **línea base «antes»** (se suben). Con `--demo` sin `--ui-preview`, el programa sale con el mensaje de uso.
+- **Comprobación:** CB. `cargo build -p luminifex` y `tools\ui_shots.ps1 -Out design\shots\antes` producen todas las capturas sin «MISSING». Se guardan como **línea base «antes»** (en local: `design/` está en `.gitignore`, no se suben). Con `--demo` sin `--ui-preview`, el programa sale con el mensaje de uso.
 - **No hacer:** cambiar nada visible; usar capturadoras.
 - **Si algo falla:** si un estado no se puede fijar en el `Model` sin tocar un servicio, deja ese estado fuera, anótalo y sigue.
 
