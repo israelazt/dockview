@@ -29,6 +29,9 @@ pub(super) const ROW_GAP: f32 = 8.0;
 const FOCUS_SIDE: u32 = 2000;
 const FOCUS_MAIN: u32 = 3000;
 
+/// How much one press of an arrow moves a slider.
+const KEY_STEP: f32 = 0.05;
+
 /// The options of "more", each a section of what the Studio can set.
 const OPTIONS: [StudioSection; 5] = [
     StudioSection::Sources,
@@ -68,13 +71,7 @@ impl StudioPanel {
         rect: Rect,
         name: &str,
     ) -> State {
-        let base = if self.scope == Scope::Side {
-            FOCUS_SIDE
-        } else {
-            FOCUS_MAIN
-        };
-        let id = base + self.focus_seq;
-        self.focus_seq += 1;
+        let id = self.next_focus_id();
         let state = ui
             .focus
             .state(id, rect, name, self.hovered == Some(hit), true);
@@ -82,6 +79,42 @@ impl StudioPanel {
             self.activate(hit);
         }
         state
+    }
+
+    /// Gives the keyboard every control registered from the `from`-th on (the
+    /// body of a section draws them without knowing about the focus): enter
+    /// presses it, and the arrows move a slider.
+    fn focus_body(&mut self, ui: &mut Ui, m: &Model, from: usize) {
+        let drawn: Vec<(PanelHit, Rect)> = self.next_hits[from..].to_vec();
+        for (hit, rect) in drawn {
+            let focused = match hit {
+                PanelHit::Slider(i) => {
+                    let id = self.next_focus_id();
+                    let hover = self.hovered == Some(hit);
+                    let state = ui.focus.slider(id, rect, "", hover, true);
+                    let steps = ui.focus.take_adjust(id);
+                    if let Some(s) = self.next_sliders.get(i).filter(|_| steps != 0) {
+                        let value = (s.value + steps as f32 * KEY_STEP).clamp(0.0, 1.0);
+                        self.actions.push((s.make)(value));
+                    }
+                    state.focused
+                }
+                _ => self.focusable(ui, hit, rect, "").focused,
+            };
+            if focused {
+                focus_outline(ui, rect, m.theme.ink);
+            }
+        }
+    }
+
+    fn next_focus_id(&mut self) -> u32 {
+        let base = if self.scope == Scope::Side {
+            FOCUS_SIDE
+        } else {
+            FOCUS_MAIN
+        };
+        self.focus_seq += 1;
+        base + self.focus_seq - 1
     }
 
     /// One frame of a column: input, then the title and what scrolls under it.
@@ -225,14 +258,18 @@ impl StudioPanel {
                 let below = self.back_row(ui, m, (x, y, w));
                 let height = scenes::add_height(m) + ROW_GAP;
                 ui.rect(Rect::new(x, below, w, height), m.theme.panel);
+                let from = self.next_hits.len();
                 self.draw_add(ui, m, (x + rem(1.0), below + ROW_GAP, w - rem(2.0)));
+                self.focus_body(ui, m, from);
             }
             RightView::Section(section) => {
                 let below = self.back_row(ui, m, (x, y, w));
                 let height = section.body_height(ui, m, stats, w);
                 let body = Rect::new(x, below, w, height);
                 ui.rect(body, m.theme.panel);
+                let from = self.next_hits.len();
                 self.draw_body(ui, m, stats, section, body);
+                self.focus_body(ui, m, from);
             }
         }
     }
