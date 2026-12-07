@@ -310,10 +310,7 @@ const MODE_MODULES: [(&str, &[&str]); 3] = [
             "viewer",
         ],
     ),
-    (
-        "the Studio",
-        &["studio", "studio_status", "canvas_bar", "scene_editor"],
-    ),
+    ("the Studio", &["studio", "canvas_bar", "scene_editor"]),
     ("Settings", &["settings"]),
 ];
 

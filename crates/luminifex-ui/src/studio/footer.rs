@@ -1,5 +1,5 @@
-//! The footer of the Studio: audio, save a clip, record and go live, in a
-//! row of 6 rem at 2 rem from the bottom edge.
+//! The footer of the Studio: audio, save a clip, record and go live, in rows
+//! of 6 rem at 2 rem from the bottom edge.
 
 use luminifex_domain::broadcast::StreamState;
 use luminifex_domain::design::rem;
@@ -23,12 +23,39 @@ const ID_LIVE: u32 = 504;
 pub const HEIGHT: f32 = 6.0;
 pub const EDGE: f32 = 2.0;
 
-/// The four pieces for a room `w` wide whose row has its top at `y`:
-/// audio, save a clip, record and go live.
+/// Below this width the four pieces do not fit in one row.
+fn one_row(w: f32) -> bool {
+    w >= rem(24.0 + 18.0 + 16.0 + 20.0) + 3.0 * rem(0.5)
+}
+
+/// What the footer measures in a room `w` wide: one row, or two.
+pub fn height(w: f32) -> f32 {
+    if one_row(w) {
+        rem(HEIGHT)
+    } else {
+        2.0 * rem(HEIGHT) + rem(0.5)
+    }
+}
+
+/// The four pieces for a room `w` wide whose footer has its top at `y`:
+/// audio, save a clip, record and go live. In a narrow room, two and two.
 pub fn pieces(w: f32, y: f32) -> [Rect; 4] {
     let (gap, h) = (rem(0.5), rem(HEIGHT));
     let (save, rec, live) = (rem(18.0), rem(16.0), rem(20.0));
-    let audio = (w - save - rec - live - 3.0 * gap).max(rem(24.0));
+    if !one_row(w) {
+        let pair = |a: f32, b: f32, y: f32| {
+            let first = (w - gap).max(0.0) * a / (a + b);
+            let second = (w - gap - first).max(0.0);
+            [
+                Rect::new(0.0, y, first, h),
+                Rect::new(first + gap, y, second, h),
+            ]
+        };
+        let [audio, clip] = pair(rem(24.0), save, y);
+        let [record, go] = pair(rec, live, y + h + gap);
+        return [audio, clip, record, go];
+    }
+    let audio = w - save - rec - live - 3.0 * gap;
     let mut x = 0.0;
     let mut out = [Rect::new(0.0, y, 0.0, h); 4];
     for (r, wd) in out.iter_mut().zip([audio, save, rec, live]) {
@@ -83,7 +110,7 @@ impl Footer {
     pub fn frame(&mut self, ui: &mut Ui, m: &Model, p: &Pointer, size: (f32, f32)) {
         let t = &m.theme;
         let lang = m.lang;
-        let y = size.1 - rem(EDGE) - rem(HEIGHT);
+        let y = size.1 - rem(EDGE) - height(size.0);
         let [audio, save, record, live] = pieces(size.0, y);
         let hover = |r: Rect| p.pos.is_some_and(|(x, y)| r.contains(x, y));
         self.areas.clear();
@@ -293,8 +320,20 @@ mod tests {
         assert_eq!(p[0].w, 1440.0 - 288.0 - 256.0 - 320.0 - 24.0);
         assert_eq!(p[3].x + p[3].w, 1440.0);
         assert_eq!(p[0].h, 96.0);
-        let tight = pieces(900.0, 600.0);
-        assert_eq!(tight[0].w, 384.0, "at least 24 rem");
+    }
+
+    #[test]
+    fn a_narrow_room_puts_them_two_and_two_inside_the_window() {
+        for w in [960.0, 1100.0, 1271.0] {
+            let p = pieces(w, 400.0);
+            assert_eq!(height(w), 200.0);
+            assert_eq!((p[0].y, p[1].y), (400.0, 400.0));
+            assert_eq!((p[2].y, p[3].y), (504.0, 504.0));
+            for r in [p[1], p[3]] {
+                assert!((r.x + r.w - w).abs() < 0.01, "{w}: {r:?}");
+            }
+        }
+        assert_eq!(height(1272.0), 96.0);
     }
 
     #[test]

@@ -39,9 +39,10 @@ pub const MOTION_HOVER_MS: u32 = 120;
 pub const TOAST_CREATOR_SECS: f32 = 2.6;
 pub const TOAST_SECS: f32 = 2.2;
 
-/// The smallest the window can be made: below it the frame (title bar, row,
-/// rail, strip) and the Studio panel no longer leave a useful picture.
-pub const MIN_WINDOW: (f32, f32) = (960.0, 540.0);
+/// The smallest the window can be made: the Studio still has its columns, a
+/// picture of 480 by 270 and its footer in two rows (the test of that is with
+/// the arrangement, in the program).
+pub const MIN_WINDOW: (f32, f32) = (960.0, 664.0);
 
 #[cfg(test)]
 mod tests {
@@ -52,16 +53,5 @@ mod tests {
         assert_eq!(rem(1.0), 16.0);
         assert_eq!(rem(4.0), 64.0);
         assert_eq!(rem(0.5), 8.0);
-    }
-
-    #[test]
-    fn the_minimum_window_fits_the_header_and_the_panel_with_room_for_a_picture() {
-        use crate::layout::PANEL_WIDTH;
-        use crate::window_chrome::HEADER_HEIGHT;
-        let (w, h) = MIN_WINDOW;
-        let picture_w = w - PANEL_WIDTH;
-        let picture_h = h - HEADER_HEIGHT;
-        assert!(picture_w >= 480.0, "{picture_w}");
-        assert!(picture_h >= 360.0, "{picture_h}");
     }
 }

@@ -20,7 +20,6 @@ pub mod snip;
 pub mod source_picker;
 mod stats_data;
 pub mod studio;
-pub mod studio_status;
 #[cfg(test)]
 mod test_model;
 pub mod text;

@@ -3,16 +3,20 @@
 //! `luminifex_domain::layout::studio_layout` (physical pixels, for the
 //! renderer); the interface works in logical pixels, so this converts.
 
+use luminifex_domain::design::rem;
 use luminifex_domain::layout::{studio_layout, Rect as PhysicalRect};
+use luminifex_ui::studio::footer;
 use luminifex_ui::Rect;
 
 /// Space around the video and the panel while the Studio is open, in logical
 /// pixels: both become cards with air around them (it grows with the opening).
 pub const CARD_MARGIN: f32 = 16.0;
 pub use luminifex_ui::canvas_bar::BAR_H;
-/// What the footer takes under the cards: its row, the space under it and
-/// one margin of air above, in logical pixels.
-pub const FOOTER_BAND: f32 = 128.0 + CARD_MARGIN;
+/// What the footer takes under the cards of a window `width` wide: its rows,
+/// the space under them and one margin of air above, in logical pixels.
+pub fn footer_band(width: f32) -> f32 {
+    rem(footer::EDGE) + footer::height(width) + CARD_MARGIN
+}
 
 /// The room the video and the panel have in this frame.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -49,7 +53,7 @@ pub fn place(window: (u32, u32), scale: f32, openness: f32) -> StudioPlace {
     let full = studio_layout(window, scale, 1.0);
     let logical = |r: PhysicalRect| Rect::new(r.x / scale, r.y / scale, r.w / scale, r.h / scale);
     let m = (CARD_MARGIN * scale * open).round();
-    let footer = (FOOTER_BAND * scale * open).round();
+    let footer = (footer_band(window.0 as f32 / scale) * scale * open).round();
     // What the columns and the picture share in height.
     let column = |r: PhysicalRect| PhysicalRect {
         y: m,
@@ -150,9 +154,18 @@ mod tests {
         let m = CARD_MARGIN;
         assert_eq!((side.x, side.y, side.w), (0.0, m, PANEL_WIDTH));
         assert_eq!(panel.x + panel.w, 1440.0);
-        assert_eq!(side.h, 746.0 - m - FOOTER_BAND);
+        assert_eq!(side.h, 746.0 - m - footer_band(1440.0));
         assert_eq!(p.video_logical.x - (side.x + side.w), m);
         assert_eq!(panel.x - (p.video_logical.x + p.video_logical.w), m);
+    }
+
+    #[test]
+    fn the_smallest_window_still_has_a_picture_of_480_by_270() {
+        use luminifex_domain::design::MIN_WINDOW;
+        use luminifex_domain::window_chrome::HEADER_HEIGHT;
+        let under = (MIN_WINDOW.1 - HEADER_HEIGHT) as u32;
+        let video = place((MIN_WINDOW.0 as u32, under), 1.0, 1.0).video_logical;
+        assert!(video.w >= 480.0 && video.h >= 270.0, "{video:?}");
     }
 
     #[test]
