@@ -105,9 +105,9 @@ impl StudioPanel {
             let pick = self.item(row, Action::Scene(SceneAction::SelectLayer(Some(i))));
             let hover = self.hover_amount(pick);
             if s.selected == Some(i) {
-                ui.rect(row, 10.0, t.accent.with_alpha(0.16));
+                ui.rect(row, t.accent.with_alpha(0.16));
             }
-            ui.rect(row, 10.0, t.hover.with_alpha(t.hover.a * hover));
+            ui.rect(row, t.hover.with_alpha(t.hover.a * hover));
             if i > 0 {
                 // The grip: held and dragged, it moves the layer in the order.
                 let grip = Rect::new(x, row.y, GRIP_W, row.h);
@@ -128,7 +128,7 @@ impl StudioPanel {
             let eye = Rect::new(buttons_x, cy - ICON_BUTTON / 2.0, ICON_BUTTON, ICON_BUTTON);
             let hit = self.item(eye, Action::Scene(SceneAction::ToggleLayer(i)));
             let eye_hover = self.hover_amount(hit);
-            ui.rect(eye, 8.0, t.hover.with_alpha(t.hover.a * eye_hover));
+            ui.rect(eye, t.hover.with_alpha(t.hover.a * eye_hover));
             let (ex, ey) = eye.center();
             let (icon, tone) = if layer.visible {
                 (icons::EYE, t.text)
@@ -140,7 +140,7 @@ impl StudioPanel {
             let lock = Rect::new(eye.x + ICON_BUTTON, eye.y, ICON_BUTTON, ICON_BUTTON);
             let hit = self.item(lock, Action::Scene(SceneAction::ToggleLock(i)));
             let lock_hover = self.hover_amount(hit);
-            ui.rect(lock, 8.0, t.hover.with_alpha(t.hover.a * lock_hover));
+            ui.rect(lock, t.hover.with_alpha(t.hover.a * lock_hover));
             let (lx, ly) = lock.center();
             let (icon, tone) = if layer.locked {
                 (icons::LOCK, t.accent_ink)
@@ -174,7 +174,7 @@ impl StudioPanel {
                 w,
                 2.0,
             );
-            ui.rect(line, 1.0, t.accent_ink);
+            ui.rect(line, t.accent_ink);
         }
         self.layers_footer(ui, m, (x, y, w));
         y += FOOTER_H;

@@ -13,7 +13,7 @@ use luminifex_domain::window_chrome::WindowButton;
 
 use crate::arena::header::{self as arena_header, Content, Layout, Pointing};
 use crate::input::Pointer;
-use crate::Ui;
+use crate::{Rect, Ui};
 
 /// What the pointer and the window say about the buttons of the header.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -166,6 +166,12 @@ impl Header {
             button: buttons.hover.map(button_index),
             pressed: buttons.pressed.map(button_index),
         };
+        // Only the viewer and the Creator let the picture show between the
+        // pieces; the other modes have a background of their own.
+        if matches!(model.mode, AppMode::Studio | AppMode::Settings) {
+            let h = luminifex_domain::design::rem(4.0);
+            ui.rect(Rect::new(0.0, 0.0, width, h), model.theme.bg);
+        }
         arena_header::draw(ui, &model.theme, panel, &content, &layout, point);
         // The keyboard.
         for (i, mode) in AppMode::ALL.into_iter().enumerate() {

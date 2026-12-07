@@ -188,9 +188,9 @@ impl StudioPanel {
         let hit = self.item(row, Action::Scene(SceneAction::ToggleEdit));
         let hover = self.hover_amount(hit);
         if on {
-            ui.rect(row, 9.0, t.accent.with_alpha(0.16));
+            ui.rect(row, t.accent.with_alpha(0.16));
         }
-        ui.rect(row, 9.0, t.hover.with_alpha(t.hover.a * hover));
+        ui.rect(row, t.hover.with_alpha(t.hover.a * hover));
         let color = if on { t.accent_ink } else { t.text_dim };
         ui.icon(icons::MOVE, x + 18.0, y + ROW_H / 2.0, 15.0, color);
         let line_h = ui.measure("Ag", ROW_TEXT).1;
@@ -228,7 +228,7 @@ impl StudioPanel {
                 self.register(PanelHit::Rename, shown);
             }
             let hover = self.hover_amount(PanelHit::Rename);
-            ui.rect(row, 9.0, t.hover.with_alpha(t.hover.a * hover));
+            ui.rect(row, t.hover.with_alpha(t.hover.a * hover));
             ui.icon(icons::PENCIL, x + 18.0, y + ROW_H / 2.0, 15.0, t.text_dim);
             let text = fit_text(ui, tr(lang, Key::SceneRename), ROW_TEXT, w - 48.0);
             ui.text(
@@ -245,16 +245,12 @@ impl StudioPanel {
         if let Some(shown) = intersect(field, self.clip) {
             self.register(PanelHit::EditField, shown);
         }
-        ui.panel(field, 9.0, t.surface_solid, t.accent_ink, 1.0);
+        ui.panel(field, t.surface_solid, t.accent_ink, 1.0);
         let text_x = x + 10.0;
         self.edit_room = w - 20.0 - 2.0;
         ui.text(&typed, text_x, y + (ROW_H - line_h) / 2.0, ROW_TEXT, t.text);
         let caret_x = text_x + ui.measure(&before_caret, ROW_TEXT).0;
-        ui.rect(
-            Rect::new(caret_x, y + 8.0, 1.5, ROW_H - 16.0),
-            0.75,
-            t.accent_ink,
-        );
+        ui.rect(Rect::new(caret_x, y + 8.0, 1.5, ROW_H - 16.0), t.accent_ink);
         ROW_H
     }
 
@@ -276,7 +272,7 @@ impl StudioPanel {
                 self.register(PanelHit::AskDelete, shown);
             }
             let hover = self.hover_amount(PanelHit::AskDelete);
-            ui.rect(row, 9.0, t.hover.with_alpha(t.hover.a * hover));
+            ui.rect(row, t.hover.with_alpha(t.hover.a * hover));
             ui.icon(icons::TRASH, x + 18.0, y + ROW_H / 2.0, 15.0, t.text_dim);
             let line_h = ui.measure("Ag", ROW_TEXT).1;
             let text = fit_text(ui, tr(lang, Key::TipSceneDelete), ROW_TEXT, w - 48.0);
@@ -298,13 +294,13 @@ impl StudioPanel {
         let no = Rect::new(yes.x - 6.0 - button_w, y, button_w, ROW_H);
         let hit = self.item(yes, Action::Scene(SceneAction::Delete(active)));
         let hover = self.hover_amount(hit);
-        ui.rect(yes, 9.0, t.error.with_alpha(0.16 + 0.14 * hover));
+        ui.rect(yes, t.error.with_alpha(0.16 + 0.14 * hover));
         self.button_label(ui, tr(lang, Key::SceneDeleteYes), yes, t.error);
         if let Some(shown) = intersect(no, self.clip) {
             self.register(PanelHit::CancelDelete, shown);
         }
         let hover = self.hover_amount(PanelHit::CancelDelete);
-        ui.rect(no, 9.0, t.hover.with_alpha(t.hover.a * hover));
+        ui.rect(no, t.hover.with_alpha(t.hover.a * hover));
         self.button_label(ui, tr(lang, Key::SceneDeleteNo), no, t.text);
         ROW_H
     }
@@ -335,7 +331,7 @@ impl StudioPanel {
         let row = Rect::new(x, y, w, ROW_H);
         let hit = self.item(row, action);
         let hover = self.hover_amount(hit);
-        ui.rect(row, 9.0, t.hover.with_alpha(t.hover.a * hover));
+        ui.rect(row, t.hover.with_alpha(t.hover.a * hover));
         ui.icon(icon, x + 18.0, y + ROW_H / 2.0, 15.0, t.text_dim);
         let line_h = ui.measure("Ag", ROW_TEXT).1;
         let text = fit_text(ui, label, ROW_TEXT, w - 38.0 - 10.0);

@@ -63,7 +63,7 @@ pub fn primary(
     } else {
         (t.ink_dim, t.ink_dim)
     };
-    ui.rect(r, 0.0, t.accent);
+    ui.rect(r, t.accent);
     two_lines(ui, r, (title, PRIMARY), help, ink, help_ink);
     finish(ui, t, r, state, ink);
 }
@@ -82,7 +82,7 @@ pub fn secondary(
     let state = state.effective();
     let r = if state.hover { lifted(r, lift) } else { r };
     let ink = if state.enabled { t.ink } else { t.ink_dim };
-    ui.rect(r, 0.0, t.panel);
+    ui.rect(r, t.panel);
     two_lines(ui, r, (title, SECTION), help, ink, t.ink_dim);
     finish(ui, t, r, state, ink);
 }
@@ -99,7 +99,7 @@ pub fn recording(
 ) {
     let state = state.effective();
     let r = if state.hover { lifted(r, lift) } else { r };
-    ui.rect(r, 0.0, t.rec);
+    ui.rect(r, t.rec);
     two_lines(ui, r, (title, SECTION), help, t.on_rec, t.on_rec);
     finish(ui, t, r, state, t.on_rec);
 }
@@ -113,7 +113,7 @@ pub fn text_width(ui: &mut Ui, label: &str) -> f32 {
 pub fn text(ui: &mut Ui, t: &Theme, r: Rect, label: &str, fill: bool, state: State) {
     let state = state.effective();
     if fill {
-        ui.rect(r, 0.0, t.panel);
+        ui.rect(r, t.panel);
     }
     let ink = if state.enabled { t.ink } else { t.ink_dim };
     if state.hover {

@@ -11,8 +11,8 @@ const STROKE: f32 = 8.0;
 
 /// Draws the logo with its top-left at `(x, y)`.
 pub fn draw(ui: &mut Ui, t: &Theme, x: f32, y: f32) {
-    ui.rect(Rect::new(x, y, STROKE, SIZE), 0.0, t.accent);
-    ui.rect(Rect::new(x, y + SIZE - STROKE, SIZE, STROKE), 0.0, t.accent);
+    ui.rect(Rect::new(x, y, STROKE, SIZE), t.accent);
+    ui.rect(Rect::new(x, y + SIZE - STROKE, SIZE, STROKE), t.accent);
 }
 
 #[cfg(test)]

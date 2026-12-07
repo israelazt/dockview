@@ -112,12 +112,10 @@ pub fn draw(
         None => (theme.error, theme.border),
     };
 
-    ui.shadow(rect, HEIGHT / 2.0, 16.0, theme.shadow);
-    ui.panel(rect, HEIGHT / 2.0, theme.surface, border, 1.0);
+    ui.panel(rect, theme.surface, border, 1.0);
     let alpha = dot_opacity(seconds, starting, animations);
     ui.rect(
         Rect::new(rect.x + PAD_X, cy - DOT / 2.0, DOT, DOT),
-        DOT / 2.0,
         dot.with_alpha(alpha),
     );
     let line_h = ui.measure("Ag", STYLE).1;

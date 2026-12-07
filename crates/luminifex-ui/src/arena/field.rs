@@ -20,7 +20,7 @@ pub fn height() -> f32 {
 /// text is cut at the left to show its end when it is too long.
 pub fn draw(ui: &mut Ui, t: &Theme, mode: AppMode, r: Rect, text: &str, caret: bool, state: State) {
     let state = state.effective();
-    ui.panel(r, 0.0, t.panel2(mode), t.field_border, FIELD_BORDER);
+    ui.panel(r, t.panel2(mode), t.field_border, FIELD_BORDER);
     let room = (r.w - 2.0 * rem(PAD) - 2.0 * FIELD_BORDER).max(0.0);
     let chars: Vec<char> = text.chars().collect();
     let mut from = 0;
@@ -37,7 +37,7 @@ pub fn draw(ui: &mut Ui, t: &Theme, mode: AppMode, r: Rect, text: &str, caret: b
     let (x, y) = (r.x + rem(PAD), r.y + (r.h - h) / 2.0);
     ui.text(&shown, x, y, BODY.style, t.ink);
     if caret {
-        ui.rect(Rect::new(x + w, y + 2.0, 2.0, h - 4.0), 0.0, t.ink);
+        ui.rect(Rect::new(x + w, y + 2.0, 2.0, h - 4.0), t.ink);
     }
     if state.focused {
         focus_outline(ui, r, t.ink);

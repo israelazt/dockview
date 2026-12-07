@@ -63,22 +63,22 @@ impl StudioPanel {
             let hover = self.hover_amount(hit);
             let on = i == active;
             if on {
-                ui.rect(row, 10.0, t.accent.with_alpha(0.16));
+                ui.rect(row, t.accent.with_alpha(0.16));
             }
-            ui.rect(row, 10.0, t.hover.with_alpha(t.hover.a * hover));
+            ui.rect(row, t.hover.with_alpha(t.hover.a * hover));
             let cy = top + SCENE_ROW_H / 2.0;
             let dot = if on {
                 t.brand
             } else {
                 t.text_dim.with_alpha(0.35)
             };
-            ui.rect(Rect::new(x + 11.0, cy - 3.5, 7.0, 7.0), 3.5, dot);
+            ui.rect(Rect::new(x + 11.0, cy - 3.5, 7.0, 7.0), dot);
             // The key, in a chip at the right, takes its room first.
             let mut right = x + w - 8.0;
             if let Some(key) = hotkey(i) {
                 let chip_w = ui.measure(&key, TAG).0 + 12.0;
                 let chip = Rect::new(right - chip_w, cy - 9.0, chip_w, 18.0);
-                ui.rect(chip, 6.0, t.hover.with_alpha(t.hover.a * 1.5));
+                ui.rect(chip, t.hover.with_alpha(t.hover.a * 1.5));
                 let key_h = ui.measure(&key, TAG).1;
                 ui.text(&key, chip.x + 6.0, cy - key_h / 2.0, TAG, t.text_dim);
                 right -= chip_w + 8.0;

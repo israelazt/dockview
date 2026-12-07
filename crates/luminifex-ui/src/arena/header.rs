@@ -120,8 +120,8 @@ pub fn draw(
     l: &Layout,
     point: Pointing,
 ) {
-    ui.rect(l.left, 0.0, panel);
-    ui.rect(l.right, 0.0, panel);
+    ui.rect(l.left, panel);
+    ui.rect(l.right, panel);
     logo::draw(ui, t, l.logo.x, l.logo.y);
     BRAND.draw(ui, content.brand, l.brand.0, l.brand.1, t.ink);
 
@@ -184,7 +184,7 @@ pub fn draw(
             _ => (None, t.ink),
         };
         if let Some(fill) = fill {
-            ui.rect(*rect, 0.0, fill);
+            ui.rect(*rect, fill);
         }
         if hover && fill.is_none() {
             ui.set_opacity(0.75);

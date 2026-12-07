@@ -154,7 +154,7 @@ impl Viewer {
         } else {
             main
         };
-        ui.rect(shown, 0.0, t.accent);
+        ui.rect(shown, t.accent);
         let pad = rem(2.0);
         let label = tr(lang, Key::Fullscreen).to_uppercase();
         let lh = PRIMARY.measure(ui, &label).1;
@@ -179,7 +179,7 @@ impl Viewer {
         }
 
         // The second piece.
-        ui.rect(side, 0.0, t.panel_viewer);
+        ui.rect(side, t.panel_viewer);
         let mut x = side.x + gap;
         let ty = |s: &str, ui: &mut Ui| side.y + (side.h - BODY.measure(ui, s).1) / 2.0;
         let gy = ty(game, ui);

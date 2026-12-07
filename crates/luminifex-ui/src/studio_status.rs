@@ -2,7 +2,6 @@
 //! how the picture is doing (frames, delay, losses). It only shows. The data
 //! is a plain function of what the app measures, tested without a window.
 
-use luminifex_domain::design::RADIUS_CARD;
 use luminifex_domain::hud::latency_tier;
 use luminifex_domain::i18n::{tr, Key};
 use luminifex_domain::stats::Stats;
@@ -84,10 +83,10 @@ pub fn data(m: &Model, stats: &Stats) -> StatusData {
 pub fn draw(ui: &mut Ui, m: &Model, stats: &Stats, area: Rect) {
     let t = &m.theme;
     let d = data(m, stats);
-    ui.panel(area, RADIUS_CARD, t.surface_solid, t.border, 1.0);
+    ui.panel(area, t.surface_solid, t.border, 1.0);
     let cy = area.y + area.h / 2.0;
     let line = |ui: &mut Ui, style| ui.measure("Ag", style).1;
-    ui.rect(Rect::new(area.x + PAD, cy - 3.5, 7.0, 7.0), 3.5, d.dot);
+    ui.rect(Rect::new(area.x + PAD, cy - 3.5, 7.0, 7.0), d.dot);
     let left = area.x + PAD + 7.0 + 8.0;
     // The scene name takes what the figures leave.
     let mut right = area.x + area.w - PAD;

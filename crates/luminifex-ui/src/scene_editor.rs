@@ -230,11 +230,11 @@ impl SceneEditor {
         let color = m.theme.text.with_alpha(0.16);
         for x in grid_lines(true) {
             let sx = picture.x + x * picture.w;
-            ui.rect(Rect::new(sx - 0.5, picture.y, 1.0, picture.h), 0.0, color);
+            ui.rect(Rect::new(sx - 0.5, picture.y, 1.0, picture.h), color);
         }
         for y in grid_lines(false) {
             let sy = picture.y + y * picture.h;
-            ui.rect(Rect::new(picture.x, sy - 0.5, picture.w, 1.0), 0.0, color);
+            ui.rect(Rect::new(picture.x, sy - 0.5, picture.w, 1.0), color);
         }
     }
 
@@ -258,7 +258,7 @@ impl SceneEditor {
         let (x, y, w, h) = picture.to_screen(self.rect_of(m, i));
         let rect = Rect::new(x, y, w, h);
         // A light tint and a frame: the layer underneath stays visible.
-        ui.rect(rect, 0.0, t.accent.with_alpha(0.10));
+        ui.rect(rect, t.accent.with_alpha(0.10));
         ui.outline(rect, 2.0, t.accent);
         // The name, on a chip over the top left corner.
         let name = &layers[i].name;
@@ -269,7 +269,7 @@ impl SceneEditor {
             text_w + 14.0,
             text_h + 6.0,
         );
-        ui.rect(chip, 5.0, t.accent);
+        ui.rect(chip, t.accent);
         ui.text(
             name,
             chip.x + 7.0,
@@ -281,18 +281,18 @@ impl SceneEditor {
             let (ax, ay) = handle.anchor();
             let (cx, cy) = (x + ax * w, y + ay * h);
             let spot = Rect::new(cx - HANDLE / 2.0, cy - HANDLE / 2.0, HANDLE, HANDLE);
-            ui.panel(spot, 2.5, t.text, t.accent, 1.5);
+            ui.panel(spot, t.text, t.accent, 1.5);
         }
         // Guides across the whole picture, on top of everything else.
         let g = self.active_guides(m, mods);
         let line = t.accent.with_alpha(0.9);
         for x in g.x {
             let sx = picture.x + x * picture.w;
-            ui.rect(Rect::new(sx - 0.5, picture.y, 1.0, picture.h), 0.0, line);
+            ui.rect(Rect::new(sx - 0.5, picture.y, 1.0, picture.h), line);
         }
         for y in g.y {
             let sy = picture.y + y * picture.h;
-            ui.rect(Rect::new(picture.x, sy - 0.5, picture.w, 1.0), 0.0, line);
+            ui.rect(Rect::new(picture.x, sy - 0.5, picture.w, 1.0), line);
         }
     }
 }

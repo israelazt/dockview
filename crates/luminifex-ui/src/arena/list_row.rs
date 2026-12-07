@@ -15,7 +15,7 @@ const SIDE: f32 = 2.0;
 /// each side, and above the bar so it never covers a text).
 pub fn draw(ui: &mut Ui, t: &Theme, mode: AppMode, r: Rect, active: bool, state: State) -> Rect {
     let state = state.effective();
-    ui.rect(r, 0.0, if active { t.panel2(mode) } else { t.panel });
+    ui.rect(r, if active { t.panel2(mode) } else { t.panel });
     if active {
         bar(ui, r, t.accent_ink);
     }

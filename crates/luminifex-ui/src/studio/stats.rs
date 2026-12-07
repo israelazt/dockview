@@ -88,7 +88,6 @@ impl StudioPanel {
         {
             ui.rect(
                 Rect::new(x + 10.0, y + 5.0, 8.0, 8.0),
-                4.0,
                 tone_color(*finding, t),
             );
             for (i, line) in lines.iter().enumerate() {

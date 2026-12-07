@@ -50,7 +50,7 @@ fn recording(m: &Model) -> bool {
 }
 
 fn piece(ui: &mut Ui, r: Rect, color: Color) {
-    ui.rect(r, 0.0, color);
+    ui.rect(r, color);
 }
 
 pub(super) fn draw_all(c: &mut Creator, ui: &mut Ui, m: &Model, p: &Pointer, l: &Layout) {
@@ -118,7 +118,7 @@ fn draw_tile(c: &mut Creator, ui: &mut Ui, m: &Model, p: &Pointer, which: Which,
 
     // The recording button of the tile.
     let (label, fill, ink) = tile_button(m, which);
-    ui.rect(btn, 0.0, fill(t));
+    ui.rect(btn, fill(t));
     centered(ui, btn, label, BODY, ink(t), btn.w - rem(1.0));
     let st = ui
         .focus
@@ -227,7 +227,7 @@ fn bands(ui: &mut Ui, t: &Theme, view: Rect, pic: Option<Rect>) {
         Rect::new(pic.x + pic.w, pic.y, view.x + view.w - pic.x - pic.w, pic.h),
     ] {
         if r.w > 0.5 && r.h > 0.5 {
-            ui.rect(r, 0.0, band);
+            ui.rect(r, band);
         }
     }
 }
@@ -242,7 +242,7 @@ fn camera_view(c: &mut Creator, ui: &mut Ui, m: &Model, view: Rect) {
             c.views.camera = Some(pic);
         }
         Some(key) => {
-            ui.rect(view, 0.0, t.behind_video);
+            ui.rect(view, t.behind_video);
             centered(
                 ui,
                 view,
@@ -257,7 +257,7 @@ fn camera_view(c: &mut Creator, ui: &mut Ui, m: &Model, view: Rect) {
 
 fn mic_bars(c: &mut Creator, ui: &mut Ui, m: &Model, view: Rect) {
     let t = &m.theme;
-    ui.rect(view, 0.0, t.panel2_creator);
+    ui.rect(view, t.panel2_creator);
     let (bw, gap) = (rem(0.5), rem(0.5));
     let count = ((view.w - 2.0 * rem(2.0)) / (bw + gap)).floor().max(1.0) as usize;
     let off = m.mic.state == MicState::Off;
@@ -272,14 +272,14 @@ fn mic_bars(c: &mut Creator, ui: &mut Ui, m: &Model, view: Rect) {
         } else {
             (level * usable).max(rem(0.5))
         };
-        ui.rect(Rect::new(x, mid - h / 2.0, bw, h), 0.0, t.accent_ink);
+        ui.rect(Rect::new(x, mid - h / 2.0, bw, h), t.accent_ink);
         x -= bw + gap;
     }
 }
 
 fn device_list(c: &mut Creator, ui: &mut Ui, m: &Model, p: &Pointer, which: Which, view: Rect) {
     let t = &m.theme;
-    ui.rect(view, 0.0, t.panel2_creator);
+    ui.rect(view, t.panel2_creator);
     let row_h = rem(3.0);
     let back = Rect::new(view.x, view.y, view.w, row_h);
     let back_label = tr(m.lang, Key::TileBack);
@@ -341,7 +341,7 @@ fn device_list(c: &mut Creator, ui: &mut Ui, m: &Model, p: &Pointer, which: Whic
     if which == Which::Camera && m.camera.chosen() {
         // The delay of the camera, a step at a time.
         let r = Rect::new(view.x, (view.y + view.h - row_h).max(y), view.w, row_h);
-        ui.rect(r, 0.0, t.panel);
+        ui.rect(r, t.panel);
         let label =
             tr(m.lang, Key::CameraDelayValue).replace("{n}", &m.camera.delay_ms.to_string());
         let ly = r.y + (r.h - BODY.measure(ui, &label).1) / 2.0;

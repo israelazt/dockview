@@ -55,7 +55,7 @@ pub fn place(ui: &mut Ui, words: &Words<'_>, top: f32) -> Placed {
 /// header is hidden.
 pub fn draw(ui: &mut Ui, theme: &Theme, words: &Words<'_>, top: f32) {
     let p = place(ui, words, top);
-    ui.rect(p.rect, 0.0, theme.fault);
+    ui.rect(p.rect, theme.fault);
     let x = p.rect.x + rem(2.0);
     let h = NOTICE.measure(ui, &p.title).1;
     NOTICE.draw(ui, &p.title, x, p.rect.y + rem(1.0), theme.on_fault);

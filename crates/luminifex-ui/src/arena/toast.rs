@@ -87,7 +87,7 @@ impl ToastHost {
         let h = (lines.len() as f32 * line_h + 2.0 * pady).max(rem(4.0));
         let y = rem(6.0).min((screen_h - h).max(0.0));
         let rect = Rect::new(((screen_w - w) / 2.0).round(), y, w.round(), h.round());
-        ui.rect(rect, 0.0, theme.ink);
+        ui.rect(rect, theme.ink);
         let top = rect.y + (rect.h - lines.len() as f32 * line_h) / 2.0;
         for (i, line) in lines.iter().enumerate() {
             let lw = NOTICE.measure(ui, line).0;

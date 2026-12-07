@@ -1,7 +1,6 @@
 //! Drawing the Studio panel: its background, its header, the sections and the
 //! scroll bar.
 
-use luminifex_domain::design::RADIUS_CARD;
 use luminifex_domain::i18n::{tr, Key};
 use luminifex_domain::stats::Stats;
 use luminifex_domain::theme::Theme;
@@ -19,7 +18,7 @@ impl StudioPanel {
     /// The card: rounded, with a fine border (its shadow is drawn by the window,
     /// with the air around the cards).
     pub(super) fn draw_frame(&self, ui: &mut Ui, t: &Theme, panel: Rect) {
-        ui.panel(panel, RADIUS_CARD, t.surface_solid, t.border, 1.0);
+        ui.panel(panel, t.surface_solid, t.border, 1.0);
     }
 
     /// The title and the close button, over a line.
@@ -41,7 +40,7 @@ impl StudioPanel {
         );
         self.register(PanelHit::Close, button);
         let hover = self.hover_amount(PanelHit::Close);
-        ui.rect(button, BUTTON / 2.0, t.hover.with_alpha(t.hover.a * hover));
+        ui.rect(button, t.hover.with_alpha(t.hover.a * hover));
         let (cx, cy) = button.center();
         ui.icon(
             icons::CLOSE,
@@ -52,7 +51,6 @@ impl StudioPanel {
         );
         ui.rect(
             Rect::new(panel.x, panel.y + TOP_H - 1.0, panel.w, 1.0),
-            0.0,
             t.border,
         );
     }
@@ -78,7 +76,7 @@ impl StudioPanel {
             if cards {
                 // A card of its own: always open, so the header is a title.
                 let card = Rect::new(list.x, top, list.w, HEADER_H + row.body);
-                ui.panel(card, RADIUS_CARD, t.surface_solid, t.border, 1.0);
+                ui.panel(card, t.surface_solid, t.border, 1.0);
                 let line_h = ui.measure("Ag", SECTION).1;
                 ui.text(
                     tr(m.lang, row.section.title_in(self.scope)),
@@ -121,7 +119,7 @@ impl StudioPanel {
                 header.w - 16.0,
                 HEADER_H - 6.0,
             );
-            ui.rect(wash, 8.0, t.hover.with_alpha(t.hover.a * hover));
+            ui.rect(wash, t.hover.with_alpha(t.hover.a * hover));
             let open = self.is_open(row.section);
             let chevron = if open {
                 icons::CHEVRON_DOWN
@@ -140,7 +138,7 @@ impl StudioPanel {
             );
             self.draw_section_body(ui, m, stats, row, header, list);
             let end = header.y + HEADER_H + row.body;
-            ui.rect(Rect::new(list.x, end - 1.0, list.w, 1.0), 0.0, t.border);
+            ui.rect(Rect::new(list.x, end - 1.0, list.w, 1.0), t.border);
         }
     }
 
@@ -193,6 +191,6 @@ impl StudioPanel {
             return;
         };
         let bar = Rect::new(list.x + list.w - 6.0, list.y + offset, 3.0, length);
-        ui.rect(bar, 1.5, t.text_dim.with_alpha(0.45));
+        ui.rect(bar, t.text_dim.with_alpha(0.45));
     }
 }

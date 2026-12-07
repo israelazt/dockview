@@ -64,7 +64,7 @@ pub(super) fn footer(c: &mut Creator, ui: &mut Ui, m: &Model, p: &Pointer, l: &L
     let recording = m.rec.state != RecState::Idle;
 
     // Summary.
-    ui.rect(summary, 0.0, t.panel);
+    ui.rect(summary, t.panel);
     let files = files_text(m);
     let (fh, dh) = (ROW_STRONG.measure(ui, &files).1, DATA.measure(ui, "Ag").1);
     let top = summary.y + (summary.h - fh - dh) / 2.0;
@@ -108,7 +108,7 @@ pub(super) fn footer(c: &mut Creator, ui: &mut Ui, m: &Model, p: &Pointer, l: &L
     );
     if recording {
         let help = key_or(m, key, Key::FooterStop, "");
-        ui.rect(record, 0.0, t.rec);
+        ui.rect(record, t.rec);
         button::recording(
             ui,
             t,
@@ -132,7 +132,7 @@ pub(super) fn footer(c: &mut Creator, ui: &mut Ui, m: &Model, p: &Pointer, l: &L
         };
         let title = tr(lang, Key::FooterJustRecord).to_uppercase();
         let help = (!help.is_empty()).then_some(help);
-        ui.rect(record, 0.0, t.panel);
+        ui.rect(record, t.panel);
         button::secondary(ui, t, inner, &title, help.as_deref(), st, 0.0);
         record_icon::draw(
             ui,

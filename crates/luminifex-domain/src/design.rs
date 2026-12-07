@@ -39,11 +39,6 @@ pub const MOTION_HOVER_MS: u32 = 120;
 pub const TOAST_CREATOR_SECS: f32 = 2.6;
 pub const TOAST_SECS: f32 = 2.2;
 
-/// Nothing is round in Arena. These go in the last block of the plan.
-pub const RADIUS_CARD: f32 = 0.0;
-pub const RADIUS_CONTROL: f32 = 0.0;
-pub const RADIUS_CHIP: f32 = 0.0;
-
 /// The smallest the window can be made: below it the frame (title bar, row,
 /// rail, strip) and the Studio panel no longer leave a useful picture.
 pub const MIN_WINDOW: (f32, f32) = (960.0, 540.0);
@@ -57,11 +52,6 @@ mod tests {
         assert_eq!(rem(1.0), 16.0);
         assert_eq!(rem(4.0), 64.0);
         assert_eq!(rem(0.5), 8.0);
-    }
-
-    #[test]
-    fn nothing_is_round() {
-        assert_eq!((RADIUS_CARD, RADIUS_CONTROL, RADIUS_CHIP), (0.0, 0.0, 0.0));
     }
 
     #[test]

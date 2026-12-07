@@ -182,16 +182,10 @@ pub fn draw_card_frame(
     air_rects.push(Rect::new(edge, v.y, (w - edge).max(0.0), v.h));
     for r in air_rects {
         if r.w > 0.0 && r.h > 0.0 {
-            ui.rect(r, 0.0, air);
+            ui.rect(r, air);
         }
     }
     ui.outline(v, 1.0, theme.border);
-    ui.shadow(
-        panel,
-        luminifex_domain::design::RADIUS_CARD,
-        18.0,
-        theme.shadow,
-    );
     ui.set_opacity(1.0);
 }
 

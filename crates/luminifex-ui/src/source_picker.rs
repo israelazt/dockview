@@ -2,7 +2,6 @@
 //! capture cards, the screens and the windows, to change what is shown without
 //! leaving the viewer. It draws in the same coordinates as the readouts.
 
-use luminifex_domain::design::{RADIUS_CARD, RADIUS_CONTROL};
 use luminifex_domain::i18n::{tr, Key};
 use luminifex_domain::navigation::AppMode;
 use luminifex_domain::theme::Theme;
@@ -225,8 +224,7 @@ impl SourcePicker {
         }
         self.scroll = self.scroll.clamp(0.0, max_scroll);
 
-        ui.shadow(rect, RADIUS_CARD, 20.0, theme.shadow);
-        ui.panel(rect, RADIUS_CARD, theme.surface_solid, theme.border, 1.0);
+        ui.panel(rect, theme.surface_solid, theme.border, 1.0);
         ui.set_clip(Some(Rect::new(rect.x, rect.y + PAD, rect.w, view_h)));
         self.hover = None;
         let mut top = rect.y + PAD - self.scroll;
@@ -288,9 +286,9 @@ impl SourcePicker {
 
 fn draw_row(ui: &mut Ui, theme: &Theme, label: &str, current: bool, over: bool, r: Rect) {
     if current {
-        ui.rect(r, RADIUS_CONTROL, theme.brand.with_alpha(0.12));
+        ui.rect(r, theme.brand.with_alpha(0.12));
     } else if over {
-        ui.rect(r, RADIUS_CONTROL, theme.hover);
+        ui.rect(r, theme.hover);
     }
     let text = fit(ui, label, r.w - 16.0 - 28.0);
     let (_, h) = ui.measure(&text, ROW_TEXT);

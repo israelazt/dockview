@@ -129,7 +129,7 @@ impl StudioPanel {
             let button = Rect::new(bx, y, ROW_H, ROW_H);
             let hit = self.item(button, action);
             let hover = self.hover_amount(hit);
-            ui.rect(button, ROW_H / 2.0, t.hover.with_alpha(t.hover.a * hover));
+            ui.rect(button, t.hover.with_alpha(t.hover.a * hover));
             let (cx, cy) = button.center();
             ui.icon(icon, cx, cy, 14.0, t.text);
         }
@@ -175,10 +175,10 @@ impl StudioPanel {
         let bar = Rect::new(x + 10.0, y + (METER_H - 4.0) / 2.0, w - 20.0, 4.0);
         match m.mic.state {
             MicState::Live => {
-                ui.rect(bar, 2.0, t.track);
+                ui.rect(bar, t.track);
                 // The square root makes quiet sounds visible.
                 let filled = m.mic.level.clamp(0.0, 1.0).sqrt() * bar.w;
-                ui.rect(Rect::new(bar.x, bar.y, filled, bar.h), 2.0, t.accent_ink);
+                ui.rect(Rect::new(bar.x, bar.y, filled, bar.h), t.accent_ink);
             }
             MicState::Unavailable => {
                 let line_h = ui.measure("Ag", NOTE).1;
@@ -191,7 +191,7 @@ impl StudioPanel {
                 );
             }
             MicState::Off | MicState::Starting => {
-                ui.rect(bar, 2.0, t.track.with_alpha(t.track.a * 0.5));
+                ui.rect(bar, t.track.with_alpha(t.track.a * 0.5));
             }
         }
         METER_H

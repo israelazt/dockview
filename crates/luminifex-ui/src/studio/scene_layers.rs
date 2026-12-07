@@ -42,14 +42,14 @@ impl StudioPanel {
         let pick = self.item(row, Action::Scene(SceneAction::SelectLayer(Some(index))));
         let hover = self.hover_amount(pick);
         if chosen {
-            ui.rect(row, 9.0, t.accent.with_alpha(0.16));
+            ui.rect(row, t.accent.with_alpha(0.16));
         }
-        ui.rect(row, 9.0, t.hover.with_alpha(t.hover.a * hover));
+        ui.rect(row, t.hover.with_alpha(t.hover.a * hover));
 
         let eye = Rect::new(x, button_y, ICON_BUTTON, ICON_BUTTON);
         let hit = self.item(eye, Action::Scene(SceneAction::ToggleLayer(index)));
         let hover = self.hover_amount(hit);
-        ui.rect(eye, 8.0, t.hover.with_alpha(t.hover.a * hover));
+        ui.rect(eye, t.hover.with_alpha(t.hover.a * hover));
         let (cx, cy) = eye.center();
         let icon = if visible { icons::EYE } else { icons::EYE_OFF };
         ui.icon(
@@ -139,7 +139,7 @@ impl StudioPanel {
     ) {
         let hit = self.item(rect, action);
         let hover = self.hover_amount(hit);
-        ui.rect(rect, 8.0, t.hover.with_alpha(t.hover.a * hover));
+        ui.rect(rect, t.hover.with_alpha(t.hover.a * hover));
         let (cx, cy) = rect.center();
         ui.icon(icon, cx, cy, size, t.text_dim);
     }

@@ -113,7 +113,7 @@ pub(super) fn draw(c: &mut Creator, ui: &mut Ui, m: &Model, p: &Pointer, dt: f32
     ui.set_offset(away.0, away.1);
 
     // Draw.
-    ui.rect(state, 0.0, t.panel);
+    ui.rect(state, t.panel);
     let mut x = state.x + rem(2.0);
     for ((name, dot), width) in items.iter().zip(&widths) {
         let side = status_dot::draw(ui, t, *dot, x, state.y + (state.h - rem(1.0)) / 2.0);
@@ -148,7 +148,7 @@ pub(super) fn draw(c: &mut Creator, ui: &mut Ui, m: &Model, p: &Pointer, dt: f32
         ),
     ] {
         let st = ui.focus.state(id, r, label, hover(r), input);
-        ui.rect(r, 0.0, fill);
+        ui.rect(r, fill);
         let lh = SECTION.measure(ui, label).1;
         let lw = SECTION.measure(ui, label).0;
         SECTION.draw(
@@ -169,7 +169,7 @@ pub(super) fn draw(c: &mut Creator, ui: &mut Ui, m: &Model, p: &Pointer, dt: f32
         }
     }
     if let Some((view, note)) = monitor {
-        ui.rect(note, 0.0, t.panel);
+        ui.rect(note, t.panel);
         let text = tr(lang, Key::FsMonitorNote);
         let fitted = crate::fit::fit_text(ui, text, BODY.style, note.w - 2.0 * rem(2.0));
         BODY.draw(ui, &fitted, note.x + rem(2.0), note.y + rem(1.0), t.ink);

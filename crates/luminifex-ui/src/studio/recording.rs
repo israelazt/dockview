@@ -240,7 +240,7 @@ impl StudioPanel {
     /// `[ - ]  30 s  [ + ]` on a track.
     fn stepper(&mut self, ui: &mut Ui, m: &Model, (x, y, w): (f32, f32, f32)) {
         let t = &m.theme;
-        ui.rect(Rect::new(x, y, w, STEPPER_H), 12.0, t.segment_track);
+        ui.rect(Rect::new(x, y, w, STEPPER_H), t.segment_track);
         for (icon, delta, bx) in [
             (icons::MINUS, -1, x + 4.0),
             (icons::PLUS, 1, x + w - 4.0 - STEP_BUTTON),
@@ -253,7 +253,7 @@ impl StudioPanel {
             );
             let hit = self.item(button, Action::ReplayLength(delta));
             let hover = self.hover_amount(hit);
-            ui.rect(button, 10.0, t.hover.with_alpha(t.hover.a * hover));
+            ui.rect(button, t.hover.with_alpha(t.hover.a * hover));
             let (cx, cy) = button.center();
             ui.icon(icon, cx, cy, 15.0, t.text);
         }
@@ -298,15 +298,14 @@ impl StudioPanel {
         } else {
             (t.segment_track, t.text_dim)
         };
-        ui.rect(rect, 12.0, fill);
+        ui.rect(rect, fill);
         if accent && hover > 0.002 {
             ui.rect(
                 rect,
-                12.0,
                 luminifex_domain::theme::Color::hex(0xFFFFFF, 0.14 * hover),
             );
         } else if hover > 0.002 {
-            ui.rect(rect, 12.0, t.hover.with_alpha(t.hover.a * hover));
+            ui.rect(rect, t.hover.with_alpha(t.hover.a * hover));
         }
         let label_w = ui.measure(label, BUTTON_LABEL).0 + 26.0;
         let label_h = ui.measure("Ag", BUTTON_LABEL).1;
@@ -340,9 +339,9 @@ impl StudioPanel {
         } else {
             t.segment_track
         };
-        ui.rect(rect, 12.0, fill);
+        ui.rect(rect, fill);
         if hover > 0.002 {
-            ui.rect(rect, 12.0, t.hover.with_alpha(t.hover.a * hover));
+            ui.rect(rect, t.hover.with_alpha(t.hover.a * hover));
         }
         let ink = if recording {
             luminifex_domain::theme::Color::hex(0xFFFFFF, 1.0)
@@ -353,17 +352,7 @@ impl StudioPanel {
         let label_h = ui.measure("Ag", BUTTON_LABEL).1;
         let start = x + (w - label_w) / 2.0;
         let cy = y + BUTTON_H / 2.0;
-        let size = 12.0;
-        let (radius, color) = if recording {
-            (3.0, ink)
-        } else {
-            (size / 2.0, t.error)
-        };
-        ui.rect(
-            Rect::new(start + 8.0 - size / 2.0, cy - size / 2.0, size, size),
-            radius,
-            color,
-        );
+        crate::arena::record_icon::draw(ui, t, start + 8.0, cy, recording);
         ui.text(
             label,
             start + 26.0,
@@ -387,9 +376,9 @@ impl StudioPanel {
         let rect = Rect::new(x, y, w, ROW_H);
         let hit = self.item(rect, action);
         let hover = self.hover_amount(hit);
-        ui.rect(rect, 10.0, t.segment_track);
+        ui.rect(rect, t.segment_track);
         if hover > 0.002 {
-            ui.rect(rect, 10.0, t.hover.with_alpha(t.hover.a * hover));
+            ui.rect(rect, t.hover.with_alpha(t.hover.a * hover));
         }
         let style = TextStyle::new(13.0, Weight::Medium);
         let label_w = ui.measure(label, style).0;

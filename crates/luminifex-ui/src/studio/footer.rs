@@ -90,7 +90,7 @@ impl Footer {
         self.areas.extend([audio, save, record, live]);
 
         // Audio: two rows.
-        ui.rect(audio, 0.0, t.panel);
+        ui.rect(audio, t.panel);
         let (pad, row_h) = (rem(2.0), rem(3.0));
         let game = tr(lang, Key::ViewerGame);
         let mic = tr(lang, Key::TileMic);
@@ -157,7 +157,7 @@ impl Footer {
             true,
         );
         if recording {
-            ui.rect(record, 0.0, t.rec);
+            ui.rect(record, t.rec);
             let stop = tr(lang, Key::FsStop);
             button::recording(
                 ui,
@@ -169,7 +169,7 @@ impl Footer {
                 0.0,
             );
         } else {
-            ui.rect(record, 0.0, t.panel);
+            ui.rect(record, t.panel);
             let title = tr(lang, Key::StudioFooterRecord).to_uppercase();
             button::secondary(
                 ui,

@@ -30,7 +30,7 @@ impl Dot {
 /// Draws the dot with its top-left at `(x, y)`; returns its side.
 pub fn draw(ui: &mut Ui, t: &Theme, dot: Dot, x: f32, y: f32) -> f32 {
     let side = rem(DOT);
-    ui.rect(Rect::new(x, y, side, side), 0.0, dot.color(t));
+    ui.rect(Rect::new(x, y, side, side), dot.color(t));
     side
 }
 

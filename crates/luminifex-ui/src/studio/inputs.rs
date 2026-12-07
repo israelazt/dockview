@@ -62,10 +62,9 @@ impl StudioPanel {
         let dragging = self.pressed == Some(hit);
         let grow = self.hover_amount(hit).max(if dragging { 1.0 } else { 0.0 });
         let value = value.clamp(0.0, 1.0);
-        ui.rect(track, 2.0, t.track);
+        ui.rect(track, t.track);
         ui.rect(
             Rect::new(track.x, track.y, track.w * value, track.h),
-            2.0,
             t.accent_ink,
         );
         let knob_x = track.x + track.w * value;
@@ -73,12 +72,11 @@ impl StudioPanel {
         if grow > 0.01 {
             ui.rect(
                 Rect::new(knob_x - halo, cy - halo, halo * 2.0, halo * 2.0),
-                halo,
                 t.accent_ink.with_alpha(0.22 * grow),
             );
         }
         let r = 6.0 + grow;
-        ui.rect(Rect::new(knob_x - r, cy - r, r * 2.0, r * 2.0), r, t.text);
+        ui.rect(Rect::new(knob_x - r, cy - r, r * 2.0, r * 2.0), t.text);
         ROW_H
     }
 
@@ -97,7 +95,7 @@ impl StudioPanel {
     ) {
         let hit = self.item(row, action);
         let hover = self.hover_amount(hit);
-        ui.rect(row, 10.0, t.hover.with_alpha(t.hover.a * hover * 0.6));
+        ui.rect(row, t.hover.with_alpha(t.hover.a * hover * 0.6));
 
         let target = if on { 1.0 } else { 0.0 };
         let current = self.slide.get(key).copied().unwrap_or(target);
@@ -107,16 +105,11 @@ impl StudioPanel {
             target
         };
         self.slide.insert(key, amount);
-        ui.rect(
-            track,
-            track.h / 2.0,
-            lerp_color(t.track, t.accent_ink, amount),
-        );
+        ui.rect(track, lerp_color(t.track, t.accent_ink, amount));
         let r = track.h / 2.0 - 2.0;
         let knob_x = track.x + 2.0 + (track.w - track.h) * amount;
         ui.rect(
             Rect::new(knob_x, track.y + 2.0, r * 2.0, r * 2.0),
-            r,
             Color::hex(0xFFFFFF, 1.0),
         );
     }

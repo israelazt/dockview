@@ -3,7 +3,6 @@
 //! whether the replay is armed. It draws in the content's coordinates and has one button, the one
 //! that opens the pipeline health.
 
-use luminifex_domain::design::RADIUS_CONTROL;
 use luminifex_domain::i18n::Lang;
 use luminifex_domain::stats::Stats;
 use luminifex_domain::theme::Theme;
@@ -180,7 +179,7 @@ impl Hud {
                 self.source = Some(rect);
                 self.source_hover = pointer.pos.is_some_and(|(px, py)| rect.contains(px, py));
                 if self.source_hover {
-                    ui.rect(rect, RADIUS_CONTROL + 2.0, theme.hover);
+                    ui.rect(rect, theme.hover);
                 }
             }
             x += w + GAP;
@@ -214,7 +213,7 @@ impl Hud {
         } else {
             (theme.surface, theme.border, theme.text_dim)
         };
-        ui.panel(r, RADIUS_CONTROL + 2.0, fill, border, 1.0);
+        ui.panel(r, fill, border, 1.0);
         let (cx, cy) = r.center();
         ui.icon(icons::ACTIVITY, cx, cy, 17.0, icon);
     }
@@ -260,15 +259,14 @@ fn card_width(ui: &mut Ui, card: &Card, _lang: Lang) -> f32 {
 }
 
 fn draw_card(ui: &mut Ui, theme: &Theme, card: &Card, r: Rect) {
-    ui.shadow(r, RADIUS_CONTROL + 2.0, 10.0, theme.shadow);
-    ui.panel(r, RADIUS_CONTROL + 2.0, theme.surface, theme.border, 1.0);
+    ui.panel(r, theme.surface, theme.border, 1.0);
     let mid = r.y + r.h / 2.0;
     let mut x = r.x + PAD;
     let mut first_text = true;
     for piece in &card.pieces {
         match piece {
             Piece::Dot(color) => {
-                ui.rect(Rect::new(x, mid - 3.0, 6.0, 6.0), 3.0, *color);
+                ui.rect(Rect::new(x, mid - 3.0, 6.0, 6.0), *color);
                 x += 16.0;
             }
             Piece::Stack(top, bottom, color) => {
@@ -292,13 +290,7 @@ fn draw_card(ui: &mut Ui, theme: &Theme, card: &Card, r: Rect) {
                 first_text = false;
                 let (w, h) = ui.measure(text, LABEL);
                 let chip = Rect::new(x, mid - (h + 8.0) / 2.0, w + 16.0, h + 8.0);
-                ui.panel(
-                    chip,
-                    chip.h / 2.0,
-                    color.with_alpha(0.14),
-                    color.with_alpha(0.35),
-                    1.0,
-                );
+                ui.panel(chip, color.with_alpha(0.14), color.with_alpha(0.35), 1.0);
                 ui.text(text, chip.x + 8.0, chip.y + 4.0, LABEL, *color);
                 x += chip.w;
             }
@@ -314,7 +306,7 @@ fn draw_card(ui: &mut Ui, theme: &Theme, card: &Card, r: Rect) {
             }
             Piece::Divider => {
                 x += DIVIDER_GAP;
-                ui.rect(Rect::new(x, mid - 10.0, 1.0, 20.0), 0.0, theme.chrome_line);
+                ui.rect(Rect::new(x, mid - 10.0, 1.0, 20.0), theme.chrome_line);
                 x += 1.0 + DIVIDER_GAP;
                 first_text = true;
             }

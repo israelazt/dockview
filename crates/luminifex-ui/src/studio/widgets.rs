@@ -63,7 +63,7 @@ impl StudioPanel {
         w: f32,
     ) -> f32 {
         let track = Rect::new(x, y, w, ROW_H);
-        ui.rect(track, 11.0, t.segment_track);
+        ui.rect(track, t.segment_track);
         let segment_w = (w - 6.0) / labels.len().max(1) as f32;
         let line_h = ui.measure("Ag", CHOICE).1;
 
@@ -82,7 +82,7 @@ impl StudioPanel {
             segment_w,
             ROW_H - 6.0,
         );
-        ui.rect(indicator, 8.0, t.segment_active);
+        ui.rect(indicator, t.segment_active);
 
         for ((i, label), action) in labels.iter().enumerate().zip(actions) {
             let segment = Rect::new(
@@ -94,11 +94,7 @@ impl StudioPanel {
             let hit = self.item(segment, action);
             let hover = self.hover_amount(hit);
             if i != selected && hover > 0.002 {
-                ui.rect(
-                    segment,
-                    8.0,
-                    t.hover.with_alpha((t.hover.a * hover).min(1.0)),
-                );
+                ui.rect(segment, t.hover.with_alpha((t.hover.a * hover).min(1.0)));
             }
             let color = if i == selected { t.text } else { t.text_dim };
             let text = fit_text(ui, label, CHOICE, segment_w - 8.0);
@@ -148,7 +144,7 @@ impl StudioPanel {
             let row = Rect::new(x, top, w, ROW_H);
             let hit = self.item(row, choose(i));
             let hover = self.hover_amount(hit);
-            ui.rect(row, 9.0, t.hover.with_alpha(t.hover.a * hover));
+            ui.rect(row, t.hover.with_alpha(t.hover.a * hover));
             let label = fit_text(ui, name, ROW_TEXT, w - 20.0 - 28.0);
             let chosen = selected == Some(i);
             ui.text(

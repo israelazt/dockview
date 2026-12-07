@@ -172,15 +172,15 @@ impl SnipChrome {
         let color = Color::hex(0x000000, alpha);
         let (w, h) = ui.logical_size();
         let Some(c) = clear else {
-            ui.rect(Rect::new(0.0, 0.0, w, h), 0.0, color);
+            ui.rect(Rect::new(0.0, 0.0, w, h), color);
             return;
         };
         let (left, right) = (c.x.clamp(0.0, w), (c.x + c.w).clamp(0.0, w));
         let (top, bottom) = (c.y.clamp(0.0, h), (c.y + c.h).clamp(0.0, h));
-        ui.rect(Rect::new(0.0, 0.0, w, top), 0.0, color);
-        ui.rect(Rect::new(0.0, bottom, w, h - bottom), 0.0, color);
-        ui.rect(Rect::new(0.0, top, left, bottom - top), 0.0, color);
-        ui.rect(Rect::new(right, top, w - right, bottom - top), 0.0, color);
+        ui.rect(Rect::new(0.0, 0.0, w, top), color);
+        ui.rect(Rect::new(0.0, bottom, w, h - bottom), color);
+        ui.rect(Rect::new(0.0, top, left, bottom - top), color);
+        ui.rect(Rect::new(right, top, w - right, bottom - top), color);
     }
 
     /// The border of the clear part and the chip with its size.
@@ -198,8 +198,7 @@ impl SnipChrome {
             r.y + r.h + 8.0
         };
         let chip = Rect::new(r.x, y, chip_w, chip_h);
-        ui.shadow(chip, 8.0, 10.0, t.shadow);
-        ui.panel(chip, 8.0, t.surface, t.border, 1.0);
+        ui.panel(chip, t.surface, t.border, 1.0);
         ui.text(&text, chip.x + 9.0, chip.y + 5.0, CHIP, t.text);
         let _ = v;
     }
@@ -212,7 +211,7 @@ impl SnipChrome {
                 (x - v.origin.0) as f32 / scale,
                 (y - v.origin.1) as f32 / scale,
             );
-            ui.rect(Rect::new(lx - 1.5, ly - 1.5, 3.0, 3.0), 1.5, color);
+            ui.rect(Rect::new(lx - 1.5, ly - 1.5, 3.0, 3.0), color);
         }
     }
 
@@ -241,8 +240,7 @@ impl SnipChrome {
         ui.set_opacity(eased);
         ui.set_offset(0.0, (1.0 - eased) * -14.0);
         let bar = logical(v.toolbar.back);
-        ui.shadow(bar, bar.h / 2.0, 22.0, t.shadow);
-        ui.panel(bar, bar.h / 2.0, t.surface, t.border, 1.0);
+        ui.panel(bar, t.surface, t.border, 1.0);
 
         // The indicator glides to the current mode's button.
         let current = index_of(v.mode) as f32;
@@ -261,7 +259,7 @@ impl SnipChrome {
             let (a, b) = (logical(first.1), logical(last.1));
             let k = at - at.floor();
             let lit = Rect::new(a.x + (b.x - a.x) * k, a.y, a.w, a.h);
-            ui.rect(lit, lit.h / 2.0, t.segment_active);
+            ui.rect(lit, t.segment_active);
         }
 
         for (i, (mode, rect)) in v.toolbar.buttons.iter().enumerate() {
@@ -270,7 +268,7 @@ impl SnipChrome {
             let (h, p) = self.animate(i, hover, press, dt, animations);
             let wash = t.hover.a * (h * 0.6 + 0.9 * p);
             if wash > 0.002 && *mode != v.mode {
-                ui.rect(r, r.h / 2.0, t.hover.with_alpha(wash.min(1.0)));
+                ui.rect(r, t.hover.with_alpha(wash.min(1.0)));
             }
             let chosen = (1.0 - (index_of(*mode) as f32 - at).abs()).clamp(0.0, 1.0);
             let color = lerp_color(t.text_dim, t.text, chosen.max(h));
@@ -288,11 +286,11 @@ impl SnipChrome {
         let close = logical(v.toolbar.close);
         let cy = close.y + close.h / 2.0;
         let divider_x = (v.toolbar.divider_x - v.origin.0) as f32 / scale;
-        ui.rect(Rect::new(divider_x, cy - 10.0, 1.0, 20.0), 0.5, t.track);
+        ui.rect(Rect::new(divider_x, cy - 10.0, 1.0, 20.0), t.track);
         let (h, p) = self.animate(4, v.close_hovered, v.close_pressed, dt, animations);
         let wash = t.hover.a * (h + 0.9 * p);
         if wash > 0.002 {
-            ui.rect(close, close.h / 2.0, t.hover.with_alpha(wash.min(1.0)));
+            ui.rect(close, t.hover.with_alpha(wash.min(1.0)));
         }
         let (ccx, _) = close.center();
         ui.icon(icons::CLOSE, ccx, cy, ICON_SIZE * (1.0 - 0.1 * p), t.text);

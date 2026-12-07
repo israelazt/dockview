@@ -71,7 +71,7 @@ impl State {
 
 /// The bar of 4 px glued to the bottom edge of `r`, inside its height.
 pub fn bar(ui: &mut Ui, r: Rect, color: Color) {
-    ui.rect(Rect::new(r.x, r.y + r.h - BAR, r.w, BAR), 0.0, color);
+    ui.rect(Rect::new(r.x, r.y + r.h - BAR, r.w, BAR), color);
 }
 
 /// The outline of the keyboard focus: 4 px, inside `r`.

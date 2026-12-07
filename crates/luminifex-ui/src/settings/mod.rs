@@ -108,7 +108,7 @@ impl SettingsPage {
         }
         self.items.clear();
 
-        ui.rect(area, 0.0, t.bg);
+        ui.rect(area, t.bg);
         ui.set_offset(0.0, -self.scroll);
         let width = (area.w - 2.0 * rem(2.0)).clamp(0.0, rem(MAX_W));
         let x = area.x + (area.w - width) / 2.0;
@@ -321,7 +321,7 @@ impl SettingsPage {
         let footer = version_label("D3D11");
         let h = pad * 2.0 + th + rem(2.0) + list.len() as f32 * (bh + rem(1.0)) + rem(1.0) + bh;
         let panel = Rect::new(at.x, at.y, at.w, h);
-        ui.rect(panel, 0.0, t.panel);
+        ui.rect(panel, t.panel);
         SECTION.draw(ui, &title, panel.x + pad, panel.y + pad, t.ink);
         let mut y = panel.y + pad + th + rem(2.0);
         for s in &list {

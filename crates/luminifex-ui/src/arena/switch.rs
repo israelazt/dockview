@@ -22,7 +22,7 @@ pub fn draw(ui: &mut Ui, t: &Theme, mode: AppMode, r: Rect, label: &str, on: boo
         (true, true) => (t.accent, t.on_accent, BODY_ACTIVE),
         (false, true) => (t.panel2(mode), t.ink, BODY),
     };
-    ui.rect(r, 0.0, fill);
+    ui.rect(r, fill);
     if state.hover && !on {
         ui.set_opacity(0.75);
     }

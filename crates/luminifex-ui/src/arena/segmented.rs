@@ -49,7 +49,7 @@ pub fn draw(
         } else {
             (t.panel2(mode), t.ink, BODY)
         };
-        ui.rect(*spot, 0.0, fill);
+        ui.rect(*spot, fill);
         if point.hover == Some(i) && !on {
             ui.set_opacity(0.75);
         }

@@ -47,11 +47,11 @@ pub fn draw(ui: &mut Ui, t: &Theme, mode: AppMode, r: Rect, value: f32, state: S
     } else {
         t.ink_dim
     };
-    ui.rect(tr, 0.0, t.panel2(mode));
-    ui.rect(Rect::new(tr.x, tr.y, tr.w * value, tr.h), 0.0, filled);
+    ui.rect(tr, t.panel2(mode));
+    ui.rect(Rect::new(tr.x, tr.y, tr.w * value, tr.h), filled);
     let (hw, hh) = (rem(HANDLE_W), rem(HANDLE_H));
     let hx = tr.x + tr.w * value - hw / 2.0;
-    ui.rect(Rect::new(hx, r.y + (r.h - hh) / 2.0, hw, hh), 0.0, filled);
+    ui.rect(Rect::new(hx, r.y + (r.h - hh) / 2.0, hw, hh), filled);
     if state.focused {
         focus_outline(ui, r, t.ink);
     }

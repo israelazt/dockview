@@ -89,7 +89,7 @@ impl StudioPanel {
         } else {
             t.text_dim
         };
-        ui.rect(Rect::new(x, y + 6.0, 8.0, 8.0), 4.0, dot);
+        ui.rect(Rect::new(x, y + 6.0, 8.0, 8.0), dot);
         let sentence = fit_text(ui, &status_sentence(m), STATUS, w - 18.0);
         ui.text(&sentence, x + 16.0, y, STATUS, t.text);
         y += STATUS_LINE;
@@ -253,9 +253,9 @@ impl StudioPanel {
         } else {
             t.border
         };
-        ui.panel(field, 9.0, t.surface_solid, border, 1.0);
+        ui.panel(field, t.surface_solid, border, 1.0);
         if typing.is_none() && hover > 0.002 {
-            ui.rect(field, 9.0, t.hover.with_alpha(t.hover.a * hover));
+            ui.rect(field, t.hover.with_alpha(t.hover.a * hover));
         }
         let line_h = ui.measure("Ag", FIELD).1;
         let (text_x, room) = (x + 10.0, w - 20.0);
@@ -276,11 +276,7 @@ impl StudioPanel {
                 let hidden = typed.chars().count() - shown.chars().count();
                 let before_visible: String = before.chars().skip(hidden).collect();
                 let caret_x = text_x + ui.measure(&before_visible, FIELD).0;
-                ui.rect(
-                    Rect::new(caret_x, y + 8.0, 1.5, ROW_H - 16.0),
-                    0.75,
-                    t.accent_ink,
-                );
+                ui.rect(Rect::new(caret_x, y + 8.0, 1.5, ROW_H - 16.0), t.accent_ink);
             }
             None => match value {
                 Some(v) => {
@@ -320,11 +316,10 @@ impl StudioPanel {
                 tr(lang, Key::StreamStop),
             ),
         };
-        ui.rect(rect, 12.0, fill);
+        ui.rect(rect, fill);
         if hover > 0.002 {
             ui.rect(
                 rect,
-                12.0,
                 luminifex_domain::theme::Color::hex(0xFFFFFF, 0.14 * hover),
             );
         }

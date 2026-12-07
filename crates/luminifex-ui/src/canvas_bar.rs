@@ -3,7 +3,6 @@
 //! a plain function of the model, so it is tested without a window; the drawing
 //! only lays the choices in a row and turns a press into an [`Action`].
 
-use luminifex_domain::design::RADIUS_CARD;
 use luminifex_domain::i18n::{tr, Key, Lang};
 use luminifex_domain::settings::{SceneTransition, TRANSITION_CHOICES_MS};
 use luminifex_domain::view::{Action, Model, SceneAction};
@@ -167,7 +166,7 @@ impl CanvasBar {
     pub fn frame(&mut self, ui: &mut Ui, m: &Model, area: Rect, pointer: &Pointer) {
         let t = &m.theme;
         let d = data(m);
-        ui.panel(area, RADIUS_CARD, t.surface_solid, t.border, 1.0);
+        ui.panel(area, t.surface_solid, t.border, 1.0);
         let title_h = ui.measure("Ag", TITLE).1;
         let title_w = ui.text(
             &d.title,
@@ -192,11 +191,11 @@ impl CanvasBar {
             for (choice, r) in group.iter().zip(rects) {
                 let over = pointer.pos.is_some_and(|(x, y)| r.contains(x, y));
                 if choice.selected {
-                    ui.rect(*r, 9.0, t.segment_active);
+                    ui.rect(*r, t.segment_active);
                 } else if over && choice.enabled {
-                    ui.rect(*r, 9.0, t.hover);
+                    ui.rect(*r, t.hover);
                 } else {
-                    ui.rect(*r, 9.0, t.segment_track);
+                    ui.rect(*r, t.segment_track);
                 }
                 let color = match (choice.selected, choice.enabled) {
                     (true, true) => t.text,

@@ -442,3 +442,25 @@ fn the_arena_components_know_nothing_of_luminifex() {
         }
     }
 }
+
+#[test]
+fn only_the_record_icon_draws_a_disc() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../luminifex-ui/src");
+    let mut stack = vec![root];
+    let mut found = Vec::new();
+    while let Some(dir) = stack.pop() {
+        for entry in std::fs::read_dir(dir).unwrap().flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                stack.push(path);
+            } else if path.extension().is_some_and(|e| e == "rs") {
+                let name = path.file_name().unwrap().to_string_lossy().into_owned();
+                let text = std::fs::read_to_string(&path).unwrap();
+                if name != "record_icon.rs" && name != "lib.rs" && text.contains(".disc(") {
+                    found.push(name);
+                }
+            }
+        }
+    }
+    assert!(found.is_empty(), "only the record icon is round: {found:?}");
+}

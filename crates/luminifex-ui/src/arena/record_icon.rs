@@ -16,7 +16,6 @@ pub fn draw(ui: &mut Ui, t: &Theme, cx: f32, cy: f32, recording: bool) {
                 ICON_LARGE,
                 ICON_LARGE,
             ),
-            0.0,
             t.on_rec,
         );
         ui.icon(icons::SQUARE, cx, cy, ICON_LARGE, t.on_rec);

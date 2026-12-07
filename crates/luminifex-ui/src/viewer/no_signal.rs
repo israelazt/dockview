@@ -31,9 +31,9 @@ pub struct Words<'a> {
 
 /// Draws it over `area`.
 pub fn draw(ui: &mut Ui, t: &Theme, area: Rect, words: &Words<'_>) {
-    ui.rect(area, 0.0, t.bg);
+    ui.rect(area, t.bg);
     for s in stripes(area.w) {
-        ui.rect(Rect::new(area.x + s.x, area.y, s.w, area.h), 0.0, t.stripe);
+        ui.rect(Rect::new(area.x + s.x, area.y, s.w, area.h), t.stripe);
     }
     let gap = rem(1.0);
     let lines = [(DISPLAY, words.title, t.ink), (ROW, words.hint, t.ink)];

@@ -302,7 +302,6 @@ fn rect_vertices() -> usize {
     let before = ui.vertices().len();
     ui.rect(
         Rect::new(0.0, 0.0, 10.0, 1.0),
-        0.0,
         luminifex_domain::theme::Color::hex(0xFFFFFF, 1.0),
     );
     ui.vertices().len() - before
