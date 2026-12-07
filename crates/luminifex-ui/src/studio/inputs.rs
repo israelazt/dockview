@@ -66,7 +66,7 @@ impl StudioPanel {
         ui.rect(
             Rect::new(track.x, track.y, track.w * value, track.h),
             2.0,
-            t.accent,
+            t.accent_ink,
         );
         let knob_x = track.x + track.w * value;
         let halo = 6.0 + 6.0 * grow;
@@ -74,7 +74,7 @@ impl StudioPanel {
             ui.rect(
                 Rect::new(knob_x - halo, cy - halo, halo * 2.0, halo * 2.0),
                 halo,
-                t.accent.with_alpha(0.22 * grow),
+                t.accent_ink.with_alpha(0.22 * grow),
             );
         }
         let r = 6.0 + grow;
@@ -107,7 +107,11 @@ impl StudioPanel {
             target
         };
         self.slide.insert(key, amount);
-        ui.rect(track, track.h / 2.0, lerp_color(t.track, t.accent, amount));
+        ui.rect(
+            track,
+            track.h / 2.0,
+            lerp_color(t.track, t.accent_ink, amount),
+        );
         let r = track.h / 2.0 - 2.0;
         let knob_x = track.x + 2.0 + (track.w - track.h) * amount;
         ui.rect(

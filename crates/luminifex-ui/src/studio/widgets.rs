@@ -164,7 +164,7 @@ impl StudioPanel {
                     x + w - 18.0,
                     top + ROW_H / 2.0,
                     15.0,
-                    t.accent,
+                    t.accent_ink,
                 );
             }
             top += ROW_H;

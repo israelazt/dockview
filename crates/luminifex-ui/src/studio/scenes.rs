@@ -191,7 +191,7 @@ impl StudioPanel {
             ui.rect(row, 9.0, t.accent.with_alpha(0.16));
         }
         ui.rect(row, 9.0, t.hover.with_alpha(t.hover.a * hover));
-        let color = if on { t.accent } else { t.text_dim };
+        let color = if on { t.accent_ink } else { t.text_dim };
         ui.icon(icons::MOVE, x + 18.0, y + ROW_H / 2.0, 15.0, color);
         let line_h = ui.measure("Ag", ROW_TEXT).1;
         let text = fit_text(ui, tr(lang, Key::SceneEditLayers), ROW_TEXT, w - 48.0);
@@ -245,7 +245,7 @@ impl StudioPanel {
         if let Some(shown) = intersect(field, self.clip) {
             self.register(PanelHit::EditField, shown);
         }
-        ui.panel(field, 9.0, t.surface_solid, t.accent, 1.0);
+        ui.panel(field, 9.0, t.surface_solid, t.accent_ink, 1.0);
         let text_x = x + 10.0;
         self.edit_room = w - 20.0 - 2.0;
         ui.text(&typed, text_x, y + (ROW_H - line_h) / 2.0, ROW_TEXT, t.text);
@@ -253,7 +253,7 @@ impl StudioPanel {
         ui.rect(
             Rect::new(caret_x, y + 8.0, 1.5, ROW_H - 16.0),
             0.75,
-            t.accent,
+            t.accent_ink,
         );
         ROW_H
     }

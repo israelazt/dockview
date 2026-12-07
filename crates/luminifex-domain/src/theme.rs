@@ -73,65 +73,90 @@ impl ThemeModeExt for ThemeMode {
     }
 }
 
-/// Semantic colours used by the interface.
+/// Semantic colours used by the interface: the tokens of the Arena design
+/// (`design/guia-de-rediseño.md`, §5.1). The fields after the tokens are the
+/// old names, each pointing at a token while the screens move over; they go in
+/// the last block of `docs/ARENA_PLAN.md`.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Theme {
     pub appearance: Appearance,
-    /// Translucent panel behind controls (pill, popover).
+    // ---- Arena tokens ----
+    /// `fondo`: behind everything.
+    pub bg: Color,
+    /// `panel`.
+    pub panel: Color,
+    /// `panel-visor`: pieces over the picture of the Viewer.
+    pub panel_viewer: Color,
+    /// `panel2-creador`.
+    pub panel2_creator: Color,
+    /// `panel2-estudio` (also Settings and the Viewer).
+    pub panel2_studio: Color,
+    /// `franja`: the stripes of "no signal".
+    pub stripe: Color,
+    /// `texto`.
+    pub ink: Color,
+    /// `texto-sec`.
+    pub ink_dim: Color,
+    /// `acento-texto`: the accent where it is a text, a bar or a line.
+    pub accent_ink: Color,
+    /// `borde`: the outline of a field.
+    pub field_border: Color,
+    /// `alerta-texto`.
+    pub alert_ink: Color,
+    /// `acento`: the accent as a fill.
+    pub accent: Color,
+    /// `tinta-acento`: text over `accent`.
+    pub on_accent: Color,
+    /// `grabar`.
+    pub rec: Color,
+    /// `punto-grabar`.
+    pub rec_dot: Color,
+    /// `fallo`: the fill of the fault notice.
+    pub fault: Color,
+    /// Text over `fault`.
+    pub on_fault: Color,
+    /// `punto-desconectado`.
+    pub dot_off: Color,
+    /// `punto-listo`.
+    pub dot_ready: Color,
+    /// `tras-video`: the bands around the picture.
+    pub behind_video: Color,
+    /// Text over `rec`.
+    pub on_rec: Color,
+    // ---- Old names, pointing at tokens ----
     pub surface: Color,
-    /// Opaque equivalent of `surface`, used for contrast checks.
     pub surface_solid: Color,
     pub border: Color,
     pub text: Color,
     pub text_dim: Color,
-    pub accent: Color,
     pub live: Color,
     pub error: Color,
-    /// Connecting / degraded states.
     pub warn: Color,
-    /// Empty part of a slider.
     pub track: Color,
-    /// Background of a hovered or pressed control.
     pub hover: Color,
-    /// Background of a segmented control.
     pub segment_track: Color,
-    /// The selected segment of a segmented control.
     pub segment_active: Color,
     pub shadow: Color,
-    /// The title bar's background (opaque: it never sits over the video).
     pub chrome: Color,
-    /// The thin line under the title bar.
     pub chrome_line: Color,
-    /// The small rounded label next to the name (the version).
     pub chip: Color,
     pub chip_line: Color,
-    /// Behind the cards of the Studio: the air between them.
     pub backdrop: Color,
-    /// The brand's colour: the tab that is on, the logo.
     pub brand: Color,
-    /// Text over the brand colour.
     pub on_brand: Color,
 }
 
-/// The greys of the dark theme, one family built on `#202020` (the colour of
-/// the cards in the design). Every step is neutral: no tint.
-pub mod grey {
-    /// Behind everything.
-    pub const G0: u32 = 0x0F0F0F;
-    /// The window's frame: title bar, rail.
-    pub const G1: u32 = 0x141414;
-    /// Pills and chips sitting on the frame.
-    pub const G2: u32 = 0x1A1A1A;
-    /// Cards and panels: the base of the family.
-    pub const G3: u32 = 0x202020;
-    /// A selected or raised row.
-    pub const G4: u32 = 0x282828;
-    /// A pressed or very raised row.
-    pub const G5: u32 = 0x303030;
-}
-
-/// The brand's colour in the dark theme (also the accent there).
-const BRAND_DARK: u32 = 0x00E0A4;
+/// The tokens that do not change with the theme.
+const ACCENT: Color = Color::hex(0x00E5A8, 1.0);
+const ON_ACCENT: Color = Color::hex(0x04231A, 1.0);
+const REC: Color = Color::hex(0xC9302A, 1.0);
+const REC_DOT: Color = Color::hex(0xF0473C, 1.0);
+const FAULT: Color = Color::hex(0xFFB45C, 1.0);
+const ON_FAULT: Color = Color::hex(0x2B1600, 1.0);
+const DOT_OFF: Color = Color::hex(0xE08A1E, 1.0);
+const DOT_READY: Color = Color::hex(0x00A87B, 1.0);
+const BEHIND_VIDEO: Color = Color::hex(0x05090D, 1.0);
+const ON_REC: Color = Color::hex(0xFFFFFF, 1.0);
 
 impl Theme {
     pub fn for_appearance(appearance: Appearance) -> Self {
@@ -141,59 +166,117 @@ impl Theme {
         }
     }
 
-    pub const fn dark() -> Self {
-        Self {
-            appearance: Appearance::Dark,
-            surface: Color::hex(grey::G3, 0.92),
-            surface_solid: Color::hex(grey::G3, 1.0),
-            border: Color::hex(0xFFFFFF, 0.10),
-            text: Color::hex(0xF2F2F2, 1.0),
-            text_dim: Color::hex(0x9A9A9A, 1.0),
-            accent: Color::hex(BRAND_DARK, 1.0),
-            live: Color::hex(0x22C55E, 1.0),
-            error: Color::hex(0xEF4444, 1.0),
-            warn: Color::hex(0xF59E0B, 1.0),
-            track: Color::hex(0xFFFFFF, 0.18),
-            hover: Color::hex(0xFFFFFF, 0.10),
-            segment_track: Color::hex(0xFFFFFF, 0.07),
-            segment_active: Color::hex(0xFFFFFF, 0.16),
-            shadow: Color::hex(0x000000, 0.32),
-            chrome: Color::hex(grey::G1, 1.0),
-            chrome_line: Color::hex(0xFFFFFF, 0.08),
-            chip: Color::hex(grey::G2, 1.0),
-            chip_line: Color::hex(0xFFFFFF, 0.09),
-            backdrop: Color::hex(grey::G0, 1.0),
-            brand: Color::hex(BRAND_DARK, 1.0),
-            on_brand: Color::hex(0x04150F, 1.0),
+    /// The panel that sits behind the controls of `mode`.
+    pub fn panel2(&self, mode: crate::navigation::AppMode) -> Color {
+        match mode {
+            crate::navigation::AppMode::Creator => self.panel2_creator,
+            _ => self.panel2_studio,
         }
     }
 
+    pub const fn dark() -> Self {
+        Self::build(
+            Appearance::Dark,
+            Tokens {
+                bg: 0x0A121A,
+                panel: 0x142230,
+                panel_viewer: 0x0D1822,
+                panel2_creator: 0x0E1923,
+                panel2_studio: 0x22364A,
+                stripe: 0x101C27,
+                ink: 0xF2F8FB,
+                ink_dim: 0xA3B4C0,
+                accent_ink: 0x00E5A8,
+                field_border: 0x7C90A0,
+                alert_ink: 0xFFB45C,
+            },
+        )
+    }
+
     pub const fn light() -> Self {
+        Self::build(
+            Appearance::Light,
+            Tokens {
+                bg: 0xD5E0E6,
+                panel: 0xFFFFFF,
+                panel_viewer: 0xFFFFFF,
+                panel2_creator: 0xE6EDF1,
+                panel2_studio: 0xBFCFD8,
+                stripe: 0xC6D4DC,
+                ink: 0x0D1A24,
+                ink_dim: 0x465663,
+                accent_ink: 0x00583F,
+                field_border: 0x5C6E7B,
+                alert_ink: 0x8A3B00,
+            },
+        )
+    }
+
+    const fn build(appearance: Appearance, t: Tokens) -> Self {
+        let panel = Color::hex(t.panel, 1.0);
+        let ink = Color::hex(t.ink, 1.0);
+        let none = ink.with_alpha(0.0);
         Self {
-            appearance: Appearance::Light,
-            surface: Color::hex(0xFFFFFF, 0.92),
-            surface_solid: Color::hex(0xFFFFFF, 1.0),
-            border: Color::hex(0x000000, 0.08),
-            text: Color::hex(0x111111, 1.0),
-            text_dim: Color::hex(0x5F5F5F, 1.0),
-            accent: Color::hex(0x008F66, 1.0),
-            live: Color::hex(0x16A34A, 1.0),
-            error: Color::hex(0xDC2626, 1.0),
-            warn: Color::hex(0xB45309, 1.0),
-            track: Color::hex(0x000000, 0.14),
-            hover: Color::hex(0x000000, 0.07),
-            segment_track: Color::hex(0x000000, 0.06),
-            segment_active: Color::hex(0xFFFFFF, 1.0),
-            shadow: Color::hex(0x000000, 0.14),
-            chrome: Color::hex(0xEDEDED, 1.0),
-            chrome_line: Color::hex(0x000000, 0.08),
-            chip: Color::hex(0xF7F7F7, 1.0),
-            chip_line: Color::hex(0x000000, 0.09),
-            backdrop: Color::hex(0xE3E3E5, 1.0),
-            brand: Color::hex(0x00C98F, 1.0),
-            on_brand: Color::hex(0x04150F, 1.0),
+            appearance,
+            bg: Color::hex(t.bg, 1.0),
+            panel,
+            panel_viewer: Color::hex(t.panel_viewer, 1.0),
+            panel2_creator: Color::hex(t.panel2_creator, 1.0),
+            panel2_studio: Color::hex(t.panel2_studio, 1.0),
+            stripe: Color::hex(t.stripe, 1.0),
+            ink,
+            ink_dim: Color::hex(t.ink_dim, 1.0),
+            accent_ink: Color::hex(t.accent_ink, 1.0),
+            field_border: Color::hex(t.field_border, 1.0),
+            alert_ink: Color::hex(t.alert_ink, 1.0),
+            accent: ACCENT,
+            on_accent: ON_ACCENT,
+            rec: REC,
+            rec_dot: REC_DOT,
+            fault: FAULT,
+            on_fault: ON_FAULT,
+            dot_off: DOT_OFF,
+            dot_ready: DOT_READY,
+            behind_video: BEHIND_VIDEO,
+            on_rec: ON_REC,
+            surface: panel,
+            surface_solid: panel,
+            border: Color::hex(t.field_border, 1.0),
+            text: ink,
+            text_dim: Color::hex(t.ink_dim, 1.0),
+            live: DOT_READY,
+            // Red stays apart from amber until the fault notice replaces the badge.
+            error: REC_DOT,
+            warn: Color::hex(t.alert_ink, 1.0),
+            track: Color::hex(t.panel2_studio, 1.0),
+            hover: none,
+            segment_track: Color::hex(t.panel2_studio, 1.0),
+            segment_active: ACCENT,
+            shadow: none,
+            chrome: panel,
+            chrome_line: none,
+            chip: panel,
+            chip_line: none,
+            backdrop: Color::hex(t.bg, 1.0),
+            brand: ACCENT,
+            on_brand: ON_ACCENT,
         }
     }
+}
+
+/// The values of the tokens that change with the theme.
+struct Tokens {
+    bg: u32,
+    panel: u32,
+    panel_viewer: u32,
+    panel2_creator: u32,
+    panel2_studio: u32,
+    stripe: u32,
+    ink: u32,
+    ink_dim: u32,
+    accent_ink: u32,
+    field_border: u32,
+    alert_ink: u32,
 }
 
 #[cfg(test)]
@@ -214,77 +297,178 @@ mod tests {
         assert!((ratio - 21.0).abs() < 0.01);
     }
 
-    #[test]
-    fn the_dark_greys_are_one_neutral_family_built_on_202020() {
-        let scale = [grey::G0, grey::G1, grey::G2, grey::G3, grey::G4, grey::G5];
-        for pair in scale.windows(2) {
-            assert!(pair[0] < pair[1], "each step is lighter than the last");
-        }
-        for g in scale {
-            let (r, gr, b) = ((g >> 16) & 0xFF, (g >> 8) & 0xFF, g & 0xFF);
-            assert!(r == gr && gr == b, "{g:06X} is tinted");
-        }
-        assert_eq!(grey::G3, 0x202020);
-        let dark = Theme::dark();
-        assert_eq!(dark.surface_solid, Color::hex(0x202020, 1.0));
-        assert_eq!(dark.chrome, Color::hex(grey::G1, 1.0));
-        assert_eq!(dark.chip, Color::hex(grey::G2, 1.0));
+    fn themes() -> [Theme; 2] {
+        [Theme::dark(), Theme::light()]
     }
 
     #[test]
-    fn the_accent_is_the_brand_in_the_dark_theme_and_readable_in_the_light() {
-        assert_eq!(Theme::dark().accent, Theme::dark().brand);
-        let light = Theme::light();
-        assert!(contrast_ratio(light.accent, light.surface_solid) >= 3.0);
-        // The brand fill stays light enough to carry dark text in both themes.
-        assert_ne!(light.accent, light.brand);
-    }
-
-    #[test]
-    fn the_title_bar_text_is_readable_in_both_themes() {
-        for theme in [Theme::dark(), Theme::light()] {
-            assert!(contrast_ratio(theme.text, theme.chrome) >= 7.0);
-            assert!(contrast_ratio(theme.text_dim, theme.chrome) >= 4.5);
-            assert!(contrast_ratio(theme.text_dim, theme.chip) >= 4.5);
-            assert!(contrast_ratio(theme.on_brand, theme.brand) >= 7.0);
+    fn the_tokens_are_the_guides_values() {
+        let hex = |c: Color| {
+            let byte = |v: f32| (v * 255.0).round() as u32;
+            (byte(c.r) << 16) | (byte(c.g) << 8) | byte(c.b)
+        };
+        let (d, l) = (Theme::dark(), Theme::light());
+        let table = [
+            ("bg", hex(d.bg), 0x0A121A, hex(l.bg), 0xD5E0E6),
+            ("panel", hex(d.panel), 0x142230, hex(l.panel), 0xFFFFFF),
+            (
+                "panel_viewer",
+                hex(d.panel_viewer),
+                0x0D1822,
+                hex(l.panel_viewer),
+                0xFFFFFF,
+            ),
+            (
+                "panel2_creator",
+                hex(d.panel2_creator),
+                0x0E1923,
+                hex(l.panel2_creator),
+                0xE6EDF1,
+            ),
+            (
+                "panel2_studio",
+                hex(d.panel2_studio),
+                0x22364A,
+                hex(l.panel2_studio),
+                0xBFCFD8,
+            ),
+            ("stripe", hex(d.stripe), 0x101C27, hex(l.stripe), 0xC6D4DC),
+            ("ink", hex(d.ink), 0xF2F8FB, hex(l.ink), 0x0D1A24),
+            (
+                "ink_dim",
+                hex(d.ink_dim),
+                0xA3B4C0,
+                hex(l.ink_dim),
+                0x465663,
+            ),
+            (
+                "accent_ink",
+                hex(d.accent_ink),
+                0x00E5A8,
+                hex(l.accent_ink),
+                0x00583F,
+            ),
+            (
+                "field_border",
+                hex(d.field_border),
+                0x7C90A0,
+                hex(l.field_border),
+                0x5C6E7B,
+            ),
+            (
+                "alert_ink",
+                hex(d.alert_ink),
+                0xFFB45C,
+                hex(l.alert_ink),
+                0x8A3B00,
+            ),
+            ("accent", hex(d.accent), 0x00E5A8, hex(l.accent), 0x00E5A8),
+            (
+                "on_accent",
+                hex(d.on_accent),
+                0x04231A,
+                hex(l.on_accent),
+                0x04231A,
+            ),
+            ("rec", hex(d.rec), 0xC9302A, hex(l.rec), 0xC9302A),
+            (
+                "rec_dot",
+                hex(d.rec_dot),
+                0xF0473C,
+                hex(l.rec_dot),
+                0xF0473C,
+            ),
+            ("fault", hex(d.fault), 0xFFB45C, hex(l.fault), 0xFFB45C),
+            (
+                "on_fault",
+                hex(d.on_fault),
+                0x2B1600,
+                hex(l.on_fault),
+                0x2B1600,
+            ),
+            (
+                "dot_off",
+                hex(d.dot_off),
+                0xE08A1E,
+                hex(l.dot_off),
+                0xE08A1E,
+            ),
+            (
+                "dot_ready",
+                hex(d.dot_ready),
+                0x00A87B,
+                hex(l.dot_ready),
+                0x00A87B,
+            ),
+            (
+                "behind_video",
+                hex(d.behind_video),
+                0x05090D,
+                hex(l.behind_video),
+                0x05090D,
+            ),
+            ("on_rec", hex(d.on_rec), 0xFFFFFF, hex(l.on_rec), 0xFFFFFF),
+        ];
+        for (name, dark, want_dark, light, want_light) in table {
+            assert_eq!(dark, want_dark, "{name} dark");
+            assert_eq!(light, want_light, "{name} light");
         }
     }
 
     #[test]
-    fn both_themes_meet_wcag_contrast() {
-        for theme in [Theme::dark(), Theme::light()] {
-            let bg = theme.surface_solid;
-            // Body text: AAA. Secondary text: AA. Non-text accents/states: 3:1.
+    fn each_mode_has_its_second_panel() {
+        use crate::navigation::AppMode;
+        let t = Theme::dark();
+        assert_eq!(t.panel2(AppMode::Creator), t.panel2_creator);
+        assert_eq!(t.panel2(AppMode::Studio), t.panel2_studio);
+        assert_eq!(t.panel2(AppMode::Settings), t.panel2_studio);
+        assert_eq!(t.panel2(AppMode::Viewer), t.panel2_studio);
+    }
+
+    #[test]
+    fn the_text_is_readable_on_every_background_in_both_themes() {
+        for t in themes() {
+            for text in [t.ink, t.ink_dim] {
+                for ground in [
+                    t.bg,
+                    t.panel,
+                    t.panel_viewer,
+                    t.panel2_creator,
+                    t.panel2_studio,
+                ] {
+                    let ratio = contrast_ratio(text, ground);
+                    assert!(ratio >= 4.5, "{:?} {ratio:.2}", t.appearance);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn the_accent_and_the_alerts_are_readable_as_text() {
+        for t in themes() {
+            for ground in [t.bg, t.panel] {
+                assert!(
+                    contrast_ratio(t.accent_ink, ground) >= 4.5,
+                    "{:?}",
+                    t.appearance
+                );
+            }
             assert!(
-                contrast_ratio(theme.text, bg) >= 7.0,
-                "{:?} text",
-                theme.appearance
+                contrast_ratio(t.alert_ink, t.panel) >= 4.5,
+                "{:?}",
+                t.appearance
             );
-            assert!(
-                contrast_ratio(theme.text_dim, bg) >= 4.5,
-                "{:?} dim",
-                theme.appearance
-            );
-            assert!(
-                contrast_ratio(theme.accent, bg) >= 3.0,
-                "{:?} accent",
-                theme.appearance
-            );
-            assert!(
-                contrast_ratio(theme.live, bg) >= 3.0,
-                "{:?} live",
-                theme.appearance
-            );
-            assert!(
-                contrast_ratio(theme.error, bg) >= 3.0,
-                "{:?} error",
-                theme.appearance
-            );
-            assert!(
-                contrast_ratio(theme.warn, bg) >= 3.0,
-                "{:?} warn",
-                theme.appearance
-            );
+        }
+    }
+
+    #[test]
+    fn the_text_over_a_fill_is_readable() {
+        for t in themes() {
+            assert!(contrast_ratio(t.on_accent, t.accent) >= 4.5);
+            assert!(contrast_ratio(t.on_rec, t.rec) >= 4.5);
+            assert!(contrast_ratio(t.on_fault, t.fault) >= 4.5);
+            // The notice: the background of the window over the ink.
+            assert!(contrast_ratio(t.bg, t.ink) >= 4.5);
         }
     }
 

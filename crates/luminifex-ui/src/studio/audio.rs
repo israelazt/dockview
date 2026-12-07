@@ -178,7 +178,7 @@ impl StudioPanel {
                 ui.rect(bar, 2.0, t.track);
                 // The square root makes quiet sounds visible.
                 let filled = m.mic.level.clamp(0.0, 1.0).sqrt() * bar.w;
-                ui.rect(Rect::new(bar.x, bar.y, filled, bar.h), 2.0, t.accent);
+                ui.rect(Rect::new(bar.x, bar.y, filled, bar.h), 2.0, t.accent_ink);
             }
             MicState::Unavailable => {
                 let line_h = ui.measure("Ag", NOTE).1;

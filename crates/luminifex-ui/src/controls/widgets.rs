@@ -38,7 +38,7 @@ impl Controls {
         ui.rect(
             Rect::new(track.x, track.y, track.w * value, track.h),
             2.0,
-            t.accent,
+            t.accent_ink,
         );
         let dragging = self.pressed == Some(Hit::Volume);
         let (grow, _) = self.animate(
@@ -53,7 +53,7 @@ impl Controls {
             ui.rect(
                 Rect::new(knob_x - halo, cy - halo, halo * 2.0, halo * 2.0),
                 halo,
-                t.accent.with_alpha(0.22 * grow),
+                t.accent_ink.with_alpha(0.22 * grow),
             );
         }
         let r = 6.0 + 1.0 * grow;

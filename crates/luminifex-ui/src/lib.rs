@@ -264,10 +264,9 @@ impl Ui {
         );
     }
 
-    /// A soft shadow around the outside of a rounded rectangle.
-    pub fn shadow(&mut self, r: Rect, radius: f32, blur: f32, color: Color) {
-        self.sdf_quad(r, radius, blur, blur * 2.0, color);
-    }
+    /// Arena has no shadows: this draws nothing. It goes in the last block of
+    /// `docs/ARENA_PLAN.md`.
+    pub fn shadow(&mut self, _r: Rect, _radius: f32, _blur: f32, _color: Color) {}
 
     fn sdf_quad(&mut self, r: Rect, radius: f32, blur: f32, margin: f32, color: Color) {
         let s = self.scale;

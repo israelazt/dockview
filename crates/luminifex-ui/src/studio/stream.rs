@@ -248,7 +248,11 @@ impl StudioPanel {
             .filter(|(editing, _)| *editing == target)
             .map(|(_, e)| (e.text().to_owned(), e.before_caret().to_owned()));
         let hover = self.hover_amount(hit);
-        let border = if typing.is_some() { t.accent } else { t.border };
+        let border = if typing.is_some() {
+            t.accent_ink
+        } else {
+            t.border
+        };
         ui.panel(field, 9.0, t.surface_solid, border, 1.0);
         if typing.is_none() && hover > 0.002 {
             ui.rect(field, 9.0, t.hover.with_alpha(t.hover.a * hover));
@@ -275,7 +279,7 @@ impl StudioPanel {
                 ui.rect(
                     Rect::new(caret_x, y + 8.0, 1.5, ROW_H - 16.0),
                     0.75,
-                    t.accent,
+                    t.accent_ink,
                 );
             }
             None => match value {

@@ -143,7 +143,7 @@ impl StudioPanel {
             ui.rect(lock, 8.0, t.hover.with_alpha(t.hover.a * lock_hover));
             let (lx, ly) = lock.center();
             let (icon, tone) = if layer.locked {
-                (icons::LOCK, t.accent)
+                (icons::LOCK, t.accent_ink)
             } else {
                 (icons::LOCK_OPEN, t.text_dim.with_alpha(0.55))
             };
@@ -174,7 +174,7 @@ impl StudioPanel {
                 w,
                 2.0,
             );
-            ui.rect(line, 1.0, t.accent);
+            ui.rect(line, 1.0, t.accent_ink);
         }
         self.layers_footer(ui, m, (x, y, w));
         y += FOOTER_H;
