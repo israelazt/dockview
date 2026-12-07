@@ -16,8 +16,9 @@ use windows::Win32::UI::WindowsAndMessaging::{
     MB_ICONERROR, MB_OK, SPI_GETCLIENTAREAANIMATION, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOOWNERZORDER,
     SWP_NOSIZE, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, WDA_EXCLUDEFROMCAPTURE, WDA_NONE,
 };
+use winit::dpi::PhysicalSize;
 use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
-use winit::window::{Window, WindowAttributes, WindowLevel};
+use winit::window::{Icon, Window, WindowAttributes, WindowLevel};
 
 use super::NativeWindow;
 
@@ -46,10 +47,15 @@ pub fn create_presenter(window: &Window) -> Result<Box<dyn Presenter>, PresentEr
 /// What the window is made like: no system title bar (the program draws its
 /// own), but the shadow Windows gives a window with a frame.
 pub fn style_window(attributes: WindowAttributes) -> WindowAttributes {
-    use winit::platform::windows::WindowAttributesExtWindows;
+    use winit::platform::windows::{IconExtWindows, WindowAttributesExtWindows};
+    // The icon `build.rs` puts in the program, for Alt+Tab and the taskbar.
+    // A build without the resource compiler has none, and goes on without it.
+    let icon = |side| Icon::from_resource(1, Some(PhysicalSize::new(side, side))).ok();
     attributes
         .with_decorations(false)
         .with_undecorated_shadow(true)
+        .with_window_icon(icon(32))
+        .with_taskbar_icon(icon(256))
 }
 
 /// The frame Windows puts around the window. In a window: rounded corners, the
