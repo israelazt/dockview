@@ -1,5 +1,7 @@
 # Luminifex — plan de rediseño
 
+> **Sustituido por [ARENA_PLAN.md](ARENA_PLAN.md)** (diseño Arena). Se conserva como historia.
+
 > Estado: **borrador para revisión** (2026-11-14). Se trabaja **parte por parte**: cada parte es un bloque con su diseño, sus tareas atómicas (un commit + push cada una) y una **pausa de revisión** al cerrarla. Nada de la parte N+1 empieza hasta que el autor da por buena la N.
 
 ## 1. Punto de partida

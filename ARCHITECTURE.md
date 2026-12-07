@@ -47,14 +47,14 @@ La ventana tiene cuatro modos, y cada uno hace lo suyo (ver `docs/CREATOR_PLAN.m
 
 | Modo | Es | Vive en |
 |---|---|---|
-| **Visor directo** | Jugar: la imagen, la píldora (volumen, foto, lecturas, pantalla completa) y las lecturas del HUD, con la fuente principal limpia. No graba | `ui`: `controls`, `hud`, `hud_cards`, `rec`, `source_picker` |
-| **Creador** | Jugar grabando: lo mismo que el visor, más guardar clip, grabar y micrófono | los mismos módulos que el visor; lo propio: la cámara (`camera_service.rs`, `core/camera.rs`, `controls/camera.rs`) y los medidores (`controls/take_strip.rs`) |
-| **Modo Estudio** | Producir: escenas, capas y fuentes, transición y lienzo, audio (con sincronía), grabación y replay, **emisión**, estadísticas | `ui`: `studio/`, `studio_status`, `canvas_bar`, `scene_editor`, `rail` |
+| **Visor directo** | Jugar: la imagen, dos piezas que se ocultan (pantalla completa; volumen y foto) con la cabecera, y las lecturas del HUD, con la fuente principal limpia. No graba | `ui`: `viewer/`, `hud`, `hud_cards`, `source_picker` |
+| **Creador** | Jugar grabando: consola, cámara y micrófono en fichas, el pie con guardar clip y grabar, y su capa de pantalla completa | `ui`: `creator/`; la cámara: `camera_service.rs`, `core/camera.rs` |
+| **Modo Estudio** | Producir: escenas a la izquierda, capas y opciones a la derecha (audio, grabación, **emisión**, datos), la barra de transición bajo la imagen y el pie | `ui`: `studio/`, `canvas_bar`, `scene_editor` |
 | **Ajustes** | Configurar la app: calidad de imagen, modo de vídeo, tema, idioma, bandeja. Vista propia que reemplaza el contenido | `ui`: `settings/`; `domain`: `settings_view`; `app`: `core/settings_actions.rs` |
 
 El modo es **un solo valor** (`AppMode`, en `domain::navigation`) en el modelo y en `Core`. El visor y el Creador son los *modos de juego* (`AppMode::is_player`). Al cambiar de modo (R1-R3 de `docs/CREATOR_PLAN.md`):
 
-- **R1:** los dos modos de juego comparten barra, lecturas, lista de fuentes y pantalla completa: es el mismo código, no una copia.
+- **R1:** los dos modos de juego comparten las reglas de la fuente y de la pantalla completa; cada uno dibuja su propia pantalla (`viewer/`, `creator/`) con los mismos componentes de `arena/`.
 - **R2:** en Ajustes mandan las reglas del modo del que se vino; en los demás, las del propio modo.
 - **R3:** mientras la salida está en uso (emisión, grabación en marcha o esperando, clip guardándose), cambiar de modo no apaga el búfer ni cambia la imagen; al quedar libre se aplican las reglas del modo.
 
@@ -95,15 +95,17 @@ Pendiente de este diseño: que `Model` y `Action` también se partan por modo (`
 | Lo que un cambio de modo hace con lo que está corriendo (escena, replay, micrófono) | `app`: `core/follow_mode.rs` |
 | Las reglas de la toma: sus archivos, `toma.json`, el tiempo que cabe | `domain`: `take.rs`; de qué imágenes lee el búfer, `frame_feed.rs` |
 | Escribir la toma | `platform`: `recorder/take.rs` (la toma en marcha), `take_audio.rs` y `wav.rs` (sus sonidos) |
-| Pedir la toma y lo que se enseña de ella | `app`: `replay_service/recording.rs` y `take.rs`, `core/take_view.rs`; `ui`: `controls/take_strip.rs` |
+| Pedir la toma y lo que se enseña de ella | `app`: `replay_service/recording.rs` y `take.rs`, `core/take_view.rs`; `ui`: `creator/`; `domain`: `take_words.rs` (lo que dicen los avisos) |
 | Las reglas de la cámara: su estado, el retraso, la guía 9:16 | `domain`: `camera.rs` |
 | La cámara abierta y cuándo lo está | `app`: `camera_service.rs`, `core/camera.rs` |
-| Ver la cámara | `ui`: `controls/camera.rs`; `platform`: `render/inset.rs`; binario: `shell/camera_view.rs` |
+| Ver la cámara | `ui`: `creator/`; `platform`: `render/inset.rs`; binario: `shell/camera_view.rs` |
 | Comprimir la cámara y escribirla en la toma | `platform`: `recorder/camera_feed.rs`, `camera_video.rs`, `take_camera.rs`; `app`: `replay_service/take_camera.rs` |
 | Las reglas del clip (desde dónde se corta) | `domain`: `replay.rs` (`clip_since`, `window`) y `take.rs` (`opening`) |
 | El clip por partes | `platform`: `recorder/clip_take.rs`; `app`: `replay_service/clips.rs` |
 | Convertir datos del servicio en lo que muestra la pantalla | una función `*_view` en `app` |
 | Dibujar o reaccionar al ratón | `ui` |
+| Un botón, una fila, un deslizador, el foco del teclado (el diseño Arena) | `ui`: `arena/`, que no sabe nada de pantallas |
+| Un color o una medida | `domain`: `theme.rs` y `design.rs`; una guarda impide escribir colores en `ui` |
 | Algo de la ventana (cursor, pantalla completa, foco) | el binario, tras el puerto `Host` |
 | Crear un objeto real y pasárselo a otro | el binario |
 | Un hilo o un recurso de Windows | `platform` |
