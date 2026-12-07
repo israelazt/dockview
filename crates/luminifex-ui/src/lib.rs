@@ -87,6 +87,8 @@ impl TextStyle {
 /// Collects one frame of drawing commands.
 pub struct Ui {
     pub text: TextSystem,
+    /// The keyboard focus: who can take it in this frame, and who has it.
+    pub focus: arena::focus::FocusRing,
     vertices: Vec<Vertex>,
     scale: f32,
     viewport: (u32, u32),
@@ -110,6 +112,7 @@ impl Ui {
     pub fn new() -> Self {
         Self {
             text: TextSystem::new(),
+            focus: arena::focus::FocusRing::default(),
             vertices: Vec::new(),
             scale: 1.0,
             viewport: (1, 1),
@@ -126,6 +129,7 @@ impl Ui {
     /// Starts a frame. `viewport` is in physical pixels; `scale` converts
     /// logical to physical pixels.
     pub fn begin(&mut self, viewport: (u32, u32), scale: f32) {
+        self.focus.begin_frame();
         self.vertices.clear();
         self.viewport = viewport;
         self.scale = scale.max(0.5);

@@ -1,6 +1,7 @@
 //! Which key asks for what.
 
 use luminifex_core::keys::KeyCommand;
+use luminifex_ui::arena::focus::FocusKey;
 use luminifex_ui::studio::TextKey;
 use winit::keyboard::{Key, NamedKey};
 
@@ -40,6 +41,21 @@ pub fn command_with(key: &Key, ctrl: bool) -> Option<KeyCommand> {
     }
 }
 
+/// What `key` is for the keyboard focus of the interface, if anything. `F6`
+/// goes in and out; the rest only matter while the focus is inside.
+pub fn focus_key_for(key: &Key) -> Option<FocusKey> {
+    match key {
+        Key::Named(NamedKey::F6) => Some(FocusKey::Toggle),
+        Key::Named(NamedKey::ArrowLeft) => Some(FocusKey::Left),
+        Key::Named(NamedKey::ArrowRight) => Some(FocusKey::Right),
+        Key::Named(NamedKey::ArrowUp) => Some(FocusKey::Up),
+        Key::Named(NamedKey::ArrowDown) => Some(FocusKey::Down),
+        Key::Named(NamedKey::Enter | NamedKey::Space) => Some(FocusKey::Press),
+        Key::Named(NamedKey::Escape) => Some(FocusKey::Escape),
+        _ => None,
+    }
+}
+
 /// Whether `key` is Ctrl+V, which pastes into a text field.
 pub fn is_paste(key: &Key, ctrl: bool) -> bool {
     ctrl && matches!(key, Key::Character(c) if c.eq_ignore_ascii_case("v"))
@@ -73,6 +89,20 @@ pub fn text_key_for(key: &Key, text: Option<&str>) -> Option<TextKey> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_focus_takes_f6_the_arrows_enter_space_and_escape_only() {
+        use FocusKey::*;
+        let named = |k| focus_key_for(&Key::Named(k));
+        assert_eq!(named(NamedKey::F6), Some(Toggle));
+        assert_eq!(named(NamedKey::ArrowLeft), Some(Left));
+        assert_eq!(named(NamedKey::Enter), Some(Press));
+        assert_eq!(named(NamedKey::Space), Some(Press));
+        assert_eq!(named(NamedKey::Escape), Some(Escape));
+        // Tab keeps opening the Studio, and the letters are the shortcuts.
+        assert_eq!(named(NamedKey::Tab), None);
+        assert_eq!(focus_key_for(&Key::Character("f".into())), None);
+    }
 
     #[test]
     fn ctrl_v_pastes_and_v_alone_does_not() {

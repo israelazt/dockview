@@ -178,6 +178,12 @@ impl ApplicationHandler for Shell {
                             self.studio.key(key);
                         }
                     }
+                } else if !self.ctrl
+                    && super::keys::focus_key_for(&event.logical_key)
+                        .is_some_and(|key| self.ui.focus.key(key).taken)
+                {
+                    // The keyboard focus is inside the interface (or F6 just
+                    // took it there): the key was for it.
                 } else if let Some(command) = command_with(&event.logical_key, self.ctrl) {
                     self.core.on_key(command);
                 }
