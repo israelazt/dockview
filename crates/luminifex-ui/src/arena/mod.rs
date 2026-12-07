@@ -6,6 +6,7 @@
 //! Whoever calls them decides what a press does. A guard test keeps it so, so
 //! this folder can move to a shared crate untouched.
 
+pub mod autohide;
 pub mod button;
 pub mod fault;
 pub mod field;
