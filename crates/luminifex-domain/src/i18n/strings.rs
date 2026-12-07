@@ -235,6 +235,13 @@ strings! {
     FsStop => "Stop", "Detener";
     FsRecordAll => "Record all", "Grabar todo";
     FsMonitorNote => "Only you see it: it's not in the game video", "Solo la ves tú: no sale en el vídeo del juego";
+    StudioFooterRecord => "Record", "Grabar";
+    StudioFooterGoLive => "Go live", "Emitir";
+    StudioFooterNotLive => "Not live", "Sin emitir";
+    StudioFooterEnd => "Live. Press to end", "En directo. Pulsa para terminar";
+    StudioFooterSetup => "Set up streaming", "Configura la emisión";
+    StudioFooterOn => "On", "Activo";
+    StudioFooterOff => "Off", "Apagado";
     TakeNoGameSound => "No game sound", "Sin sonido del juego";
     TakeMicOff => "Microphone off", "Micrófono apagado";
     TakeTimeLeft => "{n} left", "Quedan {n}";

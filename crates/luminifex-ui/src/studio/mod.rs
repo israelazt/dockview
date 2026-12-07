@@ -14,6 +14,7 @@ mod audio;
 mod body;
 mod draw;
 mod edit;
+pub mod footer;
 mod inputs;
 mod interact;
 mod layers_card;

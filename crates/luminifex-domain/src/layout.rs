@@ -17,13 +17,13 @@ impl Rect {
 }
 
 /// Width of the panel in logical pixels.
-pub const PANEL_WIDTH: f32 = 320.0;
+pub const PANEL_WIDTH: f32 = 288.0;
 /// The panel never takes more than this share of the window, so a small
 /// window still shows a useful video.
 pub const PANEL_MAX_SHARE: f32 = 0.45;
 
 /// Width of the left column (scenes and sources) in logical pixels.
-pub const SIDE_WIDTH: f32 = 260.0;
+pub const SIDE_WIDTH: f32 = 288.0;
 /// The left column only exists in a window at least this wide (logical
 /// pixels): with it and the panel, the video still keeps ~600 px.
 pub const SIDE_MIN_WINDOW: f32 = 1200.0;

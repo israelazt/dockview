@@ -71,6 +71,8 @@ pub struct Shell {
     viewer: luminifex_ui::viewer::Viewer,
     /// The Creator's tiles and footer.
     creator: luminifex_ui::creator::Creator,
+    /// The Studio's footer.
+    studio_footer: luminifex_ui::studio::footer::Footer,
     pointer: Pointer,
     last_frame: Instant,
     /// When a picture of the video was last drawn (for the preset's rate cap).
@@ -167,6 +169,7 @@ impl Shell {
             failed: false,
             viewer: luminifex_ui::viewer::Viewer::with_always(preview),
             creator: luminifex_ui::creator::Creator::with_always(preview),
+            studio_footer: luminifex_ui::studio::footer::Footer::new(),
             pointer: Pointer::default(),
             last_frame: Instant::now(),
             last_video_shown: Instant::now(),

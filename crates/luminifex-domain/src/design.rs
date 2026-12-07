@@ -35,7 +35,6 @@ pub const NUDGE: f32 = 6.0;
 /// Motion, in milliseconds.
 pub const MOTION_SHOW_MS: u32 = 220;
 pub const MOTION_HOVER_MS: u32 = 120;
-/// Seconds without moving before the controls go.
 /// How long a short notice stays: in the Creator, and elsewhere.
 pub const TOAST_CREATOR_SECS: f32 = 2.6;
 pub const TOAST_SECS: f32 = 2.2;

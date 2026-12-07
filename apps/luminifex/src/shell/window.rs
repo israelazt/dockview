@@ -171,6 +171,7 @@ impl Shell {
         let ui = &mut self.ui;
         let viewer = &mut self.viewer;
         let creator = &mut self.creator;
+        let studio_footer = &mut self.studio_footer;
         let (scene_editor, edit_mods) = (&mut self.scene_editor, &self.edit_mods);
         let studio = &mut self.studio;
         let side = &mut self.side;
@@ -230,6 +231,14 @@ impl Shell {
                     );
                     studio::draw_status(ui, &model, stats, &place, fade);
                     studio::draw_bar(ui, canvas_bar, &model, &place, &bar_pointer, fade);
+                    if model.mode == luminifex_domain::navigation::AppMode::Studio && fade > 0.0 {
+                        ui.set_inset_top(content_top_px / scale.max(0.1));
+                        ui.set_inset_left(0.0);
+                        ui.set_opacity(fade);
+                        let room = ui.logical_size();
+                        studio_footer.frame(ui, &model, &pointer, room);
+                        ui.set_opacity(1.0);
+                    }
                     // What floats over the video anchors to the video's room.
                     // The layer editor sits on the picture, under the controls; what
                     // the controls (the pill) use is not the editor's.

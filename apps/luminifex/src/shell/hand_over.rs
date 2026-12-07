@@ -8,6 +8,11 @@ impl Shell {
     pub(super) fn hand_over_actions(&mut self) {
         let viewer_actions = self.viewer.take_actions();
         let creator_actions = self.creator.take_actions();
+        let footer_actions = self.studio_footer.take_actions();
+        if let Some(section) = self.studio_footer.take_section() {
+            self.studio.open_section(section);
+            self.side.open_section(section);
+        }
         for key in self.creator.take_notices() {
             self.toast(key, ToastKind::Info);
         }
@@ -15,6 +20,7 @@ impl Shell {
         for action in viewer_actions
             .into_iter()
             .chain(creator_actions)
+            .chain(footer_actions)
             .chain(self.hud.take_actions())
             .chain(self.source_picker.take_actions())
             .chain(self.canvas_bar.take_actions())

@@ -8,9 +8,13 @@ use luminifex_ui::Rect;
 
 /// Space around the video and the panel while the Studio is open, in logical
 /// pixels: both become cards with air around them (it grows with the opening).
-pub const CARD_MARGIN: f32 = 12.0;
+pub const CARD_MARGIN: f32 = 16.0;
 pub use luminifex_ui::canvas_bar::BAR_H;
-pub use luminifex_ui::studio_status::STATUS_H;
+/// The status strip is gone: the header says what it said.
+pub const STATUS_H: f32 = 0.0;
+/// What the footer takes under the cards: its row, the space under it and
+/// one margin of air above, in logical pixels.
+pub const FOOTER_BAND: f32 = 128.0 + CARD_MARGIN;
 
 /// The room the video and the panel have in this frame.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -47,7 +51,8 @@ pub fn place(window: (u32, u32), scale: f32, openness: f32) -> StudioPlace {
     // The status strip takes a band at the top; the cards share what is left.
     let open = openness.clamp(0.0, 1.0);
     let band = ((STATUS_H + CARD_MARGIN) * scale * open).round();
-    let below = (window.0, (window.1 as f32 - band).max(1.0) as u32);
+    let footer = (FOOTER_BAND * scale * open).round();
+    let below = (window.0, (window.1 as f32 - band - footer).max(1.0) as u32);
     let layout = studio_layout(below, scale, openness);
     let full = studio_layout(below, scale, 1.0);
     let logical = |r: PhysicalRect| Rect::new(r.x / scale, r.y / scale, r.w / scale, r.h / scale);
@@ -193,6 +198,7 @@ pub fn draw_card_frame(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use luminifex_domain::layout::PANEL_WIDTH;
 
     #[test]
     fn closed_the_video_has_the_whole_window_and_there_is_no_panel() {
@@ -212,22 +218,30 @@ mod tests {
         let band = STATUS_H + m;
         assert_eq!(
             (p.video.x, p.video.y, p.video.h),
-            (m, m + band, 1080.0 - 2.0 * m - band - BAR_H - m)
+            (
+                m,
+                m + band,
+                1080.0 - 2.0 * m - band - FOOTER_BAND - BAR_H - m
+            )
         );
-        assert_eq!(p.video.w, 780.0 - 1.5 * m);
+        assert_eq!(p.video.w, 1100.0 - PANEL_WIDTH - 1.5 * m);
         // The panel: the other half towards the video, the margin at right, top and bottom.
         assert_eq!(
             (panel.x, panel.y, panel.h),
-            (780.0 + m / 2.0, m + band, 1080.0 - 2.0 * m - band)
+            (
+                1100.0 - PANEL_WIDTH + m / 2.0,
+                m + band,
+                1080.0 - 2.0 * m - band - FOOTER_BAND
+            )
         );
-        assert_eq!(panel.w, 320.0 - 1.5 * m);
+        assert_eq!(panel.w, PANEL_WIDTH - 1.5 * m);
         assert_eq!(panel.x + panel.w, 1100.0 - m, "the margin at the right");
         // A gap of one margin between the two cards.
         assert_eq!(panel.x - (p.video.x + p.video.w), m);
         assert_eq!(p.video_width, p.video.w);
         assert_eq!(
             p.full_width,
-            320.0 - 1.5 * CARD_MARGIN,
+            PANEL_WIDTH - 1.5 * CARD_MARGIN,
             "the card, not the slot"
         );
     }
@@ -236,8 +250,8 @@ mod tests {
     fn at_a_higher_scale_the_panel_is_the_same_in_logical_pixels_and_so_is_the_margin() {
         let p = place((1650, 1080), 1.5, 1.0);
         let panel = p.panel.expect("open");
-        assert_eq!(p.full_width, 320.0 - 1.5 * CARD_MARGIN);
-        assert_eq!(panel.w, 320.0 - 1.5 * CARD_MARGIN);
+        assert_eq!(p.full_width, PANEL_WIDTH - 1.5 * CARD_MARGIN);
+        assert_eq!(panel.w, PANEL_WIDTH - 1.5 * CARD_MARGIN);
         assert_eq!(
             p.video.x,
             CARD_MARGIN * 1.5,
@@ -254,7 +268,7 @@ mod tests {
         let open = place((1920, 1080), 1.0, 1.0);
         assert_eq!(closed.video.x, 0.0);
         assert!(half.video.x > 0.0 && half.video.x < open.video.x);
-        assert_eq!(half.full_width, 320.0 - 1.5 * CARD_MARGIN);
+        assert_eq!(half.full_width, PANEL_WIDTH - 1.5 * CARD_MARGIN);
     }
 
     #[test]
@@ -278,25 +292,12 @@ mod tests {
         let band = STATUS_H + m;
         assert_eq!(
             (side.x, side.y, side.h),
-            (m, m + band, 1080.0 - 2.0 * m - band)
+            (m, m + band, 1080.0 - 2.0 * m - band - FOOTER_BAND)
         );
         assert_eq!(p.video_logical.x - (side.x + side.w), m);
         assert_eq!(panel.x - (p.video_logical.x + p.video_logical.w), m);
         assert_eq!(panel.x + panel.w, 1920.0 - m);
         assert!(p.video_width >= 600.0, "{}", p.video_width);
-    }
-
-    #[test]
-    fn the_status_strip_sits_over_all_the_cards_with_one_margin_below() {
-        let p = place((1920, 1080), 1.0, 1.0);
-        let (strip, panel) = (p.status.expect("open"), p.panel.expect("open"));
-        let side = p.side.expect("wide");
-        assert_eq!((strip.x, strip.y, strip.h), (side.x, CARD_MARGIN, STATUS_H));
-        assert_eq!(strip.x + strip.w, panel.x + panel.w);
-        assert_eq!(p.video_logical.y - (strip.y + strip.h), CARD_MARGIN);
-        assert_eq!(place((1920, 1080), 1.0, 0.0).status, None);
-        let narrow = place((1100, 700), 1.0, 1.0);
-        assert_eq!(narrow.status.unwrap().x, narrow.video_logical.x);
     }
 
     #[test]
@@ -307,7 +308,7 @@ mod tests {
         assert_eq!(bar.y - (v.y + v.h), CARD_MARGIN);
         assert_eq!(
             bar.y + bar.h,
-            1080.0 - CARD_MARGIN,
+            1080.0 - CARD_MARGIN - FOOTER_BAND,
             "the margin at the bottom"
         );
         // The other cards keep their whole height.
