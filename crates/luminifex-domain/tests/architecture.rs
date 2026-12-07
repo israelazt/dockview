@@ -136,6 +136,11 @@ fn production_lines(text: &str) -> usize {
 fn no_source_file_is_too_big() {
     const LIMIT: usize = 400;
     const TESTS_LIMIT: usize = 1000;
+    // Files that are data, not code, with the reason.
+    const DATA_TABLES: [(&str, &str); 1] = [(
+        "crates/luminifex-domain/src/i18n/strings.rs",
+        "tabla de textos: datos, no código",
+    )];
     let mut files = Vec::new();
     for root in source_roots() {
         rust_files(&root, &mut files);
@@ -148,6 +153,12 @@ fn no_source_file_is_too_big() {
             let c = c.as_os_str();
             c == "examples" || c == "tests" && !relative.ends_with("tests.rs")
         }) {
+            continue;
+        }
+        if DATA_TABLES
+            .iter()
+            .any(|(table, _)| relative == std::path::Path::new(table))
+        {
             continue;
         }
         let text = fs::read_to_string(&path).unwrap();
