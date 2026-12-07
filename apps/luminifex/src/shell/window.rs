@@ -120,6 +120,8 @@ impl Shell {
         let creator_tiles = model.mode == luminifex_domain::navigation::AppMode::Creator
             && !model.fullscreen
             && !chrome.fullscreen;
+        let creator_over = model.mode == luminifex_domain::navigation::AppMode::Creator
+            && (model.fullscreen || chrome.fullscreen);
         let area = if creator_tiles && !settings_mode {
             Some(picture::creator_area(content_size, scale, content_top_px))
         } else {
@@ -166,7 +168,7 @@ impl Shell {
             self.last_video_shown = now;
         }
 
-        let (ui, controls) = (&mut self.ui, &mut self.controls);
+        let ui = &mut self.ui;
         let viewer = &mut self.viewer;
         let creator = &mut self.creator;
         let (scene_editor, edit_mods) = (&mut self.scene_editor, &self.edit_mods);
@@ -200,11 +202,10 @@ impl Shell {
                         dt,
                     );
                     toasts.frame(ui, &model.theme, dt);
-                } else if creator_tiles {
+                } else if creator_tiles || creator_over {
                     // The tiles and the footer of the Creator.
                     ui.set_inset_left(0.0);
                     creator.frame(ui, &model, &pointer, dt);
-                    controls.hide();
                     camera = creator
                         .views()
                         .camera
@@ -232,12 +233,14 @@ impl Shell {
                     // What floats over the video anchors to the video's room.
                     // The layer editor sits on the picture, under the controls; what
                     // the controls (the pill) use is not the editor's.
-                    let over_list = source_picker.covers(
-                        video_pointer
-                            .pos
-                            .map(|(x, y)| (x - place.video_logical.x, y - place.video_logical.y)),
-                    );
-                    let editor_pointer = if controls.over_controls() || over_list {
+                    let local = video_pointer
+                        .pos
+                        .map(|(x, y)| (x - place.video_logical.x, y - place.video_logical.y));
+                    let over_list = source_picker.covers(local);
+                    let editor_pointer = if viewer.wants_pointer(local)
+                        || creator.wants_pointer(pointer.pos)
+                        || over_list
+                    {
                         Pointer {
                             pos: None,
                             wheel: 0.0,
@@ -277,16 +280,7 @@ impl Shell {
                     // The pill is of the modes to play in: not of the Studio.
                     if viewer_mode {
                         viewer.frame(ui, &model, &bar_pointer, dt, animations);
-                        controls.hide();
-                    } else if model.mode.is_player() {
-                        controls.frame(ui, &model, &bar_pointer, dt);
-                    } else {
-                        controls.hide();
                     }
-                    camera = controls
-                        .camera_picture()
-                        .filter(|_| !creator_tiles)
-                        .map(|view| (view, (rail_l + vl.x, top_l + vl.y)));
                     // Over the picture, the readouts go under the floating header.
                     let extra = if viewer_mode {
                         chrome.header_height() / scale.max(0.1) + 32.0

@@ -6,16 +6,14 @@ impl Shell {
     /// Takes the actions every piece of the interface collected in the frame
     /// and gives them to the core, in the order the pieces are on screen.
     pub(super) fn hand_over_actions(&mut self) {
-        let actions = self.controls.take_actions();
         let viewer_actions = self.viewer.take_actions();
         let creator_actions = self.creator.take_actions();
         for key in self.creator.take_notices() {
             self.toast(key, ToastKind::Info);
         }
         let editor = self.scene_editor.take_actions();
-        for action in actions
+        for action in viewer_actions
             .into_iter()
-            .chain(viewer_actions)
             .chain(creator_actions)
             .chain(self.hud.take_actions())
             .chain(self.source_picker.take_actions())

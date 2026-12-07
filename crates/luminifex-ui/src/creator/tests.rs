@@ -139,3 +139,85 @@ fn the_views_are_given_to_the_renderer() {
     frame(&mut c, &m, &Pointer::default());
     assert!(c.views().console.is_some());
 }
+
+fn fullscreen_model() -> Model {
+    let mut m = creator_model();
+    m.fullscreen = true;
+    m
+}
+
+fn frame_full(c: &mut Creator, m: &Model, p: &Pointer, dt: f32) {
+    let mut ui = Ui::new();
+    ui.begin((1440, 810), 1.0);
+    c.frame(&mut ui, m, p, dt);
+}
+
+#[test]
+fn exiting_full_screen_does_not_stop_the_take() {
+    let mut m = fullscreen_model();
+    m.rec.state = RecState::Recording;
+    let mut c = Creator::with_always(true);
+    frame_full(&mut c, &m, &Pointer::default(), 0.016);
+    let exit = c.areas[0];
+    let mut p = Pointer {
+        pos: Some(exit.center()),
+        ..Pointer::default()
+    };
+    frame_full(&mut c, &m, &p, 0.016);
+    p.just_pressed = true;
+    frame_full(&mut c, &m, &p, 0.016);
+    p.just_pressed = false;
+    p.just_released = true;
+    frame_full(&mut c, &m, &p, 0.016);
+    assert_eq!(c.take_actions(), vec![Action::ToggleFullscreen]);
+}
+
+#[test]
+fn record_all_appears_when_not_recording() {
+    let m = fullscreen_model();
+    let mut c = Creator::with_always(true);
+    frame_full(&mut c, &m, &Pointer::default(), 0.016);
+    // The right-most piece is the record one.
+    let main = c
+        .areas
+        .iter()
+        .max_by(|a, b| a.x.total_cmp(&b.x))
+        .copied()
+        .unwrap();
+    let mut p = Pointer {
+        pos: Some(main.center()),
+        ..Pointer::default()
+    };
+    frame_full(&mut c, &m, &p, 0.016);
+    p.just_pressed = true;
+    frame_full(&mut c, &m, &p, 0.016);
+    p.just_pressed = false;
+    p.just_released = true;
+    frame_full(&mut c, &m, &p, 0.016);
+    assert_eq!(c.take_actions(), vec![Action::ToggleRecord]);
+}
+
+#[test]
+fn the_monitor_is_never_in_the_video_rect() {
+    let mut m = fullscreen_model();
+    m.camera.state = luminifex_domain::camera::CameraState::Live;
+    m.camera.device = Some(1);
+    m.camera.show = true;
+    let mut c = Creator::with_always(true);
+    frame_full(&mut c, &m, &Pointer::default(), 0.016);
+    let view = c.views().camera.expect("the monitor");
+    assert_eq!(view.w, 304.0);
+    assert!((view.w / view.h - 16.0 / 9.0).abs() < 0.01);
+    assert_eq!(c.views().console, None, "the game fills the window");
+}
+
+#[test]
+fn the_layer_slides_away_and_takes_no_clicks() {
+    let m = fullscreen_model();
+    let mut c = Creator::new();
+    for _ in 0..400 {
+        frame_full(&mut c, &m, &Pointer::default(), 0.01);
+    }
+    assert!(!c.is_visible());
+    assert!(c.areas.is_empty(), "nothing to click while hidden");
+}

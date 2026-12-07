@@ -32,7 +32,6 @@ use luminifex_domain::presenter::Presenter;
 use luminifex_domain::window_chrome::{Chrome, Zone};
 use luminifex_ui::arena::toast::{ToastHost, ToastKind};
 use luminifex_ui::canvas_bar::CanvasBar;
-use luminifex_ui::controls::Controls;
 use luminifex_ui::hud::Hud;
 use luminifex_ui::input::Pointer;
 use luminifex_ui::scene_editor::SceneEditor;
@@ -68,7 +67,6 @@ pub struct Shell {
     exit_requested: bool,
     /// The program could not start (see `fail_startup`).
     failed: bool,
-    controls: Controls,
     /// The viewer's own pieces.
     viewer: luminifex_ui::viewer::Viewer,
     /// The Creator's tiles and footer.
@@ -144,8 +142,6 @@ impl Shell {
         let preview = core.cli().ui_preview;
         // Screenshots must show the settled state, not a mid-transition frame.
         let animations = core.cli().screenshot.is_none() && system_animations_enabled();
-        let mut controls = Controls::new(preview);
-        controls.set_animations(animations);
         let mut settings_page = luminifex_ui::settings::SettingsPage::new();
         settings_page.set_animations(animations);
         let mut studio = StudioPanel::new();
@@ -169,9 +165,8 @@ impl Shell {
             ui_scale: 1.0,
             exit_requested: false,
             failed: false,
-            controls,
             viewer: luminifex_ui::viewer::Viewer::with_always(preview),
-            creator: luminifex_ui::creator::Creator::new(),
+            creator: luminifex_ui::creator::Creator::with_always(preview),
             pointer: Pointer::default(),
             last_frame: Instant::now(),
             last_video_shown: Instant::now(),

@@ -231,6 +231,10 @@ strings! {
     FooterFullSeparate => "Full screen, everything separate", "Pantalla completa, todo por separado";
     FooterBackToGame => "Back to the game", "Volver al juego";
     FooterStillRecording => "Still recording", "La grabación sigue en marcha";
+    FsExit => "Exit", "Salir";
+    FsStop => "Stop", "Detener";
+    FsRecordAll => "Record all", "Grabar todo";
+    FsMonitorNote => "Only you see it: it's not in the game video", "Solo la ves tú: no sale en el vídeo del juego";
     TakeNoGameSound => "No game sound", "Sin sonido del juego";
     TakeMicOff => "Microphone off", "Micrófono apagado";
     TakeTimeLeft => "{n} left", "Quedan {n}";

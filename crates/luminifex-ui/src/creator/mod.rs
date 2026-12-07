@@ -4,6 +4,7 @@
 //! draws the bars, lists and bands around them.
 
 mod footer;
+mod fullscreen;
 pub mod layout;
 mod tiles;
 
@@ -12,6 +13,7 @@ use std::collections::VecDeque;
 use luminifex_domain::i18n::Key;
 use luminifex_domain::view::{Action, Model};
 
+use crate::arena::autohide::Autohide;
 use crate::input::Pointer;
 use crate::{Rect, Ui};
 
@@ -45,11 +47,25 @@ pub struct Creator {
     pressed: Option<u32>,
     areas: Vec<Rect>,
     views: Views,
+    /// Full screen: the layer that hides.
+    hide: Autohide,
+    last_pos: Option<(f32, f32)>,
+    always: bool,
+    /// The last frame was the layer over the game.
+    over: bool,
 }
 
 impl Creator {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// With `always`, the layer over the game never hides (preview).
+    pub fn with_always(always: bool) -> Self {
+        Self {
+            always,
+            ..Self::default()
+        }
     }
 
     pub fn take_actions(&mut self) -> Vec<Action> {
@@ -70,6 +86,12 @@ impl Creator {
         self.views
     }
 
+    /// Whether the layer over the game is on screen (always, outside full
+    /// screen, where the tiles never hide).
+    pub fn is_visible(&self) -> bool {
+        self.over && self.hide.is_visible()
+    }
+
     pub fn picking(&self) -> Option<Which> {
         self.picking
     }
@@ -88,15 +110,19 @@ impl Creator {
     }
 
     pub fn frame(&mut self, ui: &mut Ui, m: &Model, pointer: &Pointer, dt: f32) {
-        let _ = dt;
+        self.areas.clear();
+        self.views = Views::default();
+        self.over = m.fullscreen;
+        if m.fullscreen {
+            fullscreen::draw(self, ui, m, pointer, dt);
+            return;
+        }
         let (w, h) = ui.logical_size();
         let l = layout::layout(w, h);
         self.levels.push_back(m.mic.level.clamp(0.0, 1.0));
         while self.levels.len() > HISTORY {
             self.levels.pop_front();
         }
-        self.areas.clear();
-        self.views = Views::default();
         tiles::draw_all(self, ui, m, pointer, &l);
         tiles::footer(self, ui, m, pointer, &l);
     }

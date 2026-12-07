@@ -54,8 +54,7 @@ impl Shell {
         let pointer = if self.core.mode() == luminifex_domain::navigation::AppMode::Settings {
             self.settings_page.wants_pointer() || self.header.wants_pointer()
         } else {
-            self.controls.wants_pointer()
-                || self.viewer.wants_pointer(self.pointer.pos)
+            self.viewer.wants_pointer(self.pointer.pos)
                 || self
                     .creator
                     .wants_pointer(self.content_pointer(&self.chrome()).pos)
@@ -86,8 +85,10 @@ impl Shell {
         let in_viewer = self.core.mode() == luminifex_domain::navigation::AppMode::Viewer;
         let shown = if in_viewer {
             self.viewer.is_visible()
+        } else if self.core.mode() == luminifex_domain::navigation::AppMode::Creator {
+            self.creator.is_visible()
         } else {
-            self.controls.is_visible()
+            false
         };
         let hidden = self.motion.layout_fullscreen() && !shown;
         if hidden != self.cursor_hidden {

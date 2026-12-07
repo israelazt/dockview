@@ -255,12 +255,12 @@ impl ApplicationHandler for Shell {
             self.last_video = Instant::now();
         }
         let camera = super::camera_view::needs_redraw(
-            self.controls.camera_picture().is_some(),
+            self.creator.views().camera.is_some(),
             self.last_video.elapsed(),
             self.core.camera_slot(),
         );
-        let animating = self.controls.is_visible()
-            || self.viewer.is_visible()
+        let animating = self.viewer.is_visible()
+            || self.creator.is_visible()
             || self.toasts.is_visible()
             || self.core.rec_is_on()
             || self.studio.is_animating()
