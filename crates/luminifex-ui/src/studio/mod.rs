@@ -59,9 +59,9 @@ const EXPAND_RATE: f32 = 18.0;
 const SCROLL_RATE: f32 = 26.0;
 const HOVER_RATE: f32 = 22.0;
 
-const TITLE: TextStyle = TextStyle::new(14.0, Weight::SemiBold);
-const SECTION: TextStyle = TextStyle::new(13.0, Weight::SemiBold);
-const NOTE: TextStyle = TextStyle::new(12.5, Weight::Medium);
+const TITLE: TextStyle = TextStyle::new(20.0, Weight::Bold);
+const SECTION: TextStyle = TextStyle::new(20.0, Weight::Bold);
+const NOTE: TextStyle = TextStyle::new(16.0, Weight::SemiBold);
 
 // Lucide code points.
 

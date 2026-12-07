@@ -15,7 +15,7 @@ use crate::{Rect, TextStyle, Ui};
 
 /// Size of the small icon buttons inside a layer's row.
 pub(super) const ICON_BUTTON: f32 = 26.0;
-pub(super) const TAG: TextStyle = TextStyle::new(11.5, Weight::SemiBold);
+pub(super) const TAG: TextStyle = TextStyle::new(16.0, Weight::SemiBold);
 
 impl StudioPanel {
     /// A layer of the scene in use: an eye that shows or hides it, its name

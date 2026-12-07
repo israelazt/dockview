@@ -29,10 +29,10 @@ const PAD_BOTTOM: f32 = 14.0;
 const STATUS_LINE: f32 = 18.0;
 pub(super) const HINT_LINE: f32 = 16.0;
 
-const STATUS: TextStyle = TextStyle::new(13.0, Weight::SemiBold);
-const FIELD: TextStyle = TextStyle::new(13.0, Weight::Medium);
-pub(super) const HINT: TextStyle = TextStyle::new(12.0, Weight::Medium);
-const BUTTON_LABEL: TextStyle = TextStyle::new(13.5, Weight::SemiBold);
+const STATUS: TextStyle = TextStyle::new(16.0, Weight::SemiBold);
+const FIELD: TextStyle = TextStyle::new(16.0, Weight::SemiBold);
+pub(super) const HINT: TextStyle = TextStyle::new(16.0, Weight::SemiBold);
+const BUTTON_LABEL: TextStyle = TextStyle::new(16.0, Weight::SemiBold);
 
 /// The services with a ready-made address, in the order they are offered.
 /// (A service changes its servers now and then: the address stays editable.)

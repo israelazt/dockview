@@ -18,8 +18,8 @@ const CHIP_H: f32 = 30.0;
 const CHIP_PAD: f32 = 12.0;
 const CHIP_GAP: f32 = 4.0;
 const GROUP_GAP: f32 = 14.0;
-const TITLE: TextStyle = TextStyle::new(12.0, Weight::SemiBold);
-const CHIP: TextStyle = TextStyle::new(12.5, Weight::SemiBold);
+const TITLE: TextStyle = TextStyle::new(20.0, Weight::Bold);
+const CHIP: TextStyle = TextStyle::new(16.0, Weight::SemiBold);
 
 /// One choice of the bar.
 #[derive(Debug, Clone, PartialEq)]
