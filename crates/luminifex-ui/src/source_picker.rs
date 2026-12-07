@@ -14,12 +14,12 @@ use crate::icons;
 
 const WIDTH: f32 = 320.0;
 const PAD: f32 = 8.0;
-const ROW_H: f32 = 32.0;
-const HEADER_H: f32 = 28.0;
+const ROW_H: f32 = 48.0;
+const HEADER_H: f32 = 32.0;
 const GAP_BELOW: f32 = 8.0;
 /// Room kept under the list for the floating bar.
 const BOTTOM_ROOM: f32 = 96.0;
-const MAX_H: f32 = 420.0;
+const MAX_H: f32 = 480.0;
 const ROW_TEXT: TextStyle = TextStyle::new(16.0, Weight::SemiBold);
 const HEADER_TEXT: TextStyle = TextStyle::new(16.0, Weight::SemiBold);
 const WHEEL_STEP: f32 = 48.0;
@@ -224,7 +224,7 @@ impl SourcePicker {
         }
         self.scroll = self.scroll.clamp(0.0, max_scroll);
 
-        ui.panel(rect, theme.surface_solid, theme.border, 1.0);
+        ui.rect(rect, theme.panel_viewer);
         ui.set_clip(Some(Rect::new(rect.x, rect.y + PAD, rect.w, view_h)));
         self.hover = None;
         let mut top = rect.y + PAD - self.scroll;
@@ -236,7 +236,7 @@ impl SourcePicker {
                 }
                 Row::Empty(text) => {
                     let r = Rect::new(rect.x + PAD, top, rect.w - PAD * 2.0, rh);
-                    ui.text(text, r.x + 8.0, top + 8.0, ROW_TEXT, theme.text_dim);
+                    ui.text(text, r.x + 8.0, top + 12.0, ROW_TEXT, theme.ink_dim);
                 }
                 Row::Item {
                     pick,
@@ -286,13 +286,14 @@ impl SourcePicker {
 
 fn draw_row(ui: &mut Ui, theme: &Theme, label: &str, current: bool, over: bool, r: Rect) {
     if current {
-        ui.rect(r, theme.brand.with_alpha(0.12));
+        ui.rect(r, theme.panel2_studio);
+        ui.rect(Rect::new(r.x, r.y + r.h - 4.0, r.w, 4.0), theme.accent_ink);
     } else if over {
         ui.rect(r, theme.hover);
     }
     let text = fit(ui, label, r.w - 16.0 - 28.0);
     let (_, h) = ui.measure(&text, ROW_TEXT);
-    let color = if current { theme.brand } else { theme.text };
+    let color = theme.ink;
     ui.text(&text, r.x + 10.0, r.y + (r.h - h) / 2.0, ROW_TEXT, color);
     if current {
         ui.icon(
@@ -300,7 +301,7 @@ fn draw_row(ui: &mut Ui, theme: &Theme, label: &str, current: bool, over: bool, 
             r.x + r.w - 16.0,
             r.y + r.h / 2.0,
             15.0,
-            theme.brand,
+            theme.accent_ink,
         );
     }
 }

@@ -249,7 +249,7 @@ impl Theme {
             error: REC_DOT,
             warn: Color::hex(t.alert_ink, 1.0),
             track: Color::hex(t.panel2_studio, 1.0),
-            hover: none,
+            hover: ink.with_alpha(0.08),
             segment_track: Color::hex(t.panel2_studio, 1.0),
             segment_active: ACCENT,
             shadow: none,

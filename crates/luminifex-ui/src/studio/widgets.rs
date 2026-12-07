@@ -16,7 +16,9 @@ use crate::{Rect, TextStyle, Ui};
 /// Height of the small title above a group of controls.
 pub const LABEL_H: f32 = 20.0;
 /// Height of a row of controls.
-pub const ROW_H: f32 = 32.0;
+pub const ROW_H: f32 = 48.0;
+/// Space between two pieces of a control.
+const SPLIT: f32 = 4.0;
 /// Space between one group of controls and the next.
 pub const GAP: f32 = 14.0;
 /// Smoothing rate of the sliding indicator of a segmented control.
@@ -62,9 +64,10 @@ impl StudioPanel {
         y: f32,
         w: f32,
     ) -> f32 {
-        let track = Rect::new(x, y, w, ROW_H);
-        ui.rect(track, t.segment_track);
-        let segment_w = (w - 6.0) / labels.len().max(1) as f32;
+        // Separate pieces, with the chosen one filled by the accent.
+        let count = labels.len().max(1) as f32;
+        let segment_w = (w - SPLIT * (count - 1.0)) / count;
+        let step = segment_w + SPLIT;
         let line_h = ui.measure("Ag", CHOICE).1;
 
         // The indicator starts at the current choice and glides to a new one.
@@ -76,27 +79,22 @@ impl StudioPanel {
             target
         };
         self.slide.insert(key, position);
-        let indicator = Rect::new(
-            x + 3.0 + segment_w * position,
-            y + 3.0,
-            segment_w,
-            ROW_H - 6.0,
+        for i in 0..labels.len() {
+            ui.rect(Rect::new(x + step * i as f32, y, segment_w, ROW_H), t.panel);
+        }
+        ui.rect(
+            Rect::new(x + step * position, y, segment_w, ROW_H),
+            t.accent,
         );
-        ui.rect(indicator, t.segment_active);
 
         for ((i, label), action) in labels.iter().enumerate().zip(actions) {
-            let segment = Rect::new(
-                x + 3.0 + segment_w * i as f32,
-                y + 3.0,
-                segment_w,
-                ROW_H - 6.0,
-            );
+            let segment = Rect::new(x + step * i as f32, y, segment_w, ROW_H);
             let hit = self.item(segment, action);
             let hover = self.hover_amount(hit);
             if i != selected && hover > 0.002 {
                 ui.rect(segment, t.hover.with_alpha((t.hover.a * hover).min(1.0)));
             }
-            let color = if i == selected { t.text } else { t.text_dim };
+            let color = if i == selected { t.on_accent } else { t.ink };
             let text = fit_text(ui, label, CHOICE, segment_w - 8.0);
             let text_w = ui.measure(&text, CHOICE).0;
             ui.text(
@@ -144,15 +142,17 @@ impl StudioPanel {
             let row = Rect::new(x, top, w, ROW_H);
             let hit = self.item(row, choose(i));
             let hover = self.hover_amount(hit);
-            ui.rect(row, t.hover.with_alpha(t.hover.a * hover));
-            let label = fit_text(ui, name, ROW_TEXT, w - 20.0 - 28.0);
             let chosen = selected == Some(i);
+            let face = Rect::new(x, top, w, ROW_H - SPLIT);
+            ui.rect(face, if chosen { t.panel2_studio } else { t.panel });
+            ui.rect(face, t.hover.with_alpha(t.hover.a * hover));
+            let label = fit_text(ui, name, ROW_TEXT, w - 20.0 - 28.0);
             ui.text(
                 &label,
                 x + 10.0,
                 top + (ROW_H - line_h) / 2.0,
                 ROW_TEXT,
-                if chosen { t.text } else { t.text_dim },
+                if chosen { t.ink } else { t.ink_dim },
             );
             if chosen {
                 ui.icon(

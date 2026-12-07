@@ -172,8 +172,11 @@ impl Shell {
         let hud = &mut self.hud;
         let source_picker = &mut self.source_picker;
         // The readouts show in the viewer: no panel, not in full screen.
+        // The readouts go away with the viewer's pieces, unless their list of
+        // sources is open.
+        let away = viewer_mode && viewer.is_hidden() && !source_picker.is_open();
         let hud_show =
-            model.hud && !model.mode.shows_panel() && !model.fullscreen && !creator_tiles;
+            model.hud && !model.mode.shows_panel() && !model.fullscreen && !creator_tiles && !away;
         let header = &mut self.header;
         let canvas_bar = &mut self.canvas_bar;
         let stats = self.core.stats();

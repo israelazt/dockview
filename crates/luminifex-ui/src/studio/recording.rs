@@ -286,27 +286,12 @@ impl StudioPanel {
         let hit = self.item(rect, action);
         let hover = self.hover_amount(hit);
         let (fill, ink) = if accent {
-            let on_accent = match t.appearance {
-                luminifex_domain::theme::Appearance::Dark => {
-                    luminifex_domain::theme::Color::hex(0x04141F, 1.0)
-                }
-                luminifex_domain::theme::Appearance::Light => {
-                    luminifex_domain::theme::Color::hex(0xFFFFFF, 1.0)
-                }
-            };
-            (t.accent, on_accent)
+            (t.accent, t.on_accent)
         } else {
-            (t.segment_track, t.text_dim)
+            (t.panel2_studio, t.ink)
         };
         ui.rect(rect, fill);
-        if accent && hover > 0.002 {
-            ui.rect(
-                rect,
-                luminifex_domain::theme::Color::hex(0xFFFFFF, 0.14 * hover),
-            );
-        } else if hover > 0.002 {
-            ui.rect(rect, t.hover.with_alpha(t.hover.a * hover));
-        }
+        ui.rect(rect, ink.with_alpha(0.10 * hover));
         let label_w = ui.measure(label, BUTTON_LABEL).0 + 26.0;
         let label_h = ui.measure("Ag", BUTTON_LABEL).1;
         let start = x + (w - label_w) / 2.0;
@@ -334,28 +319,20 @@ impl StudioPanel {
         let rect = Rect::new(x, y, w, BUTTON_H);
         let hit = self.item(rect, Action::ToggleRecord);
         let hover = self.hover_amount(hit);
-        let fill = if recording {
-            t.error.with_alpha(0.9)
-        } else {
-            t.segment_track
-        };
+        let fill = if recording { t.rec } else { t.panel2_studio };
         ui.rect(rect, fill);
         if hover > 0.002 {
             ui.rect(rect, t.hover.with_alpha(t.hover.a * hover));
         }
-        let ink = if recording {
-            luminifex_domain::theme::Color::hex(0xFFFFFF, 1.0)
-        } else {
-            t.text
-        };
-        let label_w = ui.measure(label, BUTTON_LABEL).0 + 26.0;
+        let ink = if recording { t.on_rec } else { t.ink };
+        let label_w = ui.measure(label, BUTTON_LABEL).0 + 44.0;
         let label_h = ui.measure("Ag", BUTTON_LABEL).1;
         let start = x + (w - label_w) / 2.0;
         let cy = y + BUTTON_H / 2.0;
-        crate::arena::record_icon::draw(ui, t, start + 8.0, cy, recording);
+        crate::arena::record_icon::draw(ui, t, start + 16.0, cy, recording);
         ui.text(
             label,
-            start + 26.0,
+            start + 44.0,
             y + (BUTTON_H - label_h) / 2.0,
             BUTTON_LABEL,
             ink,

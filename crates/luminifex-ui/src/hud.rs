@@ -16,12 +16,12 @@ use super::text::Weight;
 use super::{Rect, TextStyle, Ui};
 use crate::icons;
 
-const MARGIN: f32 = 16.0;
-const TOP: f32 = 12.0;
-const CARD_H: f32 = 52.0;
-const GAP: f32 = 12.0;
-const PAD: f32 = 18.0;
-const BUTTON: f32 = 52.0;
+const MARGIN: f32 = 32.0;
+const TOP: f32 = 16.0;
+const CARD_H: f32 = 48.0;
+const GAP: f32 = 8.0;
+const PAD: f32 = 16.0;
+const BUTTON: f32 = 48.0;
 /// Space between two pieces of a card.
 const PIECE_GAP: f32 = 14.0;
 /// Space on each side of a divider.
@@ -202,18 +202,12 @@ impl Hud {
     }
 
     fn draw_button(&self, ui: &mut Ui, theme: &Theme, r: Rect, on: bool) {
-        let (fill, border, icon) = if on {
-            (
-                theme.brand.with_alpha(0.14),
-                theme.brand.with_alpha(0.4),
-                theme.brand,
-            )
-        } else if self.hover {
-            (theme.segment_active, theme.border, theme.text)
+        let (fill, icon) = if on || self.hover {
+            (theme.accent, theme.on_accent)
         } else {
-            (theme.surface, theme.border, theme.text_dim)
+            (theme.panel_viewer, theme.ink)
         };
-        ui.panel(r, fill, border, 1.0);
+        ui.rect(r, fill);
         let (cx, cy) = r.center();
         ui.icon(icons::ACTIVITY, cx, cy, 17.0, icon);
     }
@@ -259,7 +253,7 @@ fn card_width(ui: &mut Ui, card: &Card, _lang: Lang) -> f32 {
 }
 
 fn draw_card(ui: &mut Ui, theme: &Theme, card: &Card, r: Rect) {
-    ui.panel(r, theme.surface, theme.border, 1.0);
+    ui.rect(r, theme.panel_viewer);
     let mid = r.y + r.h / 2.0;
     let mut x = r.x + PAD;
     let mut first_text = true;
@@ -277,7 +271,7 @@ fn draw_card(ui: &mut Ui, theme: &Theme, card: &Card, r: Rect) {
                 let top = clip_name(ui, top);
                 let (w, th) = ui.measure(&top, VALUE);
                 let (bw, bh) = ui.measure(bottom, LABEL);
-                let gap = 1.0;
+                let gap = 0.0;
                 let y = mid - (th + gap + bh) / 2.0;
                 ui.text(&top, x, y, VALUE, *color);
                 ui.text(bottom, x, y + th + gap, LABEL, theme.text_dim);
@@ -290,7 +284,7 @@ fn draw_card(ui: &mut Ui, theme: &Theme, card: &Card, r: Rect) {
                 first_text = false;
                 let (w, h) = ui.measure(text, LABEL);
                 let chip = Rect::new(x, mid - (h + 8.0) / 2.0, w + 16.0, h + 8.0);
-                ui.panel(chip, color.with_alpha(0.14), color.with_alpha(0.35), 1.0);
+                ui.rect(chip, color.with_alpha(0.14));
                 ui.text(text, chip.x + 8.0, chip.y + 4.0, LABEL, *color);
                 x += chip.w;
             }
@@ -306,7 +300,7 @@ fn draw_card(ui: &mut Ui, theme: &Theme, card: &Card, r: Rect) {
             }
             Piece::Divider => {
                 x += DIVIDER_GAP;
-                ui.rect(Rect::new(x, mid - 10.0, 1.0, 20.0), theme.chrome_line);
+                ui.rect(Rect::new(x, mid - 10.0, 1.0, 20.0), theme.panel2_studio);
                 x += 1.0 + DIVIDER_GAP;
                 first_text = true;
             }

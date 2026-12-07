@@ -270,13 +270,7 @@ impl SceneEditor {
             text_h + 6.0,
         );
         ui.rect(chip, t.accent);
-        ui.text(
-            name,
-            chip.x + 7.0,
-            chip.y + 3.0,
-            LABEL,
-            luminifex_domain::theme::Color::hex(0xFFFFFF, 1.0),
-        );
+        ui.text(name, chip.x + 7.0, chip.y + 3.0, LABEL, t.on_accent);
         for handle in Handle::ALL {
             let (ax, ay) = handle.anchor();
             let (cx, cy) = (x + ax * w, y + ay * h);

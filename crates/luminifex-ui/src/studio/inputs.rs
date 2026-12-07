@@ -2,7 +2,7 @@
 //! is dragged and an on-off switch. They ask for the same [`Action`]s as the
 //! pill and the popovers.
 
-use luminifex_domain::theme::{Color, Theme};
+use luminifex_domain::theme::Theme;
 use luminifex_domain::view::Action;
 
 use super::widgets::ROW_H;
@@ -47,7 +47,7 @@ impl StudioPanel {
         w: f32,
     ) -> f32 {
         let cy = y + ROW_H / 2.0;
-        let track = Rect::new(x, cy - 2.0, w, 4.0);
+        let track = Rect::new(x, cy - 3.0, w, 6.0);
         let id = self.next_sliders.len();
         self.next_sliders.push(SliderInfo {
             track,
@@ -62,21 +62,18 @@ impl StudioPanel {
         let dragging = self.pressed == Some(hit);
         let grow = self.hover_amount(hit).max(if dragging { 1.0 } else { 0.0 });
         let value = value.clamp(0.0, 1.0);
-        ui.rect(track, t.track);
+        ui.rect(track, t.panel2_studio);
         ui.rect(
             Rect::new(track.x, track.y, track.w * value, track.h),
             t.accent_ink,
         );
+        // The handle is a bar, which widens under the pointer.
+        let half = 5.0 + 2.0 * grow;
         let knob_x = track.x + track.w * value;
-        let halo = 6.0 + 6.0 * grow;
-        if grow > 0.01 {
-            ui.rect(
-                Rect::new(knob_x - halo, cy - halo, halo * 2.0, halo * 2.0),
-                t.accent_ink.with_alpha(0.22 * grow),
-            );
-        }
-        let r = 6.0 + grow;
-        ui.rect(Rect::new(knob_x - r, cy - r, r * 2.0, r * 2.0), t.text);
+        ui.rect(
+            Rect::new(knob_x - half, cy - 12.0, half * 2.0, 24.0),
+            t.accent_ink,
+        );
         ROW_H
     }
 
@@ -105,12 +102,12 @@ impl StudioPanel {
             target
         };
         self.slide.insert(key, amount);
-        ui.rect(track, lerp_color(t.track, t.accent_ink, amount));
+        ui.rect(track, lerp_color(t.panel2_studio, t.accent, amount));
         let r = track.h / 2.0 - 2.0;
         let knob_x = track.x + 2.0 + (track.w - track.h) * amount;
         ui.rect(
             Rect::new(knob_x, track.y + 2.0, r * 2.0, r * 2.0),
-            Color::hex(0xFFFFFF, 1.0),
+            lerp_color(t.ink, t.on_accent, amount),
         );
     }
 }

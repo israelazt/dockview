@@ -305,24 +305,11 @@ impl StudioPanel {
         let hit = self.item(rect, Action::ToggleStream);
         let hover = self.hover_amount(hit);
         let (fill, ink, label) = match kind {
-            StreamKind::Go => (
-                t.accent,
-                luminifex_domain::theme::Color::hex(0xFFFFFF, 1.0),
-                tr(lang, Key::StreamGoLive),
-            ),
-            StreamKind::Stop => (
-                t.error.with_alpha(0.9),
-                luminifex_domain::theme::Color::hex(0xFFFFFF, 1.0),
-                tr(lang, Key::StreamStop),
-            ),
+            StreamKind::Go => (t.accent, t.on_accent, tr(lang, Key::StreamGoLive)),
+            StreamKind::Stop => (t.rec, t.on_rec, tr(lang, Key::StreamStop)),
         };
         ui.rect(rect, fill);
-        if hover > 0.002 {
-            ui.rect(
-                rect,
-                luminifex_domain::theme::Color::hex(0xFFFFFF, 0.14 * hover),
-            );
-        }
+        ui.rect(rect, ink.with_alpha(0.12 * hover));
         let (label_w, label_h) = ui.measure(label, BUTTON_LABEL);
         ui.text(
             label,

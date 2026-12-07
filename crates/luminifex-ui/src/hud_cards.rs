@@ -48,7 +48,7 @@ pub(super) fn status_color(t: &Theme, status: StatusKind) -> Color {
 
 pub(super) fn tier_color(t: &Theme, tier: LatencyTier) -> Color {
     match tier {
-        LatencyTier::UltraLow | LatencyTier::Low => t.brand,
+        LatencyTier::UltraLow | LatencyTier::Low => t.accent_ink,
         LatencyTier::Medium => t.warn,
         LatencyTier::High => t.error,
     }

@@ -12,7 +12,7 @@
 use luminifex_domain::desktop::PxRect;
 use luminifex_domain::i18n::{tr, Lang};
 use luminifex_domain::select::{Mode, Toolbar, View};
-use luminifex_domain::theme::{Color, Theme};
+use luminifex_domain::theme::Theme;
 
 use crate::icons;
 use crate::motion::{ease_out_cubic, lerp_color, move_toward, smooth};
@@ -169,7 +169,7 @@ impl SnipChrome {
 
     /// The darkening: everything but `clear`, in the four strips around it.
     fn draw_dim(&self, ui: &mut Ui, clear: Option<Rect>, alpha: f32) {
-        let color = Color::hex(0x000000, alpha);
+        let color = self.theme.behind_video.with_alpha(alpha);
         let (w, h) = ui.logical_size();
         let Some(c) = clear else {
             ui.rect(Rect::new(0.0, 0.0, w, h), color);
@@ -271,7 +271,8 @@ impl SnipChrome {
                 ui.rect(r, t.hover.with_alpha(wash.min(1.0)));
             }
             let chosen = (1.0 - (index_of(*mode) as f32 - at).abs()).clamp(0.0, 1.0);
-            let color = lerp_color(t.text_dim, t.text, chosen.max(h));
+            let idle = lerp_color(t.ink_dim, t.ink, h);
+            let color = lerp_color(idle, t.on_accent, chosen);
             let words = tr(v.lang, mode.label());
             let (text_w, text_h) = ui.measure(words, LABEL);
             let icon = ICON_SIZE * (1.0 - 0.1 * p);

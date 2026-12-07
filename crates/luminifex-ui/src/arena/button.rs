@@ -107,7 +107,8 @@ pub fn recording(
 /// A text button: 3 rem high, 2 rem at the sides. With `fill`, on `panel`.
 /// Returns its width, so a row of them can be laid out.
 pub fn text_width(ui: &mut Ui, label: &str) -> f32 {
-    BODY.measure(ui, label).0 + 2.0 * rem(SIDE)
+    // Rounded up, so the label is not cut for a fraction of a pixel.
+    BODY.measure(ui, label).0.ceil() + 2.0 * rem(SIDE)
 }
 
 pub fn text(ui: &mut Ui, t: &Theme, r: Rect, label: &str, fill: bool, state: State) {
