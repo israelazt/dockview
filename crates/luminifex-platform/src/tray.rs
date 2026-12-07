@@ -19,11 +19,12 @@ use windows::Win32::UI::Shell::{
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     AppendMenuW, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyMenu, DestroyWindow,
-    DispatchMessageW, GetCursorPos, GetMessageW, GetWindowLongPtrW, LoadIconW, PostMessageW,
-    RegisterClassW, RegisterWindowMessageW, SetForegroundWindow, SetWindowLongPtrW, TrackPopupMenu,
-    TranslateMessage, CREATESTRUCTW, GWLP_USERDATA, HICON, IDI_APPLICATION, MF_DISABLED, MF_GRAYED,
-    MF_SEPARATOR, MF_STRING, MSG, TPM_BOTTOMALIGN, TPM_RETURNCMD, TPM_RIGHTBUTTON, WM_APP,
-    WM_CLOSE, WM_CONTEXTMENU, WM_DESTROY, WM_LBUTTONUP, WM_NCCREATE, WM_NULL, WM_RBUTTONUP,
+    DispatchMessageW, GetCursorPos, GetMessageW, GetSystemMetrics, GetWindowLongPtrW, LoadIconW,
+    LoadImageW, PostMessageW, RegisterClassW, RegisterWindowMessageW, SetForegroundWindow,
+    SetWindowLongPtrW, TrackPopupMenu, TranslateMessage, CREATESTRUCTW, GWLP_USERDATA, HICON,
+    IDI_APPLICATION, IMAGE_ICON, LR_SHARED, MF_DISABLED, MF_GRAYED, MF_SEPARATOR, MF_STRING, MSG,
+    SM_CXICON, SM_CXSMICON, SYSTEM_METRICS_INDEX, TPM_BOTTOMALIGN, TPM_RETURNCMD, TPM_RIGHTBUTTON,
+    WM_APP, WM_CLOSE, WM_CONTEXTMENU, WM_DESTROY, WM_LBUTTONUP, WM_NCCREATE, WM_NULL, WM_RBUTTONUP,
     WNDCLASSW, WS_POPUP,
 };
 
@@ -61,7 +62,7 @@ fn balloon_data(hwnd: HWND, title: &str, text: &str) -> NOTIFYICONDATAW {
         uFlags: NIF_INFO,
         // The program's own icon, large, instead of the generic "i".
         dwInfoFlags: NIIF_USER | NIIF_LARGE_ICON,
-        hBalloonIcon: app_icon(),
+        hBalloonIcon: app_icon(SM_CXICON),
         ..Default::default()
     };
     for (slot, unit) in data
@@ -149,14 +150,18 @@ fn wide(text: &str) -> Vec<u16> {
     text.encode_utf16().chain(Some(0)).collect()
 }
 
-/// The icon of the program (the one in the `.exe`), or a plain one when there
-/// is none (the tests).
-fn app_icon() -> HICON {
+/// The icon of the program (the one in the `.exe`) at the size Windows uses for
+/// `metric`, or a plain one when there is none (the tests). The small size gets
+/// the simplified drawing of the brand.
+fn app_icon(metric: SYSTEM_METRICS_INDEX) -> HICON {
     // SAFETY: loads icons by resource id; a missing one falls back to the stock icon.
     unsafe {
+        let side = GetSystemMetrics(metric);
+        let id = PCWSTR(APP_ICON_RESOURCE as *const u16);
         let instance = GetModuleHandleW(None).ok();
         instance
-            .and_then(|i| LoadIconW(Some(i.into()), PCWSTR(APP_ICON_RESOURCE as *const u16)).ok())
+            .and_then(|i| LoadImageW(Some(i.into()), id, IMAGE_ICON, side, side, LR_SHARED).ok())
+            .map(|handle| HICON(handle.0))
             .or_else(|| LoadIconW(None, IDI_APPLICATION).ok())
             .unwrap_or_default()
     }
@@ -169,7 +174,7 @@ fn notify_data(hwnd: HWND, tooltip: &str) -> NOTIFYICONDATAW {
         uID: ICON_ID,
         uFlags: NIF_ICON | NIF_MESSAGE | NIF_TIP,
         uCallbackMessage: WM_TRAY,
-        hIcon: app_icon(),
+        hIcon: app_icon(SM_CXSMICON),
         ..Default::default()
     };
     for (slot, unit) in data.szTip.iter_mut().zip(tooltip.encode_utf16().take(127)) {
