@@ -10,8 +10,11 @@ use luminifex_domain::view::{Action, CurrentSource, Model};
 use super::input::Pointer;
 use super::text::Weight;
 use super::{Rect, TextStyle, Ui};
+use crate::arena::focus_outline;
 use crate::icons;
 
+/// The ids of the keyboard focus of the rows start here.
+const ID_ROW: u32 = 5100;
 const WIDTH: f32 = 320.0;
 const PAD: f32 = 8.0;
 const ROW_H: f32 = 48.0;
@@ -228,6 +231,7 @@ impl SourcePicker {
         ui.set_clip(Some(Rect::new(rect.x, rect.y + PAD, rect.w, view_h)));
         self.hover = None;
         let mut top = rect.y + PAD - self.scroll;
+        let mut nth = 0;
         for row in &rows {
             let rh = row_height(row);
             match row {
@@ -253,6 +257,15 @@ impl SourcePicker {
                         self.hover = Some(*pick);
                     }
                     draw_row(ui, theme, label, *current, over, r);
+                    let id = ID_ROW + nth;
+                    nth += 1;
+                    if ui.focus.state(id, r, label, over, true).focused {
+                        focus_outline(ui, r, theme.ink);
+                    }
+                    if ui.focus.take_press(id) {
+                        self.actions.push(pick.action());
+                        self.open = false;
+                    }
                 }
             }
             top += rh;

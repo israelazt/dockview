@@ -3,7 +3,7 @@
 //! whether the replay is armed. It draws in the content's coordinates and has one button, the one
 //! that opens the pipeline health.
 
-use luminifex_domain::i18n::Lang;
+use luminifex_domain::i18n::{tr, Key, Lang};
 use luminifex_domain::stats::Stats;
 use luminifex_domain::theme::Theme;
 use luminifex_domain::view::{Action, Model};
@@ -14,8 +14,11 @@ use super::hud_cards::{cards, Card, Piece};
 use super::input::Pointer;
 use super::text::Weight;
 use super::{Rect, TextStyle, Ui};
+use crate::arena::focus_outline;
 use crate::icons;
 
+const ID_SOURCE: u32 = 5000;
+const ID_HEALTH: u32 = 5001;
 const MARGIN: f32 = 32.0;
 const TOP: f32 = 16.0;
 const CARD_H: f32 = 48.0;
@@ -196,9 +199,36 @@ impl Hud {
             }
         }
         self.draw_button(ui, theme, button, false);
+        if show {
+            self.keyboard(ui, model, button);
+        }
         ui.set_offset(0.0, 0.0);
         ui.set_opacity(1.0);
         HEIGHT
+    }
+
+    /// The two things of the row that can be pressed, for the keyboard.
+    fn keyboard(&mut self, ui: &mut Ui, m: &Model, button: Rect) {
+        if let Some(card) = self.source {
+            let name = tr(m.lang, Key::SourceCapture);
+            let state = ui
+                .focus
+                .state(ID_SOURCE, card, name, self.source_hover, true);
+            if state.focused {
+                focus_outline(ui, card, m.theme.ink);
+            }
+            if ui.focus.take_press(ID_SOURCE) {
+                self.source_clicked = true;
+            }
+        }
+        let name = tr(m.lang, Key::StudioData);
+        let state = ui.focus.state(ID_HEALTH, button, name, self.hover, true);
+        if state.focused {
+            focus_outline(ui, button, m.theme.ink);
+        }
+        if ui.focus.take_press(ID_HEALTH) {
+            self.actions.push(Action::OpenStats);
+        }
     }
 
     fn draw_button(&self, ui: &mut Ui, theme: &Theme, r: Rect, on: bool) {
