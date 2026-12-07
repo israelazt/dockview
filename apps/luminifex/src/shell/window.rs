@@ -183,7 +183,7 @@ impl Shell {
                         &pointer,
                         dt,
                     );
-                    toasts.frame(ui, &model.theme, dt, animations);
+                    toasts.frame(ui, &model.theme, dt);
                 } else {
                     // With the Studio open, the air around the two cards and a fine
                     // frame around the video.
@@ -274,7 +274,7 @@ impl Shell {
                             luminifex_ui::rec::trouble_label(&model).as_deref(),
                         );
                     }
-                    toasts.frame(ui, &model.theme, dt, animations);
+                    toasts.frame(ui, &model.theme, dt);
                     // The list of sources, over the rest of what floats.
                     ui.set_inset_top(top_l + vl.y);
                     ui.limit_height(Some(vl.h));

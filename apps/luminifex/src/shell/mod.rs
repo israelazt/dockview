@@ -30,6 +30,7 @@ use luminifex_domain::chrome_input::{ChromeInput, WindowCommand};
 use luminifex_domain::i18n;
 use luminifex_domain::presenter::Presenter;
 use luminifex_domain::window_chrome::{Chrome, Zone};
+use luminifex_ui::arena::toast::{ToastHost, ToastKind};
 use luminifex_ui::canvas_bar::CanvasBar;
 use luminifex_ui::controls::Controls;
 use luminifex_ui::hud::Hud;
@@ -37,7 +38,6 @@ use luminifex_ui::input::Pointer;
 use luminifex_ui::scene_editor::SceneEditor;
 use luminifex_ui::source_picker::SourcePicker;
 use luminifex_ui::studio::{Scope, StudioPanel, StudioSection};
-use luminifex_ui::toast::{ToastHost, ToastKind};
 use luminifex_ui::Ui;
 use winit::window::{CursorIcon, Window};
 
@@ -385,7 +385,8 @@ impl Shell {
 
     fn toast(&mut self, key: i18n::Key, kind: ToastKind) {
         let lang = self.core.lang();
-        self.toasts.show(i18n::tr(lang, key), kind);
+        let creator = self.core.mode() == luminifex_domain::navigation::AppMode::Creator;
+        self.toasts.show(i18n::tr(lang, key), kind, creator);
         self.needs_redraw = true;
     }
 }

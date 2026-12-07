@@ -4,7 +4,7 @@ use std::path::Path;
 
 use luminifex_domain::events::AppEvent;
 use luminifex_domain::i18n::{self, Key, Lang};
-use luminifex_ui::toast::ToastKind;
+use luminifex_ui::arena::toast::ToastKind;
 
 /// Why the program could not start.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

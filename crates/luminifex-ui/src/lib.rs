@@ -24,7 +24,6 @@ pub mod studio_status;
 #[cfg(test)]
 mod test_model;
 pub mod text;
-pub mod toast;
 
 use clip::{clip_quad, ClipRect};
 use luminifex_domain::draw::{DrawList, Vertex, ATLAS_SIZE};

@@ -17,6 +17,7 @@ pub mod segmented;
 pub mod slider;
 pub mod status_dot;
 pub mod switch;
+pub mod toast;
 pub mod type_scale;
 
 use luminifex_domain::design::BAR;
