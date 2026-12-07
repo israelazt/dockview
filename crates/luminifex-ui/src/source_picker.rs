@@ -36,7 +36,7 @@ pub enum Pick {
 }
 
 impl Pick {
-    fn action(self) -> Action {
+    pub fn action(self) -> Action {
         match self {
             Self::Camera(i) => Action::SelectCamera(i),
             Self::Card(i) => Action::SelectVideo(i),

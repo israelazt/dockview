@@ -5,6 +5,7 @@ pub mod arena;
 pub mod canvas_bar;
 mod clip;
 pub mod controls;
+pub mod creator;
 mod fit;
 pub mod hud;
 mod hud_cards;

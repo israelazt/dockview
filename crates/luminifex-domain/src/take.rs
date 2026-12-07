@@ -147,6 +147,13 @@ pub struct TakeView {
     pub troubles: TakeTroubles,
 }
 
+/// How many media files a take writes: the game's video (always), its sound
+/// when the source gives it, the camera when one is chosen and the microphone
+/// when it is on. The manifest is not counted.
+pub fn media_files(game_sound: bool, camera: bool, mic: bool) -> u8 {
+    1 + u8::from(game_sound) + u8::from(camera) + u8::from(mic)
+}
+
 /// How many minutes of a take fit in `free_bytes`, keeping what a recording
 /// needs to close its files.
 pub fn minutes_left(free_bytes: u64, video_mbps: u32) -> u64 {
@@ -159,6 +166,14 @@ pub fn minutes_left(free_bytes: u64, video_mbps: u32) -> u64 {
 mod tests {
     use super::*;
     use crate::recording::part_path;
+
+    #[test]
+    fn the_files_are_counted_one_by_one() {
+        assert_eq!(media_files(false, false, false), 1);
+        assert_eq!(media_files(true, false, false), 2);
+        assert_eq!(media_files(true, true, true), 4);
+        assert_eq!(media_files(false, true, true), 3);
+    }
 
     const CONTRACT: &str = include_str!("../tests/data/toma.json");
 

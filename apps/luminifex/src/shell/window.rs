@@ -117,12 +117,19 @@ impl Shell {
         presenter.wait_for_slot(100);
         // The video fits the room the panel leaves (all of it when closed).
         // With the bar, the video always has an area of its own, under it.
-        let area = picture::video_area(
-            &place,
-            (rail_px, content_top_px),
-            content_top_px > 0.0 || place.panel.is_some(),
-            settings_mode,
-        );
+        let creator_tiles = model.mode == luminifex_domain::navigation::AppMode::Creator
+            && !model.fullscreen
+            && !chrome.fullscreen;
+        let area = if creator_tiles && !settings_mode {
+            Some(picture::creator_area(content_size, scale, content_top_px))
+        } else {
+            picture::video_area(
+                &place,
+                (rail_px, content_top_px),
+                content_top_px > 0.0 || place.panel.is_some(),
+                settings_mode,
+            )
+        };
         // Going to full screen and back: while the picture is between two
         // places it is drawn in between; at rest its place is remembered, so
         // the next motion starts from it (all in desktop coordinates, because
@@ -161,13 +168,15 @@ impl Shell {
 
         let (ui, controls) = (&mut self.ui, &mut self.controls);
         let viewer = &mut self.viewer;
+        let creator = &mut self.creator;
         let (scene_editor, edit_mods) = (&mut self.scene_editor, &self.edit_mods);
         let studio = &mut self.studio;
         let side = &mut self.side;
         let hud = &mut self.hud;
         let source_picker = &mut self.source_picker;
         // The readouts show in the viewer: no panel, not in full screen.
-        let hud_show = model.hud && !model.mode.shows_panel() && !model.fullscreen;
+        let hud_show =
+            model.hud && !model.mode.shows_panel() && !model.fullscreen && !creator_tiles;
         let header = &mut self.header;
         let canvas_bar = &mut self.canvas_bar;
         let stats = self.core.stats();
@@ -190,6 +199,20 @@ impl Shell {
                         &pointer,
                         dt,
                     );
+                    toasts.frame(ui, &model.theme, dt);
+                } else if creator_tiles {
+                    // The tiles and the footer of the Creator.
+                    ui.set_inset_left(0.0);
+                    creator.frame(ui, &model, &pointer, dt);
+                    controls.hide();
+                    camera = creator
+                        .views()
+                        .camera
+                        .map(|r| (r, (0.0, content_top_px / scale.max(0.1))));
+                    if rec.is_on() {
+                        ui.set_inset_top(content_top_px / scale.max(0.1));
+                        frame::fault_notice(ui, &model);
+                    }
                     toasts.frame(ui, &model.theme, dt);
                 } else {
                     // With the Studio open, the air around the two cards and a fine
@@ -262,6 +285,7 @@ impl Shell {
                     }
                     camera = controls
                         .camera_picture()
+                        .filter(|_| !creator_tiles)
                         .map(|view| (view, (rail_l + vl.x, top_l + vl.y)));
                     // Over the picture, the readouts go under the floating header.
                     let extra = if viewer_mode {
@@ -281,7 +305,7 @@ impl Shell {
                     // What anchors to the top sits under the readouts.
                     ui.set_inset_top(top_l + vl.y + extra + hud_h);
                     ui.limit_height(Some((vl.h - extra - hud_h).max(0.0)));
-                    if rec.is_on() {
+                    if rec.is_on() && !creator_tiles {
                         luminifex_ui::rec::draw(
                             ui,
                             &model.theme,
@@ -292,29 +316,10 @@ impl Shell {
                         );
                     }
                     if rec.is_on() {
-                        let sources = luminifex_domain::take_words::Sources {
-                            camera: model.camera.chosen(),
-                            mic: model.mic.state != luminifex_domain::view::MicState::Off,
-                        };
-                        if let Some(w) = luminifex_domain::take_words::fault_words(
-                            model.lang,
-                            &model.take.troubles,
-                            sources,
-                        ) {
-                            ui.set_inset_top(top_l);
-                            ui.set_inset_left(0.0);
-                            luminifex_ui::arena::fault::draw(
-                                ui,
-                                &model.theme,
-                                &luminifex_ui::arena::fault::Words {
-                                    title: &w.title,
-                                    line: &w.line,
-                                    more: w.more,
-                                },
-                                0.0,
-                            );
-                            ui.set_inset_top(top_l + vl.y + hud_h);
-                        }
+                        ui.set_inset_top(top_l);
+                        ui.set_inset_left(0.0);
+                        frame::fault_notice(ui, &model);
+                        ui.set_inset_top(top_l + vl.y + extra + hud_h);
                     }
                     toasts.frame(ui, &model.theme, dt);
                     // The list of sources, over the rest of what floats.
@@ -387,14 +392,7 @@ impl Shell {
         self.rendered_any = true;
         self.pointer.end_frame();
         self.hand_over_actions();
-        if let Some(links) = self.header.link_rects() {
-            self.header_links = links.map(|r| luminifex_domain::layout::Rect {
-                x: r.x * scale,
-                y: r.y * scale,
-                w: r.w * scale,
-                h: r.h * scale,
-            });
-        }
+        self.store_header_links(scale);
         if let Some(button) = self.header.take_window_button() {
             // The keyboard pressed a window button.
             self.pending_window_button = Some(button);

@@ -56,6 +56,9 @@ impl Shell {
         } else {
             self.controls.wants_pointer()
                 || self.viewer.wants_pointer(self.pointer.pos)
+                || self
+                    .creator
+                    .wants_pointer(self.content_pointer(&self.chrome()).pos)
                 || self.studio.wants_pointer()
                 || self.side.wants_pointer()
                 || self.canvas_bar.wants_pointer()

@@ -30,6 +30,21 @@ pub fn video_area(
     framed.then_some(area)
 }
 
+/// Where the console's picture goes in the Creator's tile, in physical pixels:
+/// `size` is the room under the header and `top` is the header's height.
+pub fn creator_area(size: (u32, u32), scale: f32, top: f32) -> PhysicalRect {
+    let s = scale.max(0.1);
+    let v = luminifex_ui::creator::place(size.0 as f32 / s, size.1 as f32 / s)
+        .console
+        .view;
+    PhysicalRect {
+        x: v.x * scale,
+        y: v.y * scale + top,
+        w: v.w * scale,
+        h: v.h * scale,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

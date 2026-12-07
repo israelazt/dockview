@@ -1,0 +1,167 @@
+//! The footer of the Creator: what a take needs, in four pieces.
+
+use luminifex_domain::design::rem;
+use luminifex_domain::i18n::{tr, Key};
+use luminifex_domain::take::media_files;
+use luminifex_domain::view::{Action, MicState, Model, RecState};
+
+use super::layout::Layout;
+use super::Creator;
+use crate::arena::type_scale::{DATA, ROW_STRONG};
+use crate::arena::{button, record_icon, State};
+use crate::input::Pointer;
+use crate::rec::clock_label;
+use crate::{Rect, Ui};
+
+const ID_SAVE: u32 = 330;
+const ID_RECORD: u32 = 331;
+const ID_PLAY: u32 = 332;
+
+/// «30 s», «2 min», «1 min 30 s».
+pub fn keep_label(seconds: u32) -> String {
+    match (seconds / 60, seconds % 60) {
+        (0, s) => format!("{s} s"),
+        (m, 0) => format!("{m} min"),
+        (m, s) => format!("{m} min {s} s"),
+    }
+}
+
+/// «45 min», «2 h 10 min».
+pub fn minutes_label(minutes: u64) -> String {
+    match (minutes / 60, minutes % 60) {
+        (0, m) => format!("{m} min"),
+        (h, m) => format!("{h} h {m} min"),
+    }
+}
+
+/// How many files the take writes, as the summary says it.
+pub fn files_text(m: &Model) -> String {
+    let n = media_files(
+        m.take.game_sound,
+        m.camera.chosen(),
+        m.mic.state != MicState::Off,
+    );
+    if n == 1 {
+        tr(m.lang, Key::FilesOne).to_owned()
+    } else {
+        tr(m.lang, Key::FilesMany).replace("{n}", &n.to_string())
+    }
+}
+
+fn key_or(m: &Model, hotkey: &str, key: Key, t: &str) -> String {
+    if hotkey.is_empty() {
+        t.to_owned()
+    } else {
+        tr(m.lang, key).replace("{t}", t).replace("{key}", hotkey)
+    }
+}
+
+pub(super) fn footer(c: &mut Creator, ui: &mut Ui, m: &Model, p: &Pointer, l: &Layout) {
+    let t = &m.theme;
+    let lang = m.lang;
+    let hover = |r: Rect| p.pos.is_some_and(|(x, y)| r.contains(x, y));
+    let [summary, save, record, play] = l.footer;
+    let recording = m.rec.state != RecState::Idle;
+
+    // Summary.
+    ui.rect(summary, 0.0, t.panel);
+    let files = files_text(m);
+    let (fh, dh) = (ROW_STRONG.measure(ui, &files).1, DATA.measure(ui, "Ag").1);
+    let top = summary.y + (summary.h - fh - dh) / 2.0;
+    let inner = (summary.w - 2.0 * rem(2.0)).max(0.0);
+    let files = crate::fit::fit_text(ui, &files, ROW_STRONG.style, inner);
+    ROW_STRONG.draw(ui, &files, summary.x + rem(2.0), top, t.ink);
+    let sub = tr(lang, Key::FilesUnmixed);
+    let sub = crate::fit::fit_text(ui, sub, DATA.style, inner);
+    DATA.draw(ui, &sub, summary.x + rem(2.0), top + fh, t.ink_dim);
+
+    // Save clip.
+    let last = key_or(
+        m,
+        &m.replay.hotkey,
+        Key::FooterLast,
+        &keep_label(m.replay.keep_seconds),
+    );
+    let title = tr(lang, Key::FooterSaveClip).to_uppercase();
+    let st = ui.focus.state(ID_SAVE, save, &title, hover(save), true);
+    button::secondary(ui, t, save, &title, Some(&last), st, 0.0);
+    c.areas.push(save);
+    if c.clicked(ID_SAVE, save, p) || ui.focus.take_press(ID_SAVE) {
+        c.actions.push(Action::SaveReplay);
+    }
+
+    // Just record.
+    let st = ui.focus.state(
+        ID_RECORD,
+        record,
+        tr(lang, Key::FooterJustRecord),
+        hover(record),
+        true,
+    );
+    let key = &m.replay.record_hotkey;
+    // The icon takes the left; the texts start after it.
+    let inner = Rect::new(
+        record.x + rem(5.0),
+        record.y,
+        (record.w - rem(5.0)).max(0.0),
+        record.h,
+    );
+    if recording {
+        let help = key_or(m, key, Key::FooterStop, "");
+        ui.rect(record, 0.0, t.rec);
+        button::recording(
+            ui,
+            t,
+            inner,
+            &clock_label(m.rec.seconds),
+            Some(&help),
+            st,
+            0.0,
+        );
+        record_icon::draw(
+            ui,
+            t,
+            record.x + rem(2.0) + rem(1.5),
+            record.y + record.h / 2.0,
+            true,
+        );
+    } else {
+        let help = match m.take.minutes_left {
+            Some(min) => key_or(m, key, Key::FooterLeft, &minutes_label(min)),
+            None => key.clone(),
+        };
+        let title = tr(lang, Key::FooterJustRecord).to_uppercase();
+        let help = (!help.is_empty()).then_some(help);
+        ui.rect(record, 0.0, t.panel);
+        button::secondary(ui, t, inner, &title, help.as_deref(), st, 0.0);
+        record_icon::draw(
+            ui,
+            t,
+            record.x + rem(2.0) + rem(1.5),
+            record.y + record.h / 2.0,
+            false,
+        );
+    }
+    c.areas.push(record);
+    if c.clicked(ID_RECORD, record, p) || ui.focus.take_press(ID_RECORD) {
+        c.actions.push(Action::ToggleRecord);
+    }
+
+    // Play and record.
+    let (title, help) = if recording {
+        (Key::FooterBackToGame, Key::FooterStillRecording)
+    } else {
+        (Key::FooterPlayRecord, Key::FooterFullSeparate)
+    };
+    let title = tr(lang, title).to_uppercase();
+    let st = ui.focus.state(ID_PLAY, play, &title, hover(play), true);
+    button::primary(ui, t, play, &title, Some(tr(lang, help)), st, 0.0);
+    c.areas.push(play);
+    if c.clicked(ID_PLAY, play, p) || ui.focus.take_press(ID_PLAY) {
+        if !recording {
+            c.actions.push(Action::ToggleRecord);
+        }
+        c.actions.push(Action::ToggleFullscreen);
+    }
+    let _: State = State::IDLE;
+}

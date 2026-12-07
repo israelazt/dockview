@@ -1,0 +1,141 @@
+use super::*;
+use crate::test_model::model;
+use luminifex_domain::view::RecState;
+
+fn creator_model() -> Model {
+    let mut m = model();
+    m.mode = luminifex_domain::navigation::AppMode::Creator;
+    m.replay.hotkey = "Ctrl+Alt+S".into();
+    m.replay.record_hotkey = "Ctrl+Alt+R".into();
+    m
+}
+
+fn frame(c: &mut Creator, m: &Model, p: &Pointer) {
+    let mut ui = Ui::new();
+    ui.begin((1440, 810), 1.0);
+    ui.set_inset_top(64.0);
+    c.frame(&mut ui, m, p, 0.016);
+}
+
+fn click(c: &mut Creator, m: &Model, at: (f32, f32)) {
+    let mut p = Pointer {
+        pos: Some(at),
+        ..Pointer::default()
+    };
+    frame(c, m, &p);
+    p.just_pressed = true;
+    frame(c, m, &p);
+    p.just_pressed = false;
+    p.just_released = true;
+    frame(c, m, &p);
+}
+
+fn footer(w: f32) -> [Rect; 4] {
+    layout::layout(w, 746.0).footer
+}
+
+#[test]
+fn play_and_record_starts_and_goes_full_screen_in_one_step() {
+    let m = creator_model();
+    let mut c = Creator::new();
+    let play = footer(1440.0)[3];
+    click(&mut c, &m, play.center());
+    assert_eq!(
+        c.take_actions(),
+        vec![Action::ToggleRecord, Action::ToggleFullscreen]
+    );
+}
+
+#[test]
+fn back_to_the_game_does_not_restart_anything() {
+    let mut m = creator_model();
+    m.rec.state = RecState::Recording;
+    let mut c = Creator::new();
+    click(&mut c, &m, footer(1440.0)[3].center());
+    assert_eq!(c.take_actions(), vec![Action::ToggleFullscreen]);
+}
+
+#[test]
+fn just_record_and_save_clip_ask_for_their_own_action() {
+    let m = creator_model();
+    let mut c = Creator::new();
+    click(&mut c, &m, footer(1440.0)[2].center());
+    assert_eq!(c.take_actions(), vec![Action::ToggleRecord]);
+    click(&mut c, &m, footer(1440.0)[1].center());
+    assert_eq!(c.take_actions(), vec![Action::SaveReplay]);
+}
+
+#[test]
+fn the_summary_counts_the_real_files() {
+    let mut m = creator_model();
+    m.take.game_sound = true;
+    assert_eq!(files_text_of(&m), "2 separate files");
+    m.take.game_sound = false;
+    assert_eq!(files_text_of(&m), "1 file");
+    m.mic.state = MicState::Live;
+    m.camera.state = luminifex_domain::camera::CameraState::Live;
+    m.camera.device = Some(1);
+    assert_eq!(files_text_of(&m), "3 separate files");
+}
+
+fn files_text_of(m: &Model) -> String {
+    super::footer::files_text(m)
+}
+
+use luminifex_domain::view::MicState;
+
+#[test]
+fn sources_cannot_change_while_recording() {
+    let mut m = creator_model();
+    m.rec.state = RecState::Recording;
+    let mut c = Creator::new();
+    let l = layout::layout(1440.0, 746.0);
+    // The microphone button, at the right end of its info bar.
+    let btn = (l.mic.info.x + l.mic.info.w - 20.0, l.mic.info.y + 48.0);
+    click(&mut c, &m, btn);
+    assert!(c.take_actions().is_empty());
+    assert_eq!(c.take_notices(), vec![Key::ToastStopToChange]);
+}
+
+#[test]
+fn the_microphone_button_toggles_it_when_idle() {
+    let m = creator_model();
+    let mut c = Creator::new();
+    let l = layout::layout(1440.0, 746.0);
+    let btn = (l.mic.info.x + l.mic.info.w - 20.0, l.mic.info.y + 48.0);
+    click(&mut c, &m, btn);
+    assert_eq!(c.take_actions(), vec![Action::ToggleMic]);
+}
+
+#[test]
+fn each_tile_lists_its_own_devices() {
+    let mut m = creator_model();
+    m.camera.device = None;
+    let mut c = Creator::new();
+    let l = layout::layout(1440.0, 746.0);
+    // Pressing the origin of the camera opens only the cameras.
+    let at = (l.camera.info.x + 40.0, l.camera.info.y + 60.0);
+    click(&mut c, &m, at);
+    assert_eq!(c.picking(), Some(Which::Camera));
+}
+
+#[test]
+fn the_bars_follow_the_level_and_rest_when_off() {
+    let mut m = creator_model();
+    m.mic.state = MicState::Live;
+    m.mic.level = 0.9;
+    let mut c = Creator::new();
+    for _ in 0..5 {
+        frame(&mut c, &m, &Pointer::default());
+    }
+    assert_eq!(c.levels.len(), 5);
+    assert!(c.levels.iter().all(|l| (*l - 0.9).abs() < 1e-6));
+}
+
+#[test]
+fn the_views_are_given_to_the_renderer() {
+    let m = creator_model();
+    let mut c = Creator::new();
+    frame(&mut c, &m, &Pointer::default());
+    assert!(c.views().console.is_some());
+}
