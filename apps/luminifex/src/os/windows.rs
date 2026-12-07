@@ -48,14 +48,15 @@ pub fn create_presenter(window: &Window) -> Result<Box<dyn Presenter>, PresentEr
 /// own), but the shadow Windows gives a window with a frame.
 pub fn style_window(attributes: WindowAttributes) -> WindowAttributes {
     use winit::platform::windows::{IconExtWindows, WindowAttributesExtWindows};
-    // The icon `build.rs` puts in the program, for Alt+Tab and the taskbar.
-    // A build without the resource compiler has none, and goes on without it.
-    let icon = |side| Icon::from_resource(1, Some(PhysicalSize::new(side, side))).ok();
+    // The icon `build.rs` puts in the program, for Alt+Tab and the taskbar, at
+    // 32 px: up to that size it holds the simplified drawing of the brand. A
+    // build without the resource compiler has none, and goes on without it.
+    let icon = Icon::from_resource(1, Some(PhysicalSize::new(32, 32))).ok();
     attributes
         .with_decorations(false)
         .with_undecorated_shadow(true)
-        .with_window_icon(icon(32))
-        .with_taskbar_icon(icon(256))
+        .with_window_icon(icon.clone())
+        .with_taskbar_icon(icon)
 }
 
 /// The frame Windows puts around the window. In a window: rounded corners, the
