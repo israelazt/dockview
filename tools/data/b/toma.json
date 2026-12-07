@@ -1,0 +1,50 @@
+{
+  "format": "luminifex-take",
+  "version": 1,
+  "app_version": "0.1.0",
+  "started": "2026-12-05T14:30:12",
+  "closed": true,
+  "duration_ms": 61500,
+  "tracks": [
+    {
+      "kind": "game_video",
+      "file": "juego.mp4",
+      "start_ms": 0,
+      "duration_ms": 61500,
+      "offset_ms": 0,
+      "width": 1920,
+      "height": 1080,
+      "fps": 60,
+      "bitrate_mbps": 40
+    },
+    {
+      "kind": "camera_video",
+      "file": "camara.mp4",
+      "start_ms": 0,
+      "duration_ms": 61500,
+      "offset_ms": -120,
+      "width": 1920,
+      "height": 1080,
+      "fps": 50,
+      "bitrate_mbps": 20
+    },
+    {
+      "kind": "game_audio",
+      "file": "audio-juego.wav",
+      "start_ms": 0,
+      "duration_ms": 61500,
+      "offset_ms": 0,
+      "sample_rate": 48000,
+      "channels": 2
+    },
+    {
+      "kind": "mic_audio",
+      "file": "audio-voz.wav",
+      "start_ms": 0,
+      "duration_ms": 61500,
+      "offset_ms": 0,
+      "sample_rate": 48000,
+      "channels": 2
+    }
+  ]
+}

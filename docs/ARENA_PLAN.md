@@ -362,7 +362,7 @@ Formato de cada bloque: **Objetivo · Archivos · Toca · Pasos · Valores · Co
 - **No hacer:** cambiar nada visible; usar capturadoras.
 - **Si algo falla:** si un estado no se puede fijar en el `Model` sin tocar un servicio, deja ese estado fuera, anótalo y sigue.
 
-#### 0.2 Comparar tomas y medir latencia (👤 con el autor)
+#### 0.2 Comparar tomas y medir latencia (👤 con el autor) ✅
 - **Objetivo:** tener la línea base funcional y de rendimiento antes de tocar nada visible.
 - **Archivos:** nuevo `tools/take_compare.py`.
 - **Toca:** nada del programa.
@@ -727,3 +727,4 @@ Formato de cada bloque: **Objetivo · Archivos · Toca · Pasos · Valores · Co
 
 - 2026-12-06 (planificador): plan escrito. Respondidas por el autor: Tab, logo, «Sin señal», dónde viven los tokens. Capturas del estado actual (patrón de prueba) tomadas para estudiar la app, no guardadas en el repositorio. **Siguiente: 0.1.**
 - 2026-12-06 (Sonnet, 0.1): hecho. `--mode`, `--window-size` y `--demo` (no-signal, recording, mic-fault, fullscreen, move-layers, live; solo con `--ui-preview`) y `ui_shots.ps1` nuevo: 92 capturas (4 modos × 2 temas × 2 idiomas × 3 escalas + estados y secciones del Estudio a escala 1) en `design/shots/antes`, sin MISSING. Pruebas nuevas: `the_preview_can_pick_a_mode_a_size_and_a_state`, `mode_and_demo_need_the_preview`, `every_demo_name_is_known`. `ui_compare.py` ya no enmascara la etiqueta de resolución. Pendiente de ver: las lecturas del HUD (latencia, fps, RAM, CPU) y el estado numérico del Estudio se miden en vivo, así que `ui_compare.py` marca diferencias ahí aunque nada haya cambiado; se miran por zonas. `--demo move-layers` equivale a `--edit-layers`; `--demo fullscreen` pone solo `model.fullscreen`, no la ventana. Con estas capturas debug cada toma tarda ~8 s.
+- 2026-12-06 (Sonnet, 0.2): hecho. `tools/take_compare.py ANTES DESPUES` con datos en `tools/data/{a,b}`: `a a` sale con 0, `a b` con 1 (pista distinta). Mide `mp4_times` y la cabecera WAV. **Pendiente 👤:** (1) Toma de referencia: `cargo build --release -p luminifex`; abrir `target\release\luminifex.exe`, Creador, consola + cámara (si está el cable) + micrófono, grabar 60 s, parar, copiar la carpeta a `measurements\arena-antes-toma\`. (2) Latencia: `target\release\luminifex.exe --video UGREEN --log-stats measurements\arena-antes.csv --stats`, Visor 2 minutos, y `python tools\stats_summary.py measurements\arena-antes.csv 15 105`.
