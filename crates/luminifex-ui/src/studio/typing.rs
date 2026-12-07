@@ -35,7 +35,7 @@ impl StudioPanel {
             let mut fits = |text: &str| match target {
                 edit::EditTarget::Scene(_) => {
                     text.chars().count() <= luminifex_domain::scene::MAX_SCENE_NAME_CHARS
-                        && ui.measure(text, scenes::ROW_TEXT).0 <= room
+                        && ui.measure(text, scenes::NAME_TEXT).0 <= room
                 }
                 // An address or a key is long; the field shows its end.
                 edit::EditTarget::StreamUrl | edit::EditTarget::StreamKey => {

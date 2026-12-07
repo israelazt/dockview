@@ -31,6 +31,21 @@ use luminifex_domain::draw::{DrawList, Vertex, ATLAS_SIZE};
 use luminifex_domain::theme::Color;
 use text::{Face, TextSystem, Weight};
 
+/// The four strips of `outer` that are around `hole`, to paint a background
+/// that leaves a picture of the renderer showing.
+pub fn around(outer: Rect, hole: Rect) -> impl Iterator<Item = Rect> {
+    let right = |r: Rect| r.x + r.w;
+    let bottom = |r: Rect| r.y + r.h;
+    [
+        Rect::new(outer.x, outer.y, outer.w, hole.y - outer.y),
+        Rect::new(outer.x, bottom(hole), outer.w, bottom(outer) - bottom(hole)),
+        Rect::new(outer.x, hole.y, hole.x - outer.x, hole.h),
+        Rect::new(right(hole), hole.y, right(outer) - right(hole), hole.h),
+    ]
+    .into_iter()
+    .filter(|r| r.w > 0.0 && r.h > 0.0)
+}
+
 /// A rectangle in logical pixels.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Rect {

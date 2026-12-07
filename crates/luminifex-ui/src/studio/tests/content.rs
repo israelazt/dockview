@@ -426,7 +426,6 @@ fn the_scenes_offer_what_the_popover_offers_with_the_same_actions() {
             scene(SceneAction::Activate(Some(0))),
             scene(SceneAction::Activate(Some(1))),
             scene(SceneAction::New),
-            scene(SceneAction::ToggleEdit),
             scene(SceneAction::SelectLayer(Some(0))),
             scene(SceneAction::ToggleLayer(0)),
             scene(SceneAction::RemoveLayer(0)),
@@ -441,27 +440,19 @@ fn the_scenes_offer_what_the_popover_offers_with_the_same_actions() {
 }
 
 #[test]
-fn deleting_a_scene_asks_first_and_only_the_yes_deletes_it() {
+fn delete_asks_in_the_button_and_only_a_second_click_deletes() {
     let mut rig = scenes_open(two_scenes_second_in_use());
     rig.click_on(PanelHit::AskDelete);
     assert!(
         rig.panel.take_actions().is_empty(),
         "asking deletes nothing"
     );
-    rig.frame(0.016);
-    // The question is on screen with a button for each answer.
-    rig.click_on(PanelHit::CancelDelete);
-    assert!(rig.panel.take_actions().is_empty(), "no deletes nothing");
-    rig.frame(0.016);
+    // A click anywhere else takes the question back.
+    rig.click_on(PanelHit::Header(StudioSection::Audio));
+    assert_eq!(rig.panel.confirm_delete, None);
+    assert!(rig.panel.take_actions().is_empty());
     rig.click_on(PanelHit::AskDelete);
-    rig.frame(0.016);
-    let yes = rig
-        .panel
-        .items
-        .iter()
-        .position(|a| *a == scene(SceneAction::Delete(1)))
-        .expect("the yes button");
-    rig.click_on(PanelHit::Item(yes));
+    rig.click_on(PanelHit::ConfirmDelete);
     assert_eq!(rig.panel.take_actions(), [scene(SceneAction::Delete(1))]);
 }
 
@@ -549,7 +540,7 @@ fn the_name_cannot_grow_past_its_limit_or_its_field() {
         panic!("one rename was expected");
     };
     assert!(name.chars().count() <= luminifex_domain::scene::MAX_SCENE_NAME_CHARS);
-    let width = rig.ui.measure(name, super::super::scenes::ROW_TEXT).0;
+    let width = rig.ui.measure(name, super::super::scenes::NAME_TEXT).0;
     assert!(
         width <= rig.panel.edit_room,
         "{width} does not fit the field"
@@ -619,7 +610,7 @@ fn a_layer_moves_up_and_down_unless_it_is_at_an_end_and_the_base_never_moves() {
 }
 
 #[test]
-fn clicking_a_layer_chooses_it_and_the_edit_button_switches_the_editor() {
+fn clicking_a_layer_chooses_it() {
     let mut rig = scenes_open(three_layers_with_the_middle_one_chosen());
     let pick = index_of(&rig, SceneAction::SelectLayer(Some(2))).unwrap();
     rig.click_on(PanelHit::Item(pick));
@@ -627,9 +618,28 @@ fn clicking_a_layer_chooses_it_and_the_edit_button_switches_the_editor() {
         rig.panel.take_actions(),
         [scene(SceneAction::SelectLayer(Some(2)))]
     );
-    let edit = index_of(&rig, SceneAction::ToggleEdit).unwrap();
-    rig.click_on(PanelHit::Item(edit));
-    assert_eq!(rig.panel.take_actions(), [scene(SceneAction::ToggleEdit)]);
+}
+
+#[test]
+fn a_new_scene_is_told_so_the_sources_can_be_listed() {
+    let mut rig = scenes_open(two_scenes_second_in_use());
+    assert!(!rig.panel.take_new_scene());
+    let new = index_of(&rig, SceneAction::New).unwrap();
+    rig.click_on(PanelHit::Item(new));
+    assert!(rig.panel.take_new_scene());
+    assert!(!rig.panel.take_new_scene(), "told once");
+}
+
+#[test]
+fn the_done_button_accepts_the_name() {
+    let mut rig = scenes_open(two_scenes_second_in_use());
+    start_renaming(&mut rig);
+    type_text(&mut rig, "!");
+    rig.click_on(PanelHit::RenameDone);
+    assert_eq!(
+        rig.panel.take_actions(),
+        [Action::RenameScene(1, "Scene 2!".into())]
+    );
 }
 
 #[test]
@@ -882,6 +892,6 @@ fn a_folded_section_takes_no_room_and_costs_no_measuring() {
         .filter(|(h, _)| matches!(h, PanelHit::Header(_)))
         .count();
     assert_eq!(folded, 6);
-    let (_, content_h) = stack(Scope::Full, &rig.panel.amount, &[0.0; 6]);
+    let (_, content_h) = stack(&rig.panel.amount, &[0.0; 6]);
     assert_eq!(content_h, HEADER_H * 6.0, "only the six headers");
 }

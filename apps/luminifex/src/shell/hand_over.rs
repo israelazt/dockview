@@ -16,6 +16,10 @@ impl Shell {
         for key in self.creator.take_notices() {
             self.toast(key, ToastKind::Info);
         }
+        // A new scene opens the list of what to put in it.
+        if self.side.take_new_scene() {
+            self.studio.show_add();
+        }
         let editor = self.scene_editor.take_actions();
         for action in viewer_actions
             .into_iter()

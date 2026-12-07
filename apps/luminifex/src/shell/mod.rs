@@ -146,7 +146,7 @@ impl Shell {
         let animations = core.cli().screenshot.is_none() && system_animations_enabled();
         let mut settings_page = luminifex_ui::settings::SettingsPage::new();
         settings_page.set_animations(animations);
-        let mut studio = StudioPanel::new();
+        let mut studio = StudioPanel::with_scope(Scope::Main);
         studio.set_animations(animations);
         let mut side = StudioPanel::with_scope(Scope::Side);
         side.set_animations(animations);

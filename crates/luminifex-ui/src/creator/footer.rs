@@ -8,7 +8,7 @@ use luminifex_domain::view::{Action, MicState, Model, RecState};
 use super::layout::Layout;
 use super::Creator;
 use crate::arena::type_scale::{DATA, ROW_STRONG};
-use crate::arena::{button, record_icon, State};
+use crate::arena::{button, record_icon};
 use crate::input::Pointer;
 use crate::rec::clock_label;
 use crate::{Rect, Ui};
@@ -163,5 +163,4 @@ pub(super) fn footer(c: &mut Creator, ui: &mut Ui, m: &Model, p: &Pointer, l: &L
         }
         c.actions.push(Action::ToggleFullscreen);
     }
-    let _: State = State::IDLE;
 }

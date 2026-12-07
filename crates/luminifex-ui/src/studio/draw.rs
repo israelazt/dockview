@@ -4,7 +4,7 @@
 use luminifex_domain::i18n::{tr, Key};
 use luminifex_domain::stats::Stats;
 use luminifex_domain::theme::Theme;
-use luminifex_domain::view::{Action, Model, SceneAction};
+use luminifex_domain::view::Model;
 
 use super::sections::{SectionRow, StudioSection, HEADER_H};
 use super::{intersect, PanelHit, StudioPanel, BUTTON, ICON_SIZE, PAD, SECTION, TITLE, TOP_H};
@@ -65,7 +65,6 @@ impl StudioPanel {
         list: Rect,
     ) {
         let t = &m.theme;
-        let cards = self.scope.cards();
         for row in rows {
             let top = list.y + row.top - self.scroll;
             if top + HEADER_H + row.body < list.y || top > list.y + list.h {
@@ -73,41 +72,6 @@ impl StudioPanel {
             }
             ui.set_clip(Some(list));
             let header = Rect::new(list.x, top, list.w, HEADER_H);
-            if cards {
-                // A card of its own: always open, so the header is a title.
-                let card = Rect::new(list.x, top, list.w, HEADER_H + row.body);
-                ui.panel(card, t.surface_solid, t.border, 1.0);
-                let line_h = ui.measure("Ag", SECTION).1;
-                ui.text(
-                    tr(m.lang, row.section.title_in(self.scope)),
-                    header.x + PAD,
-                    header.y + (HEADER_H - line_h) / 2.0,
-                    SECTION,
-                    t.text,
-                );
-                if row.section == StudioSection::Scenes {
-                    // The button that makes a scene, at the right of the title.
-                    let size = BUTTON - 6.0;
-                    let plus = Rect::new(
-                        header.x + header.w - PAD - size + 6.0,
-                        header.y + (HEADER_H - size) / 2.0,
-                        size,
-                        size,
-                    );
-                    let before = std::mem::replace(&mut self.clip, list);
-                    self.icon_item(
-                        ui,
-                        t,
-                        plus,
-                        icons::PLUS,
-                        16.0,
-                        Action::Scene(SceneAction::New),
-                    );
-                    self.clip = before;
-                }
-                self.draw_section_body(ui, m, stats, row, header, list);
-                continue;
-            }
             // Only the part of the header on show can be pointed at.
             if let Some(shown) = intersect(header, list) {
                 self.register(PanelHit::Header(row.section), shown);
@@ -177,11 +141,10 @@ impl StudioPanel {
     }
 
     pub(super) fn is_open(&self, section: StudioSection) -> bool {
-        self.scope.cards()
-            || StudioSection::ALL
-                .iter()
-                .position(|s| *s == section)
-                .is_some_and(|i| self.open[i])
+        StudioSection::ALL
+            .iter()
+            .position(|s| *s == section)
+            .is_some_and(|i| self.open[i])
     }
 
     /// A thin bar at the right edge while the list is longer than the room.

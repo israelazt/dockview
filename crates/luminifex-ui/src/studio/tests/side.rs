@@ -1,10 +1,10 @@
-//! The cards of the left column: the scenes and, under them, the layers of the
-//! scene in use (or the sources when there is none).
+//! The two columns of the Studio: the scenes at the left and the layers, what
+//! can be added and the other options at the right.
 
 use luminifex_domain::view::{Action, LayerKind, LayerView, SceneAction, ScenesView};
 
 use super::*;
-use crate::studio::sections::Scope;
+use crate::studio::sections::{RightView, Scope};
 
 fn layer(name: &str, kind: LayerKind) -> LayerView {
     LayerView {
@@ -25,10 +25,31 @@ fn scene(action: SceneAction) -> Action {
     Action::Scene(action)
 }
 
-fn side_rig(scenes: ScenesView) -> Rig {
+fn column_rig(scope: Scope, scenes: ScenesView) -> Rig {
     let mut rig = Rig::new();
-    rig.panel.set_scope(Scope::Side);
+    rig.panel.set_scope(scope);
     rig.model.scenes = scenes;
+    rig.frame(0.016);
+    rig.frame(0.016);
+    rig
+}
+
+fn side_rig(scenes: ScenesView) -> Rig {
+    column_rig(Scope::Side, scenes)
+}
+
+fn layers_rig(scenes: ScenesView) -> Rig {
+    column_rig(Scope::Main, scenes)
+}
+
+/// The layers while they are moved, with their grips and buttons.
+fn moving_rig() -> Rig {
+    let mut view = two_layers();
+    view.editing = true;
+    let mut rig = Rig::new();
+    rig.window = (1280, 1000); // room for the three tall rows
+    rig.panel.set_scope(Scope::Main);
+    rig.model.scenes = view;
     rig.frame(0.016);
     rig.frame(0.016);
     rig
@@ -51,30 +72,37 @@ fn two_layers() -> ScenesView {
 }
 
 #[test]
-fn the_cards_are_always_open_and_nothing_folds() {
-    let rig = side_rig(two_layers());
-    assert!(rig.panel.shows(StudioSection::Scenes) && rig.panel.shows(StudioSection::Sources));
-    assert!(
-        !rig.panel
+fn neither_column_folds() {
+    let side = side_rig(two_layers());
+    let main = layers_rig(two_layers());
+    assert!(side.panel.shows(StudioSection::Scenes));
+    for rig in [side, main] {
+        assert!(!rig
+            .panel
             .hits
             .iter()
-            .any(|(h, _)| matches!(h, PanelHit::Header(_))),
-        "the titles are not buttons"
-    );
+            .any(|(h, _)| matches!(h, PanelHit::Header(_) | PanelHit::Close)));
+    }
 }
 
 #[test]
-fn the_scenes_card_has_the_new_scene_button_and_a_row_per_scene() {
+fn the_scenes_column_has_the_new_scene_button_and_a_row_per_scene() {
     let rig = side_rig(two_layers());
     let items = &rig.panel.items;
     assert!(items.contains(&scene(SceneAction::New)));
     assert!(items.contains(&scene(SceneAction::Activate(None))));
     assert!(items.contains(&scene(SceneAction::Activate(Some(0)))));
+    assert!(
+        !items
+            .iter()
+            .any(|a| matches!(a, Action::Scene(SceneAction::ToggleLayer(_)))),
+        "the layers are in the other column"
+    );
 }
 
 #[test]
-fn with_a_scene_in_use_the_second_card_has_its_layers_and_not_the_sources() {
-    let rig = side_rig(two_layers());
+fn the_right_column_has_the_layers_of_the_scene() {
+    let rig = layers_rig(two_layers());
     let items = &rig.panel.items;
     for i in 0..3 {
         assert!(
@@ -90,20 +118,29 @@ fn with_a_scene_in_use_the_second_card_has_its_layers_and_not_the_sources() {
 }
 
 #[test]
-fn the_footer_acts_on_the_chosen_layer_only() {
-    let rig = side_rig(two_layers());
+fn the_buttons_that_move_a_layer_only_show_while_moving() {
+    let moves = |rig: &Rig| {
+        rig.panel.items.iter().any(|a| {
+            matches!(
+                a,
+                Action::Scene(SceneAction::MoveLayer(..) | SceneAction::RemoveLayer(_))
+            )
+        })
+    };
+    assert!(!moves(&layers_rig(two_layers())));
+    let rig = moving_rig();
     let items = &rig.panel.items;
     // The layer over the base, with one above it: it can go up, not down.
     assert!(items.contains(&scene(SceneAction::MoveLayer(1, 1))));
     assert!(!items.contains(&scene(SceneAction::MoveLayer(1, -1))));
-    assert!(items.contains(&scene(SceneAction::RemoveLayer(1))));
-    // Only the chosen layer (the first over the base) has its buttons here.
-    assert!(!items.contains(&scene(SceneAction::RemoveLayer(0))));
+    for i in 0..3 {
+        assert!(items.contains(&scene(SceneAction::RemoveLayer(i))), "{i}");
+    }
 }
 
 #[test]
 fn the_eye_of_a_layer_does_not_also_choose_it() {
-    let mut rig = side_rig(two_layers());
+    let mut rig = layers_rig(two_layers());
     let eye = rig
         .panel
         .items
@@ -118,44 +155,75 @@ fn the_eye_of_a_layer_does_not_also_choose_it() {
 }
 
 #[test]
-fn without_a_scene_the_second_card_lists_the_sources() {
+fn without_a_scene_the_one_source_leads_to_choosing_another() {
     let mut rig = Rig::new();
-    rig.panel.set_scope(Scope::Side);
+    rig.panel.set_scope(Scope::Main);
     rig.model.video_devices = vec!["Card A".into(), "Card B".into()];
     rig.frame(0.016);
     rig.frame(0.016);
+    rig.click_on(PanelHit::View(RightView::Section(StudioSection::Sources)));
+    assert!(rig.panel.shows(StudioSection::Sources));
     assert!(rig
         .panel
         .items
         .iter()
         .any(|a| matches!(a, Action::SelectVideo(_))));
+    rig.click_on(PanelHit::View(RightView::Layers));
+    assert!(!rig.panel.shows(StudioSection::Sources));
 }
 
 #[test]
-fn the_card_is_as_tall_as_its_rows_say() {
-    let m = {
-        let mut m = model();
-        m.scenes = two_layers();
-        m
-    };
-    let in_card = StudioSection::Sources.body_height_in(
-        Scope::Side,
-        &mut Ui::new(),
-        &m,
-        &Stats::default(),
-        200.0,
-    );
-    let as_section = section_height(StudioSection::Sources, &m);
-    assert!(in_card > 0.0);
-    assert_ne!(
-        in_card, as_section,
-        "the same section differs by where it lives"
-    );
+fn the_options_lead_to_each_section_and_back() {
+    let mut rig = layers_rig(two_layers());
+    rig.click_on(PanelHit::View(RightView::More));
+    for section in [
+        StudioSection::Sources,
+        StudioSection::Audio,
+        StudioSection::Recording,
+        StudioSection::Stream,
+        StudioSection::Stats,
+    ] {
+        rig.click_on(PanelHit::View(RightView::Section(section)));
+        assert!(rig.panel.shows(section), "{section:?}");
+        rig.click_on(PanelHit::View(RightView::Layers));
+        rig.click_on(PanelHit::View(RightView::More));
+    }
 }
 
 #[test]
-fn every_layer_has_a_lock_and_all_but_the_base_a_grip() {
-    let rig = side_rig(two_layers());
+fn a_new_source_goes_back_to_the_layers() {
+    let mut view = two_layers();
+    view.can_add = true;
+    let mut rig = Rig::new();
+    rig.window = (1280, 1000);
+    rig.panel.set_scope(Scope::Main);
+    rig.model.scenes = view;
+    rig.model.video_devices = vec!["Card A".into()];
+    rig.frame(0.016);
+    rig.panel.show_add();
+    rig.frame(0.016);
+    rig.frame(0.016);
+    let add = rig
+        .panel
+        .items
+        .iter()
+        .position(|a| *a == scene(SceneAction::AddCapture(0)))
+        .expect("the card");
+    rig.click_on(PanelHit::Item(add));
+    assert_eq!(rig.panel.view, RightView::Layers);
+}
+
+#[test]
+fn a_full_scene_has_no_list_to_add_from() {
+    let mut rig = layers_rig(two_layers()); // can_add is false
+    rig.panel.show_add();
+    rig.frame(0.016);
+    assert_eq!(rig.panel.view, RightView::Layers);
+}
+
+#[test]
+fn every_layer_has_a_lock_and_all_but_the_base_a_grip_while_moving() {
+    let rig = moving_rig();
     for i in 0..3 {
         assert!(
             rig.panel.items.contains(&scene(SceneAction::ToggleLock(i))),
@@ -169,7 +237,7 @@ fn every_layer_has_a_lock_and_all_but_the_base_a_grip() {
 
 #[test]
 fn the_top_layer_is_listed_first() {
-    let rig = side_rig(two_layers());
+    let rig = layers_rig(two_layers());
     let y_of = |i: usize| {
         let idx = rig
             .panel
@@ -184,7 +252,7 @@ fn the_top_layer_is_listed_first() {
 
 #[test]
 fn dragging_a_grip_down_lowers_the_layer_when_it_is_let_go() {
-    let mut rig = side_rig(two_layers());
+    let mut rig = moving_rig();
     let (gx, gy) = rig.rect_of(PanelHit::Grip(2)).center();
     let (top, rows) = rig.panel.layer_rows.expect("drawn");
     assert_eq!(rows, 3);
@@ -192,7 +260,7 @@ fn dragging_a_grip_down_lowers_the_layer_when_it_is_let_go() {
     rig.pointer.press();
     rig.frame(0.016);
     // Down to the second row (where layer 1 is), then let go.
-    rig.pointer.pos = Some((gx, top + 1.5 * layers_card::LAYER_ROW_H));
+    rig.pointer.pos = Some((gx, top + 1.5 * rig.panel.layer_pitch));
     rig.frame(0.016);
     assert_eq!(
         rig.panel.reorder,
@@ -210,7 +278,7 @@ fn dragging_a_grip_down_lowers_the_layer_when_it_is_let_go() {
 
 #[test]
 fn a_drag_that_ends_where_it_began_moves_nothing() {
-    let mut rig = side_rig(two_layers());
+    let mut rig = moving_rig();
     let (gx, gy) = rig.rect_of(PanelHit::Grip(1)).center();
     rig.move_to(gx, gy);
     rig.pointer.press();
@@ -223,15 +291,13 @@ fn a_drag_that_ends_where_it_began_moves_nothing() {
 #[test]
 fn where_a_drag_lands_never_touches_the_base() {
     let rows = 4;
-    let at = |shown: f32, layer| {
-        layers_card::reorder_target(shown * layers_card::LAYER_ROW_H + 5.0, 0.0, rows, layer)
-    };
+    let at = |shown: f32, layer| layers_card::reorder_target(shown + 0.1, rows, layer);
     assert_eq!(at(0.0, 1), 3, "the first row is the top layer");
     assert_eq!(at(2.0, 3), 1);
     assert_eq!(at(3.0, 3), 1, "the base row is not a place to land");
     assert_eq!(at(9.0, 2), 1, "below the list is the lowest place");
     assert_eq!(
-        layers_card::reorder_target(-30.0, 0.0, rows, 2),
+        layers_card::reorder_target(-0.5, rows, 2),
         3,
         "above is the top"
     );

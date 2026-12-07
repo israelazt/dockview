@@ -375,6 +375,19 @@ pub struct ScenesView {
     pub grid: bool,
 }
 
+impl Model {
+    /// The name of what the picture comes from.
+    pub fn source_name(&self) -> String {
+        let pick = |list: &[String], i: Option<usize>| i.and_then(|i| list.get(i)).cloned();
+        match self.sources.current {
+            CurrentSource::Capture => pick(&self.video_devices, self.video_selected),
+            CurrentSource::Monitor(i) => pick(&self.sources.monitors, Some(i)),
+            CurrentSource::Window(i) => pick(&self.sources.windows, i),
+        }
+        .unwrap_or_default()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

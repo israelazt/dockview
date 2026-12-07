@@ -4,7 +4,7 @@ use luminifex_domain::render_plan::{render_plan, video_frame_due};
 use luminifex_domain::view::RecState;
 use luminifex_ui::input::Pointer;
 use luminifex_ui::shell::header::ButtonState;
-use luminifex_ui::studio::{route_pointer, Scope};
+use luminifex_ui::studio::route_pointer;
 
 use super::*;
 
@@ -93,12 +93,6 @@ impl Shell {
             (window_size.1 as f32 - content_top_px).max(1.0) as u32,
         );
         let place = studio::place(content_size, scale, self.studio.openness());
-        // With the left column out, the panel keeps the other four sections.
-        self.studio.set_scope(if place.side.is_some() {
-            Scope::Main
-        } else {
-            Scope::Full
-        });
         let (rest_pointer, panel_pointer) = route_pointer(&pointer, place.panel);
         let (rest_pointer, side_pointer) = route_pointer(&rest_pointer, place.side);
         let (video_pointer, bar_pointer) = route_pointer(&rest_pointer, place.bar);
@@ -229,7 +223,6 @@ impl Shell {
                         ),
                         fade,
                     );
-                    studio::draw_status(ui, &model, stats, &place, fade);
                     studio::draw_bar(ui, canvas_bar, &model, &place, &bar_pointer, fade);
                     if model.mode == luminifex_domain::navigation::AppMode::Studio && fade > 0.0 {
                         ui.set_inset_top(content_top_px / scale.max(0.1));

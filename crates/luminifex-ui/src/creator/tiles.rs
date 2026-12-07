@@ -19,17 +19,6 @@ const ID_ORIGIN: u32 = 310;
 const ID_BACK: u32 = 320;
 const ID_ROW: u32 = 400;
 
-/// The name of what the console shows.
-pub fn console_name(m: &Model) -> String {
-    let pick = |list: &[String], i: Option<usize>| i.and_then(|i| list.get(i)).cloned();
-    match m.sources.current {
-        CurrentSource::Capture => pick(&m.video_devices, m.video_selected),
-        CurrentSource::Monitor(i) => pick(&m.sources.monitors, Some(i)),
-        CurrentSource::Window(i) => pick(&m.sources.windows, i),
-    }
-    .unwrap_or_default()
-}
-
 fn mic_name(m: &Model) -> String {
     m.mic_selected
         .and_then(|i| m.mic_devices.get(i))
@@ -53,7 +42,10 @@ fn piece(ui: &mut Ui, r: Rect, color: Color) {
     ui.rect(r, color);
 }
 
+const ID_FULLSCREEN: u32 = 340;
+
 pub(super) fn draw_all(c: &mut Creator, ui: &mut Ui, m: &Model, p: &Pointer, l: &Layout) {
+    background(ui, &m.theme, l.console.view);
     for (which, tile) in [
         (Which::Console, l.console),
         (Which::Camera, l.camera),
@@ -61,6 +53,34 @@ pub(super) fn draw_all(c: &mut Creator, ui: &mut Ui, m: &Model, p: &Pointer, l: 
     ] {
         c.areas.push(tile.info);
         draw_tile(c, ui, m, p, which, tile);
+    }
+    if c.picking != Some(Which::Console) {
+        full_screen_button(c, ui, m, p, l.console.view);
+    }
+}
+
+/// The background everywhere but where the game goes: the renderer clears to
+/// black under the interface.
+fn background(ui: &mut Ui, t: &Theme, console: Rect) {
+    let (w, h) = ui.logical_size();
+    for r in crate::around(Rect::new(0.0, 0.0, w, h), console) {
+        ui.rect(r, t.bg);
+    }
+}
+
+/// "Full screen [F]" over the game, in its top right corner.
+fn full_screen_button(c: &mut Creator, ui: &mut Ui, m: &Model, p: &Pointer, view: Rect) {
+    let label = format!("{} [F]", tr(m.lang, Key::StripFullscreen));
+    let width = button::text_width(ui, &label).min(view.w);
+    let height = rem(3.0).min(view.h);
+    let r = Rect::new(view.x + view.w - width, view.y, width, height);
+    let st = ui
+        .focus
+        .state(ID_FULLSCREEN, r, &label, hovered(p, r), true);
+    button::text(ui, &m.theme, r, &label, true, st);
+    c.areas.push(r);
+    if c.clicked(ID_FULLSCREEN, r, p) || ui.focus.take_press(ID_FULLSCREEN) {
+        c.actions.push(Action::ToggleFullscreen);
     }
 }
 
@@ -145,7 +165,7 @@ fn hovered(p: &Pointer, r: Rect) -> bool {
 }
 
 fn console_origin(m: &Model) -> String {
-    let name = console_name(m);
+    let name = m.source_name();
     let key = if m.sources.current == CurrentSource::Capture {
         Key::OriginGameBoth
     } else {
@@ -242,7 +262,12 @@ fn bands(ui: &mut Ui, t: &Theme, view: Rect, pic: Option<Rect>) {
 
 fn camera_view(c: &mut Creator, ui: &mut Ui, m: &Model, view: Rect) {
     let t = &m.theme;
-    let message = message_key(m.camera.state);
+    // With no camera chosen there is none to be disconnected.
+    let message = if m.camera.chosen() {
+        message_key(m.camera.state)
+    } else {
+        Some(Key::SourceNoCamera)
+    };
     match message {
         None => {
             let pic = fit(view, 16.0 / 9.0);

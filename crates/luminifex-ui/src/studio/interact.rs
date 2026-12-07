@@ -1,6 +1,6 @@
 //! What the pointer does to the panel: presses, drags, clicks and the wheel.
 
-use luminifex_domain::view::Action;
+use luminifex_domain::view::{Action, SceneAction};
 
 use super::sections::StudioSection;
 use super::{edit, scroll, PanelHit, StudioPanel};
@@ -17,15 +17,21 @@ impl StudioPanel {
     ) {
         if pointer.just_pressed {
             self.pressed = self.hovered;
+            // A press anywhere else takes back the question.
+            if self.hovered != Some(PanelHit::ConfirmDelete) {
+                self.confirm_delete = None;
+            }
             // A press inside the line being typed keeps the edit going.
-            let inside = self.editing.as_ref().is_some_and(|(target, _)| {
-                self.hovered
-                    == Some(match target {
-                        edit::EditTarget::Scene(_) => PanelHit::EditField,
-                        edit::EditTarget::StreamUrl => PanelHit::StreamUrl,
-                        edit::EditTarget::StreamKey => PanelHit::StreamKey,
-                    })
-            });
+            let done = self.hovered == Some(PanelHit::RenameDone);
+            let inside = done
+                || self.editing.as_ref().is_some_and(|(target, _)| {
+                    self.hovered
+                        == Some(match target {
+                            edit::EditTarget::Scene(_) => PanelHit::EditField,
+                            edit::EditTarget::StreamUrl => PanelHit::StreamUrl,
+                            edit::EditTarget::StreamKey => PanelHit::StreamKey,
+                        })
+                });
             if !inside {
                 self.editing = None;
             }
@@ -44,7 +50,7 @@ impl StudioPanel {
             if pointer.down {
                 self.reorder = Some((
                     layer,
-                    super::layers_card::reorder_target(y, top, rows, layer),
+                    super::layers_card::reorder_target((y - top) / self.layer_pitch, rows, layer),
                 ));
             }
         }
@@ -85,12 +91,22 @@ impl StudioPanel {
         }
     }
 
-    fn activate(&mut self, hit: PanelHit) {
+    pub(super) fn activate(&mut self, hit: PanelHit) {
         match hit {
             PanelHit::Close => self.actions.push(Action::ToggleStudio),
             PanelHit::Slider(_) | PanelHit::Grip(_) => {}
             PanelHit::AskDelete => self.confirm_delete = self.ask_delete_of,
-            PanelHit::CancelDelete => self.confirm_delete = None,
+            PanelHit::ConfirmDelete => {
+                if let Some(scene) = self.delete_of.take() {
+                    self.actions.push(Action::Scene(SceneAction::Delete(scene)));
+                }
+                self.confirm_delete = None;
+            }
+            PanelHit::RenameDone => self.key(super::TextKey::Enter),
+            PanelHit::View(view) => {
+                self.view = view;
+                self.scroll_target = 0.0;
+            }
             PanelHit::Rename => {
                 if let Some((index, name)) = self.rename_of.clone() {
                     self.editing =
@@ -114,6 +130,16 @@ impl StudioPanel {
                 if let Some(action) = self.items.get(i) {
                     // Whatever is answered, the question is over.
                     self.confirm_delete = None;
+                    match action {
+                        Action::Scene(SceneAction::New) => self.new_scene = true,
+                        // Added: back to the layers, where it now is.
+                        Action::Scene(
+                            SceneAction::AddCapture(_)
+                            | SceneAction::AddMonitor(_)
+                            | SceneAction::AddWindow(_),
+                        ) => self.view = super::RightView::Layers,
+                        _ => {}
+                    }
                     self.actions.push(action.clone());
                 }
             }

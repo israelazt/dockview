@@ -10,52 +10,29 @@ use crate::Ui;
 /// Height of a section's header row, in logical pixels.
 pub const HEADER_H: f32 = 42.0;
 
-/// Which sections a panel lists, and whether it has a header of its own.
+/// What a panel is: the list of every section, or one of the two columns of
+/// the Studio.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Scope {
     /// Every section, under a header with the close button.
     Full,
-    /// The right panel when the left column exists: everything but the
-    /// scenes and the sources.
+    /// The right column: the layers, what to add and the other options.
     Main,
-    /// The left column: the scenes and the sources, with no header.
+    /// The left column: the scenes.
     Side,
 }
 
-impl Scope {
-    /// Whether this panel lists `section`.
-    pub fn includes(self, section: StudioSection) -> bool {
-        let side = matches!(section, StudioSection::Sources | StudioSection::Scenes);
-        match self {
-            Self::Full => true,
-            Self::Main => !side,
-            Self::Side => side,
-        }
-    }
-
-    /// Whether each section is a card of its own, always open (the left
-    /// column), instead of a fold in one list.
-    pub fn cards(self) -> bool {
-        self == Self::Side
-    }
-
-    /// Air between the sections, in logical pixels.
-    pub fn gap(self) -> f32 {
-        if self.cards() {
-            12.0
-        } else {
-            0.0
-        }
-    }
-
-    /// Height of the panel's own header.
-    pub fn top(self) -> f32 {
-        if self == Self::Side {
-            0.0
-        } else {
-            super::TOP_H
-        }
-    }
+/// What the right column shows.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
+pub enum RightView {
+    #[default]
+    Layers,
+    /// The sources that can be added to the scene.
+    Add,
+    /// The list of the other options.
+    More,
+    /// One of them.
+    Section(StudioSection),
 }
 
 /// One of the sections of the panel.
@@ -93,15 +70,6 @@ impl StudioSection {
         }
     }
 
-    /// The words on its header in a panel with this `scope` (in the cards of
-    /// the left column the sources are the layers and the sources).
-    pub fn title_in(self, scope: Scope) -> Key {
-        match self {
-            Self::Sources if scope.cards() => Key::StudioLayersSources,
-            _ => self.title(),
-        }
-    }
-
     /// The words on its header.
     pub fn title(self) -> Key {
         match self {
@@ -118,23 +86,10 @@ impl StudioSection {
     /// lists, such as how many devices there are, and on how the text of the
     /// statistics wraps in a panel `width` wide).
     pub fn body_height(self, ui: &mut Ui, m: &Model, stats: &Stats, width: f32) -> f32 {
-        self.body_height_in(Scope::Full, ui, m, stats, width)
-    }
-
-    /// The same, in a panel with this `scope` (the scenes have a "+" in the
-    /// header of their card instead of a row of their own).
-    pub fn body_height_in(
-        self,
-        scope: Scope,
-        ui: &mut Ui,
-        m: &Model,
-        stats: &Stats,
-        width: f32,
-    ) -> f32 {
         match self {
-            Self::Sources => super::sources::body_height_in(m, scope.cards()),
+            Self::Sources => super::sources::body_height(m),
             Self::Audio => super::audio::body_height(m),
-            Self::Scenes => super::scenes::body_height_in(m, scope.cards()),
+            Self::Scenes => super::scenes::body_height(m),
             Self::Recording => super::recording::body_height(ui, m, width),
             Self::Stream => super::stream::body_height(ui, m, width),
             Self::Stats => super::stats::body_height(ui, m, stats, width),
@@ -163,30 +118,20 @@ impl SectionRow {
 
 /// Stacks the sections. `expanded[i]` goes from 0 (folded) to 1 (open) for
 /// `StudioSection::ALL[i]`, so the folding can be animated, and `heights[i]`
-/// is how tall its body is when open. Only the sections `scope` lists are
-/// stacked. Returns the rows and the height of the whole list.
-pub fn stack(scope: Scope, expanded: &[f32; 6], heights: &[f32; 6]) -> (Vec<SectionRow>, f32) {
+/// is how tall its body is when open. Returns the rows and the height of the
+/// whole list.
+pub fn stack(expanded: &[f32; 6], heights: &[f32; 6]) -> (Vec<SectionRow>, f32) {
     let mut rows = Vec::with_capacity(StudioSection::ALL.len());
     let mut top = 0.0;
-    // The cards of the left column list the scenes first.
-    let mut order: Vec<usize> = (0..StudioSection::ALL.len())
-        .filter(|i| scope.includes(StudioSection::ALL[*i]))
-        .collect();
-    if scope.cards() {
-        order.sort_by_key(|i| StudioSection::ALL[*i] != StudioSection::Scenes);
-    }
-    for i in order {
+    for (i, section) in StudioSection::ALL.into_iter().enumerate() {
         let row = SectionRow {
-            section: StudioSection::ALL[i],
+            section,
             top,
             body: (heights[i] * expanded[i].clamp(0.0, 1.0)).round(),
             full: heights[i],
         };
-        top = row.bottom() + scope.gap();
+        top = row.bottom();
         rows.push(row);
-    }
-    if !rows.is_empty() {
-        top -= scope.gap();
     }
     (rows, top)
 }
@@ -199,48 +144,8 @@ mod tests {
     const BODY_H: f32 = 76.0;
 
     #[test]
-    fn each_scope_lists_its_own_sections() {
-        let count = |scope: Scope| {
-            StudioSection::ALL
-                .iter()
-                .filter(|s| scope.includes(**s))
-                .count()
-        };
-        assert_eq!(count(Scope::Full), 6);
-        assert_eq!(count(Scope::Main), 4);
-        assert_eq!(count(Scope::Side), 2);
-        for s in StudioSection::ALL {
-            assert_ne!(Scope::Main.includes(s), Scope::Side.includes(s), "{s:?}");
-        }
-        assert_eq!(Scope::Side.top(), 0.0);
-        assert!(Scope::Main.top() > 0.0);
-    }
-
-    #[test]
-    fn the_side_cards_are_apart_and_the_scenes_come_first() {
-        let (rows, height) = stack(Scope::Side, &[1.0; 6], &[BODY_H; 6]);
-        assert_eq!(rows[0].section, StudioSection::Scenes);
-        assert_eq!(rows[1].section, StudioSection::Sources);
-        assert_eq!(rows[1].top, rows[0].bottom() + Scope::Side.gap());
-        assert_eq!(height, rows[1].bottom(), "no air after the last card");
-        assert!(Scope::Side.cards() && !Scope::Main.cards());
-    }
-
-    #[test]
-    fn a_scope_stacks_only_its_sections() {
-        let (rows, height) = stack(Scope::Side, &[0.0; 6], &[BODY_H; 6]);
-        assert_eq!(rows.len(), 2);
-        assert_eq!(height, HEADER_H * 2.0 + Scope::Side.gap());
-        let (rows, _) = stack(Scope::Main, &[0.0; 6], &[BODY_H; 6]);
-        assert!(rows
-            .iter()
-            .all(|r| !matches!(r.section, StudioSection::Sources | StudioSection::Scenes)));
-        assert_eq!(rows[0].top, 0.0);
-    }
-
-    #[test]
     fn folded_sections_are_just_their_headers() {
-        let (rows, height) = stack(Scope::Full, &[0.0; 6], &[BODY_H; 6]);
+        let (rows, height) = stack(&[0.0; 6], &[BODY_H; 6]);
         assert_eq!(rows.len(), 6);
         assert_eq!(height, HEADER_H * 6.0);
         assert_eq!(rows[2].top, HEADER_H * 2.0);
@@ -251,7 +156,7 @@ mod tests {
     fn opening_a_section_pushes_the_ones_below_it_down() {
         let mut open = [0.0; 6];
         open[1] = 1.0;
-        let (rows, height) = stack(Scope::Full, &open, &[BODY_H; 6]);
+        let (rows, height) = stack(&open, &[BODY_H; 6]);
         assert_eq!(rows[1].body, BODY_H);
         assert_eq!(rows[2].top, rows[1].bottom());
         assert_eq!(rows[2].top, HEADER_H * 2.0 + BODY_H);
@@ -262,13 +167,13 @@ mod tests {
     fn a_half_open_section_is_half_as_tall() {
         let mut open = [0.0; 6];
         open[0] = 0.5;
-        let (rows, _) = stack(Scope::Full, &open, &[BODY_H; 6]);
+        let (rows, _) = stack(&open, &[BODY_H; 6]);
         assert_eq!(rows[0].body, (BODY_H / 2.0).round());
     }
 
     #[test]
     fn out_of_range_amounts_are_kept_in_range() {
-        let (rows, _) = stack(Scope::Full, &[2.0, -1.0, 0.0, 0.0, 0.0, 0.0], &[BODY_H; 6]);
+        let (rows, _) = stack(&[2.0, -1.0, 0.0, 0.0, 0.0, 0.0], &[BODY_H; 6]);
         assert_eq!(rows[0].body, BODY_H);
         assert_eq!(rows[1].body, 0.0);
     }
@@ -277,13 +182,13 @@ mod tests {
     fn each_section_can_have_its_own_height() {
         let mut heights = [BODY_H; 6];
         heights[0] = 200.0;
-        let (rows, height) = stack(Scope::Full, &[1.0; 6], &heights);
+        let (rows, height) = stack(&[1.0; 6], &heights);
         assert_eq!(rows[0].body, 200.0);
         assert_eq!(rows[0].full, 200.0);
         assert_eq!(rows[1].top, HEADER_H + 200.0);
         assert_eq!(height, HEADER_H * 6.0 + 200.0 + BODY_H * 5.0);
         // Folded, a tall body takes no room however tall it would be.
-        let (rows, _) = stack(Scope::Full, &[0.0; 6], &heights);
+        let (rows, _) = stack(&[0.0; 6], &heights);
         assert_eq!((rows[0].body, rows[0].full), (0.0, 200.0));
     }
 

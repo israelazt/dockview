@@ -12,6 +12,7 @@
 
 mod audio;
 mod body;
+mod column;
 mod draw;
 mod edit;
 pub mod footer;
@@ -25,6 +26,7 @@ mod scene_list;
 mod scenes;
 mod scroll;
 mod sections;
+mod show;
 mod sources;
 mod stats;
 mod stream;
@@ -39,7 +41,7 @@ use luminifex_domain::view::{Action, Model};
 
 pub use edit::TextKey;
 pub use route::route_pointer;
-pub use sections::{Scope, StudioSection};
+pub use sections::{RightView, Scope, StudioSection};
 
 use crate::input::Pointer;
 use crate::motion::{ease_out_cubic, move_toward, smooth};
@@ -79,8 +81,12 @@ enum PanelHit {
     Grip(usize),
     /// The button that asks whether to delete the scene in use.
     AskDelete,
-    /// The answer "no" to that question.
-    CancelDelete,
+    /// The answer "yes": the same button, once it asks.
+    ConfirmDelete,
+    /// The button that accepts the name being typed.
+    RenameDone,
+    /// A button that changes what the right column shows.
+    View(RightView),
     /// The button that starts renaming the scene in use.
     Rename,
     /// The text field of the rename; a press inside it does not end the edit.
@@ -91,8 +97,18 @@ enum PanelHit {
 }
 
 pub struct StudioPanel {
-    /// Which sections it lists.
+    /// What it is: the whole list or one of the columns.
     scope: Scope,
+    /// What the right column shows.
+    view: RightView,
+    /// A new scene was asked for.
+    new_scene: bool,
+    /// How many controls of the column the keyboard has been told of.
+    focus_seq: u32,
+    /// The scene the confirmation of the last frame would delete.
+    delete_of: Option<usize>,
+    /// The height a layer's row takes, with the air under it.
+    layer_pitch: f32,
     /// Which sections are meant to be open.
     open: [bool; 6],
     /// How open each one is now (0 to 1), moving towards `open`.
@@ -151,6 +167,11 @@ impl StudioPanel {
     pub fn new() -> Self {
         Self {
             scope: Scope::Full,
+            view: RightView::Layers,
+            new_scene: false,
+            focus_seq: 0,
+            delete_of: None,
+            layer_pitch: 1.0,
             open: [false; 6],
             amount: [0.0; 6],
             scroll: 0.0,
@@ -195,32 +216,6 @@ impl StudioPanel {
     /// sources to the left column when the window is wide).
     pub fn set_scope(&mut self, scope: Scope) {
         self.scope = scope;
-    }
-
-    /// Unfolds `section` (for the command line, which starts with one open).
-    pub fn unfold(&mut self, section: StudioSection) {
-        if let Some(i) = StudioSection::ALL.iter().position(|s| *s == section) {
-            self.open[i] = true;
-            self.amount[i] = 1.0;
-        }
-    }
-
-    /// Unfolds `section` with the usual animation (a click on the pill).
-    pub fn open_section(&mut self, section: StudioSection) {
-        if let Some(i) = StudioSection::ALL.iter().position(|s| *s == section) {
-            self.open[i] = true;
-        }
-    }
-
-    /// Whether `section` is on show: the panel is on screen and the section is
-    /// unfolded (the application refreshes the lists it shows then).
-    pub fn shows(&self, section: StudioSection) -> bool {
-        self.area.is_some()
-            && self.scope.includes(section)
-            && StudioSection::ALL
-                .iter()
-                .position(|s| *s == section)
-                .is_some_and(|i| self.open[i] || self.scope.cards())
     }
 
     /// Turns motion on or off (off snaps every change, honouring the Windows
@@ -306,7 +301,12 @@ impl StudioPanel {
             return;
         };
         let panel = Rect::new(visible.x, visible.y, full_width, visible.h);
-        let top = self.scope.top();
+        if self.scope != Scope::Full {
+            self.apply_typed_keys(ui);
+            self.frame_column(ui, m, stats, (visible, panel), pointer);
+            return;
+        }
+        let top = TOP_H;
         let list = Rect::new(panel.x, panel.y + top, panel.w, (panel.h - top).max(0.0));
 
         self.step_sections();
@@ -315,11 +315,11 @@ impl StudioPanel {
         // (some of them wrap text, which is not free).
         let mut heights = [0.0; 6];
         for (i, section) in StudioSection::ALL.into_iter().enumerate() {
-            if self.scope.includes(section) && (self.is_open(section) || self.amount[i] > 0.0) {
-                heights[i] = section.body_height_in(self.scope, ui, m, stats, full_width);
+            if self.is_open(section) || self.amount[i] > 0.0 {
+                heights[i] = section.body_height(ui, m, stats, full_width);
             }
         }
-        let (rows, content_h) = stack(self.scope, &self.amount, &heights);
+        let (rows, content_h) = stack(&self.amount, &heights);
         self.scroll_target = scroll::clamp_scroll(self.scroll_target, content_h, list.h);
         self.hovered = self.hit_at(pointer.pos);
         self.interact(pointer, visible, content_h, list.h);
@@ -335,12 +335,8 @@ impl StudioPanel {
         self.next_items.clear();
         self.next_sliders.clear();
         ui.set_opacity(fade);
-        if !self.scope.cards() {
-            self.draw_frame(ui, t, panel);
-        }
-        if self.scope != Scope::Side {
-            self.draw_top(ui, m, panel);
-        }
+        self.draw_frame(ui, t, panel);
+        self.draw_top(ui, m, panel);
         self.draw_sections(ui, m, stats, &rows, list);
         self.draw_scroll_bar(ui, t, list, content_h);
         ui.set_clip(None);
@@ -353,7 +349,7 @@ impl StudioPanel {
     /// Moves each section's opening towards what it is meant to be.
     fn step_sections(&mut self) {
         for (amount, open) in self.amount.iter_mut().zip(self.open) {
-            let target = if open || self.scope.cards() { 1.0 } else { 0.0 };
+            let target = if open { 1.0 } else { 0.0 };
             *amount = if self.animations {
                 smooth(*amount, target, self.dt, EXPAND_RATE)
             } else {
