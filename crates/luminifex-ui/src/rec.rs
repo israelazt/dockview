@@ -19,7 +19,7 @@ const DOT: f32 = 10.0;
 /// missing.
 const DOT_GAP: f32 = 8.0;
 const TROUBLE_GAP: f32 = 10.0;
-const STYLE: TextStyle = TextStyle::new(13.0, Weight::SemiBold);
+const STYLE: TextStyle = TextStyle::new(16.0, Weight::SemiBold);
 
 pub use crate::arena::clock_label;
 

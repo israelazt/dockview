@@ -32,8 +32,8 @@ pub const HEIGHT: f32 = TOP + CARD_H + GAP;
 const FADE_SECS: f32 = 0.18;
 const SLIDE: f32 = 6.0;
 
-const VALUE: TextStyle = TextStyle::new(14.0, Weight::SemiBold);
-const LABEL: TextStyle = TextStyle::new(11.0, Weight::SemiBold);
+const VALUE: TextStyle = TextStyle::new(16.0, Weight::SemiBold);
+const LABEL: TextStyle = TextStyle::new(16.0, Weight::SemiBold);
 const MAX_NAME_W: f32 = 210.0;
 
 /// `text` cut to `max` pixels with an ellipsis.

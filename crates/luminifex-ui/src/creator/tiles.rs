@@ -8,7 +8,7 @@ use luminifex_domain::view::{Action, CurrentSource, MicState, Model, RecState};
 
 use super::layout::{fit, Layout, Tile};
 use super::{Creator, Which};
-use crate::arena::type_scale::{BODY, ROW_STRONG, SECTION};
+use crate::arena::type_scale::{BODY, BODY_ACTIVE, DATA, ROW_STRONG, SECTION};
 use crate::arena::{button, centered, focus_outline, list_row};
 use crate::input::Pointer;
 use crate::source_picker::{rows, Pick, Row};
@@ -91,20 +91,28 @@ fn draw_tile(c: &mut Creator, ui: &mut Ui, m: &Model, p: &Pointer, which: Which,
     piece(ui, tile.info, t.panel);
     let pad = rem(2.0);
     let button_w = rem(10.0);
+    let button_h = rem(3.0).min(tile.info.h);
     let btn = Rect::new(
         tile.info.x + tile.info.w - button_w,
-        tile.info.y + (tile.info.h - rem(3.0)) / 2.0,
+        tile.info.y + (tile.info.h - button_h) / 2.0,
         button_w,
-        rem(3.0),
+        button_h,
     );
     let text_w = (tile.info.w - 2.0 * pad - button_w).max(rem(4.0));
-    let th = SECTION.measure(ui, title).1;
-    let oh = BODY.measure(ui, "Ag").1;
-    let top = tile.info.y + (tile.info.h - th - oh) / 2.0;
-    SECTION.draw(ui, title, tile.info.x + pad, top, t.ink);
-    let origin_fit = crate::fit::fit_text(ui, &origin, BODY.style, text_w);
+    // A short window leaves a short bar: the title and the origin get smaller.
+    let big = SECTION.measure(ui, title).1 + BODY.measure(ui, "Ag").1;
+    let (title_type, origin_type) = if tile.info.h >= big + rem(1.0) {
+        (SECTION, BODY)
+    } else {
+        (BODY_ACTIVE, DATA)
+    };
+    let th = title_type.measure(ui, title).1;
+    let oh = origin_type.measure(ui, "Ag").1;
+    let top = tile.info.y + ((tile.info.h - th - oh) / 2.0).max(0.0);
+    title_type.draw(ui, title, tile.info.x + pad, top, t.ink);
+    let origin_fit = crate::fit::fit_text(ui, &origin, origin_type.style, text_w);
     let origin_r = Rect::new(tile.info.x + pad, top + th, text_w, oh);
-    BODY.draw(ui, &origin_fit, origin_r.x, origin_r.y, t.ink_dim);
+    origin_type.draw(ui, &origin_fit, origin_r.x, origin_r.y, t.ink_dim);
     c.areas.push(origin_r);
     let st = ui
         .focus

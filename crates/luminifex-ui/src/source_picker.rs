@@ -20,8 +20,8 @@ const GAP_BELOW: f32 = 8.0;
 /// Room kept under the list for the floating bar.
 const BOTTOM_ROOM: f32 = 96.0;
 const MAX_H: f32 = 420.0;
-const ROW_TEXT: TextStyle = TextStyle::new(13.0, Weight::Medium);
-const HEADER_TEXT: TextStyle = TextStyle::new(11.0, Weight::SemiBold);
+const ROW_TEXT: TextStyle = TextStyle::new(16.0, Weight::SemiBold);
+const HEADER_TEXT: TextStyle = TextStyle::new(16.0, Weight::SemiBold);
 const WHEEL_STEP: f32 = 48.0;
 
 /// What a row of the list stands for.
