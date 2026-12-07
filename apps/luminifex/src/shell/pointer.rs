@@ -55,6 +55,7 @@ impl Shell {
             self.settings_page.wants_pointer() || self.header.wants_pointer()
         } else {
             self.controls.wants_pointer()
+                || self.viewer.wants_pointer(self.pointer.pos)
                 || self.studio.wants_pointer()
                 || self.side.wants_pointer()
                 || self.canvas_bar.wants_pointer()
@@ -79,7 +80,13 @@ impl Shell {
             window.set_cursor(icon);
         }
         // While watching full screen, an idle cursor gets out of the way.
-        let hidden = self.motion.layout_fullscreen() && !self.controls.is_visible();
+        let in_viewer = self.core.mode() == luminifex_domain::navigation::AppMode::Viewer;
+        let shown = if in_viewer {
+            self.viewer.is_visible()
+        } else {
+            self.controls.is_visible()
+        };
+        let hidden = self.motion.layout_fullscreen() && !shown;
         if hidden != self.cursor_hidden {
             self.cursor_hidden = hidden;
             window.set_cursor_visible(!hidden);

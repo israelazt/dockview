@@ -35,6 +35,10 @@ fn button_index(button: WindowButton) -> usize {
 /// The technical status, in a line, with only what is known.
 pub fn status_text(model: &Model, stats: &Stats) -> String {
     let lang = model.lang;
+    // Nothing to measure while the viewer has no picture.
+    if model.mode == AppMode::Viewer && !crate::viewer::has_signal(model) {
+        return tr(lang, Key::NavWaitingSignal).to_owned();
+    }
     let mut parts: Vec<String> = Vec::new();
     if model.mode == AppMode::Studio {
         if stats.measured {

@@ -69,6 +69,8 @@ pub struct Shell {
     /// The program could not start (see `fail_startup`).
     failed: bool,
     controls: Controls,
+    /// The viewer's own pieces.
+    viewer: luminifex_ui::viewer::Viewer,
     pointer: Pointer,
     last_frame: Instant,
     /// When a picture of the video was last drawn (for the preset's rate cap).
@@ -166,6 +168,7 @@ impl Shell {
             exit_requested: false,
             failed: false,
             controls,
+            viewer: luminifex_ui::viewer::Viewer::with_always(preview),
             pointer: Pointer::default(),
             last_frame: Instant::now(),
             last_video_shown: Instant::now(),
@@ -287,7 +290,12 @@ impl Shell {
         let over_frame = self
             .cursor_phys
             .is_some_and(|(x, y)| chrome.zone_at(x, y) != Zone::Content);
-        let top = chrome.header_height() / self.ui_scale.max(0.1);
+        let viewer = self.core.mode() == luminifex_domain::navigation::AppMode::Viewer;
+        let top = if viewer {
+            0.0
+        } else {
+            chrome.header_height() / self.ui_scale.max(0.1)
+        };
         Pointer {
             pos: if over_frame || self.chrome_held {
                 None

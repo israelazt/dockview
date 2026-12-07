@@ -7,9 +7,11 @@ impl Shell {
     /// and gives them to the core, in the order the pieces are on screen.
     pub(super) fn hand_over_actions(&mut self) {
         let actions = self.controls.take_actions();
+        let viewer_actions = self.viewer.take_actions();
         let editor = self.scene_editor.take_actions();
         for action in actions
             .into_iter()
+            .chain(viewer_actions)
             .chain(self.hud.take_actions())
             .chain(self.source_picker.take_actions())
             .chain(self.canvas_bar.take_actions())
@@ -23,6 +25,12 @@ impl Shell {
                 // The Studio opens on its statistics.
                 self.studio.open_section(StudioSection::Stats);
                 self.side.open_section(StudioSection::Stats);
+            }
+            // With no picture, full screen and the photo say why they wait.
+            let model = self.core.model();
+            if let Some(key) = luminifex_ui::viewer::no_signal_notice(&model, &action) {
+                self.toast(key, ToastKind::Info);
+                continue;
             }
             self.core.apply(action);
         }

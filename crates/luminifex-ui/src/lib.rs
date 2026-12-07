@@ -24,6 +24,7 @@ pub mod studio_status;
 #[cfg(test)]
 mod test_model;
 pub mod text;
+pub mod viewer;
 
 use clip::{clip_quad, ClipRect};
 use luminifex_domain::draw::{DrawList, Vertex, ATLAS_SIZE};
@@ -42,6 +43,16 @@ pub struct Rect {
 impl Rect {
     pub const fn new(x: f32, y: f32, w: f32, h: f32) -> Self {
         Self { x, y, w, h }
+    }
+
+    /// The smallest rectangle holding both.
+    pub fn union(&self, o: Rect) -> Rect {
+        let (x, y) = (self.x.min(o.x), self.y.min(o.y));
+        let (r, b) = (
+            (self.x + self.w).max(o.x + o.w),
+            (self.y + self.h).max(o.y + o.h),
+        );
+        Rect::new(x, y, r - x, b - y)
     }
 
     pub fn center(&self) -> (f32, f32) {

@@ -260,6 +260,7 @@ impl ApplicationHandler for Shell {
             self.core.camera_slot(),
         );
         let animating = self.controls.is_visible()
+            || self.viewer.is_visible()
             || self.toasts.is_visible()
             || self.core.rec_is_on()
             || self.studio.is_animating()

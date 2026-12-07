@@ -200,6 +200,13 @@ strings! {
     FaultTheConsole => "The console", "La consola";
     FaultTheCamera => "the camera", "la cámara";
     FaultTheMic => "the microphone", "el micrófono";
+    NoSignal => "No signal", "Sin señal";
+    NoSignalHint => "Turn the console on or check the HDMI cable", "Enciende la consola o revisa el cable HDMI";
+    DeviceConnected => "{name} connected", "{name} conectada";
+    ToastNoPictureYet => "No picture yet", "No hay imagen todavía";
+    ToastNoPictureToSave => "No picture to save", "No hay imagen que guardar";
+    ViewerGame => "Game", "Juego";
+    NavWaitingSignal => "Waiting for signal", "Esperando señal";
     TakeNoGameSound => "No game sound", "Sin sonido del juego";
     TakeMicOff => "Microphone off", "Micrófono apagado";
     TakeTimeLeft => "{n} left", "Quedan {n}";

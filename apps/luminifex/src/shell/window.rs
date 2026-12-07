@@ -81,7 +81,13 @@ impl Shell {
         });
         // Below the header: the content has the rest of the window.
         let rail_px = 0.0_f32;
-        let content_top_px = chrome.header_height();
+        // The viewer's picture goes under the header.
+        let viewer_mode = model.mode == luminifex_domain::navigation::AppMode::Viewer;
+        let content_top_px = if viewer_mode {
+            0.0
+        } else {
+            chrome.header_height()
+        };
         let content_size = (
             (window_size.0 as f32 - rail_px).max(1.0) as u32,
             (window_size.1 as f32 - content_top_px).max(1.0) as u32,
@@ -154,6 +160,7 @@ impl Shell {
         }
 
         let (ui, controls) = (&mut self.ui, &mut self.controls);
+        let viewer = &mut self.viewer;
         let (scene_editor, edit_mods) = (&mut self.scene_editor, &self.edit_mods);
         let studio = &mut self.studio;
         let side = &mut self.side;
@@ -245,7 +252,10 @@ impl Shell {
                         float_pointer
                     };
                     // The pill is of the modes to play in: not of the Studio.
-                    if model.mode.is_player() {
+                    if viewer_mode {
+                        viewer.frame(ui, &model, &bar_pointer, dt, animations);
+                        controls.hide();
+                    } else if model.mode.is_player() {
                         controls.frame(ui, &model, &bar_pointer, dt);
                     } else {
                         controls.hide();
@@ -253,6 +263,13 @@ impl Shell {
                     camera = controls
                         .camera_picture()
                         .map(|view| (view, (rail_l + vl.x, top_l + vl.y)));
+                    // Over the picture, the readouts go under the floating header.
+                    let extra = if viewer_mode {
+                        chrome.header_height() / scale.max(0.1) + 32.0
+                    } else {
+                        0.0
+                    };
+                    ui.set_inset_top(top_l + vl.y + extra);
                     let hud_h =
                         hud.frame(ui, &model, stats, &float_pointer, hud_show, dt, animations);
                     if hud.take_source_click() {
@@ -262,8 +279,8 @@ impl Shell {
                         source_picker.close();
                     }
                     // What anchors to the top sits under the readouts.
-                    ui.set_inset_top(top_l + vl.y + hud_h);
-                    ui.limit_height(Some((vl.h - hud_h).max(0.0)));
+                    ui.set_inset_top(top_l + vl.y + extra + hud_h);
+                    ui.limit_height(Some((vl.h - extra - hud_h).max(0.0)));
                     if rec.is_on() {
                         luminifex_ui::rec::draw(
                             ui,

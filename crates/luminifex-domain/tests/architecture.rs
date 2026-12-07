@@ -301,7 +301,14 @@ fn c() {}
 const MODE_MODULES: [(&str, &[&str]); 3] = [
     (
         "the player (viewer and Creator)",
-        &["controls", "hud", "hud_cards", "rec", "source_picker"],
+        &[
+            "controls",
+            "hud",
+            "hud_cards",
+            "rec",
+            "source_picker",
+            "viewer",
+        ],
     ),
     (
         "the Studio",
