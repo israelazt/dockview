@@ -1,73 +1,60 @@
 //! The Settings mode: a view of its own that takes the place of the picture
 //! and the Studio. It shows what `SettingsView` holds and asks for what
-//! `SettingsAction` names, and nothing else: it does not read the Studio or the
-//! viewer, and they do not read it.
+//! `SettingsAction` names, and nothing else. The options are on the left, in
+//! rows of a label and a control; the shortcuts that work are on the right (or
+//! under the options when the window is narrow).
 
-use std::collections::HashMap;
+mod shortcuts;
 
-use luminifex_domain::design::RADIUS_CARD;
+use luminifex_domain::brand::version_label;
+use luminifex_domain::design::rem;
 use luminifex_domain::i18n::{tr, Key};
+use luminifex_domain::navigation::AppMode;
 use luminifex_domain::settings_view::SettingsAction;
-use luminifex_domain::theme::{Color, Theme};
 use luminifex_domain::view::{Action, Model};
 
-use crate::fit::fit_text;
+use crate::arena::type_scale::{BODY, DATA, DISPLAY, ROW, SECTION};
+use crate::arena::{button, segmented, switch, State};
 use crate::input::Pointer;
-use crate::motion::smooth;
 use crate::options::{LANGS, PRESETS, THEMES, VIDEO_MODES};
-use crate::text::Weight;
-use crate::{Rect, TextStyle, Ui};
+use crate::{Rect, Ui};
 
-/// The widest the page gets, in logical pixels.
-const MAX_WIDTH: f32 = 560.0;
-const MARGIN: f32 = 28.0;
-const CARD_PAD: f32 = 18.0;
-const CARD_GAP: f32 = 14.0;
-const LABEL_H: f32 = 20.0;
-const ROW_H: f32 = 32.0;
-const GAP: f32 = 14.0;
-const SLIDE_RATE: f32 = 20.0;
-const HOVER_RATE: f32 = 18.0;
+pub use shortcuts::{shortcuts, Shortcut};
 
-const TITLE: TextStyle = TextStyle::new(20.0, Weight::SemiBold);
-const GROUP: TextStyle = TextStyle::new(13.0, Weight::SemiBold);
-const CAPTION: TextStyle = TextStyle::new(12.0, Weight::SemiBold);
-const CHOICE: TextStyle = TextStyle::new(12.5, Weight::SemiBold);
-const ROW_TEXT: TextStyle = TextStyle::new(13.0, Weight::SemiBold);
-const HINT: TextStyle = TextStyle::new(11.5, Weight::Medium);
+/// The widest the content gets, in rem.
+const MAX_W: f32 = 80.0;
+const LABEL_W: f32 = 22.0;
+const CONTROL_W: f32 = 30.0;
+const PANEL_W: f32 = 22.0;
+const ID_BASE: u32 = 600;
+
+/// Where the page was told to go: what a click means.
+#[derive(Debug, Clone, PartialEq)]
+enum Click {
+    Do(Action),
+    OpenLog,
+}
 
 /// Where `current` is among `all`; the first when it is not there.
 fn position_of<T: PartialEq>(all: &[T], current: T) -> usize {
     all.iter().position(|v| *v == current).unwrap_or(0)
 }
 
-/// The page, with what it remembers between frames: what is under the pointer,
-/// how far each hover has faded in and where the indicators glide to.
+#[derive(Debug, Default)]
 pub struct SettingsPage {
     actions: Vec<Action>,
+    log: bool,
     /// What can be clicked in the frame being drawn, and in the one before.
-    items: Vec<(Rect, Action)>,
-    before: Vec<(Rect, Action)>,
-    hover: Vec<f32>,
-    slide: HashMap<&'static str, f32>,
-    animations: bool,
+    items: Vec<(Rect, Click)>,
+    before: Vec<(Rect, Click)>,
     over_item: bool,
-    dt: f32,
-}
-
-impl Default for SettingsPage {
-    fn default() -> Self {
-        Self {
-            actions: Vec::new(),
-            items: Vec::new(),
-            before: Vec::new(),
-            hover: Vec::new(),
-            slide: HashMap::new(),
-            animations: true,
-            over_item: false,
-            dt: 0.0,
-        }
-    }
+    /// This frame: the control column's width and whether the label sits above
+    /// its control (a narrow window).
+    cw: f32,
+    stacked: bool,
+    /// How far the page is scrolled and how far it can be.
+    scroll: f32,
+    max_scroll: f32,
 }
 
 impl SettingsPage {
@@ -75,302 +62,285 @@ impl SettingsPage {
         Self::default()
     }
 
-    pub fn set_animations(&mut self, on: bool) {
-        self.animations = on;
-    }
+    pub fn set_animations(&mut self, _on: bool) {}
 
     pub fn take_actions(&mut self) -> Vec<Action> {
         std::mem::take(&mut self.actions)
     }
 
-    /// Whether the pointer is over a choice (hand cursor).
+    /// Whether the log was asked for, once.
+    pub fn take_log_request(&mut self) -> bool {
+        std::mem::take(&mut self.log)
+    }
+
+    /// Whether the pointer is over something that answers (hand cursor).
     pub fn wants_pointer(&self) -> bool {
         self.over_item
+    }
+
+    fn press(&mut self, click: Click) {
+        match click {
+            Click::Do(a) => self.actions.push(a),
+            Click::OpenLog => self.log = true,
+        }
     }
 
     /// Draws the page in `area` and handles the pointer, which is in the same
     /// coordinates as `area`.
     pub fn frame(&mut self, ui: &mut Ui, m: &Model, area: Rect, pointer: &Pointer, dt: f32) {
+        let _ = dt;
         let t = &m.theme;
-        self.dt = dt;
-        // What was clickable last frame is what a press means now.
-        let over = pointer
-            .pos
-            .and_then(|(x, y)| self.before.iter().position(|(r, _)| r.contains(x, y)));
+        // The wheel scrolls a page taller than its room.
+        self.scroll = (self.scroll - pointer.wheel * rem(3.0)).clamp(0.0, self.max_scroll);
+        let at = pointer.pos.map(|(x, y)| (x, y + self.scroll));
+        let over = at.and_then(|(x, y)| self.before.iter().position(|(r, _)| r.contains(x, y)));
         self.over_item = over.is_some();
         if let (Some(i), true) = (over, pointer.just_pressed) {
-            self.actions.push(self.before[i].1.clone());
+            let click = self.before[i].1.clone();
+            self.press(click);
         }
-        self.hover
-            .resize(self.before.len().max(self.hover.len()), 0.0);
-        for (i, amount) in self.hover.iter_mut().enumerate() {
-            let target = if over == Some(i) { 1.0 } else { 0.0 };
-            *amount = if self.animations {
-                smooth(*amount, target, dt, HOVER_RATE)
-            } else {
-                target
-            };
+        // The keyboard presses what has the focus.
+        for i in 0..self.before.len() {
+            if ui.focus.take_press(ID_BASE + i as u32) {
+                let click = self.before[i].1.clone();
+                self.press(click);
+            }
         }
         self.items.clear();
 
-        ui.rect(area, 0.0, t.backdrop);
-        let width = (area.w - MARGIN * 2.0).clamp(0.0, MAX_WIDTH);
+        ui.rect(area, 0.0, t.bg);
+        ui.set_offset(0.0, -self.scroll);
+        let width = (area.w - 2.0 * rem(2.0)).clamp(0.0, rem(MAX_W));
         let x = area.x + (area.w - width) / 2.0;
-        let mut y = area.y + MARGIN;
-        ui.text(tr(m.lang, Key::NavSettings), x, y, TITLE, t.text);
-        y += ui.measure("Ag", TITLE).1 + CARD_GAP + 4.0;
+        let mut y = area.y + rem(2.0);
+        let title = tr(m.lang, Key::NavSettings).to_uppercase();
+        let th = DISPLAY.measure(ui, &title).1;
+        DISPLAY.draw(ui, &title, x, y, t.ink);
+        y += th + rem(2.0);
 
-        y += self.picture_card(ui, m, x, y, width) + CARD_GAP;
-        y += self.look_card(ui, m, x, y, width) + CARD_GAP;
-        self.app_card(ui, m, x, y, width);
-
+        let options_w = rem(LABEL_W + CONTROL_W);
+        self.stacked = width < options_w;
+        self.cw = if self.stacked { width } else { rem(CONTROL_W) };
+        let side_by_side = width >= options_w + rem(4.0) + rem(PANEL_W);
+        let bottom = self.options(ui, m, x, y, over);
+        let (px, py, pw) = if side_by_side {
+            (x + options_w + rem(4.0), y, rem(PANEL_W))
+        } else {
+            (
+                x,
+                bottom + rem(4.0),
+                width.min(rem(PANEL_W)).max(width.min(options_w)),
+            )
+        };
+        let panel_bottom = self.shortcuts_panel(ui, m, Rect::new(px, py, pw, 0.0));
+        ui.set_offset(0.0, 0.0);
+        self.max_scroll = (bottom.max(panel_bottom) + rem(2.0) - area.y - area.h).max(0.0);
         std::mem::swap(&mut self.items, &mut self.before);
     }
 
-    /// Registers a click area and returns its hover amount.
-    fn item(&mut self, rect: Rect, action: Action) -> f32 {
+    fn register(
+        &mut self,
+        ui: &mut Ui,
+        r: Rect,
+        name: &str,
+        over: Option<usize>,
+        click: Click,
+    ) -> State {
         let index = self.items.len();
-        self.items.push((rect, action));
-        self.hover.get(index).copied().unwrap_or(0.0)
+        self.items.push((r, click));
+        let hover = over == Some(index);
+        ui.focus.state(ID_BASE + index as u32, r, name, hover, true)
     }
 
-    fn card(&self, ui: &mut Ui, t: &Theme, title: &str, r: Rect) {
-        ui.panel(r, RADIUS_CARD, t.surface_solid, t.border, 1.0);
-        ui.text(title, r.x + CARD_PAD, r.y + CARD_PAD - 2.0, GROUP, t.text);
-    }
-
-    /// Height of a card with `controls` labelled rows of choices.
-    fn card_height(controls: usize) -> f32 {
-        let rows = controls as f32 * (LABEL_H + ROW_H) + (controls as f32 - 1.0) * GAP;
-        CARD_PAD + 22.0 + rows + CARD_PAD
-    }
-
-    fn picture_card(&mut self, ui: &mut Ui, m: &Model, x: f32, y: f32, w: f32) -> f32 {
-        let (t, lang) = (&m.theme, m.lang);
-        let h = Self::card_height(2);
-        self.card(
-            ui,
-            t,
-            tr(lang, Key::SettingsGroupImage),
-            Rect::new(x, y, w, h),
-        );
-        let (cx, cw) = (x + CARD_PAD, w - CARD_PAD * 2.0);
-        let mut top = y + CARD_PAD + 22.0;
+    /// The rows of options; returns the bottom of the last one.
+    fn options(&mut self, ui: &mut Ui, m: &Model, x: f32, mut y: f32, over: Option<usize>) -> f32 {
+        let t = &m.theme;
+        let lang = m.lang;
+        let row_h = rem(3.0);
+        let lh = ROW.measure(ui, "Ag").1;
+        let control_x = if self.stacked { x } else { x + rem(LABEL_W) };
+        // How far a row advances, and where its control is under its label.
+        let drop = if self.stacked { lh + rem(0.5) } else { 0.0 };
+        let cw = self.cw;
         let auto = tr(lang, Key::Auto);
+        let group = |ui: &mut Ui, title: Key, y: &mut f32| {
+            SECTION.draw(ui, &tr(lang, title).to_uppercase(), x, *y, t.ink);
+            *y += SECTION.measure(ui, "A").1 + rem(2.0);
+        };
+        let label = |ui: &mut Ui, key: Key, y: f32| {
+            let h = ROW.measure(ui, "Ag").1;
+            let at = if drop > 0.0 { y } else { y + (row_h - h) / 2.0 };
+            ROW.draw(ui, tr(lang, key), x, at, t.ink);
+        };
 
-        ui.text(tr(lang, Key::ImageQuality), cx, top, CAPTION, t.text_dim);
-        top += LABEL_H;
-        self.segmented(
+        group(ui, Key::SettingsGroupImage, &mut y);
+        label(ui, Key::ImageQuality, y);
+        let labels = [
+            tr(lang, Key::PresetPerformance),
+            tr(lang, Key::PresetBalanced),
+            tr(lang, Key::PresetHigh),
+        ];
+        let actions: Vec<Action> = PRESETS
+            .iter()
+            .map(|p| Action::Settings(SettingsAction::SetPreset(*p)))
+            .collect();
+        self.choices(
             ui,
-            t,
-            "quality",
-            &[
-                tr(lang, Key::PresetPerformance),
-                tr(lang, Key::PresetBalanced),
-                tr(lang, Key::PresetHigh),
-            ],
+            m,
+            (control_x, y),
+            &labels,
             position_of(&PRESETS, m.settings.preset),
-            PRESETS
-                .iter()
-                .map(|p| Action::Settings(SettingsAction::SetPreset(*p)))
-                .collect(),
-            (cx, top, cw),
+            actions,
+            over,
         );
-        top += ROW_H + GAP;
-
-        ui.text(tr(lang, Key::VideoMode), cx, top, CAPTION, t.text_dim);
-        top += LABEL_H;
-        self.segmented(
+        y += drop + row_h + rem(2.0);
+        label(ui, Key::VideoMode, y);
+        let labels = [auto, tr(lang, Key::ModeCompressed)];
+        let actions: Vec<Action> = VIDEO_MODES
+            .iter()
+            .map(|v| Action::Settings(SettingsAction::SetVideoMode(*v)))
+            .collect();
+        self.choices(
             ui,
-            t,
-            "video-mode",
-            &[auto, tr(lang, Key::ModeCompressed)],
+            m,
+            (control_x, y),
+            &labels,
             position_of(&VIDEO_MODES, m.settings.video_mode),
-            VIDEO_MODES
-                .iter()
-                .map(|v| Action::Settings(SettingsAction::SetVideoMode(*v)))
-                .collect(),
-            (cx, top, cw),
+            actions,
+            over,
         );
-        h
-    }
+        y += drop + row_h + rem(4.0);
 
-    fn look_card(&mut self, ui: &mut Ui, m: &Model, x: f32, y: f32, w: f32) -> f32 {
-        let (t, lang) = (&m.theme, m.lang);
-        let h = Self::card_height(2);
-        self.card(
+        group(ui, Key::SettingsGroupLook, &mut y);
+        label(ui, Key::Theme, y);
+        let labels = [auto, tr(lang, Key::Dark), tr(lang, Key::Light)];
+        let actions: Vec<Action> = THEMES
+            .iter()
+            .map(|v| Action::Settings(SettingsAction::SetTheme(*v)))
+            .collect();
+        self.choices(
             ui,
-            t,
-            tr(lang, Key::SettingsGroupLook),
-            Rect::new(x, y, w, h),
-        );
-        let (cx, cw) = (x + CARD_PAD, w - CARD_PAD * 2.0);
-        let mut top = y + CARD_PAD + 22.0;
-        let auto = tr(lang, Key::Auto);
-
-        ui.text(tr(lang, Key::Theme), cx, top, CAPTION, t.text_dim);
-        top += LABEL_H;
-        self.segmented(
-            ui,
-            t,
-            "theme",
-            &[auto, tr(lang, Key::Dark), tr(lang, Key::Light)],
+            m,
+            (control_x, y),
+            &labels,
             position_of(&THEMES, m.settings.theme_mode),
-            THEMES
-                .iter()
-                .map(|v| Action::Settings(SettingsAction::SetTheme(*v)))
-                .collect(),
-            (cx, top, cw),
+            actions,
+            over,
         );
-        top += ROW_H + GAP;
-
-        ui.text(tr(lang, Key::Language), cx, top, CAPTION, t.text_dim);
-        top += LABEL_H;
-        self.segmented(
+        y += drop + row_h + rem(2.0);
+        label(ui, Key::Language, y);
+        let labels = [auto, tr(lang, Key::English), tr(lang, Key::Spanish)];
+        let actions: Vec<Action> = LANGS
+            .iter()
+            .map(|v| Action::Settings(SettingsAction::SetLang(*v)))
+            .collect();
+        self.choices(
             ui,
-            t,
-            "language",
-            &[auto, tr(lang, Key::English), tr(lang, Key::Spanish)],
+            m,
+            (control_x, y),
+            &labels,
             position_of(&LANGS, m.settings.lang_mode),
-            LANGS
-                .iter()
-                .map(|v| Action::Settings(SettingsAction::SetLang(*v)))
-                .collect(),
-            (cx, top, cw),
+            actions,
+            over,
         );
-        h
-    }
+        y += drop + row_h + rem(4.0);
 
-    fn app_card(&mut self, ui: &mut Ui, m: &Model, x: f32, y: f32, w: f32) -> f32 {
-        let (t, lang) = (&m.theme, m.lang);
-        let h = CARD_PAD + 22.0 + 52.0 + CARD_PAD;
-        self.card(
+        group(ui, Key::SettingsGroupApp, &mut y);
+        label(ui, Key::SettingsKeepInTray, y);
+        let on = m.settings.keep_in_tray;
+        let sw = Rect::new(control_x + cw - rem(7.0), y + drop, rem(7.0), row_h);
+        let st = self.register(
             ui,
-            t,
-            tr(lang, Key::SettingsGroupApp),
-            Rect::new(x, y, w, h),
-        );
-        let (cx, cw) = (x + CARD_PAD, w - CARD_PAD * 2.0);
-        let top = y + CARD_PAD + 22.0;
-        self.switch_row(
-            ui,
-            t,
+            sw,
             tr(lang, Key::SettingsKeepInTray),
+            over,
+            Click::Do(Action::Settings(SettingsAction::SetKeepInTray(!on))),
+        );
+        let word = tr(
+            lang,
+            if on {
+                Key::SettingsYes
+            } else {
+                Key::SettingsNo
+            },
+        );
+        switch::draw(ui, t, AppMode::Settings, sw, word, on, st);
+        let hint_y = y + drop + row_h + rem(0.5);
+        let hint = crate::fit::fit_text(
+            ui,
             tr(lang, Key::SettingsKeepInTrayHint),
-            m.settings.keep_in_tray,
-            Action::Settings(SettingsAction::SetKeepInTray(!m.settings.keep_in_tray)),
-            (cx, top, cw),
+            DATA.style,
+            rem(LABEL_W + CONTROL_W),
         );
-        h
+        DATA.draw(ui, &hint, x, hint_y, t.ink_dim);
+        y = hint_y + DATA.measure(ui, "A").1 + rem(2.0);
+
+        label(ui, Key::AppLog, y);
+        let open = tr(lang, Key::AppLogOpen);
+        let bw = button::text_width(ui, open).max(rem(10.0));
+        let btn = Rect::new(control_x + cw - bw, y + drop, bw, row_h);
+        let st = self.register(ui, btn, tr(lang, Key::AppLog), over, Click::OpenLog);
+        button::text(ui, t, btn, open, true, st);
+        y + drop + row_h
     }
 
-    /// A row of choices of which one is selected; the indicator glides from
-    /// one to the next. `actions[i]` is what choosing `labels[i]` asks for.
+    /// Contiguous options over `rect_at`, in the control column.
     #[allow(clippy::too_many_arguments)]
-    fn segmented(
+    fn choices(
         &mut self,
         ui: &mut Ui,
-        t: &Theme,
-        key: &'static str,
+        m: &Model,
+        (x, y): (f32, f32),
         labels: &[&str],
-        selected: usize,
+        chosen: usize,
         actions: Vec<Action>,
-        (x, y, w): (f32, f32, f32),
+        over: Option<usize>,
     ) {
-        ui.rect(Rect::new(x, y, w, ROW_H), 11.0, t.segment_track);
-        let segment_w = (w - 6.0) / labels.len().max(1) as f32;
-        let line_h = ui.measure("Ag", CHOICE).1;
-        let target = selected as f32;
-        let current = self.slide.get(key).copied().unwrap_or(target);
-        let position = if self.animations {
-            smooth(current, target, self.dt, SLIDE_RATE)
-        } else {
-            target
-        };
-        self.slide.insert(key, position);
-        ui.rect(
-            Rect::new(
-                x + 3.0 + segment_w * position,
-                y + 3.0,
-                segment_w,
-                ROW_H - 6.0,
-            ),
-            8.0,
-            t.segment_active,
-        );
-        for ((i, label), action) in labels.iter().enumerate().zip(actions) {
-            let segment = Rect::new(
-                x + 3.0 + segment_w * i as f32,
-                y + 3.0,
-                segment_w,
-                ROW_H - 6.0,
-            );
-            let hover = self.item(segment, action);
-            if i != selected && hover > 0.002 {
-                ui.rect(
-                    segment,
-                    8.0,
-                    t.hover.with_alpha((t.hover.a * hover).min(1.0)),
-                );
+        let r = Rect::new(x, y, self.cw, segmented::height());
+        let cells = segmented::cells(r, labels.len());
+        let mut point = segmented::On::default();
+        for (i, (cell, action)) in cells.iter().zip(actions).enumerate() {
+            let st = self.register(ui, *cell, labels[i], over, Click::Do(action));
+            if st.hover {
+                point.hover = Some(i);
             }
-            let text = fit_text(ui, label, CHOICE, segment_w - 8.0);
-            let text_w = ui.measure(&text, CHOICE).0;
-            ui.text(
-                &text,
-                segment.x + (segment_w - text_w) / 2.0,
-                y + (ROW_H - line_h) / 2.0,
-                CHOICE,
-                if i == selected { t.text } else { t.text_dim },
-            );
+            if st.focused {
+                point.focus = Some(i);
+            }
         }
+        segmented::draw(ui, &m.theme, AppMode::Settings, r, labels, chosen, point);
     }
 
-    /// A line with a name, a hint under it and an on/off switch at the right.
-    #[allow(clippy::too_many_arguments)]
-    fn switch_row(
-        &mut self,
-        ui: &mut Ui,
-        t: &Theme,
-        title: &str,
-        hint: &str,
-        on: bool,
-        action: Action,
-        (x, y, w): (f32, f32, f32),
-    ) {
-        const SWITCH_W: f32 = 40.0;
-        const SWITCH_H: f32 = 22.0;
-        let row = Rect::new(x, y, w, 52.0);
-        let hover = self.item(row, action);
-        if hover > 0.002 {
-            ui.rect(row, 10.0, t.hover.with_alpha((t.hover.a * hover).min(1.0)));
+    /// Draws the panel and returns its bottom edge.
+    fn shortcuts_panel(&mut self, ui: &mut Ui, m: &Model, at: Rect) -> f32 {
+        let t = &m.theme;
+        let list = shortcuts(m);
+        let pad = rem(2.0);
+        let title = tr(m.lang, Key::ShortcutsTitle).to_uppercase();
+        let (th, bh) = (SECTION.measure(ui, &title).1, BODY.measure(ui, "Ag").1);
+        let footer = version_label("D3D11");
+        let h = pad * 2.0 + th + rem(2.0) + list.len() as f32 * (bh + rem(1.0)) + rem(1.0) + bh;
+        let panel = Rect::new(at.x, at.y, at.w, h);
+        ui.rect(panel, 0.0, t.panel);
+        SECTION.draw(ui, &title, panel.x + pad, panel.y + pad, t.ink);
+        let mut y = panel.y + pad + th + rem(2.0);
+        for s in &list {
+            let keys_w = BODY.measure(ui, &s.keys).0;
+            let room = (panel.w - 2.0 * pad - keys_w - rem(1.0)).max(0.0);
+            let label = crate::fit::fit_text(ui, &s.label, BODY.style, room);
+            BODY.draw(ui, &label, panel.x + pad, y, t.ink);
+            BODY.draw(
+                ui,
+                &s.keys,
+                panel.x + panel.w - pad - keys_w,
+                y,
+                t.accent_ink,
+            );
+            y += bh + rem(1.0);
         }
-        let text_w = w - SWITCH_W - 24.0;
-        let title = fit_text(ui, title, ROW_TEXT, text_w);
-        ui.text(&title, x + 10.0, y + 7.0, ROW_TEXT, t.text);
-        let hint = fit_text(ui, hint, HINT, text_w);
-        ui.text(&hint, x + 10.0, y + 28.0, HINT, t.text_dim);
-        let track = Rect::new(
-            x + w - SWITCH_W - 10.0,
-            y + (52.0 - SWITCH_H) / 2.0,
-            SWITCH_W,
-            SWITCH_H,
-        );
-        ui.rect(
-            track,
-            SWITCH_H / 2.0,
-            if on { t.accent } else { t.segment_track },
-        );
-        let knob = SWITCH_H - 6.0;
-        let knob_x = if on {
-            track.x + track.w - knob - 3.0
-        } else {
-            track.x + 3.0
-        };
-        ui.rect(
-            Rect::new(knob_x, track.y + 3.0, knob, knob),
-            knob / 2.0,
-            Color::hex(0xFFFFFF, 1.0),
-        );
+        let foot = crate::fit::fit_text(ui, &footer, BODY.style, panel.w - 2.0 * pad);
+        BODY.draw(ui, &foot, panel.x + pad, y + rem(1.0), t.ink_dim);
+        panel.y + panel.h
     }
 }
 

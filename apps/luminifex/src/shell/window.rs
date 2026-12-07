@@ -396,6 +396,7 @@ impl Shell {
         self.pointer.end_frame();
         self.hand_over_actions();
         self.store_header_links(scale);
+        self.open_log_if_asked();
         if let Some(button) = self.header.take_window_button() {
             // The keyboard pressed a window button.
             self.pending_window_button = Some(button);

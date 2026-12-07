@@ -122,7 +122,7 @@ fn set_dwm_attribute<T>(
     }
 }
 
-/// The name of the graphics API the window draws with; Settings shows it from Phase 9.
+/// The name of the graphics API the window draws with.
 #[allow(dead_code)]
 pub fn renderer_name() -> &'static str {
     "D3D11"

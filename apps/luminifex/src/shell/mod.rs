@@ -269,6 +269,15 @@ impl Shell {
         }
     }
 
+    /// Shows the log file in the file manager when Settings asked for it.
+    pub(super) fn open_log_if_asked(&mut self) {
+        if self.settings_page.take_log_request() {
+            if let Some(path) = crate::os::default_log_path() {
+                crate::os::reveal_file(&path);
+            }
+        }
+    }
+
     /// Keeps where the header drew its links (physical pixels) for the next
     /// frame's hit tests.
     pub(super) fn store_header_links(&mut self, scale: f32) {

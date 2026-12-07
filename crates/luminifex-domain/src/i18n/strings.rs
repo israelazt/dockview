@@ -251,6 +251,8 @@ strings! {
     SettingsGroupImage => "Picture", "Imagen";
     SettingsGroupLook => "Appearance", "Apariencia";
     SettingsGroupApp => "App", "Aplicación";
+    SettingsYes => "Yes", "Sí";
+    SettingsNo => "No", "No";
     SettingsKeepInTray => "Keep running in the tray", "Seguir en la bandeja";
     SettingsKeepInTrayHint => "The window closes, but the replay and the hotkeys stay on.", "La ventana se cierra, pero el replay y los atajos siguen activos.";
     NavSettings => "Settings", "Ajustes";
@@ -262,7 +264,9 @@ strings! {
     NavConnecting => "Connecting", "Conectando";
     NavLive => "live", "en directo";
     NavReconnecting => "Reconnecting", "Reconectando";
-    StripLabel => "Shortcuts:", "Atajos:";
+    ShortcutsTitle => "Shortcuts", "Atajos";
+    AppLog => "App log", "Registro de la app";
+    AppLogOpen => "Open", "Abrir";
     StripStudio => "Studio", "Estudio";
     StripFullscreen => "Full screen", "Pantalla completa";
     StripSaveClip => "Save clip", "Guardar clip";
@@ -299,7 +303,6 @@ strings! {
     TipHudShow => "Show the readouts (H)", "Mostrar los datos (H)";
     HealthOk => "PIPELINE HEALTHY", "PIPELINE SANO";
     HealthAttention => "NEEDS ATTENTION", "REQUIERE ATENCIÓN";
-    RailLog => "Open the log", "Abrir el registro";
     WindowMinimize => "Minimize", "Minimizar";
     WindowMaximize => "Maximize", "Maximizar";
     WindowRestore => "Restore", "Restaurar";
