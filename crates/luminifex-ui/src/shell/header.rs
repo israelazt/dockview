@@ -13,6 +13,7 @@ use luminifex_domain::window_chrome::WindowButton;
 
 use crate::arena::header::{self as arena_header, Content, Layout, Pointing};
 use crate::input::Pointer;
+use crate::logo::LOGO;
 use crate::{Rect, Ui};
 
 /// What the pointer and the window say about the buttons of the header.
@@ -130,6 +131,7 @@ impl Header {
         let links = AppMode::ALL.map(|mode| tr(lang, mode.title()));
         let status = status_text(model, stats);
         let content = Content {
+            logo: LOGO,
             brand: APP_NAME,
             links,
             active: AppMode::ALL

@@ -10,6 +10,7 @@ pub mod hud;
 mod hud_cards;
 pub mod icons;
 pub mod input;
+mod logo;
 pub mod motion;
 mod options;
 pub mod rec;

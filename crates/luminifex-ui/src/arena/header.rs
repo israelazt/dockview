@@ -7,7 +7,6 @@
 use luminifex_domain::design::{rem, CONTROL_COMPACT, ICON};
 use luminifex_domain::theme::{Color, Theme};
 
-use super::logo;
 use super::type_scale::{BODY, BODY_ACTIVE, BRAND, DATA};
 use super::{bar, focus_outline};
 use crate::fit::fit_text;
@@ -19,9 +18,18 @@ pub fn height() -> f32 {
     rem(4.0)
 }
 
+/// The mark of the program, which draws itself with its top-left at `(x, y)`.
+#[derive(Debug, Clone, Copy)]
+pub struct Logo {
+    pub width: f32,
+    pub height: f32,
+    pub draw: fn(&mut Ui, &Theme, f32, f32),
+}
+
 /// What the header says. Texts come already translated.
 #[derive(Debug, Clone)]
 pub struct Content<'a> {
+    pub logo: Logo,
     pub brand: &'a str,
     pub links: [&'a str; 4],
     /// The link of the mode that is on.
@@ -64,8 +72,13 @@ pub const BUTTON_ID: u32 = 110;
 pub fn layout(ui: &mut Ui, content: &Content<'_>, width: f32) -> Layout {
     let (side, h) = (rem(2.0), height());
     let mut x = side;
-    let logo_rect = Rect::new(x, (h - logo::SIZE) / 2.0, logo::SIZE, logo::SIZE);
-    x += logo::SIZE + side;
+    let logo_rect = Rect::new(
+        x,
+        (h - content.logo.height) / 2.0,
+        content.logo.width,
+        content.logo.height,
+    );
+    x += content.logo.width + side;
     let brand_w = BRAND.measure(ui, content.brand).0;
     let brand_h = BRAND.measure(ui, content.brand).1;
     let brand = (x, (h - brand_h) / 2.0);
@@ -122,7 +135,7 @@ pub fn draw(
 ) {
     ui.rect(l.left, panel);
     ui.rect(l.right, panel);
-    logo::draw(ui, t, l.logo.x, l.logo.y);
+    (content.logo.draw)(ui, t, l.logo.x, l.logo.y);
     BRAND.draw(ui, content.brand, l.brand.0, l.brand.1, t.ink);
 
     for (i, (rect, label)) in l.links.iter().zip(content.links).enumerate() {
@@ -205,6 +218,11 @@ mod tests {
 
     fn content<'a>(status: &'a str, active: usize) -> Content<'a> {
         Content {
+            logo: Logo {
+                width: 32.0,
+                height: 32.0,
+                draw: |_, _, _, _| {},
+            },
             brand: "Marca",
             links: ["Visor", "Creador", "Estudio", "Ajustes"],
             active,

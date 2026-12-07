@@ -13,7 +13,6 @@ pub mod field;
 pub mod focus;
 pub mod header;
 pub mod list_row;
-pub mod logo;
 pub mod record_icon;
 pub mod segmented;
 pub mod slider;
