@@ -76,7 +76,7 @@ impl Core {
             resolution_label(self.view.video_size, self.measures.telemetry.shown_fps());
         let appearance = self.theme_mode().resolve(self.view.system_appearance);
         let names = |devices: &[String]| devices.to_vec();
-        Model {
+        let mut model = Model {
             theme: Theme::for_appearance(appearance),
             lang: self.lang_mode().resolve(self.view.system_lang),
             status,
@@ -126,7 +126,11 @@ impl Core {
             stream: self.stream_view(),
             nav: self.nav_view(),
             hud: self.settings.hud,
+        };
+        if let (true, Some(demo)) = (self.cli.ui_preview, self.cli.demo) {
+            preview::apply_demo(&mut model, demo);
         }
+        model
     }
 
     /// Applies a change requested through the controls.

@@ -1,8 +1,8 @@
 """Compares two folders of UI screenshots made by ui_shots.ps1.
 
-Ignores what is not deterministic: the resolution/fps label in the pill (it is
-measured live) and the two views that show the PC's real windows or live
-numbers (sources, stats). Everything else must match pixel for pixel.
+Ignores what is not deterministic: the two views that show the PC's real
+windows or live numbers (sources, stats). Compares only files of the same name
+and size. Everything else must match pixel for pixel.
 
 Needs Pillow and numpy (pip install pillow numpy).
 
@@ -16,7 +16,6 @@ import numpy as np
 from PIL import Image
 
 SKIP = ("sources", "stats")
-MASK = (290, 360, 650, 680)  # x0, x1, y0, y1 of the resolution/fps label at 1280x720
 
 
 def load(folder, name):
@@ -28,6 +27,10 @@ def main(a_dir, b_dir):
     for name in sorted(os.listdir(a_dir)):
         if not name.endswith(".png") or any(s in name for s in SKIP):
             continue
+        if not os.path.exists(os.path.join(b_dir, name)):
+            print(f"{name}: MISSING in {b_dir}")
+            bad += 1
+            continue
         a, b = load(a_dir, name), load(b_dir, name)
         checked += 1
         if a.shape != b.shape:
@@ -35,8 +38,6 @@ def main(a_dir, b_dir):
             bad += 1
             continue
         d = (a != b).any(axis=2)
-        x0, x1, y0, y1 = MASK
-        d[y0:y1, x0:x1] = False
         n = int(d.sum())
         if n:
             ys, xs = np.where(d)

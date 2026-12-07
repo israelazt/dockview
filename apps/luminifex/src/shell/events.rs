@@ -29,12 +29,14 @@ impl ApplicationHandler for Shell {
         let mut attributes =
             crate::os::style_window(Window::default_attributes().with_title(title))
                 .with_min_inner_size(LogicalSize::new(f64::from(min_w), f64::from(min_h)));
+        let (width, height) = self.core.cli().window_size.unwrap_or((1280, 720));
+        let (width, height) = (f64::from(width), f64::from(height));
         attributes = match self.core.cli().scale {
             Some(scale) => attributes.with_inner_size(PhysicalSize::new(
-                (1280.0 * scale).round(),
-                (720.0 * scale).round(),
+                (width * f64::from(scale)).round(),
+                (height * f64::from(scale)).round(),
             )),
-            None => attributes.with_inner_size(LogicalSize::new(1280.0, 720.0)),
+            None => attributes.with_inner_size(LogicalSize::new(width, height)),
         };
         let window = match event_loop.create_window(attributes) {
             Ok(w) => w,

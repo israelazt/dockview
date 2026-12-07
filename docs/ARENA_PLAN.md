@@ -347,7 +347,7 @@ Formato de cada bloque: **Objetivo · Archivos · Toca · Pasos · Valores · Co
 
 ### Fase 0 · Preparación (sin cambios visibles)
 
-#### 0.1 Capturas de cualquier pantalla y estado
+#### 0.1 Capturas de cualquier pantalla y estado ✅
 - **Objetivo:** poder sacar capturas deterministas de los cuatro modos y de los estados de la guía, a 1440 × 810 y 1440 × 900.
 - **Archivos:** `crates/luminifex-core/src/cli.rs`; nuevo `crates/luminifex-core/src/core/preview.rs`; `crates/luminifex-core/src/core/mod.rs` (solo `mod preview;` y la llamada); `apps/luminifex/src/shell/events.rs` (tamaño inicial de ventana); `tools/ui_shots.ps1`; `tools/ui_compare.py`.
 - **Toca:** el arranque con `--ui-preview`. Sin `--ui-preview` nada cambia (las pruebas de `cli.rs` existentes siguen pasando sin tocarse).
@@ -726,3 +726,4 @@ Formato de cada bloque: **Objetivo · Archivos · Toca · Pasos · Valores · Co
 ## Estado
 
 - 2026-12-06 (planificador): plan escrito. Respondidas por el autor: Tab, logo, «Sin señal», dónde viven los tokens. Capturas del estado actual (patrón de prueba) tomadas para estudiar la app, no guardadas en el repositorio. **Siguiente: 0.1.**
+- 2026-12-06 (Sonnet, 0.1): hecho. `--mode`, `--window-size` y `--demo` (no-signal, recording, mic-fault, fullscreen, move-layers, live; solo con `--ui-preview`) y `ui_shots.ps1` nuevo: 92 capturas (4 modos × 2 temas × 2 idiomas × 3 escalas + estados y secciones del Estudio a escala 1) en `design/shots/antes`, sin MISSING. Pruebas nuevas: `the_preview_can_pick_a_mode_a_size_and_a_state`, `mode_and_demo_need_the_preview`, `every_demo_name_is_known`. `ui_compare.py` ya no enmascara la etiqueta de resolución. Pendiente de ver: las lecturas del HUD (latencia, fps, RAM, CPU) y el estado numérico del Estudio se miden en vivo, así que `ui_compare.py` marca diferencias ahí aunque nada haya cambiado; se miran por zonas. `--demo move-layers` equivale a `--edit-layers`; `--demo fullscreen` pone solo `model.fullscreen`, no la ventana. Con estas capturas debug cada toma tarda ~8 s.

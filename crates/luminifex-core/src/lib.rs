@@ -24,4 +24,4 @@ pub mod telemetry;
 #[cfg(test)]
 mod testing;
 
-pub use crate::core::{Core, Ports};
+pub use crate::core::{Core, Demo, Ports};

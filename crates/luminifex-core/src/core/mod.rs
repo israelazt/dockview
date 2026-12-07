@@ -32,6 +32,7 @@ mod nav;
 #[cfg(test)]
 mod nav_tests;
 mod overlays;
+mod preview;
 mod replay;
 mod resident;
 #[cfg(test)]
@@ -64,6 +65,8 @@ mod take_watch;
 mod take_watch_tests;
 #[cfg(test)]
 mod tests;
+
+pub use preview::Demo;
 
 use std::sync::Arc;
 use std::time::{Duration, Instant};

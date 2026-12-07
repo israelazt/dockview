@@ -37,7 +37,9 @@ impl Core {
         }
         // The Studio is remembered; the Creator never is, and only the command
         // line opens on it.
-        let start_mode = if settings.studio_open {
+        let start_mode = if let Some(mode) = cli.mode {
+            mode
+        } else if settings.studio_open {
             AppMode::Studio
         } else if cli.mic || cli.record {
             AppMode::Creator
@@ -49,6 +51,7 @@ impl Core {
         } else {
             AppMode::Viewer
         };
+        let edit_layers = cli.edit_layers || cli.demo == Some(crate::core::Demo::MoveLayers);
         let mut app = Self {
             slot,
             scenes: ScenesService::new(),
@@ -69,8 +72,8 @@ impl Core {
                 scene_paused: false,
                 scene_base_missing: false,
                 clean_feed: start_mode == AppMode::Creator,
-                layer_selected: cli.edit_layers.then_some(1),
-                scene_editing: cli.edit_layers,
+                layer_selected: edit_layers.then_some(1),
+                scene_editing: edit_layers,
                 window_hidden: false,
                 last_screenshot: None,
                 layer_undo: Vec::new(),

@@ -3,7 +3,8 @@
 //! ```text
 //! luminifex.exe [--test-pattern] [--ui-preview] [--theme auto|dark|light]
 //!              [--lang auto|en|es] [--scale N] [--open-studio]
-//!              [--stats]
+//!              [--stats] [--mode viewer|creator|studio|settings]
+//!              [--window-size WxH] [--demo STATE]
 //!              [--log-stats FILE.csv] [--video NAME]
 //!              [--screenshot FILE.png] [--pip SOURCE] [--pip-size N]
 //! ```
@@ -14,8 +15,11 @@
 use std::path::PathBuf;
 
 use luminifex_domain::i18n::LangMode;
+use luminifex_domain::navigation::AppMode;
 use luminifex_domain::snap::{SnapJob, SnapTarget, MAX_DELAY_SECS};
 use luminifex_domain::theme::ThemeMode;
+
+use crate::core::Demo;
 
 /// A source to draw in the corner of the picture.
 #[derive(Debug, Clone, PartialEq)]
@@ -99,6 +103,12 @@ pub struct Cli {
     pub pip: Option<PipSpec>,
     /// Width of that corner picture as a fraction of the whole (default 0.28).
     pub pip_size: Option<f32>,
+    /// Preview only: the mode to open on (`--mode`).
+    pub mode: Option<AppMode>,
+    /// Preview only: the inner size of the window, in logical pixels.
+    pub window_size: Option<(u32, u32)>,
+    /// Preview only: a state to show over the mock-up (`--demo`).
+    pub demo: Option<Demo>,
 }
 
 impl Cli {
@@ -211,8 +221,36 @@ impl Cli {
                             })?,
                     );
                 }
+                "--mode" => {
+                    cli.mode = Some(match value("--mode")?.to_lowercase().as_str() {
+                        "viewer" => AppMode::Viewer,
+                        "creator" => AppMode::Creator,
+                        "studio" => AppMode::Studio,
+                        "settings" => AppMode::Settings,
+                        other => {
+                            return Err(format!(
+                                "unknown mode '{other}' (viewer, creator, studio, settings)"
+                            ))
+                        }
+                    })
+                }
+                "--window-size" => {
+                    let text = value("--window-size")?;
+                    let size = text
+                        .split_once(['x', 'X'])
+                        .and_then(|(w, h)| Some((w.parse::<u32>().ok()?, h.parse::<u32>().ok()?)))
+                        .filter(|(w, h)| (320..=8192).contains(w) && (240..=8192).contains(h))
+                        .ok_or_else(|| {
+                            format!("--window-size needs WxH, e.g. 1440x810, got '{text}'")
+                        })?;
+                    cli.window_size = Some(size);
+                }
+                "--demo" => cli.demo = Some(Demo::parse(&value("--demo")?)?),
                 other => return Err(format!("unknown option '{other}'")),
             }
+        }
+        if !cli.ui_preview && (cli.demo.is_some() || cli.mode.is_some()) {
+            return Err("--mode and --demo only work with --ui-preview".into());
         }
         cli.snap = match snap_target {
             Some(target) if snap_out.is_none() && !snap_copy => {
@@ -273,6 +311,31 @@ mod tests {
         assert!(parse(&["--pip-size", "0.05"]).is_err());
         assert!(parse(&["--pip-size", "2"]).is_err());
         assert!(parse(&["--pip-size", "big"]).is_err());
+    }
+
+    #[test]
+    fn the_preview_can_pick_a_mode_a_size_and_a_state() {
+        let cli = parse(&[
+            "--ui-preview",
+            "--mode",
+            "creator",
+            "--window-size",
+            "1440x810",
+            "--demo",
+            "mic-fault",
+        ])
+        .unwrap();
+        assert_eq!(cli.mode, Some(AppMode::Creator));
+        assert_eq!(cli.window_size, Some((1440, 810)));
+        assert_eq!(cli.demo, Some(Demo::MicFault));
+        assert!(parse(&["--window-size", "big"]).is_err());
+        assert!(parse(&["--ui-preview", "--mode", "nope"]).is_err());
+    }
+
+    #[test]
+    fn mode_and_demo_need_the_preview() {
+        assert!(parse(&["--demo", "recording"]).is_err());
+        assert!(parse(&["--mode", "studio"]).is_err());
     }
 
     #[test]
