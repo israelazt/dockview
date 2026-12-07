@@ -61,6 +61,8 @@ pub const PRIMARY: Type = Type::new(3.0, Weight::ExtraBold, true);
 pub const SECTION: Type = Type::new(2.0, Weight::ExtraBold, true);
 /// The short notice and the title of the fault notice.
 pub const NOTICE: Type = Type::new(2.0, Weight::ExtraBold, false);
+/// The line under the title of the fault notice.
+pub const FAULT_LINE: Type = Type::new(1.25, Weight::SemiBold, false);
 /// The name of the program.
 pub const BRAND: Type = Type::new(1.5, Weight::ExtraBold, true);
 /// Rows of Settings.

@@ -7,6 +7,7 @@
 //! this folder can move to a shared crate untouched.
 
 pub mod button;
+pub mod fault;
 pub mod field;
 pub mod focus;
 pub mod header;

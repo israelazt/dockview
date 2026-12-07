@@ -51,6 +51,7 @@ pub mod stream_health;
 pub mod stream_settings;
 pub mod take;
 pub mod take_trouble;
+pub mod take_words;
 pub mod theme;
 pub mod transition;
 pub mod tray;

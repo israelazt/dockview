@@ -271,8 +271,33 @@ impl Shell {
                             rec.seconds,
                             rec.state == RecState::Starting,
                             animations,
-                            luminifex_ui::rec::trouble_label(&model).as_deref(),
+                            None,
                         );
+                    }
+                    if rec.is_on() {
+                        let sources = luminifex_domain::take_words::Sources {
+                            camera: model.camera.chosen(),
+                            mic: model.mic.state != luminifex_domain::view::MicState::Off,
+                        };
+                        if let Some(w) = luminifex_domain::take_words::fault_words(
+                            model.lang,
+                            &model.take.troubles,
+                            sources,
+                        ) {
+                            ui.set_inset_top(top_l);
+                            ui.set_inset_left(0.0);
+                            luminifex_ui::arena::fault::draw(
+                                ui,
+                                &model.theme,
+                                &luminifex_ui::arena::fault::Words {
+                                    title: &w.title,
+                                    line: &w.line,
+                                    more: w.more,
+                                },
+                                0.0,
+                            );
+                            ui.set_inset_top(top_l + vl.y + hud_h);
+                        }
                     }
                     toasts.frame(ui, &model.theme, dt);
                     // The list of sources, over the rest of what floats.
