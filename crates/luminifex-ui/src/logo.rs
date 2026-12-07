@@ -1,6 +1,5 @@
-//! The mark of Luminifex in its compact form, the one for small sizes: a slanted
-//! "L" and one stripe. The points are those of
-//! `fexarium-brand/logos/luminifex-logo-compact-*.svg`, in its own units.
+//! The mark of Luminifex: a slanted "L" and three stripes. The points are those
+//! of `fexarium-brand/logos/luminifex-logo-{dark,light}.svg`, in its own units.
 
 use luminifex_domain::theme::Theme;
 
@@ -9,7 +8,7 @@ use crate::{Rect, Ui};
 
 /// The size of the box of the logo, in logical pixels.
 const HEIGHT: f32 = 32.0;
-const WIDTH: f32 = HEIGHT * 120.8 / 100.0;
+const WIDTH: f32 = HEIGHT * 116.8 / 100.0;
 
 pub const LOGO: Logo = Logo {
     width: WIDTH,
@@ -41,22 +40,38 @@ const LETTER: [Band; 2] = [
         top: 64.0,
         bottom: 100.0,
         left: 0.0,
-        right: 60.0,
+        right: 52.0,
     },
 ];
-const STRIPE: Band = Band {
-    top: 64.0,
-    bottom: 100.0,
-    left: 74.0,
-    right: 104.0,
-};
+const STRIPES: [Band; 3] = [
+    Band {
+        top: 64.0,
+        bottom: 100.0,
+        left: 58.0,
+        right: 68.0,
+    },
+    Band {
+        top: 64.0,
+        bottom: 100.0,
+        left: 74.0,
+        right: 84.0,
+    },
+    Band {
+        top: 64.0,
+        bottom: 100.0,
+        left: 90.0,
+        right: 100.0,
+    },
+];
 
 /// Draws the logo with its top-left at `(x, y)`.
 fn draw(ui: &mut Ui, t: &Theme, x: f32, y: f32) {
     for band in &LETTER {
         fill(ui, band, x, y, t.ink);
     }
-    fill(ui, &STRIPE, x, y, t.accent_ink);
+    for band in &STRIPES {
+        fill(ui, band, x, y, t.accent_ink);
+    }
 }
 
 /// The renderer only knows upright rectangles: a slanted band is one of them for
