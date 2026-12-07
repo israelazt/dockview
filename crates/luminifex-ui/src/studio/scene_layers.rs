@@ -9,17 +9,13 @@ use super::scenes::ROW_TEXT;
 use super::widgets::ROW_H;
 use super::StudioPanel;
 use crate::fit::fit_text;
+use crate::icons;
 use crate::text::Weight;
 use crate::{Rect, TextStyle, Ui};
 
 /// Size of the small icon buttons inside a layer's row.
 pub(super) const ICON_BUTTON: f32 = 26.0;
 pub(super) const TAG: TextStyle = TextStyle::new(11.5, Weight::Medium);
-pub(super) const ICON_EYE: char = '\u{e0ba}';
-pub(super) const ICON_EYE_OFF: char = '\u{e0bb}';
-pub(super) const ICON_CLOSE: char = '\u{e1b2}';
-pub(super) const ICON_UP: char = '\u{e070}';
-pub(super) const ICON_DOWN: char = '\u{e06d}';
 
 impl StudioPanel {
     /// A layer of the scene in use: an eye that shows or hides it, its name
@@ -55,7 +51,7 @@ impl StudioPanel {
         let hover = self.hover_amount(hit);
         ui.rect(eye, 8.0, t.hover.with_alpha(t.hover.a * hover));
         let (cx, cy) = eye.center();
-        let icon = if visible { ICON_EYE } else { ICON_EYE_OFF };
+        let icon = if visible { icons::EYE } else { icons::EYE_OFF };
         ui.icon(
             icon,
             cx,
@@ -71,7 +67,7 @@ impl StudioPanel {
                 ui,
                 t,
                 remove,
-                ICON_CLOSE,
+                icons::CLOSE,
                 14.0,
                 Action::Scene(SceneAction::RemoveLayer(index)),
             );
@@ -84,7 +80,7 @@ impl StudioPanel {
                     ui,
                     t,
                     up,
-                    ICON_UP,
+                    icons::CHEVRON_UP,
                     14.0,
                     Action::Scene(SceneAction::MoveLayer(index, 1)),
                 );
@@ -96,7 +92,7 @@ impl StudioPanel {
                     ui,
                     t,
                     down,
-                    ICON_DOWN,
+                    icons::CHEVRON_DOWN,
                     14.0,
                     Action::Scene(SceneAction::MoveLayer(index, -1)),
                 );
@@ -109,7 +105,7 @@ impl StudioPanel {
                 ui,
                 t,
                 remove,
-                ICON_CLOSE,
+                icons::CLOSE,
                 14.0,
                 Action::Scene(SceneAction::RemoveLayer(index)),
             );

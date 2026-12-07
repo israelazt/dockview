@@ -8,6 +8,7 @@ use luminifex_domain::view::Action;
 
 use super::{intersect, PanelHit, StudioPanel};
 use crate::fit::fit_text;
+use crate::icons;
 use crate::motion::smooth;
 use crate::text::Weight;
 use crate::{Rect, TextStyle, Ui};
@@ -24,7 +25,6 @@ const SLIDE_RATE: f32 = 20.0;
 const CAPTION: TextStyle = TextStyle::new(12.0, Weight::Medium);
 const CHOICE: TextStyle = TextStyle::new(12.5, Weight::Medium);
 const ROW_TEXT: TextStyle = TextStyle::new(13.0, Weight::Regular);
-const ICON_CHECK: char = '\u{e06c}';
 
 impl StudioPanel {
     /// Registers `rect` as something that runs `action` when clicked. Only the
@@ -159,7 +159,13 @@ impl StudioPanel {
                 if chosen { t.text } else { t.text_dim },
             );
             if chosen {
-                ui.icon(ICON_CHECK, x + w - 18.0, top + ROW_H / 2.0, 15.0, t.accent);
+                ui.icon(
+                    icons::CHECK,
+                    x + w - 18.0,
+                    top + ROW_H / 2.0,
+                    15.0,
+                    t.accent,
+                );
             }
             top += ROW_H;
         }

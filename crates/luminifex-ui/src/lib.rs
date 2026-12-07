@@ -7,6 +7,7 @@ pub mod controls;
 mod fit;
 pub mod hud;
 mod hud_cards;
+pub mod icons;
 pub mod input;
 pub mod motion;
 pub mod navbar;

@@ -8,6 +8,7 @@ use luminifex_domain::camera::{vertical_guide, CameraState};
 use super::take_strip;
 use super::*;
 use crate::hud::ellipsize;
+use crate::icons;
 
 const MIN_W: f32 = 176.0;
 const MAX_W: f32 = 320.0;
@@ -119,8 +120,8 @@ impl Controls {
         let t = &m.theme;
         let cy = row.y + row.h / 2.0;
         let buttons = [
-            (Hit::CameraLess, ICON_MINUS, row.x),
-            (Hit::CameraMore, ICON_PLUS, row.x + row.w - ROW_H),
+            (Hit::CameraLess, icons::MINUS, row.x),
+            (Hit::CameraMore, icons::PLUS, row.x + row.w - ROW_H),
         ];
         for (hit, icon, x) in buttons {
             let button = Rect::new(x, row.y, ROW_H, ROW_H);

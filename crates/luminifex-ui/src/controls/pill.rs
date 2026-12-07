@@ -4,6 +4,7 @@
 
 use super::buttons::{chip_width, record_label};
 use super::*;
+use crate::icons;
 
 /// The widths the bar's parts need. They use the widest plausible value so the
 /// bar does not resize while numbers change.
@@ -134,11 +135,11 @@ pub(super) fn length_label(seconds: u32) -> String {
 /// The volume icon for a level: muted, low or high.
 fn volume_icon(volume: f32) -> char {
     if volume <= 0.0 {
-        ICON_VOLUME_MUTE
+        icons::VOLUME_MUTE
     } else if volume < 0.5 {
-        ICON_VOLUME_LOW
+        icons::VOLUME_LOW
     } else {
-        ICON_VOLUME_HIGH
+        icons::VOLUME_HIGH
     }
 }
 
@@ -237,7 +238,7 @@ impl Controls {
             rect.center()
         };
         let (cx, cy) = round(self, ui, Hit::Still, x, None);
-        ui.icon(ICON_CAMERA, cx, cy, ICON_SIZE, t.text);
+        ui.icon(icons::CAMERA, cx, cy, ICON_SIZE, t.text);
         x += ITEM_H + GAP;
 
         if records(m) {
@@ -246,9 +247,9 @@ impl Controls {
             let fill = live.then(|| t.error.with_alpha(0.18));
             let (cx, cy) = round(self, ui, Hit::Mic, x, fill);
             let (icon, color) = if live {
-                (ICON_MIC, t.error)
+                (icons::MIC, t.error)
             } else {
-                (ICON_MIC_OFF, t.text_dim)
+                (icons::MIC_OFF, t.text_dim)
             };
             ui.icon(icon, cx, cy, ICON_SIZE, color);
             x += ITEM_H + GAP;
@@ -256,24 +257,24 @@ impl Controls {
         if met.show_camera {
             let (cx, cy) = round(self, ui, Hit::CameraView, x, None);
             let color = if m.camera.show { t.text } else { t.text_dim };
-            ui.icon(ICON_WEBCAM, cx, cy, ICON_SIZE, color);
+            ui.icon(icons::VIDEO, cx, cy, ICON_SIZE, color);
             x += ITEM_H + GAP;
         }
 
         let (cx, cy) = round(self, ui, Hit::Hud, x, None);
         let (icon, color) = if m.hud {
-            (ICON_EYE, t.text)
+            (icons::EYE, t.text)
         } else {
-            (ICON_EYE_OFF, t.text_dim)
+            (icons::EYE_OFF, t.text_dim)
         };
         ui.icon(icon, cx, cy, ICON_SIZE, color);
         x += ITEM_H + GAP;
 
         let (cx, cy) = round(self, ui, Hit::Fullscreen, x, Some(t.segment_active));
         let icon = if m.fullscreen {
-            ICON_EXIT_FULLSCREEN
+            icons::MINIMIZE
         } else {
-            ICON_FULLSCREEN
+            icons::MAXIMIZE
         };
         ui.icon(icon, cx, cy, ICON_SIZE, t.text);
     }

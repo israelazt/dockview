@@ -7,11 +7,12 @@
 use luminifex_domain::i18n::{tr, Key};
 use luminifex_domain::view::{Action, LayerKind, Model, SceneAction};
 
-use super::scene_layers::{ICON_BUTTON, ICON_CLOSE, ICON_DOWN, ICON_EYE, ICON_EYE_OFF, ICON_UP};
+use super::scene_layers::ICON_BUTTON;
 use super::scenes::{add_height, ROW_TEXT};
 use super::widgets::GAP;
 use super::{intersect, PanelHit, StudioPanel, NOTE, PAD};
 use crate::fit::fit_text;
+use crate::icons;
 use crate::{Rect, Ui};
 
 /// Height of one layer row.
@@ -21,12 +22,6 @@ const FOOTER_H: f32 = 40.0;
 const PAD_TOP: f32 = 4.0;
 const PAD_BOTTOM: f32 = 14.0;
 // Lucide code points.
-const ICON_CAMERA: char = '\u{e064}';
-const ICON_SCREEN: char = '\u{e11d}';
-const ICON_WINDOW: char = '\u{e426}';
-const ICON_GRIP: char = '\u{e0eb}';
-const ICON_LOCK: char = '\u{e10b}';
-const ICON_UNLOCK: char = '\u{e10c}';
 
 /// Width of the grip at the left of a row.
 const GRIP_W: f32 = 18.0;
@@ -66,9 +61,9 @@ pub(super) fn body_height(m: &Model) -> f32 {
 
 fn kind_icon(kind: LayerKind) -> char {
     match kind {
-        LayerKind::Capture => ICON_CAMERA,
-        LayerKind::Monitor => ICON_SCREEN,
-        LayerKind::Window => ICON_WINDOW,
+        LayerKind::Capture => icons::CAMERA,
+        LayerKind::Monitor => icons::MONITOR,
+        LayerKind::Window => icons::APP_WINDOW,
     }
 }
 
@@ -126,7 +121,7 @@ impl StudioPanel {
                     t.text_dim.with_alpha(0.6)
                 };
                 let (gx, gy) = grip.center();
-                ui.icon(ICON_GRIP, gx + 1.0, gy, 14.0, tone);
+                ui.icon(icons::GRIP, gx + 1.0, gy, 14.0, tone);
             }
             let buttons_x = x + GRIP_W;
             // The eye shows or hides the layer; it is on top of the row.
@@ -136,9 +131,9 @@ impl StudioPanel {
             ui.rect(eye, 8.0, t.hover.with_alpha(t.hover.a * eye_hover));
             let (ex, ey) = eye.center();
             let (icon, tone) = if layer.visible {
-                (ICON_EYE, t.text)
+                (icons::EYE, t.text)
             } else {
-                (ICON_EYE_OFF, t.text_dim)
+                (icons::EYE_OFF, t.text_dim)
             };
             ui.icon(icon, ex, ey, 15.0, tone);
             // The lock keeps the editor over the picture away from the layer.
@@ -148,9 +143,9 @@ impl StudioPanel {
             ui.rect(lock, 8.0, t.hover.with_alpha(t.hover.a * lock_hover));
             let (lx, ly) = lock.center();
             let (icon, tone) = if layer.locked {
-                (ICON_LOCK, t.accent)
+                (icons::LOCK, t.accent)
             } else {
-                (ICON_UNLOCK, t.text_dim.with_alpha(0.55))
+                (icons::LOCK_OPEN, t.text_dim.with_alpha(0.55))
             };
             ui.icon(icon, lx, ly, 14.0, tone);
             let kind_x = lock.x + ICON_BUTTON + 12.0;
@@ -214,14 +209,18 @@ impl StudioPanel {
             return;
         };
         let buttons = [
-            (ICON_UP, up, Action::Scene(SceneAction::MoveLayer(sel, 1))),
             (
-                ICON_DOWN,
+                icons::CHEVRON_UP,
+                up,
+                Action::Scene(SceneAction::MoveLayer(sel, 1)),
+            ),
+            (
+                icons::CHEVRON_DOWN,
                 down,
                 Action::Scene(SceneAction::MoveLayer(sel, -1)),
             ),
             (
-                ICON_CLOSE,
+                icons::CLOSE,
                 remove,
                 Action::Scene(SceneAction::RemoveLayer(sel)),
             ),

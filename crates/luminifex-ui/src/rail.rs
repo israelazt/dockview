@@ -13,12 +13,7 @@ use super::input::Pointer;
 use super::studio::StudioSection;
 use super::text::Weight;
 use super::{Rect, TextStyle, Ui};
-
-const ICON_SOURCES: char = '\u{e1a5}';
-const ICON_AUDIO: char = '\u{e162}';
-const ICON_STATS: char = '\u{e038}';
-const ICON_SCENES: char = '\u{e52a}';
-const ICON_LOG: char = '\u{e181}';
+use crate::icons;
 
 const BUTTON: f32 = 34.0;
 const ICON_SIZE: f32 = 17.0;
@@ -50,11 +45,11 @@ const BOTTOM: [RailItem; 1] = [RailItem::Log];
 impl RailItem {
     fn glyph(self) -> char {
         match self {
-            Self::Section(StudioSection::Sources) => ICON_SOURCES,
-            Self::Section(StudioSection::Audio) => ICON_AUDIO,
-            Self::Section(StudioSection::Stats) => ICON_STATS,
-            Self::Section(_) => ICON_SCENES,
-            Self::Log => ICON_LOG,
+            Self::Section(StudioSection::Sources) => icons::VIDEO,
+            Self::Section(StudioSection::Audio) => icons::SLIDERS_VERTICAL,
+            Self::Section(StudioSection::Stats) => icons::ACTIVITY,
+            Self::Section(_) => icons::LAYERS,
+            Self::Log => icons::TERMINAL,
         }
     }
 

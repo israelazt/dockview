@@ -11,8 +11,7 @@ use luminifex_domain::view::{Action, CurrentSource, Model};
 use super::input::Pointer;
 use super::text::Weight;
 use super::{Rect, TextStyle, Ui};
-
-const ICON_CHECK: char = '\u{e06c}';
+use crate::icons;
 
 const WIDTH: f32 = 320.0;
 const PAD: f32 = 8.0;
@@ -299,7 +298,7 @@ fn draw_row(ui: &mut Ui, theme: &Theme, label: &str, current: bool, over: bool, 
     ui.text(&text, r.x + 10.0, r.y + (r.h - h) / 2.0, ROW_TEXT, color);
     if current {
         ui.icon(
-            ICON_CHECK,
+            icons::CHECK,
             r.x + r.w - 16.0,
             r.y + r.h / 2.0,
             15.0,

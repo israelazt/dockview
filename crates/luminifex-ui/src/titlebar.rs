@@ -10,11 +10,7 @@ use luminifex_domain::window_chrome::{WindowButton, BUTTON_WIDTH, TITLE_BAR_HEIG
 
 use super::text::Weight;
 use super::{Rect, TextStyle, Ui};
-
-const ICON_MINIMIZE: char = '\u{e11c}';
-const ICON_MAXIMIZE: char = '\u{e167}';
-const ICON_RESTORE: char = '\u{e09e}';
-const ICON_CLOSE: char = '\u{e1b2}';
+use crate::icons;
 
 const LEFT_PAD: f32 = 12.0;
 const LOGO_SIZE: f32 = 18.0;
@@ -132,10 +128,10 @@ fn draw_button(
         ui.rect(r, 0.0, fill);
     }
     let glyph = match button {
-        WindowButton::Minimize => ICON_MINIMIZE,
-        WindowButton::Maximize if state.maximized => ICON_RESTORE,
-        WindowButton::Maximize => ICON_MAXIMIZE,
-        WindowButton::Close => ICON_CLOSE,
+        WindowButton::Minimize => icons::MINUS,
+        WindowButton::Maximize if state.maximized => icons::COPY,
+        WindowButton::Maximize => icons::SQUARE,
+        WindowButton::Close => icons::CLOSE,
     };
     let (cx, cy) = r.center();
     ui.icon(glyph, cx, cy, ICON_SIZE, icon);

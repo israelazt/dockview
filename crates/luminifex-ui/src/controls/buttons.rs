@@ -4,6 +4,7 @@ use luminifex_domain::design::RADIUS_CHIP;
 
 use super::pill::{BarMetrics, Row};
 use super::*;
+use crate::icons;
 
 /// Width of a hotkey chip for `text`.
 pub(super) fn chip_width(ui: &mut Ui, text: &str) -> f32 {
@@ -73,8 +74,8 @@ impl Controls {
         ui.panel(rect, 14.0, t.surface, t.border, 1.0);
         let cy = rect.y + h / 2.0;
         let buttons = [
-            (Hit::LengthLess, ICON_MINUS, rect.x + 6.0),
-            (Hit::LengthMore, ICON_PLUS, rect.x + w - 6.0 - STEP_BUTTON),
+            (Hit::LengthLess, icons::MINUS, rect.x + 6.0),
+            (Hit::LengthMore, icons::PLUS, rect.x + w - 6.0 - STEP_BUTTON),
         ];
         for (hit, icon, bx) in buttons {
             let button = Rect::new(bx, cy - STEP_BUTTON / 2.0, STEP_BUTTON, STEP_BUTTON);
@@ -155,7 +156,7 @@ impl Controls {
         let (_, press) = self.amounts(Hit::ReplaySave);
         let mut cx = rect.x + 14.0;
         ui.icon(
-            ICON_SAVE,
+            icons::SAVE,
             cx + 7.5,
             row.cy,
             (ICON_SIZE - 2.0) * (1.0 - 0.1 * press),
@@ -267,7 +268,7 @@ impl Controls {
         let (_, press) = self.amounts(Hit::Capture);
         let mut cx = rect.x + 14.0;
         ui.icon(
-            ICON_CAMERA,
+            icons::CAMERA,
             cx + 7.5,
             row.cy,
             (ICON_SIZE - 2.0) * (1.0 - 0.1 * press),

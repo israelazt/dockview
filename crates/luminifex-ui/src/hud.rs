@@ -15,9 +15,7 @@ use super::hud_cards::{cards, Card, Piece};
 use super::input::Pointer;
 use super::text::Weight;
 use super::{Rect, TextStyle, Ui};
-
-const ICON_HEALTH: char = '\u{e038}';
-const ICON_CHEVRON: char = '\u{e06d}';
+use crate::icons;
 
 const MARGIN: f32 = 16.0;
 const TOP: f32 = 12.0;
@@ -218,7 +216,7 @@ impl Hud {
         };
         ui.panel(r, RADIUS_CONTROL + 2.0, fill, border, 1.0);
         let (cx, cy) = r.center();
-        ui.icon(ICON_HEALTH, cx, cy, 17.0, icon);
+        ui.icon(icons::ACTIVITY, cx, cy, 17.0, icon);
     }
 }
 
@@ -305,7 +303,13 @@ fn draw_card(ui: &mut Ui, theme: &Theme, card: &Card, r: Rect) {
                 x += chip.w;
             }
             Piece::Chevron => {
-                ui.icon(ICON_CHEVRON, x + 8.0 + 7.0, mid, 14.0, theme.text_dim);
+                ui.icon(
+                    icons::CHEVRON_DOWN,
+                    x + 8.0 + 7.0,
+                    mid,
+                    14.0,
+                    theme.text_dim,
+                );
                 x += 8.0 + 14.0;
             }
             Piece::Divider => {

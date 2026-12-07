@@ -8,6 +8,7 @@ use luminifex_domain::view::{Action, MicState, Model};
 
 use super::widgets::{list_height, GAP, LABEL_H, ROW_H};
 use super::{StudioPanel, NOTE, PAD};
+use crate::icons;
 use crate::text::Weight;
 use crate::{Rect, TextStyle, Ui};
 
@@ -22,11 +23,6 @@ const METER_H: f32 = 22.0;
 
 const VALUE: TextStyle = TextStyle::new(13.0, Weight::Regular).tabular();
 const SWITCH_TITLE: TextStyle = TextStyle::new(14.0, Weight::SemiBold);
-
-const ICON_MIC: char = '\u{e118}';
-const ICON_MIC_OFF: char = '\u{e119}';
-const ICON_MINUS: char = '\u{e11c}';
-const ICON_PLUS: char = '\u{e13d}';
 
 /// How tall the body is.
 pub fn body_height(m: &Model) -> f32 {
@@ -117,8 +113,14 @@ impl StudioPanel {
         let left = x + (w - total) / 2.0;
         let line_h = ui.measure("Ag", VALUE).1;
         for (i, (icon, action)) in [
-            (ICON_MINUS, Action::SetSync(clamp(m.sync_ms - SYNC_STEP_MS))),
-            (ICON_PLUS, Action::SetSync(clamp(m.sync_ms + SYNC_STEP_MS))),
+            (
+                icons::MINUS,
+                Action::SetSync(clamp(m.sync_ms - SYNC_STEP_MS)),
+            ),
+            (
+                icons::PLUS,
+                Action::SetSync(clamp(m.sync_ms + SYNC_STEP_MS)),
+            ),
         ]
         .into_iter()
         .enumerate()
@@ -149,7 +151,7 @@ impl StudioPanel {
         let cy = y + ROW_H / 2.0;
         let track = Rect::new(x + w - 42.0 - 6.0, cy - 11.0, 42.0, 22.0);
         self.switch(ui, t, "mic", on, track, row, Action::ToggleMic);
-        let icon = if on { ICON_MIC } else { ICON_MIC_OFF };
+        let icon = if on { icons::MIC } else { icons::MIC_OFF };
         let color = if m.mic.state == MicState::Live {
             t.error
         } else {

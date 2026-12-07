@@ -63,9 +63,6 @@ const SECTION: TextStyle = TextStyle::new(13.0, Weight::Medium);
 const NOTE: TextStyle = TextStyle::new(12.5, Weight::Regular);
 
 // Lucide code points.
-const ICON_CHEVRON_DOWN: char = '\u{e06d}';
-const ICON_CHEVRON_RIGHT: char = '\u{e06f}';
-const ICON_CLOSE: char = '\u{e1b2}';
 
 /// Something in the panel that can be pointed at.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

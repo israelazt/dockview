@@ -10,6 +10,7 @@ use luminifex_domain::view::{Action, Model, RecState, ReplayState};
 use super::widgets::{GAP, LABEL_H, ROW_H};
 use super::{StudioPanel, PAD};
 use crate::fit::fit_text;
+use crate::icons;
 use crate::stats_data::wrap_text;
 use crate::text::Weight;
 use crate::{Rect, TextStyle, Ui};
@@ -28,12 +29,6 @@ const SMALL: TextStyle = TextStyle::new(12.5, Weight::Regular);
 const HINT: TextStyle = TextStyle::new(12.0, Weight::Regular);
 const SWITCH_TITLE: TextStyle = TextStyle::new(14.0, Weight::SemiBold);
 const BUTTON_LABEL: TextStyle = TextStyle::new(13.5, Weight::SemiBold);
-
-const ICON_REPLAY: char = '\u{e1f5}';
-const ICON_SAVE: char = '\u{e14d}';
-const ICON_FOLDER: char = '\u{e247}';
-const ICON_MINUS: char = '\u{e11c}';
-const ICON_PLUS: char = '\u{e13d}';
 
 /// The two texts that wrap, as lines for a column `width` wide.
 struct Texts {
@@ -139,7 +134,7 @@ impl StudioPanel {
         let track = Rect::new(x + w - 42.0 - 6.0, cy - 11.0, 42.0, 22.0);
         self.switch(ui, t, "replay", on, track, row, Action::ToggleReplay);
         ui.icon(
-            ICON_REPLAY,
+            icons::HISTORY,
             x + 16.0,
             cy,
             17.0,
@@ -210,7 +205,7 @@ impl StudioPanel {
             m,
             (x, y, w),
             tr(lang, saving),
-            ICON_SAVE,
+            icons::SAVE,
             Action::SaveReplay,
             on,
         );
@@ -247,8 +242,8 @@ impl StudioPanel {
         let t = &m.theme;
         ui.rect(Rect::new(x, y, w, STEPPER_H), 12.0, t.segment_track);
         for (icon, delta, bx) in [
-            (ICON_MINUS, -1, x + 4.0),
-            (ICON_PLUS, 1, x + w - 4.0 - STEP_BUTTON),
+            (icons::MINUS, -1, x + 4.0),
+            (icons::PLUS, 1, x + w - 4.0 - STEP_BUTTON),
         ] {
             let button = Rect::new(
                 bx,
@@ -402,7 +397,7 @@ impl StudioPanel {
         let start = x + (w - label_w - icon_w) / 2.0;
         let cy = y + ROW_H / 2.0;
         if with_icon {
-            ui.icon(ICON_FOLDER, start + 8.0, cy, 15.0, t.text_dim);
+            ui.icon(icons::FOLDER_OPEN, start + 8.0, cy, 15.0, t.text_dim);
         }
         let line_h = ui.measure("Ag", style).1;
         ui.text(label, start + icon_w, cy - line_h / 2.0, style, t.text);

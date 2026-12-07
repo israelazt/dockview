@@ -12,6 +12,7 @@ use super::scene_list::{self, SCENE_ROW_H};
 use super::widgets::{list_height, GAP, LABEL_H, ROW_H};
 use super::{intersect, PanelHit, StudioPanel, PAD};
 use crate::fit::fit_text;
+use crate::icons;
 use crate::text::Weight;
 use crate::{Rect, TextStyle, Ui};
 
@@ -23,11 +24,6 @@ const PAD_TOP: f32 = 4.0;
 const PAD_BOTTOM: f32 = 14.0;
 
 pub(super) const ROW_TEXT: TextStyle = TextStyle::new(13.0, Weight::Regular);
-
-pub(super) const ICON_PLUS: char = '\u{e13d}';
-const ICON_TRASH: char = '\u{e18d}';
-const ICON_PENCIL: char = '\u{e1f9}';
-const ICON_MOVE: char = '\u{e121}';
 
 /// How tall the body is: the list, the buttons and, with a scene in use, its
 /// layers and the sources that can be added.
@@ -82,7 +78,7 @@ impl StudioPanel {
             y += self.action_row(
                 ui,
                 t,
-                ICON_PLUS,
+                icons::PLUS,
                 tr(lang, Key::SceneNew),
                 Action::Scene(SceneAction::New),
                 (x, y, w),
@@ -196,7 +192,7 @@ impl StudioPanel {
         }
         ui.rect(row, 9.0, t.hover.with_alpha(t.hover.a * hover));
         let color = if on { t.accent } else { t.text_dim };
-        ui.icon(ICON_MOVE, x + 18.0, y + ROW_H / 2.0, 15.0, color);
+        ui.icon(icons::MOVE, x + 18.0, y + ROW_H / 2.0, 15.0, color);
         let line_h = ui.measure("Ag", ROW_TEXT).1;
         let text = fit_text(ui, tr(lang, Key::SceneEditLayers), ROW_TEXT, w - 48.0);
         ui.text(
@@ -233,7 +229,7 @@ impl StudioPanel {
             }
             let hover = self.hover_amount(PanelHit::Rename);
             ui.rect(row, 9.0, t.hover.with_alpha(t.hover.a * hover));
-            ui.icon(ICON_PENCIL, x + 18.0, y + ROW_H / 2.0, 15.0, t.text_dim);
+            ui.icon(icons::PENCIL, x + 18.0, y + ROW_H / 2.0, 15.0, t.text_dim);
             let text = fit_text(ui, tr(lang, Key::SceneRename), ROW_TEXT, w - 48.0);
             ui.text(
                 &text,
@@ -281,7 +277,7 @@ impl StudioPanel {
             }
             let hover = self.hover_amount(PanelHit::AskDelete);
             ui.rect(row, 9.0, t.hover.with_alpha(t.hover.a * hover));
-            ui.icon(ICON_TRASH, x + 18.0, y + ROW_H / 2.0, 15.0, t.text_dim);
+            ui.icon(icons::TRASH, x + 18.0, y + ROW_H / 2.0, 15.0, t.text_dim);
             let line_h = ui.measure("Ag", ROW_TEXT).1;
             let text = fit_text(ui, tr(lang, Key::TipSceneDelete), ROW_TEXT, w - 48.0);
             ui.text(

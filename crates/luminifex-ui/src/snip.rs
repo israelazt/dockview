@@ -14,6 +14,7 @@ use luminifex_domain::i18n::{tr, Lang};
 use luminifex_domain::select::{Mode, Toolbar, View};
 use luminifex_domain::theme::{Color, Theme};
 
+use crate::icons;
 use crate::motion::{ease_out_cubic, lerp_color, move_toward, smooth};
 use crate::text::Weight;
 use crate::{Rect, TextStyle, Ui};
@@ -31,20 +32,15 @@ const LABEL: TextStyle = TextStyle::new(13.0, Weight::Medium);
 const CHIP: TextStyle = TextStyle::new(12.0, Weight::Medium);
 
 // Lucide code points.
-const ICON_RECT: char = '\u{e0ab}';
-const ICON_WINDOW: char = '\u{e426}';
-const ICON_FULL: char = '\u{e534}';
-const ICON_FREE: char = '\u{e1ce}';
-const ICON_CLOSE: char = '\u{e1b2}';
 /// The size of the icons of the pill of the app.
 const ICON_SIZE: f32 = 17.0;
 
 fn icon_of(mode: Mode) -> char {
     match mode {
-        Mode::Rectangle => ICON_RECT,
-        Mode::Window => ICON_WINDOW,
-        Mode::Full => ICON_FULL,
-        Mode::Freeform => ICON_FREE,
+        Mode::Rectangle => icons::CROP,
+        Mode::Window => icons::APP_WINDOW,
+        Mode::Full => icons::FULLSCREEN,
+        Mode::Freeform => icons::LASSO,
     }
 }
 
@@ -299,7 +295,7 @@ impl SnipChrome {
             ui.rect(close, close.h / 2.0, t.hover.with_alpha(wash.min(1.0)));
         }
         let (ccx, _) = close.center();
-        ui.icon(ICON_CLOSE, ccx, cy, ICON_SIZE * (1.0 - 0.1 * p), t.text);
+        ui.icon(icons::CLOSE, ccx, cy, ICON_SIZE * (1.0 - 0.1 * p), t.text);
         ui.set_offset(0.0, 0.0);
         ui.set_opacity(1.0);
     }

@@ -7,12 +7,9 @@ use luminifex_domain::stats::Stats;
 use luminifex_domain::theme::Theme;
 use luminifex_domain::view::{Action, Model, SceneAction};
 
-use super::scenes::ICON_PLUS;
 use super::sections::{SectionRow, StudioSection, HEADER_H};
-use super::{
-    intersect, PanelHit, StudioPanel, BUTTON, ICON_CHEVRON_DOWN, ICON_CHEVRON_RIGHT, ICON_CLOSE,
-    ICON_SIZE, PAD, SECTION, TITLE, TOP_H,
-};
+use super::{intersect, PanelHit, StudioPanel, BUTTON, ICON_SIZE, PAD, SECTION, TITLE, TOP_H};
+use crate::icons;
 use crate::motion::lerp_color;
 use crate::{Rect, Ui};
 
@@ -47,7 +44,7 @@ impl StudioPanel {
         ui.rect(button, BUTTON / 2.0, t.hover.with_alpha(t.hover.a * hover));
         let (cx, cy) = button.center();
         ui.icon(
-            ICON_CLOSE,
+            icons::CLOSE,
             cx,
             cy,
             ICON_SIZE,
@@ -104,7 +101,7 @@ impl StudioPanel {
                         ui,
                         t,
                         plus,
-                        ICON_PLUS,
+                        icons::PLUS,
                         16.0,
                         Action::Scene(SceneAction::New),
                     );
@@ -127,9 +124,9 @@ impl StudioPanel {
             ui.rect(wash, 8.0, t.hover.with_alpha(t.hover.a * hover));
             let open = self.is_open(row.section);
             let chevron = if open {
-                ICON_CHEVRON_DOWN
+                icons::CHEVRON_DOWN
             } else {
-                ICON_CHEVRON_RIGHT
+                icons::CHEVRON_RIGHT
             };
             let cy = header.y + HEADER_H / 2.0;
             ui.icon(chevron, header.x + PAD + 6.0, cy, 15.0, t.text_dim);
