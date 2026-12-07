@@ -95,7 +95,20 @@ impl ApplicationHandler for Shell {
                     }
                 }
             }
-            WindowEvent::RedrawRequested => self.render(),
+            WindowEvent::RedrawRequested => {
+                self.render();
+                if let Some(button) = self.pending_window_button.take() {
+                    use luminifex_domain::window_chrome::WindowButton as B;
+                    self.run_window_command(
+                        event_loop,
+                        match button {
+                            B::Minimize => WindowCommand::Minimize,
+                            B::Maximize => WindowCommand::ToggleMaximize,
+                            B::Close => WindowCommand::Close,
+                        },
+                    );
+                }
+            }
             WindowEvent::CursorMoved { position, .. } => {
                 let scale = f64::from(self.ui_scale);
                 self.pointer.pos = Some(((position.x / scale) as f32, (position.y / scale) as f32));

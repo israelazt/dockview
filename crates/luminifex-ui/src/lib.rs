@@ -11,22 +11,19 @@ mod hud_cards;
 pub mod icons;
 pub mod input;
 pub mod motion;
-pub mod navbar;
 mod options;
-pub mod rail;
 pub mod rec;
 pub mod scene_editor;
 pub mod settings;
+pub mod shell;
 pub mod snip;
 pub mod source_picker;
 mod stats_data;
-pub mod strip;
 pub mod studio;
 pub mod studio_status;
 #[cfg(test)]
 mod test_model;
 pub mod text;
-pub mod titlebar;
 pub mod toast;
 
 use clip::{clip_quad, ClipRect};

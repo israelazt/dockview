@@ -20,7 +20,7 @@ impl Shell {
                 let command = pos.and_then(|p| self.chrome_input.press(&chrome, p, now_ms));
                 // The navigation row is the interface's own, like the content.
                 let on_frame = pos.is_some_and(|(x, y)| {
-                    !matches!(chrome.zone_at(x, y), Zone::Content | Zone::Nav | Zone::Rail)
+                    !matches!(chrome.zone_at(x, y), Zone::Content | Zone::Nav)
                 });
                 if on_frame {
                     self.chrome_held = true;
@@ -52,16 +52,15 @@ impl Shell {
         };
         // Settings has a view of its own: only it and the tabs can be pointed at.
         let pointer = if self.core.mode() == luminifex_domain::navigation::AppMode::Settings {
-            self.settings_page.wants_pointer() || self.navbar.wants_pointer()
+            self.settings_page.wants_pointer() || self.header.wants_pointer()
         } else {
             self.controls.wants_pointer()
                 || self.studio.wants_pointer()
                 || self.side.wants_pointer()
                 || self.canvas_bar.wants_pointer()
-                || self.navbar.wants_pointer()
+                || self.header.wants_pointer()
                 || self.hud.wants_pointer()
                 || self.source_picker.wants_pointer()
-                || self.rail.wants_pointer()
         };
         let frame = self
             .cursor_phys

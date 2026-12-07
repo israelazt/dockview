@@ -34,11 +34,8 @@ use luminifex_ui::canvas_bar::CanvasBar;
 use luminifex_ui::controls::Controls;
 use luminifex_ui::hud::Hud;
 use luminifex_ui::input::Pointer;
-use luminifex_ui::navbar::NavBar;
-use luminifex_ui::rail::Rail;
 use luminifex_ui::scene_editor::SceneEditor;
 use luminifex_ui::source_picker::SourcePicker;
-use luminifex_ui::strip::ShortcutStrip;
 use luminifex_ui::studio::{Scope, StudioPanel, StudioSection};
 use luminifex_ui::toast::{ToastHost, ToastKind};
 use luminifex_ui::Ui;
@@ -113,11 +110,9 @@ pub struct Shell {
     /// only in a wide window (otherwise the panel lists them).
     side: StudioPanel,
     /// The tabs and the status under the title bar.
-    navbar: NavBar,
-    /// The icon rail on the left.
-    rail: Rail,
-    /// The shortcuts above the content.
-    strip: ShortcutStrip,
+    header: luminifex_ui::shell::header::Header,
+    /// Where the links of the header were drawn (physical pixels).
+    header_links: [luminifex_domain::layout::Rect; 4],
     /// The readouts over the picture in the viewer.
     hud: Hud,
     /// The list of sources that opens under the source card of the readouts.
@@ -134,6 +129,8 @@ pub struct Shell {
     cursor_phys: Option<(f32, f32)>,
     /// The press that is going on began on the frame, so the content never saw it.
     chrome_held: bool,
+    /// A window button the keyboard pressed, to carry out with the event loop.
+    pending_window_button: Option<luminifex_domain::window_chrome::WindowButton>,
     /// When the shell started: the clock the double click is measured on.
     started: Instant,
 }
@@ -196,9 +193,8 @@ impl Shell {
             settings_page,
             studio,
             side,
-            navbar: NavBar::new(),
-            rail: Rail::new(),
-            strip: ShortcutStrip::new(),
+            header: luminifex_ui::shell::header::Header::new(),
+            header_links: luminifex_domain::window_chrome::NO_LINKS,
             hud: Hud::new(),
             source_picker: SourcePicker::new(),
             hud_moving: false,
@@ -207,6 +203,7 @@ impl Shell {
             chrome_input: ChromeInput::default(),
             cursor_phys: None,
             chrome_held: false,
+            pending_window_button: None,
             started: Instant::now(),
         }
     }
@@ -222,7 +219,7 @@ impl Shell {
             scale: self.ui_scale,
             maximized,
             fullscreen: self.motion.layout_fullscreen(),
-            rail_out: self.studio.openness(),
+            links: self.header_links,
         }
     }
 
@@ -268,16 +265,15 @@ impl Shell {
         }
     }
 
-    /// The pointer as the navigation row sees it: relative to the row, and only
-    /// while it is over the row.
-    pub(super) fn nav_pointer(&self, chrome: &Chrome) -> Pointer {
-        let over_nav = self
+    /// The pointer as the header sees it: in window coordinates, and only
+    /// while it is over the header's links.
+    pub(super) fn header_pointer(&self, chrome: &Chrome) -> Pointer {
+        let over = self
             .cursor_phys
             .is_some_and(|(x, y)| chrome.zone_at(x, y) == Zone::Nav);
-        let bar = chrome.bar_height() / self.ui_scale.max(0.1);
         Pointer {
-            pos: if over_nav && !self.chrome_held {
-                self.pointer.pos.map(|(x, y)| (x, y - bar))
+            pos: if over && !self.chrome_held {
+                self.pointer.pos
             } else {
                 None
             },
@@ -285,40 +281,18 @@ impl Shell {
         }
     }
 
-    /// The pointer as the icon rail sees it: relative to the rail, and only
-    /// while it is over it.
-    pub(super) fn rail_pointer(&self, chrome: &Chrome) -> Pointer {
-        let over_rail = self
-            .cursor_phys
-            .is_some_and(|(x, y)| chrome.zone_at(x, y) == Zone::Rail);
-        let top = (chrome.bar_height() + chrome.nav_height()) / self.ui_scale.max(0.1);
-        // While it slides, its icons are that much to the left.
-        let slide =
-            luminifex_domain::window_chrome::RAIL_WIDTH * (1.0 - chrome.rail_out.clamp(0.0, 1.0));
-        Pointer {
-            pos: if over_rail && !self.chrome_held {
-                self.pointer.pos.map(|(x, y)| (x + slide, y - top))
-            } else {
-                None
-            },
-            ..self.pointer
-        }
-    }
-
-    /// The pointer as the content sees it: below the title bar, and gone while
-    /// it is over the frame (the bar, its buttons or a resize edge).
+    /// The pointer as the content sees it: below the header, and gone while it
+    /// is over the frame (the header, its buttons or a resize edge).
     pub(super) fn content_pointer(&self, chrome: &Chrome) -> Pointer {
         let over_frame = self
             .cursor_phys
             .is_some_and(|(x, y)| chrome.zone_at(x, y) != Zone::Content);
-        let scale = self.ui_scale.max(0.1);
-        let bar = (chrome.bar_height() + chrome.nav_height() + chrome.strip_height()) / scale;
-        let rail = chrome.rail_width() / scale;
+        let top = chrome.header_height() / self.ui_scale.max(0.1);
         Pointer {
             pos: if over_frame || self.chrome_held {
                 None
             } else {
-                self.pointer.pos.map(|(x, y)| (x - rail, y - bar))
+                self.pointer.pos.map(|(x, y)| (x, y - top))
             },
             ..self.pointer
         }

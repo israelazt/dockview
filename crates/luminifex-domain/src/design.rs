@@ -67,12 +67,12 @@ mod tests {
     }
 
     #[test]
-    fn the_minimum_window_fits_the_frame_and_the_panel_with_room_for_a_picture() {
+    fn the_minimum_window_fits_the_header_and_the_panel_with_room_for_a_picture() {
         use crate::layout::PANEL_WIDTH;
-        use crate::window_chrome::{NAV_HEIGHT, RAIL_WIDTH, STRIP_HEIGHT, TITLE_BAR_HEIGHT};
+        use crate::window_chrome::HEADER_HEIGHT;
         let (w, h) = MIN_WINDOW;
-        let picture_w = w - RAIL_WIDTH - PANEL_WIDTH;
-        let picture_h = h - TITLE_BAR_HEIGHT - NAV_HEIGHT - STRIP_HEIGHT;
+        let picture_w = w - PANEL_WIDTH;
+        let picture_h = h - HEADER_HEIGHT;
         assert!(picture_w >= 480.0, "{picture_w}");
         assert!(picture_h >= 360.0, "{picture_h}");
     }

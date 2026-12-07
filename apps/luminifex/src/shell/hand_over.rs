@@ -7,10 +7,6 @@ impl Shell {
     /// and gives them to the core, in the order the pieces are on screen.
     pub(super) fn hand_over_actions(&mut self) {
         let actions = self.controls.take_actions();
-        if let Some(section) = self.rail.take_studio_request() {
-            self.studio.open_section(section);
-            self.side.open_section(section);
-        }
         let editor = self.scene_editor.take_actions();
         for action in actions
             .into_iter()
@@ -18,8 +14,7 @@ impl Shell {
             .chain(self.source_picker.take_actions())
             .chain(self.canvas_bar.take_actions())
             .chain(self.settings_page.take_actions())
-            .chain(self.navbar.take_actions())
-            .chain(self.rail.take_actions())
+            .chain(self.header.take_actions())
             .chain(self.studio.take_actions())
             .chain(self.side.take_actions())
             .chain(editor)

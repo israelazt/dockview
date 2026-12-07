@@ -1,26 +1,28 @@
-//! The frame of the window, which is ours (no system title bar): how tall the
-//! title bar is, where its three buttons are, and what the pointer is over at
-//! any point (the content, the bar, a button or a resize edge). Plain
-//! arithmetic in physical pixels, so it is tested without a window.
+//! The frame of the window, which is ours (no system title bar): the header of
+//! 4 rem with the four modes and the three window buttons, and what the
+//! pointer is over at any point (the content, the header, a link, a button or a
+//! resize edge). Plain arithmetic in physical pixels, so it is tested without a
+//! window.
 
 use crate::layout::Rect;
 
-/// Height of the title bar in logical pixels.
-pub const TITLE_BAR_HEIGHT: f32 = 34.0;
-/// Height of the navigation row under the title bar, in logical pixels.
-pub const NAV_HEIGHT: f32 = 44.0;
-/// Height of the shortcuts strip above the content, in logical pixels.
-pub const STRIP_HEIGHT: f32 = 30.0;
-/// Width of the icon rail on the left, in logical pixels.
-pub const RAIL_WIDTH: f32 = 52.0;
-/// Width of each of the three window buttons in logical pixels.
-pub const BUTTON_WIDTH: f32 = 46.0;
+/// Height of the header in logical pixels (4 rem).
+pub const HEADER_HEIGHT: f32 = 64.0;
+/// Height of the right piece of the header, where the window buttons are
+/// (3 rem).
+pub const PIECE_HEIGHT: f32 = 48.0;
+/// Width of each of the three window buttons in logical pixels (3 rem).
+pub const BUTTON_WIDTH: f32 = 48.0;
+/// Space between the window buttons in logical pixels (1 rem).
+pub const BUTTON_GAP: f32 = 16.0;
 /// Thickness of the strip along each edge that resizes the window, in logical
 /// pixels.
 pub const RESIZE_BAND: f32 = 6.0;
 /// How far along an edge a corner reaches, in logical pixels (corners are
 /// easier to grab than the thin band).
 pub const CORNER_REACH: f32 = 14.0;
+/// How many links the header has: one per mode.
+pub const LINKS: usize = 4;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WindowButton {
@@ -53,16 +55,12 @@ pub enum Edge {
 pub enum Zone {
     /// The rest of the window: the application itself.
     Content,
-    /// The free part of the title bar: dragging it moves the window.
-    TitleBar,
+    /// The free part of the header: dragging it moves the window.
+    Header,
     Button(WindowButton),
     Resize(Edge),
-    /// The navigation row under the bar: the interface answers there.
+    /// A link to a mode, in the header: the interface answers there.
     Nav,
-    /// The icon rail on the left, under the row.
-    Rail,
-    /// The shortcuts strip above the content: only to be read.
-    Strip,
 }
 
 /// The shape the mouse cursor takes over a zone.
@@ -101,107 +99,53 @@ pub struct Chrome {
     /// Interface scale (physical pixels per logical pixel).
     pub scale: f32,
     pub maximized: bool,
-    /// Full screen shows only the content: no bar and no resize edges.
+    /// Full screen shows only the content: no header and no resize edges.
     pub fullscreen: bool,
-    /// How far the icon rail is out, from 0 (not there: the viewer gives all
-    /// its width to the picture) to 1 (fully there, with the Studio panel
-    /// open). It follows the opening of the panel, so it slides in and out.
-    pub rail_out: f32,
+    /// Where the links of the header were drawn last (physical pixels): the
+    /// interface knows, because it measures the texts.
+    pub links: [Rect; LINKS],
 }
+
+/// No link anywhere: before the first frame.
+pub const NO_LINKS: [Rect; LINKS] = [Rect {
+    x: 0.0,
+    y: 0.0,
+    w: 0.0,
+    h: 0.0,
+}; LINKS];
 
 impl Chrome {
     fn px(&self, logical: f32) -> f32 {
         (logical * self.scale.max(0.1)).round()
     }
 
-    /// Height of the title bar in physical pixels (0 in full screen).
-    pub fn bar_height(&self) -> f32 {
+    /// Height of the header in physical pixels (0 in full screen).
+    pub fn header_height(&self) -> f32 {
         if self.fullscreen {
             0.0
         } else {
-            self.px(TITLE_BAR_HEIGHT)
+            self.px(HEADER_HEIGHT)
         }
     }
 
-    /// The title bar, or `None` in full screen.
-    pub fn bar(&self) -> Option<Rect> {
+    /// The header, or `None` in full screen.
+    pub fn header(&self) -> Option<Rect> {
         (!self.fullscreen).then(|| Rect {
             x: 0.0,
             y: 0.0,
             w: self.size.0 as f32,
-            h: self.bar_height(),
+            h: self.header_height(),
         })
     }
 
-    /// Height of the navigation row in physical pixels (0 in full screen).
-    pub fn nav_height(&self) -> f32 {
-        if self.fullscreen {
-            0.0
-        } else {
-            self.px(NAV_HEIGHT)
-        }
-    }
-
-    /// The navigation row, just under the bar, or `None` in full screen.
-    pub fn nav(&self) -> Option<Rect> {
-        (!self.fullscreen).then(|| Rect {
-            x: 0.0,
-            y: self.bar_height(),
-            w: self.size.0 as f32,
-            h: self.nav_height(),
-        })
-    }
-
-    /// Width of the icon rail in physical pixels (0 in full screen).
-    pub fn rail_width(&self) -> f32 {
-        if self.fullscreen {
-            0.0
-        } else {
-            (self.px(RAIL_WIDTH) * self.rail_out.clamp(0.0, 1.0)).round()
-        }
-    }
-
-    /// The icon rail, on the left under the row, or `None` when it is not out.
-    pub fn rail(&self) -> Option<Rect> {
-        let top = self.bar_height() + self.nav_height();
-        (self.rail_width() > 0.0).then(|| Rect {
-            x: 0.0,
-            y: top,
-            w: self.rail_width(),
-            h: (self.size.1 as f32 - top).max(0.0),
-        })
-    }
-
-    /// Height of the shortcuts strip in physical pixels (0 in full screen).
-    pub fn strip_height(&self) -> f32 {
-        if self.fullscreen {
-            0.0
-        } else {
-            self.px(STRIP_HEIGHT)
-        }
-    }
-
-    /// The shortcuts strip: right of the rail (all the width when there is no
-    /// rail), under the row. `None` in full screen.
-    pub fn strip(&self) -> Option<Rect> {
-        let left = self.rail_width();
-        (!self.fullscreen).then(|| Rect {
-            x: left,
-            y: self.bar_height() + self.nav_height(),
-            w: (self.size.0 as f32 - left).max(0.0),
-            h: self.strip_height(),
-        })
-    }
-
-    /// Everything right of the rail and below the bar, the row and the strip:
-    /// where the application draws.
+    /// Everything under the header: where the application draws when it does
+    /// not go under the header too.
     pub fn content(&self) -> Rect {
-        let top = self.bar_height() + self.nav_height() + self.strip_height();
-        let left = self.rail_width();
+        let top = self.header_height();
         Rect {
-            x: left,
+            x: 0.0,
             y: top,
-            w: (self.size.0 as f32 - left).max(0.0),
+            w: self.size.0 as f32,
             h: (self.size.1 as f32 - top).max(0.0),
         }
     }
@@ -211,17 +155,17 @@ impl Chrome {
         if self.fullscreen {
             return None;
         }
-        let width = self.px(BUTTON_WIDTH);
+        let (width, gap) = (self.px(BUTTON_WIDTH), self.px(BUTTON_GAP));
         let slot = match button {
             WindowButton::Minimize => 2.0,
             WindowButton::Maximize => 1.0,
             WindowButton::Close => 0.0,
         };
         Some(Rect {
-            x: self.size.0 as f32 - width * (slot + 1.0),
+            x: self.size.0 as f32 - width * (slot + 1.0) - gap * slot,
             y: 0.0,
             w: width,
-            h: self.bar_height(),
+            h: self.px(PIECE_HEIGHT),
         })
     }
 
@@ -231,7 +175,7 @@ impl Chrome {
     }
 
     /// What is under the physical point `(x, y)`. Resize edges win over the
-    /// bar and its buttons, so the top edge of the window can be grabbed.
+    /// header, so the top edge of the window can be grabbed.
     pub fn zone_at(&self, x: f32, y: f32) -> Zone {
         let (w, h) = (self.size.0 as f32, self.size.1 as f32);
         if x < 0.0 || y < 0.0 || x >= w || y >= h {
@@ -242,22 +186,16 @@ impl Chrome {
                 return Zone::Resize(edge);
             }
         }
-        if y < self.bar_height() {
+        if y < self.header_height() {
             for button in WindowButton::ALL {
                 if self.button(button).is_some_and(|r| r.contains(x, y)) {
                     return Zone::Button(button);
                 }
             }
-            return Zone::TitleBar;
-        }
-        if y < self.bar_height() + self.nav_height() {
-            return Zone::Nav;
-        }
-        if x < self.rail_width() {
-            return Zone::Rail;
-        }
-        if y < self.bar_height() + self.nav_height() + self.strip_height() {
-            return Zone::Strip;
+            if self.links.iter().any(|r| r.contains(x, y)) {
+                return Zone::Nav;
+            }
+            return Zone::Header;
         }
         Zone::Content
     }
@@ -296,146 +234,86 @@ impl Chrome {
 mod tests {
     use super::*;
 
+    /// A header whose first link is at x 100..200 and the rest follow.
+    fn links() -> [Rect; LINKS] {
+        let mut out = NO_LINKS;
+        for (i, r) in out.iter_mut().enumerate() {
+            *r = Rect {
+                x: 100.0 + 100.0 * i as f32,
+                y: 0.0,
+                w: 100.0,
+                h: HEADER_HEIGHT,
+            };
+        }
+        out
+    }
+
     fn chrome() -> Chrome {
         Chrome {
             size: (1280, 720),
             scale: 1.0,
             maximized: false,
             fullscreen: false,
-            rail_out: 1.0,
+            links: links(),
         }
     }
 
     #[test]
-    fn the_bar_is_34_logical_pixels_and_scales() {
-        assert_eq!(chrome().bar_height(), 34.0);
+    fn the_header_is_four_rem_high() {
+        assert_eq!(chrome().header_height(), 64.0);
+        assert_eq!(HEADER_HEIGHT, crate::design::rem(4.0));
         let hi = Chrome {
             scale: 2.0,
             ..chrome()
         };
-        assert_eq!(hi.bar_height(), 68.0);
-        assert_eq!(hi.bar().unwrap().h, 68.0);
-        assert_eq!(hi.nav().unwrap().y, 68.0);
-        assert_eq!(hi.content().y, 68.0 + 2.0 * (NAV_HEIGHT + STRIP_HEIGHT));
-        assert_eq!(
-            hi.content().h,
-            720.0 - 68.0 - 2.0 * (NAV_HEIGHT + STRIP_HEIGHT)
-        );
+        assert_eq!(hi.header_height(), 128.0);
+        assert_eq!(hi.header().unwrap().h, 128.0);
+        assert_eq!(hi.content().y, 128.0);
+        assert_eq!(hi.content().h, 720.0 - 128.0);
     }
 
     #[test]
-    fn the_buttons_sit_at_the_right_end_in_order_and_do_not_overlap() {
+    fn the_buttons_sit_at_the_right_end_in_order_with_a_rem_between_them() {
         let c = chrome();
         let min = c.button(WindowButton::Minimize).unwrap();
         let max = c.button(WindowButton::Maximize).unwrap();
         let close = c.button(WindowButton::Close).unwrap();
         assert_eq!(close.x + close.w, 1280.0);
-        assert_eq!(max.x + max.w, close.x);
-        assert_eq!(min.x + min.w, max.x);
-        assert_eq!((close.w, close.h), (46.0, 34.0));
+        assert_eq!(max.x + max.w + BUTTON_GAP, close.x);
+        assert_eq!(min.x + min.w + BUTTON_GAP, max.x);
+        assert_eq!((close.w, close.h), (48.0, 48.0));
     }
 
     #[test]
-    fn each_part_of_the_bar_answers_for_itself() {
+    fn the_free_part_of_the_header_drags_the_window() {
         let c = chrome();
-        assert_eq!(c.zone_at(600.0, 17.0), Zone::TitleBar);
-        assert_eq!(c.zone_at(20.0, 17.0), Zone::TitleBar);
-        assert_eq!(c.zone_at(1250.0, 17.0), Zone::Button(WindowButton::Close));
-        assert_eq!(
-            c.zone_at(1210.0, 17.0),
-            Zone::Button(WindowButton::Maximize)
-        );
-        assert_eq!(
-            c.zone_at(1160.0, 17.0),
-            Zone::Button(WindowButton::Minimize)
-        );
-        assert_eq!(c.zone_at(1100.0, 17.0), Zone::TitleBar);
+        assert_eq!(c.zone_at(20.0, 30.0), Zone::Header, "before the links");
+        assert_eq!(c.zone_at(700.0, 30.0), Zone::Header, "after the links");
+        // Under the right piece, below its 3 rem, the header is free too.
+        assert_eq!(c.zone_at(1250.0, 56.0), Zone::Header);
         assert_eq!(c.zone_at(600.0, 300.0), Zone::Content);
     }
 
     #[test]
-    fn the_navigation_row_sits_under_the_bar_and_answers_for_itself() {
+    fn links_and_buttons_do_not_drag() {
         let c = chrome();
-        assert_eq!(c.nav().unwrap().y, 34.0);
-        assert_eq!(c.nav().unwrap().h, NAV_HEIGHT);
-        assert_eq!(c.zone_at(600.0, 40.0), Zone::Nav);
-        assert_eq!(c.zone_at(600.0, 77.0), Zone::Nav);
-        assert_eq!(c.zone_at(600.0, 78.0), Zone::Strip);
-        assert_eq!(c.zone_at(600.0, 78.0 + STRIP_HEIGHT - 1.0), Zone::Strip);
-        assert_eq!(c.zone_at(600.0, 78.0 + STRIP_HEIGHT), Zone::Content);
-        assert_eq!(c.content().y, 34.0 + NAV_HEIGHT + STRIP_HEIGHT);
-        assert_eq!(c.content().h, 720.0 - 34.0 - NAV_HEIGHT - STRIP_HEIGHT);
-    }
-
-    #[test]
-    fn without_the_panel_there_is_no_rail_and_the_content_has_the_width() {
-        let c = Chrome {
-            rail_out: 0.0,
-            ..chrome()
-        };
-        assert!(c.rail().is_none());
-        assert_eq!(c.rail_width(), 0.0);
-        assert_eq!(c.zone_at(20.0, 300.0), Zone::Content);
-        assert_eq!(c.content().x, 0.0);
-        assert_eq!(c.content().w, 1280.0);
-        assert_eq!(c.strip().unwrap().x, 0.0, "the strip takes the whole width");
-        assert_eq!(c.strip().unwrap().w, 1280.0);
-        // The bar and the row do not depend on it.
-        assert_eq!(c.zone_at(600.0, 40.0), Zone::Nav);
-    }
-
-    #[test]
-    fn while_it_slides_the_rail_and_the_content_share_the_width_in_proportion() {
-        let half = Chrome {
-            rail_out: 0.5,
-            ..chrome()
-        };
-        assert_eq!(half.rail_width(), 26.0);
-        assert_eq!(half.rail().unwrap().w, 26.0);
-        assert_eq!(half.content().x, 26.0);
-        assert_eq!(half.content().w, 1280.0 - 26.0);
-        assert_eq!(half.zone_at(20.0, 300.0), Zone::Rail);
-        assert_eq!(half.zone_at(30.0, 300.0), Zone::Content);
-        // Out of range values are held to 0..1.
-        let over = Chrome {
-            rail_out: 3.0,
-            ..chrome()
-        };
-        assert_eq!(over.rail_width(), RAIL_WIDTH);
-    }
-
-    #[test]
-    fn the_rail_is_on_the_left_under_the_row_and_the_content_is_what_is_left() {
-        let c = chrome();
-        let rail = c.rail().unwrap();
+        assert_eq!(c.zone_at(150.0, 30.0), Zone::Nav);
+        assert_eq!(c.zone_at(450.0, 30.0), Zone::Nav);
+        assert_eq!(c.zone_at(1250.0, 20.0), Zone::Button(WindowButton::Close));
         assert_eq!(
-            (rail.x, rail.y, rail.w),
-            (0.0, 34.0 + NAV_HEIGHT, RAIL_WIDTH)
+            c.zone_at(1190.0, 20.0),
+            Zone::Button(WindowButton::Maximize)
         );
-        assert_eq!(rail.h, 720.0 - 34.0 - NAV_HEIGHT);
-        // The strip starts where the rail ends and runs to the right edge.
-        let strip = c.strip().unwrap();
         assert_eq!(
-            (strip.x, strip.y, strip.h),
-            (RAIL_WIDTH, 34.0 + NAV_HEIGHT, STRIP_HEIGHT)
+            c.zone_at(1130.0, 20.0),
+            Zone::Button(WindowButton::Minimize)
         );
-        assert_eq!(strip.w, 1280.0 - RAIL_WIDTH);
-        assert_eq!(c.zone_at(20.0, 300.0), Zone::Rail);
-        assert_eq!(c.zone_at(RAIL_WIDTH - 1.0, 300.0), Zone::Rail);
-        assert_eq!(c.zone_at(RAIL_WIDTH, 300.0), Zone::Content);
-        assert_eq!(c.content().x, RAIL_WIDTH);
-        assert_eq!(c.content().w, 1280.0 - RAIL_WIDTH);
-        // The row runs over the rail, and the left edge still resizes.
-        assert_eq!(c.zone_at(20.0, 60.0), Zone::Nav);
-        assert_eq!(c.zone_at(2.0, 300.0), Zone::Resize(Edge::Left));
-        let hi = Chrome { scale: 2.0, ..c };
-        assert_eq!(hi.content().x, RAIL_WIDTH * 2.0);
-        // The side edges still resize from the row.
-        assert_eq!(c.zone_at(2.0, 60.0), Zone::Resize(Edge::Left));
+        // The gap between two buttons is free.
+        assert_eq!(c.zone_at(1220.0, 20.0), Zone::Header);
     }
 
     #[test]
-    fn the_edges_and_corners_resize_and_win_over_the_bar() {
+    fn the_edges_and_corners_resize_and_win_over_the_header() {
         let c = chrome();
         assert_eq!(c.zone_at(640.0, 2.0), Zone::Resize(Edge::Top));
         assert_eq!(c.zone_at(640.0, 717.0), Zone::Resize(Edge::Bottom));
@@ -449,8 +327,8 @@ mod tests {
         assert_eq!(c.zone_at(10.0, 2.0), Zone::Resize(Edge::TopLeft));
         assert_eq!(c.zone_at(2.0, 10.0), Zone::Resize(Edge::TopLeft));
         assert_eq!(c.zone_at(20.0, 2.0), Zone::Resize(Edge::Top));
-        // Just inside the band, the bar answers again.
-        assert_eq!(c.zone_at(640.0, 7.0), Zone::TitleBar);
+        // Just inside the band, the header answers again.
+        assert_eq!(c.zone_at(640.0, 7.0), Zone::Header);
         assert_eq!(c.zone_at(1250.0, 7.0), Zone::Button(WindowButton::Close));
     }
 
@@ -461,7 +339,7 @@ mod tests {
             ..chrome()
         };
         assert_eq!(hi.zone_at(640.0, 10.0), Zone::Resize(Edge::Top));
-        assert_eq!(hi.zone_at(640.0, 13.0), Zone::TitleBar);
+        assert_eq!(hi.zone_at(640.0, 13.0), Zone::Header);
     }
 
     #[test]
@@ -471,8 +349,8 @@ mod tests {
             ..chrome()
         };
         assert!(!c.resizable());
-        assert_eq!(c.zone_at(640.0, 1.0), Zone::TitleBar);
-        assert_eq!(c.zone_at(1.0, 300.0), Zone::Rail);
+        assert_eq!(c.zone_at(640.0, 1.0), Zone::Header);
+        assert_eq!(c.zone_at(1.0, 300.0), Zone::Content);
         assert_eq!(c.zone_at(1279.0, 1.0), Zone::Button(WindowButton::Close));
     }
 
@@ -482,13 +360,11 @@ mod tests {
             fullscreen: true,
             ..chrome()
         };
-        assert!(c.bar().is_none());
+        assert!(c.header().is_none());
         assert!(c.button(WindowButton::Close).is_none());
         assert_eq!(c.zone_at(640.0, 1.0), Zone::Content);
         assert_eq!(c.zone_at(1279.0, 1.0), Zone::Content);
-        assert_eq!(c.zone_at(600.0, 40.0), Zone::Content);
-        assert!(c.nav().is_none() && c.rail().is_none() && c.strip().is_none());
-        assert_eq!(c.zone_at(20.0, 300.0), Zone::Content);
+        assert_eq!(c.zone_at(150.0, 30.0), Zone::Content);
         assert_eq!(c.content().x, 0.0);
         assert_eq!(c.content().y, 0.0);
         assert_eq!(c.content().h, 720.0);
@@ -524,7 +400,7 @@ mod tests {
             Zone::Resize(Edge::BottomLeft).cursor(),
             ChromeCursor::ResizeNeSw
         );
-        assert_eq!(Zone::TitleBar.cursor(), ChromeCursor::Default);
+        assert_eq!(Zone::Header.cursor(), ChromeCursor::Default);
         assert_eq!(
             Zone::Button(WindowButton::Close).cursor(),
             ChromeCursor::Default

@@ -67,7 +67,7 @@ impl ChromeInput {
                 None
             }
             Zone::Resize(edge) => Some(WindowCommand::Resize(edge)),
-            Zone::TitleBar => {
+            Zone::Header => {
                 let double = self.last_bar_press.is_some_and(|(at, from)| {
                     now_ms.saturating_sub(at) <= DOUBLE_CLICK_MS
                         && (pos.0 - from.0).abs() <= DOUBLE_CLICK_SLOP
@@ -81,8 +81,8 @@ impl ChromeInput {
                     Some(WindowCommand::Drag)
                 }
             }
-            // The navigation row, the rail and the content are the interface's own.
-            Zone::Nav | Zone::Rail | Zone::Strip | Zone::Content => None,
+            // The links and the content are the interface's own.
+            Zone::Nav | Zone::Content => None,
         }
     }
 
@@ -100,7 +100,7 @@ impl ChromeInput {
 
     /// The right button went down at `pos`.
     pub fn press_right(&mut self, chrome: &Chrome, pos: (f32, f32)) -> Option<WindowCommand> {
-        matches!(chrome.zone_at(pos.0, pos.1), Zone::TitleBar).then_some(WindowCommand::Menu)
+        matches!(chrome.zone_at(pos.0, pos.1), Zone::Header).then_some(WindowCommand::Menu)
     }
 
     /// The pointer left the window or the window lost focus: nothing is held.
@@ -120,12 +120,12 @@ mod tests {
             scale: 1.0,
             maximized: false,
             fullscreen: false,
-            rail_out: 1.0,
+            links: crate::window_chrome::NO_LINKS,
         }
     }
 
     const CLOSE: (f32, f32) = (1250.0, 17.0);
-    const MAX: (f32, f32) = (1210.0, 17.0);
+    const MAX: (f32, f32) = (1190.0, 17.0);
     const BAR: (f32, f32) = (600.0, 17.0);
 
     #[test]
@@ -141,9 +141,9 @@ mod tests {
             input.release(&c, Some(MAX)),
             Some(WindowCommand::ToggleMaximize)
         );
-        input.press(&c, (1160.0, 17.0), 0);
+        input.press(&c, (1130.0, 17.0), 0);
         assert_eq!(
-            input.release(&c, Some((1160.0, 17.0))),
+            input.release(&c, Some((1130.0, 17.0))),
             Some(WindowCommand::Minimize)
         );
     }
@@ -218,8 +218,17 @@ mod tests {
             Some(WindowCommand::Resize(Edge::BottomLeft))
         );
         assert_eq!(input.press(&c, (640.0, 300.0), 0), None);
-        // The navigation row under the bar belongs to the interface.
-        assert_eq!(input.press(&c, (640.0, 60.0), 0), None);
+        // A link of the header belongs to the interface.
+        let linked = Chrome {
+            links: [crate::layout::Rect {
+                x: 600.0,
+                y: 0.0,
+                w: 100.0,
+                h: 64.0,
+            }; 4],
+            ..c
+        };
+        assert_eq!(input.press(&linked, (640.0, 30.0), 0), None);
     }
 
     #[test]

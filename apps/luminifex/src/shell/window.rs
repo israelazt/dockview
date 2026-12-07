@@ -3,8 +3,8 @@
 use luminifex_domain::render_plan::{render_plan, video_frame_due};
 use luminifex_domain::view::RecState;
 use luminifex_ui::input::Pointer;
+use luminifex_ui::shell::header::ButtonState;
 use luminifex_ui::studio::{route_pointer, Scope};
-use luminifex_ui::titlebar::TitleBarState;
 
 use super::*;
 
@@ -67,27 +67,21 @@ impl Shell {
         self.studio_openness = self.studio.openness();
         // The rail slides with the panel, so the frame is read after it moved.
         let chrome = self.chrome();
-        let bar_px = chrome.bar_height();
-        let bar_state = TitleBarState {
+        let buttons = ButtonState {
             hover: self.chrome_input.hover(),
             pressed: self.chrome_input.pressed(),
             maximized: chrome.maximized,
         };
         let pointer = self.content_pointer(&chrome);
-        let nav_pointer = self.nav_pointer(&chrome);
-        let rail_pointer = self.rail_pointer(&chrome);
+        let header_pointer = self.header_pointer(&chrome);
         let scale = self.ui_scale;
         let window_size = self.window.as_ref().map_or((1, 1), |w| {
             let size = w.inner_size();
             (size.width, size.height)
         });
-        // Below the title bar and the navigation row: the content has the rest
-        // of the window.
-        let top_px = bar_px + chrome.nav_height();
-        let rail_px = chrome.rail_width();
-        // The shortcuts strip sits above the content, right of the rail.
-        let strip_px = chrome.strip_height();
-        let content_top_px = top_px + strip_px;
+        // Below the header: the content has the rest of the window.
+        let rail_px = 0.0_f32;
+        let content_top_px = chrome.header_height();
         let content_size = (
             (window_size.0 as f32 - rail_px).max(1.0) as u32,
             (window_size.1 as f32 - content_top_px).max(1.0) as u32,
@@ -159,18 +153,6 @@ impl Shell {
             self.last_video_shown = now;
         }
 
-        // The icon of the section the panel is showing, if it shows one.
-        let rail_active = model.studio_visible().then(|| {
-            [
-                StudioSection::Sources,
-                StudioSection::Audio,
-                StudioSection::Stats,
-                StudioSection::Scenes,
-            ]
-            .into_iter()
-            .find(|s| self.studio.shows(*s) || self.side.shows(*s))
-        });
-        let rail_active = rail_active.flatten();
         let (ui, controls) = (&mut self.ui, &mut self.controls);
         let (scene_editor, edit_mods) = (&mut self.scene_editor, &self.edit_mods);
         let studio = &mut self.studio;
@@ -179,9 +161,7 @@ impl Shell {
         let source_picker = &mut self.source_picker;
         // The readouts show in the viewer: no panel, not in full screen.
         let hud_show = model.hud && !model.mode.shows_panel() && !model.fullscreen;
-        let navbar = &mut self.navbar;
-        let rail = &mut self.rail;
-        let strip = &mut self.strip;
+        let header = &mut self.header;
         let canvas_bar = &mut self.canvas_bar;
         let stats = self.core.stats();
         // Where the camera's picture goes (logical pixels of the window).
@@ -329,16 +309,12 @@ impl Shell {
                     &model,
                     &chrome,
                     frame::Parts {
-                        navbar,
-                        rail,
-                        strip,
-                        nav_pointer: &nav_pointer,
-                        rail_pointer: &rail_pointer,
-                        rail_active,
-                        bar_state: &bar_state,
+                        header,
+                        pointer: &header_pointer,
+                        buttons,
+                        stats,
                     },
                     scale,
-                    dt,
                 );
                 ui.set_opacity(1.0);
             }
@@ -369,10 +345,17 @@ impl Shell {
         self.rendered_any = true;
         self.pointer.end_frame();
         self.hand_over_actions();
-        if self.rail.take_log_request() {
-            if let Some(path) = crate::os::default_log_path() {
-                crate::os::reveal_file(&path);
-            }
+        if let Some(links) = self.header.link_rects() {
+            self.header_links = links.map(|r| luminifex_domain::layout::Rect {
+                x: r.x * scale,
+                y: r.y * scale,
+                w: r.w * scale,
+                h: r.h * scale,
+            });
+        }
+        if let Some(button) = self.header.take_window_button() {
+            // The keyboard pressed a window button.
+            self.pending_window_button = Some(button);
         }
         self.apply_host_requests();
         self.update_cursor();

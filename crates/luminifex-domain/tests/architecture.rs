@@ -305,13 +305,7 @@ const MODE_MODULES: [(&str, &[&str]); 3] = [
     ),
     (
         "the Studio",
-        &[
-            "studio",
-            "studio_status",
-            "canvas_bar",
-            "scene_editor",
-            "rail",
-        ],
+        &["studio", "studio_status", "canvas_bar", "scene_editor"],
     ),
     ("Settings", &["settings"]),
 ];
