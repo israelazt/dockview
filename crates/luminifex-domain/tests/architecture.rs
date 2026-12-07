@@ -407,3 +407,37 @@ fn the_mode_guard_reads_paths_inside_braces_too() {
     assert_eq!(crate_paths_in("use crate::input::Pointer;"), ["input"]);
     assert!(crate_paths_in("let x = 1;").is_empty());
 }
+
+/// The components of `arena/` can move to a shared crate untouched: they know
+/// nothing of the screens of the program, of its view model or of its name.
+#[test]
+fn the_arena_components_know_nothing_of_luminifex() {
+    const FORBIDDEN: [&str; 10] = [
+        "crate::controls",
+        "crate::studio",
+        "crate::settings",
+        "crate::hud",
+        "crate::rec",
+        "crate::viewer",
+        "crate::creator",
+        "luminifex_domain::view",
+        "Luminifex",
+        "luminifex-ui",
+    ];
+    let mut files = Vec::new();
+    rust_files(
+        &workspace().join("crates/luminifex-ui/src/arena"),
+        &mut files,
+    );
+    assert!(!files.is_empty(), "the folder arena/ is gone");
+    for path in files {
+        let text = fs::read_to_string(&path).unwrap();
+        for word in FORBIDDEN {
+            assert!(
+                !text.contains(word),
+                "{} mentions `{word}`: arena/ cannot depend on the screens",
+                path.display()
+            );
+        }
+    }
+}

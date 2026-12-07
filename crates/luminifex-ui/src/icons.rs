@@ -114,3 +114,12 @@ pub const VOLUME_LOW: char = '\u{e1aa}';
 
 /// `volume-x`
 pub const VOLUME_MUTE: char = '\u{e1ac}';
+
+/// `circle`
+pub const CIRCLE: char = '\u{e076}';
+
+/// `folder`
+pub const FOLDER: char = '\u{e0d7}';
+
+/// `sliders-horizontal`
+pub const SLIDERS: char = '\u{e29a}';

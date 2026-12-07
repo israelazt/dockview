@@ -1,6 +1,7 @@
 //! Immediate-mode drawing layer: shapes and text are queued as vertices in
 //! logical pixels and drawn on the GPU (by the platform) on top of the video.
 
+pub mod arena;
 pub mod canvas_bar;
 mod clip;
 pub mod controls;
@@ -262,6 +263,14 @@ impl Ui {
             0.0,
             color,
         );
+    }
+
+    /// A filled circle centred on `(cx, cy)`. The only round thing of the
+    /// design is the icon of recording, and only `arena/record_icon.rs` may
+    /// call this.
+    pub fn disc(&mut self, cx: f32, cy: f32, diameter: f32, color: Color) {
+        let r = Rect::new(cx - diameter / 2.0, cy - diameter / 2.0, diameter, diameter);
+        self.rect(r, diameter / 2.0, color);
     }
 
     /// Arena has no shadows: this draws nothing. It goes in the last block of
