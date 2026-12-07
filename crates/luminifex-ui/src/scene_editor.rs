@@ -227,7 +227,7 @@ impl SceneEditor {
 
     /// The grid over the picture, faint enough to leave the picture readable.
     fn draw_grid(ui: &mut Ui, m: &Model, picture: &Picture) {
-        let color = m.theme.text.with_alpha(0.16);
+        let color = m.theme.ink.with_alpha(0.16);
         for x in grid_lines(true) {
             let sx = picture.x + x * picture.w;
             ui.rect(Rect::new(sx - 0.5, picture.y, 1.0, picture.h), color);
@@ -275,7 +275,7 @@ impl SceneEditor {
             let (ax, ay) = handle.anchor();
             let (cx, cy) = (x + ax * w, y + ay * h);
             let spot = Rect::new(cx - HANDLE / 2.0, cy - HANDLE / 2.0, HANDLE, HANDLE);
-            ui.panel(spot, t.text, t.accent, 1.5);
+            ui.panel(spot, t.ink, t.accent, 1.5);
         }
         // Guides across the whole picture, on top of everything else.
         let g = self.active_guides(m, mods);

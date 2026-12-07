@@ -138,7 +138,7 @@ impl StudioPanel {
             x + 16.0,
             cy,
             17.0,
-            if on { t.error } else { t.text_dim },
+            if on { t.rec_dot } else { t.ink_dim },
         );
         let title_h = ui.measure("Ag", SWITCH_TITLE).1;
         ui.text(
@@ -146,12 +146,12 @@ impl StudioPanel {
             x + 36.0,
             cy - title_h / 2.0,
             SWITCH_TITLE,
-            t.text,
+            t.ink,
         );
         y += ROW_H + 4.0;
 
         for line in &text.status {
-            ui.text(line, x, y, SMALL, t.text_dim);
+            ui.text(line, x, y, SMALL, t.ink_dim);
             y += STATUS_LINE;
         }
         y += 10.0;
@@ -161,7 +161,7 @@ impl StudioPanel {
         self.stepper(ui, m, (x, y, w));
         y += STEPPER_H + 6.0;
         for line in &text.hint {
-            ui.text(line, x, y, HINT, t.text_dim);
+            ui.text(line, x, y, HINT, t.ink_dim);
             y += HINT_LINE;
         }
         y += GAP;
@@ -191,7 +191,7 @@ impl StudioPanel {
             "{size}",
             &size_label(recording_bytes_per_hour(r.bitrate_mbps)),
         );
-        ui.text(&per_hour, x, y, HINT, t.text_dim);
+        ui.text(&per_hour, x, y, HINT, t.ink_dim);
         y += 16.0 + GAP;
 
         // Save a clip and record.
@@ -216,7 +216,7 @@ impl StudioPanel {
 
         // The folder, with a button to open it and one to choose another.
         let path = fit_text(ui, &r.folder, HINT, w);
-        ui.text(&path, x, y, HINT, t.text_dim);
+        ui.text(&path, x, y, HINT, t.ink_dim);
         y += 16.0 + 6.0;
         let half = (w - 8.0) / 2.0;
         self.folder_button(
@@ -240,7 +240,7 @@ impl StudioPanel {
     /// `[ - ]  30 s  [ + ]` on a track.
     fn stepper(&mut self, ui: &mut Ui, m: &Model, (x, y, w): (f32, f32, f32)) {
         let t = &m.theme;
-        ui.rect(Rect::new(x, y, w, STEPPER_H), t.segment_track);
+        ui.rect(Rect::new(x, y, w, STEPPER_H), t.panel2_studio);
         for (icon, delta, bx) in [
             (icons::MINUS, -1, x + 4.0),
             (icons::PLUS, 1, x + w - 4.0 - STEP_BUTTON),
@@ -253,9 +253,9 @@ impl StudioPanel {
             );
             let hit = self.item(button, Action::ReplayLength(delta));
             let hover = self.hover_amount(hit);
-            ui.rect(button, t.hover.with_alpha(t.hover.a * hover));
+            ui.rect(button, t.wash.with_alpha(t.wash.a * hover));
             let (cx, cy) = button.center();
-            ui.icon(icon, cx, cy, 15.0, t.text);
+            ui.icon(icon, cx, cy, 15.0, t.ink);
         }
         let value = duration_label(m.replay.keep_seconds);
         let style = TextStyle::new(16.0, Weight::SemiBold).tabular();
@@ -265,7 +265,7 @@ impl StudioPanel {
             x + (w - value_w) / 2.0,
             y + (STEPPER_H - value_h) / 2.0,
             style,
-            t.text,
+            t.ink,
         );
     }
 
@@ -322,7 +322,7 @@ impl StudioPanel {
         let fill = if recording { t.rec } else { t.panel2_studio };
         ui.rect(rect, fill);
         if hover > 0.002 {
-            ui.rect(rect, t.hover.with_alpha(t.hover.a * hover));
+            ui.rect(rect, t.wash.with_alpha(t.wash.a * hover));
         }
         let ink = if recording { t.on_rec } else { t.ink };
         let label_w = ui.measure(label, BUTTON_LABEL).0 + 44.0;
@@ -353,9 +353,9 @@ impl StudioPanel {
         let rect = Rect::new(x, y, w, ROW_H);
         let hit = self.item(rect, action);
         let hover = self.hover_amount(hit);
-        ui.rect(rect, t.segment_track);
+        ui.rect(rect, t.panel2_studio);
         if hover > 0.002 {
-            ui.rect(rect, t.hover.with_alpha(t.hover.a * hover));
+            ui.rect(rect, t.wash.with_alpha(t.wash.a * hover));
         }
         let style = TextStyle::new(16.0, Weight::SemiBold);
         let label_w = ui.measure(label, style).0;
@@ -363,9 +363,9 @@ impl StudioPanel {
         let start = x + (w - label_w - icon_w) / 2.0;
         let cy = y + ROW_H / 2.0;
         if with_icon {
-            ui.icon(icons::FOLDER_OPEN, start + 8.0, cy, 15.0, t.text_dim);
+            ui.icon(icons::FOLDER_OPEN, start + 8.0, cy, 15.0, t.ink_dim);
         }
         let line_h = ui.measure("Ag", style).1;
-        ui.text(label, start + icon_w, cy - line_h / 2.0, style, t.text);
+        ui.text(label, start + icon_w, cy - line_h / 2.0, style, t.ink);
     }
 }

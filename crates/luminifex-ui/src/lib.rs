@@ -445,15 +445,15 @@ mod tests {
     fn drawing_outside_the_clip_is_dropped_and_across_it_is_cut() {
         let mut ui = ui();
         ui.set_clip(Some(Rect::new(0.0, 0.0, 100.0, 100.0)));
-        ui.rect(Rect::new(300.0, 300.0, 50.0, 50.0), Theme::dark().text);
+        ui.rect(Rect::new(300.0, 300.0, 50.0, 50.0), Theme::dark().ink);
         assert!(ui.vertices().is_empty(), "outside: nothing is drawn");
 
-        ui.rect(Rect::new(80.0, 10.0, 60.0, 20.0), Theme::dark().text);
+        ui.rect(Rect::new(80.0, 10.0, 60.0, 20.0), Theme::dark().ink);
         assert_eq!(ui.vertices().len(), 6);
         assert!(ui.vertices().iter().all(|v| v.pos[0] <= 100.0));
 
         ui.set_clip(None);
-        ui.rect(Rect::new(300.0, 300.0, 50.0, 50.0), Theme::dark().text);
+        ui.rect(Rect::new(300.0, 300.0, 50.0, 50.0), Theme::dark().ink);
         assert_eq!(ui.vertices().len(), 12, "without a clip it draws again");
     }
 
@@ -464,10 +464,10 @@ mod tests {
         ui.set_offset(10.0, 0.0);
         ui.set_clip(Some(Rect::new(0.0, 0.0, 50.0, 50.0)));
         // Logical 70..80 + offset 10 = 80..90: outside the clip (10..60).
-        ui.rect(Rect::new(70.0, 0.0, 10.0, 10.0), Theme::dark().text);
+        ui.rect(Rect::new(70.0, 0.0, 10.0, 10.0), Theme::dark().ink);
         assert!(ui.vertices().is_empty());
         ui.begin((2560, 1440), 2.0);
-        ui.rect(Rect::new(500.0, 500.0, 10.0, 10.0), Theme::dark().text);
+        ui.rect(Rect::new(500.0, 500.0, 10.0, 10.0), Theme::dark().ink);
         assert_eq!(ui.vertices().len(), 6, "a new frame has no clip");
     }
 
@@ -499,14 +499,14 @@ mod tests {
     #[test]
     fn a_rect_is_two_triangles() {
         let mut ui = ui();
-        ui.rect(Rect::new(10.0, 10.0, 100.0, 40.0), Theme::dark().text);
+        ui.rect(Rect::new(10.0, 10.0, 100.0, 40.0), Theme::dark().ink);
         assert_eq!(ui.vertices().len(), 6);
     }
 
     #[test]
     fn rect_quad_covers_its_bounds_with_an_antialiasing_margin() {
         let mut ui = ui();
-        ui.rect(Rect::new(10.0, 20.0, 100.0, 40.0), Theme::dark().text);
+        ui.rect(Rect::new(10.0, 20.0, 100.0, 40.0), Theme::dark().ink);
         let xs: Vec<f32> = ui.vertices().iter().map(|v| v.pos[0]).collect();
         let (min, max) = (
             xs.iter().cloned().fold(f32::MAX, f32::min),
@@ -522,7 +522,7 @@ mod tests {
     fn scale_converts_logical_to_physical_pixels() {
         let mut ui = Ui::new();
         ui.begin((2560, 1440), 2.0);
-        ui.rect(Rect::new(10.0, 10.0, 100.0, 40.0), Theme::dark().text);
+        ui.rect(Rect::new(10.0, 10.0, 100.0, 40.0), Theme::dark().ink);
         assert_eq!(ui.vertices()[0].shape[0], 100.0); // half of 200 px
         assert_eq!(ui.logical_size(), (1280.0, 720.0));
     }
@@ -530,9 +530,9 @@ mod tests {
     #[test]
     fn a_rectangle_has_square_corners_and_only_the_disc_is_round() {
         let mut ui = ui();
-        ui.rect(Rect::new(0.0, 0.0, 100.0, 20.0), Theme::dark().text);
+        ui.rect(Rect::new(0.0, 0.0, 100.0, 20.0), Theme::dark().ink);
         assert_eq!(ui.vertices()[0].shape[2], 0.0);
-        ui.disc(50.0, 50.0, 20.0, Theme::dark().text);
+        ui.disc(50.0, 50.0, 20.0, Theme::dark().ink);
         assert_eq!(ui.vertices().last().unwrap().shape[2], 10.0);
     }
 
@@ -540,7 +540,7 @@ mod tests {
     fn text_emits_one_quad_per_visible_glyph_and_returns_its_width() {
         let mut ui = ui();
         let style = TextStyle::new(13.0, Weight::Medium);
-        let width = ui.text("Live", 0.0, 0.0, style, Theme::dark().text);
+        let width = ui.text("Live", 0.0, 0.0, style, Theme::dark().ink);
         assert_eq!(ui.vertices().len(), 4 * 6);
         assert!(width > 10.0);
         assert!(ui.vertices().iter().all(|v| v.shape[2] < 0.0));
@@ -550,7 +550,7 @@ mod tests {
     fn spaces_draw_nothing() {
         let mut ui = ui();
         let style = TextStyle::new(13.0, Weight::Medium);
-        ui.text("a b", 0.0, 0.0, style, Theme::dark().text);
+        ui.text("a b", 0.0, 0.0, style, Theme::dark().ink);
         assert_eq!(ui.vertices().len(), 2 * 6);
     }
 
@@ -592,37 +592,42 @@ mod tests {
     fn panel_draws_border_then_fill() {
         let mut ui = ui();
         let t = Theme::dark();
-        ui.panel(Rect::new(0.0, 0.0, 50.0, 50.0), t.surface, t.border, 1.0);
+        ui.panel(
+            Rect::new(0.0, 0.0, 50.0, 50.0),
+            t.panel,
+            t.field_border,
+            1.0,
+        );
         assert_eq!(ui.vertices().len(), 12);
-        assert_eq!(ui.vertices()[0].color, t.border.to_array());
-        assert_eq!(ui.vertices()[6].color, t.surface.to_array());
+        assert_eq!(ui.vertices()[0].color, t.field_border.to_array());
+        assert_eq!(ui.vertices()[6].color, t.panel.to_array());
     }
 
     #[test]
     fn offset_translates_shapes_and_text_and_resets_each_frame() {
         let mut ui = ui();
-        ui.rect(Rect::new(10.0, 10.0, 20.0, 20.0), Theme::dark().text);
+        ui.rect(Rect::new(10.0, 10.0, 20.0, 20.0), Theme::dark().ink);
         let plain = ui.vertices()[0].pos;
         ui.begin((1280, 720), 1.0);
         ui.set_offset(5.0, 7.0);
-        ui.rect(Rect::new(10.0, 10.0, 20.0, 20.0), Theme::dark().text);
+        ui.rect(Rect::new(10.0, 10.0, 20.0, 20.0), Theme::dark().ink);
         let moved = ui.vertices()[0].pos;
         assert_eq!((moved[0] - plain[0], moved[1] - plain[1]), (5.0, 7.0));
         ui.begin((1280, 720), 1.0);
-        ui.rect(Rect::new(10.0, 10.0, 20.0, 20.0), Theme::dark().text);
+        ui.rect(Rect::new(10.0, 10.0, 20.0, 20.0), Theme::dark().ink);
         assert_eq!(ui.vertices()[0].pos, plain);
     }
 
     #[test]
     fn the_top_inset_pushes_drawing_down_and_shortens_the_window() {
         let mut ui = ui();
-        ui.rect(Rect::new(10.0, 10.0, 20.0, 20.0), Theme::dark().text);
+        ui.rect(Rect::new(10.0, 10.0, 20.0, 20.0), Theme::dark().ink);
         let plain = ui.vertices()[0].pos;
         ui.begin((1280, 720), 1.0);
         let height = ui.logical_size().1;
         ui.set_inset_top(34.0);
         assert_eq!(ui.logical_size().1, height - 34.0);
-        ui.rect(Rect::new(10.0, 10.0, 20.0, 20.0), Theme::dark().text);
+        ui.rect(Rect::new(10.0, 10.0, 20.0, 20.0), Theme::dark().ink);
         let moved = ui.vertices()[0].pos;
         assert_eq!((moved[0] - plain[0], moved[1] - plain[1]), (0.0, 34.0));
         // A new frame starts without it.
@@ -643,13 +648,13 @@ mod tests {
     #[test]
     fn the_left_inset_pushes_drawing_right_and_narrows_the_window() {
         let mut ui = ui();
-        ui.rect(Rect::new(10.0, 10.0, 20.0, 20.0), Theme::dark().text);
+        ui.rect(Rect::new(10.0, 10.0, 20.0, 20.0), Theme::dark().ink);
         let plain = ui.vertices()[0].pos;
         ui.begin((1280, 720), 1.0);
         let width = ui.logical_size().0;
         ui.set_inset_left(52.0);
         assert_eq!(ui.logical_size().0, width - 52.0);
-        ui.rect(Rect::new(10.0, 10.0, 20.0, 20.0), Theme::dark().text);
+        ui.rect(Rect::new(10.0, 10.0, 20.0, 20.0), Theme::dark().ink);
         let moved = ui.vertices()[0].pos;
         assert_eq!((moved[0] - plain[0], moved[1] - plain[1]), (52.0, 0.0));
         ui.begin((1280, 720), 1.0);

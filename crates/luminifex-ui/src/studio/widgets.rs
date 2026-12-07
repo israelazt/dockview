@@ -43,7 +43,7 @@ impl StudioPanel {
 
     /// A small dim title above a group of controls; returns its height.
     pub(super) fn caption(&self, ui: &mut Ui, t: &Theme, text: &str, x: f32, y: f32) -> f32 {
-        ui.text(text, x, y, CAPTION, t.text_dim);
+        ui.text(text, x, y, CAPTION, t.ink_dim);
         LABEL_H
     }
 
@@ -92,7 +92,7 @@ impl StudioPanel {
             let hit = self.item(segment, action);
             let hover = self.hover_amount(hit);
             if i != selected && hover > 0.002 {
-                ui.rect(segment, t.hover.with_alpha((t.hover.a * hover).min(1.0)));
+                ui.rect(segment, t.wash.with_alpha((t.wash.a * hover).min(1.0)));
             }
             let color = if i == selected { t.on_accent } else { t.ink };
             let text = fit_text(ui, label, CHOICE, segment_w - 8.0);
@@ -133,7 +133,7 @@ impl StudioPanel {
                 x + 10.0,
                 y + (ROW_H - line_h) / 2.0,
                 ROW_TEXT,
-                t.text_dim,
+                t.ink_dim,
             );
             return ROW_H;
         }
@@ -145,7 +145,7 @@ impl StudioPanel {
             let chosen = selected == Some(i);
             let face = Rect::new(x, top, w, ROW_H - SPLIT);
             ui.rect(face, if chosen { t.panel2_studio } else { t.panel });
-            ui.rect(face, t.hover.with_alpha(t.hover.a * hover));
+            ui.rect(face, t.wash.with_alpha(t.wash.a * hover));
             let label = fit_text(ui, name, ROW_TEXT, w - 20.0 - 28.0);
             ui.text(
                 &label,

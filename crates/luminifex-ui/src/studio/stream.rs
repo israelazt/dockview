@@ -83,22 +83,22 @@ impl StudioPanel {
 
         // What it is doing.
         let dot = if s.state == StreamState::Live {
-            t.error
+            t.rec_dot
         } else if going {
-            t.warn
+            t.alert_ink
         } else {
-            t.text_dim
+            t.ink_dim
         };
         ui.rect(Rect::new(x, y + 6.0, 8.0, 8.0), dot);
         let sentence = fit_text(ui, &status_sentence(m), STATUS, w - 18.0);
-        ui.text(&sentence, x + 16.0, y, STATUS, t.text);
+        ui.text(&sentence, x + 16.0, y, STATUS, t.ink);
         y += STATUS_LINE;
         if shows_health(m) {
             let (text, health) = health_sentence(m);
             let color = match health {
-                StreamHealth::Good => t.text_dim,
-                StreamHealth::Weak => t.warn,
-                StreamHealth::Poor => t.error,
+                StreamHealth::Good => t.ink_dim,
+                StreamHealth::Weak => t.alert_ink,
+                StreamHealth::Poor => t.rec_dot,
             };
             let line = fit_text(ui, &text, HINT, w - 16.0);
             ui.text(&line, x + 16.0, y, HINT, color);
@@ -189,11 +189,11 @@ impl StudioPanel {
         ) + GAP;
         if let Some((text, remark, _)) = advice_sentence(m) {
             let line = fit_text(ui, &text, HINT, w);
-            ui.text(&line, x, y - GAP + 2.0, HINT, t.text_dim);
+            ui.text(&line, x, y - GAP + 2.0, HINT, t.ink_dim);
             y += HINT_LINE;
             if let Some(remark) = remark {
                 for line in wrap_text(ui, &remark, HINT, w).iter().take(REMARK_LINES) {
-                    ui.text(line, x, y - GAP + 2.0, HINT, t.warn);
+                    ui.text(line, x, y - GAP + 2.0, HINT, t.alert_ink);
                     y += HINT_LINE;
                 }
             }
@@ -216,7 +216,7 @@ impl StudioPanel {
             .iter()
             .take(HINT_LINES as usize)
         {
-            ui.text(line, x, y, HINT, t.text_dim);
+            ui.text(line, x, y, HINT, t.ink_dim);
             y += HINT_LINE;
         }
     }
@@ -251,11 +251,11 @@ impl StudioPanel {
         let border = if typing.is_some() {
             t.accent_ink
         } else {
-            t.border
+            t.field_border
         };
-        ui.panel(field, t.surface_solid, border, 1.0);
+        ui.panel(field, t.panel, border, 1.0);
         if typing.is_none() && hover > 0.002 {
-            ui.rect(field, t.hover.with_alpha(t.hover.a * hover));
+            ui.rect(field, t.wash.with_alpha(t.wash.a * hover));
         }
         let line_h = ui.measure("Ag", FIELD).1;
         let (text_x, room) = (x + 10.0, w - 20.0);
@@ -272,7 +272,7 @@ impl StudioPanel {
                 let (typed, before) = (mask(&typed), mask(&before_caret));
                 // The end of what was typed is what stays in view.
                 let shown = tail_that_fits(ui, &typed, room - 4.0);
-                ui.text(&shown, text_x, ty, FIELD, t.text);
+                ui.text(&shown, text_x, ty, FIELD, t.ink);
                 let hidden = typed.chars().count() - shown.chars().count();
                 let before_visible: String = before.chars().skip(hidden).collect();
                 let caret_x = text_x + ui.measure(&before_visible, FIELD).0;
@@ -281,11 +281,11 @@ impl StudioPanel {
             None => match value {
                 Some(v) => {
                     let line = fit_text(ui, v, FIELD, room);
-                    ui.text(&line, text_x, ty, FIELD, t.text);
+                    ui.text(&line, text_x, ty, FIELD, t.ink);
                 }
                 None => {
                     let line = fit_text(ui, hint, FIELD, room);
-                    ui.text(&line, text_x, ty, FIELD, t.text_dim);
+                    ui.text(&line, text_x, ty, FIELD, t.ink_dim);
                 }
             },
         }

@@ -158,17 +158,11 @@ impl StudioPanel {
         let row = Rect::new(x, y, w, ROW_H);
         let hit = self.item(row, action);
         let hover = self.hover_amount(hit);
-        ui.rect(row, t.hover.with_alpha(t.hover.a * hover));
-        ui.icon(icon, x + 18.0, y + ROW_H / 2.0, 15.0, t.text_dim);
+        ui.rect(row, t.wash.with_alpha(t.wash.a * hover));
+        ui.icon(icon, x + 18.0, y + ROW_H / 2.0, 15.0, t.ink_dim);
         let line_h = ui.measure("Ag", ROW_TEXT).1;
         let text = fit_text(ui, label, ROW_TEXT, w - 38.0 - 10.0);
-        ui.text(
-            &text,
-            x + 38.0,
-            y + (ROW_H - line_h) / 2.0,
-            ROW_TEXT,
-            t.text,
-        );
+        ui.text(&text, x + 38.0, y + (ROW_H - line_h) / 2.0, ROW_TEXT, t.ink);
         ROW_H
     }
 }

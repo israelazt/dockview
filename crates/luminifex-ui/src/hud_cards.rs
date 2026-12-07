@@ -39,18 +39,18 @@ pub(super) fn source_name(m: &Model) -> String {
 
 pub(super) fn status_color(t: &Theme, status: StatusKind) -> Color {
     match status {
-        StatusKind::Live => t.brand,
-        StatusKind::Connecting => t.warn,
-        StatusKind::Problem => t.error,
-        StatusKind::Idle => t.text_dim,
+        StatusKind::Live => t.accent_ink,
+        StatusKind::Connecting => t.alert_ink,
+        StatusKind::Problem => t.rec_dot,
+        StatusKind::Idle => t.ink_dim,
     }
 }
 
 pub(super) fn tier_color(t: &Theme, tier: LatencyTier) -> Color {
     match tier {
         LatencyTier::UltraLow | LatencyTier::Low => t.accent_ink,
-        LatencyTier::Medium => t.warn,
-        LatencyTier::High => t.error,
+        LatencyTier::Medium => t.alert_ink,
+        LatencyTier::High => t.rec_dot,
     }
 }
 
@@ -71,7 +71,7 @@ pub(super) fn cards(m: &Model, stats: &Stats) -> Vec<Card> {
     out.push(Card {
         pieces: vec![
             Piece::Dot(status_color(t, m.status)),
-            Piece::Stack(source_name(m), detail, t.text),
+            Piece::Stack(source_name(m), detail, t.ink),
             Piece::Chevron,
         ],
     });
@@ -86,12 +86,12 @@ pub(super) fn cards(m: &Model, stats: &Stats) -> Vec<Card> {
                 Some(tr(lang, tier.label()).to_string()),
             )
         }
-        None => ("…".to_string(), t.text_dim, None),
+        None => ("…".to_string(), t.ink_dim, None),
     };
     let mut latency = vec![Piece::Stack(
         value,
         tr(lang, Key::HudLatency).to_string(),
-        t.text,
+        t.ink,
     )];
     if let Some(tag) = tag {
         latency.push(Piece::Line(tag, color));
@@ -110,22 +110,26 @@ pub(super) fn cards(m: &Model, stats: &Stats) -> Vec<Card> {
         Piece::Stack(
             or_dots(format!("{:.0} fps", stats.shown_fps)),
             tr(lang, Key::Shown).to_string(),
-            t.text,
+            t.ink,
         ),
         Piece::Divider,
         Piece::Stack(
             m.nav.drops_text(lang),
             tr(lang, Key::HudDrops).to_string(),
-            if m.nav.is_dropping() { t.warn } else { t.text },
+            if m.nav.is_dropping() {
+                t.alert_ink
+            } else {
+                t.ink
+            },
         ),
         Piece::Divider,
-        Piece::Stack(format!("{:.0} MB", stats.memory_mb), "RAM".into(), t.text),
+        Piece::Stack(format!("{:.0} MB", stats.memory_mb), "RAM".into(), t.ink),
         Piece::Divider,
-        Piece::Stack(or_dots(cpu), "CPU".into(), t.text),
+        Piece::Stack(or_dots(cpu), "CPU".into(), t.ink),
     ];
     if let Some(ms) = stats.gpu_ms {
         perf.push(Piece::Divider);
-        perf.push(Piece::Stack(format!("{ms:.2} ms"), "GPU".into(), t.text));
+        perf.push(Piece::Stack(format!("{ms:.2} ms"), "GPU".into(), t.ink));
     }
     out.push(Card { pieces: perf });
 
@@ -141,21 +145,21 @@ fn replay_card(m: &Model) -> Card {
     let t = &m.theme;
     let lang = m.lang;
     let (key, dot) = match m.replay.state {
-        ReplayState::Recording => (Key::HudReplayArmed, t.brand),
-        ReplayState::Starting => (Key::HudReplayStarting, t.warn),
-        ReplayState::Off => (Key::HudReplayOff, t.text_dim),
-        ReplayState::Unavailable => (Key::HudReplayNone, t.error),
+        ReplayState::Recording => (Key::HudReplayArmed, t.accent_ink),
+        ReplayState::Starting => (Key::HudReplayStarting, t.alert_ink),
+        ReplayState::Off => (Key::HudReplayOff, t.ink_dim),
+        ReplayState::Unavailable => (Key::HudReplayNone, t.rec_dot),
     };
     let mut replay = vec![
         Piece::Dot(dot),
         Piece::Stack(
             tr(lang, key).to_string(),
             format!("{}s · {}", m.replay.keep_seconds, m.replay.hotkey),
-            t.text,
+            t.ink,
         ),
     ];
     if m.replay.hotkey.is_empty() {
-        replay[1] = Piece::Line(tr(lang, key).to_string(), t.text);
+        replay[1] = Piece::Line(tr(lang, key).to_string(), t.ink);
     }
     Card { pieces: replay }
 }

@@ -92,7 +92,7 @@ impl StudioPanel {
     ) {
         let hit = self.item(row, action);
         let hover = self.hover_amount(hit);
-        ui.rect(row, t.hover.with_alpha(t.hover.a * hover * 0.6));
+        ui.rect(row, t.wash.with_alpha(t.wash.a * hover * 0.6));
 
         let target = if on { 1.0 } else { 0.0 };
         let current = self.slide.get(key).copied().unwrap_or(target);

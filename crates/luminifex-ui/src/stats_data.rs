@@ -145,13 +145,13 @@ pub fn wrap_text(ui: &mut Ui, text: &str, style: TextStyle, max_w: f32) -> Vec<S
 
 pub(crate) fn tone_color(finding: Finding, theme: &Theme) -> luminifex_domain::theme::Color {
     match finding {
-        Finding::Healthy => theme.live,
-        Finding::NoVideo | Finding::VideoLost | Finding::AudioLost => theme.error,
+        Finding::Healthy => theme.dot_ready,
+        Finding::NoVideo | Finding::VideoLost | Finding::AudioLost => theme.rec_dot,
         Finding::NeedsUsb3
         | Finding::CaptureBelowMode
         | Finding::DroppingFrames
         | Finding::HighCpu
         | Finding::SlowGpu
-        | Finding::SwitchedToCompressed => theme.warn,
+        | Finding::SwitchedToCompressed => theme.alert_ink,
     }
 }

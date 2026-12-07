@@ -44,21 +44,15 @@ impl StudioPanel {
         if chosen {
             ui.rect(row, t.accent.with_alpha(0.16));
         }
-        ui.rect(row, t.hover.with_alpha(t.hover.a * hover));
+        ui.rect(row, t.wash.with_alpha(t.wash.a * hover));
 
         let eye = Rect::new(x, button_y, ICON_BUTTON, ICON_BUTTON);
         let hit = self.item(eye, Action::Scene(SceneAction::ToggleLayer(index)));
         let hover = self.hover_amount(hit);
-        ui.rect(eye, t.hover.with_alpha(t.hover.a * hover));
+        ui.rect(eye, t.wash.with_alpha(t.wash.a * hover));
         let (cx, cy) = eye.center();
         let icon = if visible { icons::EYE } else { icons::EYE_OFF };
-        ui.icon(
-            icon,
-            cx,
-            cy,
-            15.0,
-            if visible { t.text } else { t.text_dim },
-        );
+        ui.icon(icon, cx, cy, 15.0, if visible { t.ink } else { t.ink_dim });
 
         let mut right = x + w;
         if index > 0 {
@@ -117,13 +111,13 @@ impl StudioPanel {
                 right - tag_w - 6.0,
                 y + (ROW_H - line_h) / 2.0 + 1.0,
                 TAG,
-                t.text_dim,
+                t.ink_dim,
             );
             right -= tag_w + 14.0;
         }
         let text_x = x + ICON_BUTTON + 8.0;
         let label = fit_text(ui, name, ROW_TEXT, (right - text_x).max(0.0));
-        let color = if visible { t.text } else { t.text_dim };
+        let color = if visible { t.ink } else { t.ink_dim };
         ui.text(&label, text_x, y + (ROW_H - line_h) / 2.0, ROW_TEXT, color);
     }
 
@@ -139,8 +133,8 @@ impl StudioPanel {
     ) {
         let hit = self.item(rect, action);
         let hover = self.hover_amount(hit);
-        ui.rect(rect, t.hover.with_alpha(t.hover.a * hover));
+        ui.rect(rect, t.wash.with_alpha(t.wash.a * hover));
         let (cx, cy) = rect.center();
-        ui.icon(icon, cx, cy, size, t.text_dim);
+        ui.icon(icon, cx, cy, size, t.ink_dim);
     }
 }

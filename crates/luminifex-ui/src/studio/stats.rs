@@ -73,8 +73,8 @@ impl StudioPanel {
                 let room = (w - 10.0 - value_w - 12.0).max(0.0);
                 let label = fit_text(ui, label, VALUE, room);
                 let text_y = y + (ROW - line_h) / 2.0;
-                ui.text(&label, x + 10.0, text_y, VALUE, t.text_dim);
-                ui.text(value, x + w - value_w, text_y, VALUE, t.text);
+                ui.text(&label, x + 10.0, text_y, VALUE, t.ink_dim);
+                ui.text(value, x + w - value_w, text_y, VALUE, t.ink);
                 y += ROW;
             }
             y += GAP;
@@ -96,7 +96,7 @@ impl StudioPanel {
                     x + 10.0 + DOT,
                     y + i as f32 * FINDING_LINE,
                     NOTE,
-                    t.text,
+                    t.ink,
                 );
             }
             y += lines.len() as f32 * FINDING_LINE + FINDING_GAP;

@@ -232,7 +232,7 @@ impl SourcePicker {
             let rh = row_height(row);
             match row {
                 Row::Header(title) => {
-                    ui.text(title, rect.x + 16.0, top + 8.0, HEADER_TEXT, theme.text_dim);
+                    ui.text(title, rect.x + 16.0, top + 8.0, HEADER_TEXT, theme.ink_dim);
                 }
                 Row::Empty(text) => {
                     let r = Rect::new(rect.x + PAD, top, rect.w - PAD * 2.0, rh);
@@ -289,7 +289,7 @@ fn draw_row(ui: &mut Ui, theme: &Theme, label: &str, current: bool, over: bool, 
         ui.rect(r, theme.panel2_studio);
         ui.rect(Rect::new(r.x, r.y + r.h - 4.0, r.w, 4.0), theme.accent_ink);
     } else if over {
-        ui.rect(r, theme.hover);
+        ui.rect(r, theme.wash);
     }
     let text = fit(ui, label, r.w - 16.0 - 28.0);
     let (_, h) = ui.measure(&text, ROW_TEXT);

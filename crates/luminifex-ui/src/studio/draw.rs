@@ -18,7 +18,7 @@ impl StudioPanel {
     /// The card: rounded, with a fine border (its shadow is drawn by the window,
     /// with the air around the cards).
     pub(super) fn draw_frame(&self, ui: &mut Ui, t: &Theme, panel: Rect) {
-        ui.panel(panel, t.surface_solid, t.border, 1.0);
+        ui.panel(panel, t.panel, t.field_border, 1.0);
     }
 
     /// The title and the close button, over a line.
@@ -30,7 +30,7 @@ impl StudioPanel {
             panel.x + PAD,
             panel.y + (TOP_H - line_h) / 2.0,
             TITLE,
-            t.text,
+            t.ink,
         );
         let button = Rect::new(
             panel.x + panel.w - PAD - BUTTON,
@@ -40,18 +40,18 @@ impl StudioPanel {
         );
         self.register(PanelHit::Close, button);
         let hover = self.hover_amount(PanelHit::Close);
-        ui.rect(button, t.hover.with_alpha(t.hover.a * hover));
+        ui.rect(button, t.wash.with_alpha(t.wash.a * hover));
         let (cx, cy) = button.center();
         ui.icon(
             icons::CLOSE,
             cx,
             cy,
             ICON_SIZE,
-            lerp_color(t.text_dim, t.text, hover),
+            lerp_color(t.ink_dim, t.ink, hover),
         );
         ui.rect(
             Rect::new(panel.x, panel.y + TOP_H - 1.0, panel.w, 1.0),
-            t.border,
+            t.field_border,
         );
     }
 
@@ -83,7 +83,7 @@ impl StudioPanel {
                 header.w - 16.0,
                 HEADER_H - 6.0,
             );
-            ui.rect(wash, t.hover.with_alpha(t.hover.a * hover));
+            ui.rect(wash, t.wash.with_alpha(t.wash.a * hover));
             let open = self.is_open(row.section);
             let chevron = if open {
                 icons::CHEVRON_DOWN
@@ -91,18 +91,18 @@ impl StudioPanel {
                 icons::CHEVRON_RIGHT
             };
             let cy = header.y + HEADER_H / 2.0;
-            ui.icon(chevron, header.x + PAD + 6.0, cy, 15.0, t.text_dim);
+            ui.icon(chevron, header.x + PAD + 6.0, cy, 15.0, t.ink_dim);
             let line_h = ui.measure("Ag", SECTION).1;
             ui.text(
                 tr(m.lang, row.section.title()),
                 header.x + PAD + 26.0,
                 cy - line_h / 2.0,
                 SECTION,
-                t.text,
+                t.ink,
             );
             self.draw_section_body(ui, m, stats, row, header, list);
             let end = header.y + HEADER_H + row.body;
-            ui.rect(Rect::new(list.x, end - 1.0, list.w, 1.0), t.border);
+            ui.rect(Rect::new(list.x, end - 1.0, list.w, 1.0), t.field_border);
         }
     }
 
@@ -154,6 +154,6 @@ impl StudioPanel {
             return;
         };
         let bar = Rect::new(list.x + list.w - 6.0, list.y + offset, 3.0, length);
-        ui.rect(bar, t.text_dim.with_alpha(0.45));
+        ui.rect(bar, t.ink_dim.with_alpha(0.45));
     }
 }

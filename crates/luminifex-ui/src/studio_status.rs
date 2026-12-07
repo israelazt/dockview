@@ -53,7 +53,7 @@ pub fn data(m: &Model, stats: &Stats) -> StatusData {
     };
     let (latency, latency_color) = match stats.latency_ms.filter(|_| measured) {
         Some(ms) => (format!("{ms:.1}"), tier_color(t, latency_tier(ms))),
-        None => ("…".to_string(), t.text_dim),
+        None => ("…".to_string(), t.ink_dim),
     };
     let dropping = m.nav.is_dropping();
     StatusData {
@@ -63,7 +63,7 @@ pub fn data(m: &Model, stats: &Stats) -> StatusData {
             Figure {
                 value: fps,
                 label: "fps".into(),
-                color: t.text,
+                color: t.ink,
             },
             Figure {
                 value: latency,
@@ -73,7 +73,7 @@ pub fn data(m: &Model, stats: &Stats) -> StatusData {
             Figure {
                 value: m.nav.drops_text(m.lang),
                 label: tr(m.lang, Key::HudDrops).to_string(),
-                color: if dropping { t.warn } else { t.text },
+                color: if dropping { t.alert_ink } else { t.ink },
             },
         ],
     }
@@ -83,7 +83,7 @@ pub fn data(m: &Model, stats: &Stats) -> StatusData {
 pub fn draw(ui: &mut Ui, m: &Model, stats: &Stats, area: Rect) {
     let t = &m.theme;
     let d = data(m, stats);
-    ui.panel(area, t.surface_solid, t.border, 1.0);
+    ui.panel(area, t.panel, t.field_border, 1.0);
     let cy = area.y + area.h / 2.0;
     let line = |ui: &mut Ui, style| ui.measure("Ag", style).1;
     ui.rect(Rect::new(area.x + PAD, cy - 3.5, 7.0, 7.0), d.dot);
@@ -103,7 +103,7 @@ pub fn draw(ui: &mut Ui, m: &Model, stats: &Stats, area: Rect) {
     let (vh, lh) = (line(ui, VALUE), line(ui, LABEL));
     for (fig, x) in shown {
         let vw = ui.text(&fig.value, x, cy - vh / 2.0, VALUE, fig.color);
-        ui.text(&fig.label, x + vw + 4.0, cy - lh / 2.0, LABEL, t.text_dim);
+        ui.text(&fig.label, x + vw + 4.0, cy - lh / 2.0, LABEL, t.ink_dim);
     }
     let nh = line(ui, NAME);
     ui.set_clip(Some(Rect::new(
@@ -112,7 +112,7 @@ pub fn draw(ui: &mut Ui, m: &Model, stats: &Stats, area: Rect) {
         (right - left).max(0.0),
         area.h,
     )));
-    ui.text(&d.scene, left, cy - nh / 2.0, NAME, t.text);
+    ui.text(&d.scene, left, cy - nh / 2.0, NAME, t.ink);
     ui.set_clip(None);
 }
 
@@ -153,7 +153,7 @@ mod tests {
         assert_eq!(shown[0], ("60", "fps"));
         assert_eq!(shown[1], ("12.3", "ms"));
         assert_eq!(shown[2].0, "3.0");
-        assert_eq!(figures[2].color, m.theme.warn, "losses stand out");
+        assert_eq!(figures[2].color, m.theme.alert_ink, "losses stand out");
     }
 
     #[test]
@@ -162,6 +162,6 @@ mod tests {
         let figures = data(&m, &Stats::default()).figures;
         assert_eq!(figures[0].value, "…");
         assert_eq!(figures[1].value, "…");
-        assert_eq!(figures[1].color, m.theme.text_dim);
+        assert_eq!(figures[1].color, m.theme.ink_dim);
     }
 }

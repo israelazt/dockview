@@ -62,7 +62,7 @@ impl StudioPanel {
             x + w - percent_w,
             y + (ROW_H - line_h) / 2.0,
             VALUE,
-            t.text_dim,
+            t.ink_dim,
         );
         y += ROW_H + GAP;
 
@@ -129,9 +129,9 @@ impl StudioPanel {
             let button = Rect::new(bx, y, ROW_H, ROW_H);
             let hit = self.item(button, action);
             let hover = self.hover_amount(hit);
-            ui.rect(button, t.hover.with_alpha(t.hover.a * hover));
+            ui.rect(button, t.wash.with_alpha(t.wash.a * hover));
             let (cx, cy) = button.center();
-            ui.icon(icon, cx, cy, 14.0, t.text);
+            ui.icon(icon, cx, cy, 14.0, t.ink);
         }
         let text_w = ui.measure(&value, VALUE).0;
         ui.text(
@@ -139,7 +139,7 @@ impl StudioPanel {
             left + ROW_H + (value_w - text_w) / 2.0,
             y + (ROW_H - line_h) / 2.0,
             VALUE,
-            t.text,
+            t.ink,
         );
     }
 
@@ -153,9 +153,9 @@ impl StudioPanel {
         self.switch(ui, t, "mic", on, track, row, Action::ToggleMic);
         let icon = if on { icons::MIC } else { icons::MIC_OFF };
         let color = if m.mic.state == MicState::Live {
-            t.error
+            t.rec_dot
         } else {
-            t.text_dim
+            t.ink_dim
         };
         ui.icon(icon, x + 16.0, cy, 17.0, color);
         let line_h = ui.measure("Ag", SWITCH_TITLE).1;
@@ -164,7 +164,7 @@ impl StudioPanel {
             x + 36.0,
             cy - line_h / 2.0,
             SWITCH_TITLE,
-            t.text,
+            t.ink,
         );
         ROW_H
     }
@@ -175,7 +175,7 @@ impl StudioPanel {
         let bar = Rect::new(x + 10.0, y + (METER_H - 4.0) / 2.0, w - 20.0, 4.0);
         match m.mic.state {
             MicState::Live => {
-                ui.rect(bar, t.track);
+                ui.rect(bar, t.panel2_studio);
                 // The square root makes quiet sounds visible.
                 let filled = m.mic.level.clamp(0.0, 1.0).sqrt() * bar.w;
                 ui.rect(Rect::new(bar.x, bar.y, filled, bar.h), t.accent_ink);
@@ -187,11 +187,11 @@ impl StudioPanel {
                     bar.x,
                     y + (METER_H - line_h) / 2.0,
                     NOTE,
-                    t.error,
+                    t.rec_dot,
                 );
             }
             MicState::Off | MicState::Starting => {
-                ui.rect(bar, t.track.with_alpha(t.track.a * 0.5));
+                ui.rect(bar, t.panel2_studio.with_alpha(t.panel2_studio.a * 0.5));
             }
         }
         METER_H

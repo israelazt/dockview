@@ -179,7 +179,7 @@ impl Hud {
                 self.source = Some(rect);
                 self.source_hover = pointer.pos.is_some_and(|(px, py)| rect.contains(px, py));
                 if self.source_hover {
-                    ui.rect(rect, theme.hover);
+                    ui.rect(rect, theme.wash);
                 }
             }
             x += w + GAP;
@@ -274,7 +274,7 @@ fn draw_card(ui: &mut Ui, theme: &Theme, card: &Card, r: Rect) {
                 let gap = 0.0;
                 let y = mid - (th + gap + bh) / 2.0;
                 ui.text(&top, x, y, VALUE, *color);
-                ui.text(bottom, x, y + th + gap, LABEL, theme.text_dim);
+                ui.text(bottom, x, y + th + gap, LABEL, theme.ink_dim);
                 x += w.max(bw);
             }
             Piece::Line(text, color) => {
@@ -289,13 +289,7 @@ fn draw_card(ui: &mut Ui, theme: &Theme, card: &Card, r: Rect) {
                 x += chip.w;
             }
             Piece::Chevron => {
-                ui.icon(
-                    icons::CHEVRON_DOWN,
-                    x + 8.0 + 7.0,
-                    mid,
-                    14.0,
-                    theme.text_dim,
-                );
+                ui.icon(icons::CHEVRON_DOWN, x + 8.0 + 7.0, mid, 14.0, theme.ink_dim);
                 x += 8.0 + 14.0;
             }
             Piece::Divider => {

@@ -198,8 +198,8 @@ impl SnipChrome {
             r.y + r.h + 8.0
         };
         let chip = Rect::new(r.x, y, chip_w, chip_h);
-        ui.panel(chip, t.surface, t.border, 1.0);
-        ui.text(&text, chip.x + 9.0, chip.y + 5.0, CHIP, t.text);
+        ui.panel(chip, t.panel, t.field_border, 1.0);
+        ui.text(&text, chip.x + 9.0, chip.y + 5.0, CHIP, t.ink);
         let _ = v;
     }
 
@@ -240,7 +240,7 @@ impl SnipChrome {
         ui.set_opacity(eased);
         ui.set_offset(0.0, (1.0 - eased) * -14.0);
         let bar = logical(v.toolbar.back);
-        ui.panel(bar, t.surface, t.border, 1.0);
+        ui.panel(bar, t.panel, t.field_border, 1.0);
 
         // The indicator glides to the current mode's button.
         let current = index_of(v.mode) as f32;
@@ -259,16 +259,16 @@ impl SnipChrome {
             let (a, b) = (logical(first.1), logical(last.1));
             let k = at - at.floor();
             let lit = Rect::new(a.x + (b.x - a.x) * k, a.y, a.w, a.h);
-            ui.rect(lit, t.segment_active);
+            ui.rect(lit, t.accent);
         }
 
         for (i, (mode, rect)) in v.toolbar.buttons.iter().enumerate() {
             let r = logical(*rect);
             let (hover, press) = (v.hovered == Some(*mode), v.pressed == Some(*mode));
             let (h, p) = self.animate(i, hover, press, dt, animations);
-            let wash = t.hover.a * (h * 0.6 + 0.9 * p);
+            let wash = t.wash.a * (h * 0.6 + 0.9 * p);
             if wash > 0.002 && *mode != v.mode {
-                ui.rect(r, t.hover.with_alpha(wash.min(1.0)));
+                ui.rect(r, t.wash.with_alpha(wash.min(1.0)));
             }
             let chosen = (1.0 - (index_of(*mode) as f32 - at).abs()).clamp(0.0, 1.0);
             let idle = lerp_color(t.ink_dim, t.ink, h);
@@ -287,14 +287,14 @@ impl SnipChrome {
         let close = logical(v.toolbar.close);
         let cy = close.y + close.h / 2.0;
         let divider_x = (v.toolbar.divider_x - v.origin.0) as f32 / scale;
-        ui.rect(Rect::new(divider_x, cy - 10.0, 1.0, 20.0), t.track);
+        ui.rect(Rect::new(divider_x, cy - 10.0, 1.0, 20.0), t.panel2_studio);
         let (h, p) = self.animate(4, v.close_hovered, v.close_pressed, dt, animations);
-        let wash = t.hover.a * (h + 0.9 * p);
+        let wash = t.wash.a * (h + 0.9 * p);
         if wash > 0.002 {
-            ui.rect(close, t.hover.with_alpha(wash.min(1.0)));
+            ui.rect(close, t.wash.with_alpha(wash.min(1.0)));
         }
         let (ccx, _) = close.center();
-        ui.icon(icons::CLOSE, ccx, cy, ICON_SIZE * (1.0 - 0.1 * p), t.text);
+        ui.icon(icons::CLOSE, ccx, cy, ICON_SIZE * (1.0 - 0.1 * p), t.ink);
         ui.set_offset(0.0, 0.0);
         ui.set_opacity(1.0);
     }

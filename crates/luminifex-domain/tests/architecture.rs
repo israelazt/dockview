@@ -464,3 +464,37 @@ fn only_the_record_icon_draws_a_disc() {
     }
     assert!(found.is_empty(), "only the record icon is round: {found:?}");
 }
+
+#[test]
+fn the_interface_takes_every_colour_from_the_theme() {
+    let ui = workspace().join("crates/luminifex-ui/src");
+    let mut stack = vec![ui];
+    let mut found = Vec::new();
+    while let Some(dir) = stack.pop() {
+        for entry in fs::read_dir(dir).unwrap().flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                stack.push(path);
+                continue;
+            }
+            let test_file = path.components().any(|c| c.as_os_str() == "tests")
+                || path
+                    .file_stem()
+                    .is_some_and(|n| n.to_string_lossy().ends_with("tests"));
+            if test_file || path.extension().is_none_or(|e| e != "rs") {
+                continue;
+            }
+            let text = fs::read_to_string(&path).unwrap();
+            let code = before_the_tests_module(&text);
+            // A colour written by hand does not change with the theme.
+            let by_hand = code
+                .lines()
+                .filter(|l| !l.trim_start().starts_with("//"))
+                .any(|l| l.contains("Color::hex(") || l.contains("Color { r"));
+            if by_hand {
+                found.push(path.display().to_string());
+            }
+        }
+    }
+    assert!(found.is_empty(), "take these colours from Theme: {found:?}");
+}

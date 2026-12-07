@@ -108,11 +108,11 @@ pub fn draw(
     let rect = badge.rect;
     let cy = rect.y + HEIGHT / 2.0;
     let (dot, border) = match badge.trouble {
-        Some(_) => (theme.warn, theme.warn),
-        None => (theme.error, theme.border),
+        Some(_) => (theme.alert_ink, theme.alert_ink),
+        None => (theme.rec_dot, theme.field_border),
     };
 
-    ui.panel(rect, theme.surface, border, 1.0);
+    ui.panel(rect, theme.panel, border, 1.0);
     let alpha = dot_opacity(seconds, starting, animations);
     ui.rect(
         Rect::new(rect.x + PAD_X, cy - DOT / 2.0, DOT, DOT),
@@ -121,10 +121,10 @@ pub fn draw(
     let line_h = ui.measure("Ag", STYLE).1;
     let clock_x = rect.x + PAD_X + DOT + DOT_GAP;
     let text_y = cy - line_h / 2.0;
-    ui.text(&label, clock_x, text_y, STYLE.tabular(), theme.text);
+    ui.text(&label, clock_x, text_y, STYLE.tabular(), theme.ink);
     if let Some(trouble) = &badge.trouble {
         let x = clock_x + badge.clock_w + TROUBLE_GAP;
-        ui.text(trouble, x, text_y, STYLE, theme.warn);
+        ui.text(trouble, x, text_y, STYLE, theme.alert_ink);
     }
 }
 
@@ -180,7 +180,7 @@ mod tests {
         assert_eq!(rect.x, (1280.0 - MARGIN - width).round());
         assert_eq!(rect.w, width.round());
         let ui = drawn(None);
-        assert!(uses(&ui, theme.error) && !uses(&ui, theme.warn));
+        assert!(uses(&ui, theme.rec_dot) && !uses(&ui, theme.alert_ink));
     }
 
     #[test]
@@ -192,7 +192,7 @@ mod tests {
         assert!(wide.w > plain.w);
         assert_eq!(wide.x + wide.w, plain.x + plain.w);
         let ui = drawn(Some("No camera"));
-        assert!(uses(&ui, theme.warn) && !uses(&ui, theme.error));
+        assert!(uses(&ui, theme.alert_ink) && !uses(&ui, theme.rec_dot));
     }
 
     #[test]

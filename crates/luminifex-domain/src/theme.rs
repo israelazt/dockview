@@ -74,9 +74,7 @@ impl ThemeModeExt for ThemeMode {
 }
 
 /// Semantic colours used by the interface: the tokens of the Arena design
-/// (`design/guia-de-rediseño.md`, §5.1). The fields after the tokens are the
-/// old names, each pointing at a token while the screens move over; they go in
-/// the last block of `docs/ARENA_PLAN.md`.
+/// (`design/guia-de-rediseño.md`, §5.1).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Theme {
     pub appearance: Appearance,
@@ -123,27 +121,8 @@ pub struct Theme {
     pub behind_video: Color,
     /// Text over `rec`.
     pub on_rec: Color,
-    // ---- Old names, pointing at tokens ----
-    pub surface: Color,
-    pub surface_solid: Color,
-    pub border: Color,
-    pub text: Color,
-    pub text_dim: Color,
-    pub live: Color,
-    pub error: Color,
-    pub warn: Color,
-    pub track: Color,
-    pub hover: Color,
-    pub segment_track: Color,
-    pub segment_active: Color,
-    pub shadow: Color,
-    pub chrome: Color,
-    pub chrome_line: Color,
-    pub chip: Color,
-    pub chip_line: Color,
-    pub backdrop: Color,
-    pub brand: Color,
-    pub on_brand: Color,
+    /// The wash over what is under the pointer.
+    pub wash: Color,
 }
 
 /// The tokens that do not change with the theme.
@@ -215,7 +194,6 @@ impl Theme {
     const fn build(appearance: Appearance, t: Tokens) -> Self {
         let panel = Color::hex(t.panel, 1.0);
         let ink = Color::hex(t.ink, 1.0);
-        let none = ink.with_alpha(0.0);
         Self {
             appearance,
             bg: Color::hex(t.bg, 1.0),
@@ -239,27 +217,7 @@ impl Theme {
             dot_ready: DOT_READY,
             behind_video: BEHIND_VIDEO,
             on_rec: ON_REC,
-            surface: panel,
-            surface_solid: panel,
-            border: Color::hex(t.field_border, 1.0),
-            text: ink,
-            text_dim: Color::hex(t.ink_dim, 1.0),
-            live: DOT_READY,
-            // Red stays apart from amber until the fault notice replaces the badge.
-            error: REC_DOT,
-            warn: Color::hex(t.alert_ink, 1.0),
-            track: Color::hex(t.panel2_studio, 1.0),
-            hover: ink.with_alpha(0.08),
-            segment_track: Color::hex(t.panel2_studio, 1.0),
-            segment_active: ACCENT,
-            shadow: none,
-            chrome: panel,
-            chrome_line: none,
-            chip: panel,
-            chip_line: none,
-            backdrop: Color::hex(t.bg, 1.0),
-            brand: ACCENT,
-            on_brand: ON_ACCENT,
+            wash: ink.with_alpha(0.08),
         }
     }
 }
