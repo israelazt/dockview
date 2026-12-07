@@ -21,16 +21,7 @@ const DOT_GAP: f32 = 8.0;
 const TROUBLE_GAP: f32 = 10.0;
 const STYLE: TextStyle = TextStyle::new(13.0, Weight::SemiBold);
 
-/// `MM:SS`, or `H:MM:SS` from one hour on.
-pub fn clock_label(seconds: f32) -> String {
-    let total = seconds.max(0.0) as u64;
-    let (hours, minutes, secs) = (total / 3600, (total / 60) % 60, total % 60);
-    if hours > 0 {
-        format!("{hours}:{minutes:02}:{secs:02}")
-    } else {
-        format!("{minutes:02}:{secs:02}")
-    }
-}
+pub use crate::arena::clock_label;
 
 /// Opacity of the dot: it breathes once per second of footage while recording,
 /// and stays dim while the recording is still starting.

@@ -9,9 +9,8 @@ use luminifex_domain::view::{Action, MicState, Model, RecState};
 
 use super::StudioSection;
 use crate::arena::type_scale::BODY;
-use crate::arena::{button, record_icon, slider, switch};
+use crate::arena::{button, clock_label, record_icon, slider, switch};
 use crate::input::Pointer;
-use crate::rec::clock_label;
 use crate::{Rect, Ui};
 
 const ID_VOLUME: u32 = 500;

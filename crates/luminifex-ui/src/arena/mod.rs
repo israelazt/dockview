@@ -99,6 +99,17 @@ pub fn left(ui: &mut Ui, r: Rect, pad: f32, text: &str, ty: Type, color: Color) 
     ui.text(&shown, r.x + pad, r.y + (r.h - h) / 2.0, ty.style, color)
 }
 
+/// `MM:SS`, or `H:MM:SS` from one hour on.
+pub fn clock_label(seconds: f32) -> String {
+    let total = seconds.max(0.0) as u64;
+    let (hours, minutes, secs) = (total / 3600, (total / 60) % 60, total % 60);
+    if hours > 0 {
+        format!("{hours}:{minutes:02}:{secs:02}")
+    } else {
+        format!("{minutes:02}:{secs:02}")
+    }
+}
+
 #[cfg(test)]
 pub(crate) mod testing {
     use super::*;

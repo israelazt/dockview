@@ -107,13 +107,13 @@ mod tests {
     #[test]
     fn open_takes_the_panel_width_from_the_right() {
         let l = studio_layout((1100, 1080), 1.0, 1.0);
-        assert_eq!(l.video.w, 780.0);
+        assert_eq!(l.video.w, 1100.0 - PANEL_WIDTH);
         assert_eq!(
             l.panel,
             Some(Rect {
-                x: 780.0,
+                x: 1100.0 - PANEL_WIDTH,
                 y: 0.0,
-                w: 320.0,
+                w: PANEL_WIDTH,
                 h: 1080.0
             })
         );
@@ -122,8 +122,8 @@ mod tests {
     #[test]
     fn the_panel_grows_with_the_interface_scale() {
         let l = studio_layout((1500, 1080), 1.5, 1.0);
-        assert_eq!(l.panel.unwrap().w, 480.0);
-        assert_eq!(l.video.w, 1020.0);
+        assert_eq!(l.panel.unwrap().w, PANEL_WIDTH * 1.5);
+        assert_eq!(l.video.w, 1500.0 - PANEL_WIDTH * 1.5);
     }
 
     #[test]
@@ -136,7 +136,7 @@ mod tests {
     #[test]
     fn half_open_is_half_the_width() {
         let l = studio_layout((1100, 1080), 1.0, 0.5);
-        assert_eq!(l.panel.unwrap().w, 160.0);
+        assert_eq!(l.panel.unwrap().w, PANEL_WIDTH / 2.0);
         assert_eq!(l.video.w + l.panel.unwrap().w, 1100.0);
     }
 
@@ -154,7 +154,7 @@ mod tests {
         assert_eq!((side.x, side.w), (0.0, SIDE_WIDTH));
         assert_eq!(
             (l.video.x, l.video.w),
-            (SIDE_WIDTH, 1920.0 - 320.0 - SIDE_WIDTH)
+            (SIDE_WIDTH, 1920.0 - PANEL_WIDTH - SIDE_WIDTH)
         );
         assert_eq!(l.video.x + l.video.w, l.panel.unwrap().x);
     }
@@ -181,8 +181,8 @@ mod tests {
     #[test]
     fn the_panel_contains_its_own_pixels_only() {
         let panel = studio_layout((1100, 1080), 1.0, 1.0).panel.unwrap();
-        assert!(panel.contains(780.0, 0.0));
-        assert!(!panel.contains(779.0, 10.0));
+        assert!(panel.contains(1100.0 - PANEL_WIDTH, 0.0));
+        assert!(!panel.contains(1100.0 - PANEL_WIDTH - 1.0, 10.0));
         assert!(!panel.contains(1100.0, 10.0));
     }
 }
