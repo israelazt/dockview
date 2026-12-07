@@ -282,7 +282,8 @@ fn camera_view(c: &mut Creator, ui: &mut Ui, m: &Model, view: Rect) {
                 view,
                 tr(m.lang, key),
                 BODY,
-                t.ink_dim,
+                // Dark in both themes, so the words are light in both.
+                t.on_rec.with_alpha(0.7),
                 view.w - rem(2.0),
             );
         }
