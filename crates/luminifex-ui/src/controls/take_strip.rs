@@ -212,7 +212,7 @@ mod tests {
                 assert!(strip.x >= 8.0 && strip.x + strip.w <= width - 8.0);
             }
             // With less room, the time left goes first.
-            assert!(strip_in(&m, 360).w < strip_in(&m, width as u32).w);
+            assert!(strip_in(&m, 260).w < strip_in(&m, width as u32).w);
         }
     }
 

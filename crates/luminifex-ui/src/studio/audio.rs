@@ -21,7 +21,7 @@ const PAD_BOTTOM: f32 = 14.0;
 /// Height of the microphone's level meter and the space around it.
 const METER_H: f32 = 22.0;
 
-const VALUE: TextStyle = TextStyle::new(13.0, Weight::Regular).tabular();
+const VALUE: TextStyle = TextStyle::new(13.0, Weight::Medium).tabular();
 const SWITCH_TITLE: TextStyle = TextStyle::new(14.0, Weight::SemiBold);
 
 /// How tall the body is.

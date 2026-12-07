@@ -18,8 +18,8 @@ const SIDE: f32 = 6.0;
 const BAR_H: f32 = 24.0;
 const PAD: f32 = 10.0;
 const GAP: f32 = 14.0;
-const KEY_STYLE: TextStyle = TextStyle::new(10.5, Weight::Medium);
-const TEXT_STYLE: TextStyle = TextStyle::new(11.0, Weight::Regular);
+const KEY_STYLE: TextStyle = TextStyle::new(10.5, Weight::SemiBold);
+const TEXT_STYLE: TextStyle = TextStyle::new(11.0, Weight::Medium);
 const KEY_H: f32 = 16.0;
 const KEY_PAD: f32 = 6.0;
 const KEY_TEXT_GAP: f32 = 5.0;
@@ -276,7 +276,7 @@ mod tests {
         m.replay.hotkey = "Ctrl+Alt+S".into();
         m.replay.record_hotkey = "Ctrl+Alt+R".into();
         let wide = draw(&m, 1400).vertices().len();
-        let medium = draw(&m, 700).vertices().len();
+        let medium = draw(&m, 480).vertices().len();
         let narrow = draw(&m, 330).vertices().len();
         assert!(wide > medium && medium > narrow, "{wide} {medium} {narrow}");
     }
@@ -288,7 +288,7 @@ mod tests {
         m.replay.hotkey = "Ctrl+Alt+S".into();
         m.replay.record_hotkey = "Ctrl+Alt+R".into();
         let wide = draw(&m, 1400).vertices().len();
-        let medium = draw(&m, 600).vertices().len();
+        let medium = draw(&m, 420).vertices().len();
         let narrow = draw(&m, 330).vertices().len();
         assert!(wide > medium && medium > narrow, "{wide} {medium} {narrow}");
     }

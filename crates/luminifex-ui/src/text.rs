@@ -12,12 +12,15 @@ use cosmic_text::{
     Shaping, SwashCache, SwashContent, Weight as FontWeight,
 };
 
+const SAIRA_MEDIUM: &[u8] = include_bytes!("../assets/fonts/SairaCondensed-Medium.ttf");
+const SAIRA_SEMIBOLD: &[u8] = include_bytes!("../assets/fonts/SairaCondensed-SemiBold.ttf");
+const SAIRA_BOLD: &[u8] = include_bytes!("../assets/fonts/SairaCondensed-Bold.ttf");
+const SAIRA_EXTRABOLD: &[u8] = include_bytes!("../assets/fonts/SairaCondensed-ExtraBold.ttf");
+/// Only for what Saira Condensed does not have: Greek and Cyrillic.
 const INTER_REGULAR: &[u8] = include_bytes!("../assets/fonts/Inter-Regular.ttf");
-const INTER_MEDIUM: &[u8] = include_bytes!("../assets/fonts/Inter-Medium.ttf");
-const INTER_SEMIBOLD: &[u8] = include_bytes!("../assets/fonts/Inter-SemiBold.ttf");
 const LUCIDE: &[u8] = include_bytes!("../assets/fonts/lucide.ttf");
 
-const TEXT_FAMILY: &str = "Inter";
+const TEXT_FAMILY: &str = "Saira Condensed";
 const ICON_FAMILY: &str = "lucide";
 
 /// Line height as a multiple of the font size.
@@ -27,9 +30,10 @@ const SHAPE_CACHE_LIMIT: usize = 512;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Weight {
-    Regular,
     Medium,
     SemiBold,
+    Bold,
+    ExtraBold,
 }
 
 /// Which font a run of text is drawn with.
@@ -127,7 +131,14 @@ impl TextSystem {
     /// and the look is identical on every machine.
     pub fn new() -> Self {
         let mut db = fontdb::Database::new();
-        for data in [INTER_REGULAR, INTER_MEDIUM, INTER_SEMIBOLD, LUCIDE] {
+        for data in [
+            SAIRA_MEDIUM,
+            SAIRA_SEMIBOLD,
+            SAIRA_BOLD,
+            SAIRA_EXTRABOLD,
+            INTER_REGULAR,
+            LUCIDE,
+        ] {
             db.load_font_data(data.to_vec());
         }
         Self {
@@ -156,10 +167,18 @@ impl TextSystem {
         }
 
         let (family, weight) = match face {
-            Face::Text(Weight::Regular) => (TEXT_FAMILY, FontWeight::NORMAL),
             Face::Text(Weight::Medium) => (TEXT_FAMILY, FontWeight::MEDIUM),
             Face::Text(Weight::SemiBold) => (TEXT_FAMILY, FontWeight::SEMIBOLD),
+            Face::Text(Weight::Bold) => (TEXT_FAMILY, FontWeight::BOLD),
+            Face::Text(Weight::ExtraBold) => (TEXT_FAMILY, FontWeight::EXTRA_BOLD),
             Face::Icons => (ICON_FAMILY, FontWeight::NORMAL),
+        };
+        // Saira Condensed has no `tnum`: with `tabular` every digit gets a cell
+        // as wide as the widest one (see below).
+        let cell = if tabular {
+            self.digit_cell(size_px, face)
+        } else {
+            0.0
         };
         let mut features = FontFeatures::new();
         if tabular {
@@ -184,18 +203,40 @@ impl TextSystem {
             height: size_px * LINE_HEIGHT,
         };
         for run in buffer.layout_runs() {
-            shaped.width = shaped.width.max(run.line_w);
+            let mut shift = 0.0f32;
             for glyph in run.glyphs {
-                let physical = glyph.physical((0.0, run.line_y), 1.0);
+                let digit = cell > 0.0
+                    && glyph.end == glyph.start + 1
+                    && text
+                        .as_bytes()
+                        .get(glyph.start)
+                        .is_some_and(u8::is_ascii_digit);
+                let at = if digit {
+                    shift + (cell - glyph.w) / 2.0
+                } else {
+                    shift
+                };
+                if digit {
+                    shift += cell - glyph.w;
+                }
+                let physical = glyph.physical((at, run.line_y), 1.0);
                 shaped.glyphs.push(ShapedGlyph {
                     key: physical.cache_key,
                     x: physical.x,
                     y: physical.y,
                 });
             }
+            shaped.width = shaped.width.max(run.line_w + shift);
         }
         self.shaped.insert(key, shaped.clone());
         shaped
+    }
+
+    /// The width of the widest digit at `size_px`: the cell of a tabular one.
+    fn digit_cell(&mut self, size_px: f32, face: Face) -> f32 {
+        ('0'..='9')
+            .map(|d| self.shape(&d.to_string(), size_px, face, false).width)
+            .fold(0.0, f32::max)
     }
 
     /// Returns the atlas slot for a glyph, rasterising and queueing its
@@ -275,7 +316,12 @@ mod tests {
         ] {
             for key in luminifex_domain::i18n::ALL_KEYS {
                 let s = luminifex_domain::i18n::tr(lang, key);
-                for weight in [Weight::Regular, Weight::Medium, Weight::SemiBold] {
+                for weight in [
+                    Weight::Medium,
+                    Weight::SemiBold,
+                    Weight::Bold,
+                    Weight::ExtraBold,
+                ] {
                     assert!(
                         !has_missing_glyph(&mut text, s, Face::Text(weight)),
                         "{lang:?} {key:?}: {s:?} needs a glyph the cut font lacks; \
@@ -332,27 +378,28 @@ mod tests {
     }
 
     #[test]
-    fn the_three_weights_of_the_text_font_are_three_different_faces() {
+    fn the_four_weights_of_the_text_font_are_four_different_faces() {
         // The cut fonts must keep the names that group them under one family,
-        // or every weight silently falls back to Regular.
+        // or every weight silently falls back to one of them.
         let mut text = TextSystem::new();
         let mut width = |weight| {
             text.shape("Estadísticas del vídeo", 13.0, Face::Text(weight), false)
                 .width
         };
-        let regular = width(Weight::Regular);
         let medium = width(Weight::Medium);
         let semibold = width(Weight::SemiBold);
+        let bold = width(Weight::Bold);
+        let extra = width(Weight::ExtraBold);
         assert!(
-            regular < medium && medium < semibold,
-            "{regular} {medium} {semibold}"
+            medium < semibold && semibold < bold && bold < extra,
+            "{medium} {semibold} {bold} {extra}"
         );
     }
 
     #[test]
     fn after_a_reset_every_glyph_is_uploaded_again() {
         let mut text = TextSystem::new();
-        let shaped = text.shape("Live", 13.0, Face::Text(Weight::Regular), false);
+        let shaped = text.shape("Live", 13.0, Face::Text(Weight::Medium), false);
         for glyph in &shaped.glyphs {
             text.slot(glyph.key);
         }
@@ -370,7 +417,7 @@ mod tests {
     #[test]
     fn bundled_fonts_provide_the_expected_families() {
         let mut text = TextSystem::new();
-        let inter = text.shape("Live", 13.0, Face::Text(Weight::Regular), false);
+        let inter = text.shape("Live", 13.0, Face::Text(Weight::Medium), false);
         assert_eq!(inter.glyphs.len(), 4);
         assert!(inter.width > 10.0);
         // Lucide's volume icon lives in the private-use area.
@@ -388,7 +435,7 @@ mod tests {
         let shaped = text.shape(
             "Sincronía · Español · Calidad",
             13.0,
-            Face::Text(Weight::Regular),
+            Face::Text(Weight::Medium),
             false,
         );
         let with_bitmap = shaped
@@ -405,9 +452,9 @@ mod tests {
     }
 
     #[test]
-    fn tabular_figures_have_equal_widths() {
+    fn tabular_digits_take_the_same_width() {
         let mut text = TextSystem::new();
-        let face = Face::Text(Weight::Regular);
+        let face = Face::Text(Weight::Medium);
         let one = text.shape("1111", 13.0, face, true).width;
         let eight = text.shape("8888", 13.0, face, true).width;
         assert!((one - eight).abs() < 0.01, "{one} vs {eight}");
@@ -415,18 +462,34 @@ mod tests {
         let p_one = text.shape("1111", 13.0, face, false).width;
         let p_eight = text.shape("8888", 13.0, face, false).width;
         assert!((p_one - p_eight).abs() > 0.5, "{p_one} vs {p_eight}");
+        // A clock keeps its width as the digits change.
+        let a = text.shape("11:11", 13.0, face, true).width;
+        let b = text.shape("08:80", 13.0, face, true).width;
+        assert!((a - b).abs() < 0.01, "{a} vs {b}");
+    }
+
+    #[test]
+    fn greek_and_cyrillic_fall_back_to_the_second_font() {
+        let mut text = TextSystem::new();
+        for weight in [Weight::Medium, Weight::ExtraBold] {
+            assert!(!has_missing_glyph(
+                &mut text,
+                "Привет Ελληνικά",
+                Face::Text(weight)
+            ));
+        }
     }
 
     #[test]
     fn heavier_weights_are_wider() {
         let mut text = TextSystem::new();
-        let regular = text
-            .shape("Settings", 13.0, Face::Text(Weight::Regular), false)
+        let medium = text
+            .shape("Settings", 13.0, Face::Text(Weight::Medium), false)
             .width;
-        let semibold = text
-            .shape("Settings", 13.0, Face::Text(Weight::SemiBold), false)
+        let extra = text
+            .shape("Settings", 13.0, Face::Text(Weight::ExtraBold), false)
             .width;
-        assert!(semibold > regular);
+        assert!(extra > medium);
     }
 
     #[test]
@@ -435,7 +498,7 @@ mod tests {
         // The same glyph at the same pen position has the same cache key.
         // (Within "aa" the second glyph sits at a different sub-pixel offset,
         // so cosmic-text rightly rasterises it separately.)
-        let face = Face::Text(Weight::Regular);
+        let face = Face::Text(Weight::Medium);
         let first = text.shape("a", 13.0, face, false);
         let again = text.shape("a", 13.0, face, true);
         let slot_a = text.slot(first.glyphs[0].key);

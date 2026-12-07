@@ -23,7 +23,7 @@ const MAX_ADD: usize = 5;
 const PAD_TOP: f32 = 4.0;
 const PAD_BOTTOM: f32 = 14.0;
 
-pub(super) const ROW_TEXT: TextStyle = TextStyle::new(13.0, Weight::Regular);
+pub(super) const ROW_TEXT: TextStyle = TextStyle::new(13.0, Weight::Medium);
 
 /// How tall the body is: the list, the buttons and, with a scene in use, its
 /// layers and the sources that can be added.

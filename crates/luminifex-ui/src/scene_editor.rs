@@ -18,7 +18,7 @@ use crate::{Rect, TextStyle, Ui};
 pub const PICTURE_SIZE: (u32, u32) = (1920, 1080);
 /// Side of a handle, in logical pixels.
 const HANDLE: f32 = 9.0;
-const LABEL: TextStyle = TextStyle::new(11.5, Weight::Medium);
+const LABEL: TextStyle = TextStyle::new(11.5, Weight::SemiBold);
 
 /// A layer held by the pointer.
 #[derive(Clone, Copy)]

@@ -37,7 +37,7 @@ impl Controls {
             return;
         };
         let t = &m.theme;
-        let style = TextStyle::new(12.5, Weight::Medium);
+        let style = TextStyle::new(12.5, Weight::SemiBold);
         let lines = wrap_text(ui, &text, style, TOOLTIP_MAX_WIDTH);
         let text_w = lines
             .iter()

@@ -28,8 +28,8 @@ const PRESS_RATE: f32 = 34.0;
 const GLIDE_RATE: f32 = 18.0;
 const WINDOW_RATE: f32 = 26.0;
 
-const LABEL: TextStyle = TextStyle::new(13.0, Weight::Medium);
-const CHIP: TextStyle = TextStyle::new(12.0, Weight::Medium);
+const LABEL: TextStyle = TextStyle::new(13.0, Weight::SemiBold);
+const CHIP: TextStyle = TextStyle::new(12.0, Weight::SemiBold);
 
 // Lucide code points.
 /// The size of the icons of the pill of the app.

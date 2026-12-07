@@ -25,8 +25,8 @@ pub(super) const BUTTON_H: f32 = 40.0;
 /// The size of the round buttons of the stepper.
 const STEP_BUTTON: f32 = 32.0;
 
-const SMALL: TextStyle = TextStyle::new(12.5, Weight::Regular);
-const HINT: TextStyle = TextStyle::new(12.0, Weight::Regular);
+const SMALL: TextStyle = TextStyle::new(12.5, Weight::Medium);
+const HINT: TextStyle = TextStyle::new(12.0, Weight::Medium);
 const SWITCH_TITLE: TextStyle = TextStyle::new(14.0, Weight::SemiBold);
 const BUTTON_LABEL: TextStyle = TextStyle::new(13.5, Weight::SemiBold);
 
@@ -258,7 +258,7 @@ impl StudioPanel {
             ui.icon(icon, cx, cy, 15.0, t.text);
         }
         let value = duration_label(m.replay.keep_seconds);
-        let style = TextStyle::new(15.0, Weight::Medium).tabular();
+        let style = TextStyle::new(15.0, Weight::SemiBold).tabular();
         let (value_w, value_h) = (ui.measure(&value, style).0, ui.measure("Ag", style).1);
         ui.text(
             &value,
@@ -391,7 +391,7 @@ impl StudioPanel {
         if hover > 0.002 {
             ui.rect(rect, 10.0, t.hover.with_alpha(t.hover.a * hover));
         }
-        let style = TextStyle::new(13.0, Weight::Regular);
+        let style = TextStyle::new(13.0, Weight::Medium);
         let label_w = ui.measure(label, style).0;
         let icon_w = if with_icon { 22.0 } else { 0.0 };
         let start = x + (w - label_w - icon_w) / 2.0;

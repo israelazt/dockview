@@ -22,7 +22,7 @@ const BOTTOM_PAD: f32 = 12.0;
 const GAP: f32 = 6.0;
 /// How long the pointer rests on an icon before its label shows, in seconds.
 const TIP_DELAY: f32 = 0.45;
-const TIP_STYLE: TextStyle = TextStyle::new(12.5, Weight::Medium);
+const TIP_STYLE: TextStyle = TextStyle::new(12.5, Weight::SemiBold);
 
 /// What an icon of the rail stands for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

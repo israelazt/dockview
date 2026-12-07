@@ -14,7 +14,7 @@ const HEIGHT: f32 = 44.0;
 const PAD_X: f32 = 20.0;
 /// Vertical travel while appearing.
 const SLIDE: f32 = 8.0;
-const STYLE: TextStyle = TextStyle::new(13.0, Weight::Medium);
+const STYLE: TextStyle = TextStyle::new(13.0, Weight::SemiBold);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ToastKind {

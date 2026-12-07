@@ -24,7 +24,7 @@ const FINDING_GAP: f32 = 6.0;
 /// Width the dot of a finding takes, with its space.
 const DOT: f32 = 18.0;
 
-const VALUE: TextStyle = TextStyle::new(13.0, Weight::Regular).tabular();
+const VALUE: TextStyle = TextStyle::new(13.0, Weight::Medium).tabular();
 
 /// The sentences of the diagnosis wrapped to the room there is, one list of
 /// lines per finding.

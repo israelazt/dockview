@@ -831,7 +831,7 @@ fn the_texts_wrap_to_the_panel_so_a_narrower_one_is_taller() {
     let mut ui = Ui::new();
     ui.begin(WINDOW, 1.0);
     let wide = body_height(&mut ui, &m, PANEL_WIDTH);
-    let narrow = body_height(&mut ui, &m, 200.0);
+    let narrow = body_height(&mut ui, &m, 110.0);
     assert!(narrow > wide, "{narrow} {wide}");
 }
 

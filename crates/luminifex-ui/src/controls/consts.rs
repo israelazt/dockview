@@ -39,8 +39,8 @@ pub(super) const LENGTH_POPOVER_W: f32 = 172.0;
 
 // Lucide code points.
 
-pub(super) const BODY: TextStyle = TextStyle::new(13.0, Weight::Regular);
+pub(super) const BODY: TextStyle = TextStyle::new(13.0, Weight::Medium);
 /// The text of the wide buttons.
 pub(super) const BUTTON_TEXT: TextStyle = TextStyle::new(13.0, Weight::SemiBold);
 /// The hotkey chip inside a wide button.
-pub(super) const CHIP_TEXT: TextStyle = TextStyle::new(10.5, Weight::Medium);
+pub(super) const CHIP_TEXT: TextStyle = TextStyle::new(10.5, Weight::SemiBold);

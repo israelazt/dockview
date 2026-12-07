@@ -22,9 +22,9 @@ pub const GAP: f32 = 14.0;
 /// Smoothing rate of the sliding indicator of a segmented control.
 const SLIDE_RATE: f32 = 20.0;
 
-const CAPTION: TextStyle = TextStyle::new(12.0, Weight::Medium);
-const CHOICE: TextStyle = TextStyle::new(12.5, Weight::Medium);
-const ROW_TEXT: TextStyle = TextStyle::new(13.0, Weight::Regular);
+const CAPTION: TextStyle = TextStyle::new(12.0, Weight::SemiBold);
+const CHOICE: TextStyle = TextStyle::new(12.5, Weight::SemiBold);
+const ROW_TEXT: TextStyle = TextStyle::new(13.0, Weight::Medium);
 
 impl StudioPanel {
     /// Registers `rect` as something that runs `action` when clicked. Only the

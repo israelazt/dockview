@@ -31,10 +31,10 @@ const HOVER_RATE: f32 = 18.0;
 
 const TITLE: TextStyle = TextStyle::new(20.0, Weight::SemiBold);
 const GROUP: TextStyle = TextStyle::new(13.0, Weight::SemiBold);
-const CAPTION: TextStyle = TextStyle::new(12.0, Weight::Medium);
-const CHOICE: TextStyle = TextStyle::new(12.5, Weight::Medium);
-const ROW_TEXT: TextStyle = TextStyle::new(13.0, Weight::Medium);
-const HINT: TextStyle = TextStyle::new(11.5, Weight::Regular);
+const CAPTION: TextStyle = TextStyle::new(12.0, Weight::SemiBold);
+const CHOICE: TextStyle = TextStyle::new(12.5, Weight::SemiBold);
+const ROW_TEXT: TextStyle = TextStyle::new(13.0, Weight::SemiBold);
+const HINT: TextStyle = TextStyle::new(11.5, Weight::Medium);
 
 /// Where `current` is among `all`; the first when it is not there.
 fn position_of<T: PartialEq>(all: &[T], current: T) -> usize {

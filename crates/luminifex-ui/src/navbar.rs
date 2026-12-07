@@ -20,11 +20,11 @@ const TAB_H: f32 = 26.0;
 const TAB_PAD: f32 = 14.0;
 const TAB_GAP: f32 = 2.0;
 const TABS_PAD: f32 = 3.0;
-const TAB_STYLE: TextStyle = TextStyle::new(12.5, Weight::Medium);
+const TAB_STYLE: TextStyle = TextStyle::new(12.5, Weight::SemiBold);
 const STATUS_H: f32 = 26.0;
 const STATUS_PAD: f32 = 12.0;
 const ITEM_GAP: f32 = 10.0;
-const STATUS_STYLE: TextStyle = TextStyle::new(11.0, Weight::Medium);
+const STATUS_STYLE: TextStyle = TextStyle::new(11.0, Weight::SemiBold);
 const DOT: f32 = 5.0;
 /// Room kept between the tabs and the status.
 const MIN_GAP: f32 = 20.0;

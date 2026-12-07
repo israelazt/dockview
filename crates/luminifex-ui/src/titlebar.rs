@@ -17,7 +17,7 @@ const LOGO_SIZE: f32 = 18.0;
 const TITLE_STYLE: TextStyle = TextStyle::new(12.0, Weight::SemiBold);
 /// Extra space between the letters of the name, in logical pixels.
 const TRACKING: f32 = 1.8;
-const CHIP_STYLE: TextStyle = TextStyle::new(11.0, Weight::Regular);
+const CHIP_STYLE: TextStyle = TextStyle::new(11.0, Weight::Medium);
 const CHIP_HEIGHT: f32 = 20.0;
 const CHIP_PAD: f32 = 10.0;
 const ICON_SIZE: f32 = 14.0;

@@ -18,8 +18,8 @@ pub const STATUS_H: f32 = 36.0;
 const PAD: f32 = 16.0;
 const GAP: f32 = 18.0;
 const NAME: TextStyle = TextStyle::new(13.0, Weight::SemiBold);
-const VALUE: TextStyle = TextStyle::new(12.5, Weight::Medium);
-const LABEL: TextStyle = TextStyle::new(11.5, Weight::Regular);
+const VALUE: TextStyle = TextStyle::new(12.5, Weight::SemiBold);
+const LABEL: TextStyle = TextStyle::new(11.5, Weight::Medium);
 
 /// One figure of the strip: its value, the unit or name after it and its tone.
 #[derive(Debug, Clone, PartialEq)]

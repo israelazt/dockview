@@ -1,10 +1,11 @@
-"""Cuts the bundled fonts down to what Luminifex draws.
+r"""Cuts the bundled fonts down to what Luminifex draws.
 
-Inter (the text) keeps Latin, Greek and Cyrillic (a captured window's title
-can be in any of them), punctuation, arrows and currency signs, plus every
-non-ASCII character that appears in the interface texts. Lucide (the icons)
-keeps only the icons the interface uses, found as `\\u{eXXX}` in the sources of
-`luminifex-ui`.
+Saira Condensed (the text, weights 500 to 800) keeps Latin, punctuation,
+arrows and currency signs, plus every non-ASCII character that appears in the
+interface texts. Inter Regular stays only as the fallback for what Saira does
+not have: Greek and Cyrillic (a captured window's title can be in any of
+them). Lucide (the icons) keeps only the icons the interface uses, found as
+`\u{eXXX}` in the sources of `luminifex-ui`.
 
 The full fonts live in `crates/luminifex-ui/assets/fonts/full/` (they are not
 compiled into the program); the cut ones are written next to them, where
@@ -28,21 +29,23 @@ ROOT = Path(__file__).resolve().parent.parent
 FONTS = ROOT / "crates" / "luminifex-ui" / "assets" / "fonts"
 FULL = FONTS / "full"
 
-# What Inter keeps, besides the characters found in the texts.
-INTER_RANGES = [
+# What Saira keeps, besides the characters found in the texts.
+SAIRA_RANGES = [
     (0x0020, 0x007E),  # Basic Latin
     (0x00A0, 0x024F),  # Latin-1 Supplement, Latin Extended-A and B
-    (0x0370, 0x03FF),  # Greek
-    (0x0400, 0x04FF),  # Cyrillic
     (0x2000, 0x206F),  # General punctuation
     (0x20A0, 0x20CF),  # Currency signs
     (0x2190, 0x21FF),  # Arrows
     (0x2212, 0x2212),  # Minus sign
 ]
-# OpenType features the interface uses or relies on by default. `tnum` is the
-# tabular figures of the statistics panel.
-INTER_FEATURES = ["kern", "liga", "calt", "ccmp", "locl", "mark", "mkmk", "tnum", "case"]
-INTER_FILES = ["Inter-Regular.ttf", "Inter-Medium.ttf", "Inter-SemiBold.ttf"]
+# What Inter keeps: the alphabets Saira does not have.
+INTER_RANGES = [
+    (0x0370, 0x03FF),  # Greek
+    (0x0400, 0x04FF),  # Cyrillic
+]
+FEATURES = ["kern", "liga", "calt", "ccmp", "locl", "mark", "mkmk", "case"]
+SAIRA_FILES = [f"SairaCondensed-{w}.ttf" for w in ("Medium", "SemiBold", "Bold", "ExtraBold")]
+INTER_FILES = ["Inter-Regular.ttf"]
 
 
 def icon_codepoints() -> set[int]:
@@ -56,7 +59,10 @@ def icon_codepoints() -> set[int]:
 
 def text_codepoints() -> set[int]:
     """Every non-ASCII character in the interface texts."""
-    text = (ROOT / "crates" / "luminifex-domain" / "src" / "i18n.rs").read_text(encoding="utf-8")
+    text = "".join(
+        source.read_text(encoding="utf-8")
+        for source in (ROOT / "crates" / "luminifex-domain" / "src" / "i18n").rglob("*.rs")
+    )
     return {ord(c) for c in text if ord(c) > 127 and not 0xE000 <= ord(c) <= 0xF8FF}
 
 
@@ -82,17 +88,22 @@ def main() -> int:
     if not FULL.is_dir():
         print(f"missing {FULL}", file=sys.stderr)
         return 1
+    saira = set()
+    for first, last in SAIRA_RANGES:
+        saira.update(range(first, last + 1))
+    saira |= text_codepoints()
+    for name in SAIRA_FILES:
+        cut(FULL / name, FONTS / name, saira, FEATURES)
     inter = set()
     for first, last in INTER_RANGES:
         inter.update(range(first, last + 1))
-    inter |= text_codepoints()
     for name in INTER_FILES:
-        cut(FULL / name, FONTS / name, inter, INTER_FEATURES)
+        cut(FULL / name, FONTS / name, inter, FEATURES)
 
     icons = icon_codepoints()
     cut(FULL / "lucide.ttf", FONTS / "lucide.ttf", icons, [])
 
-    for name in INTER_FILES + ["lucide.ttf"]:
+    for name in SAIRA_FILES + INTER_FILES + ["lucide.ttf"]:
         before = (FULL / name).stat().st_size
         after = (FONTS / name).stat().st_size
         glyphs = len(TTFont(FONTS / name).getGlyphOrder())

@@ -511,7 +511,7 @@ mod tests {
     #[test]
     fn text_emits_one_quad_per_visible_glyph_and_returns_its_width() {
         let mut ui = ui();
-        let style = TextStyle::new(13.0, Weight::Regular);
+        let style = TextStyle::new(13.0, Weight::Medium);
         let width = ui.text("Live", 0.0, 0.0, style, Theme::dark().text);
         assert_eq!(ui.vertices().len(), 4 * 6);
         assert!(width > 10.0);
@@ -521,7 +521,7 @@ mod tests {
     #[test]
     fn spaces_draw_nothing() {
         let mut ui = ui();
-        let style = TextStyle::new(13.0, Weight::Regular);
+        let style = TextStyle::new(13.0, Weight::Medium);
         ui.text("a b", 0.0, 0.0, style, Theme::dark().text);
         assert_eq!(ui.vertices().len(), 2 * 6);
     }
