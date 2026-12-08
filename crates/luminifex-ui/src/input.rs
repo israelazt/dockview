@@ -32,6 +32,14 @@ impl Pointer {
         self.down = false;
         self.just_released = true;
     }
+
+    /// The same pointer for what is drawn `dy` logical pixels further down.
+    pub fn below(self, dy: f32) -> Self {
+        Self {
+            pos: self.pos.map(|(x, y)| (x, y - dy)),
+            ..self
+        }
+    }
 }
 
 #[cfg(test)]
@@ -49,6 +57,19 @@ mod tests {
         assert!(!p.down && p.just_released);
         p.end_frame();
         assert!(!p.just_released);
+    }
+
+    #[test]
+    fn what_is_drawn_lower_sees_the_pointer_higher() {
+        let mut p = Pointer {
+            pos: Some((10.0, 100.0)),
+            ..Pointer::default()
+        };
+        p.press();
+        let lower = p.below(40.0);
+        assert_eq!(lower.pos, Some((10.0, 60.0)));
+        assert!(lower.down && lower.just_pressed);
+        assert_eq!(Pointer::default().below(40.0).pos, None);
     }
 
     #[test]

@@ -241,7 +241,14 @@ impl Shell {
                     let local = video_pointer
                         .pos
                         .map(|(x, y)| (x - place.video_logical.x, y - place.video_logical.y));
-                    let over_list = source_picker.covers(local);
+                    // Over the picture, the readouts and their list of sources
+                    // go under the floating header, and so does their pointer.
+                    let extra = if viewer_mode {
+                        chrome.header_height() / scale.max(0.1) + 32.0
+                    } else {
+                        0.0
+                    };
+                    let over_list = source_picker.covers(local.map(|(x, y)| (x, y - extra)));
                     let editor_pointer = if viewer.wants_pointer(local)
                         || creator.wants_pointer(pointer.pos)
                         || over_list
@@ -274,7 +281,8 @@ impl Shell {
                     // transition bar, not to the window's.
                     ui.limit_height(Some(vl.h));
                     // Under the list the bar must not take the pointer either.
-                    let bar_pointer = if source_picker.covers(float_pointer.pos) {
+                    let hud_pointer = float_pointer.below(extra);
+                    let bar_pointer = if source_picker.covers(hud_pointer.pos) {
                         Pointer {
                             pos: None,
                             ..float_pointer
@@ -286,15 +294,9 @@ impl Shell {
                     if viewer_mode {
                         viewer.frame(ui, &model, &bar_pointer, dt, animations);
                     }
-                    // Over the picture, the readouts go under the floating header.
-                    let extra = if viewer_mode {
-                        chrome.header_height() / scale.max(0.1) + 32.0
-                    } else {
-                        0.0
-                    };
                     ui.set_inset_top(top_l + vl.y + extra);
                     let hud_h =
-                        hud.frame(ui, &model, stats, &float_pointer, hud_show, dt, animations);
+                        hud.frame(ui, &model, stats, &hud_pointer, hud_show, dt, animations);
                     if hud.take_source_click() {
                         source_picker.toggle();
                     }
@@ -322,9 +324,9 @@ impl Shell {
                     }
                     toasts.frame(ui, &model.theme, dt);
                     // The list of sources, over the rest of what floats.
-                    ui.set_inset_top(top_l + vl.y);
-                    ui.limit_height(Some(vl.h));
-                    source_picker.frame(ui, &model, &float_pointer, hud.source_card());
+                    ui.set_inset_top(top_l + vl.y + extra);
+                    ui.limit_height(Some((vl.h - extra).max(0.0)));
+                    source_picker.frame(ui, &model, &hud_pointer, hud.source_card());
                     ui.set_inset_top(top_l);
                     ui.set_inset_left(rail_l);
                     // The panel and the left column, on top, in the room they took.
