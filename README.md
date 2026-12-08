@@ -1,155 +1,227 @@
-# Fexarium
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/luminifex-logo-dark.svg">
+    <img src="assets/brand/luminifex-logo-light.svg" alt="Luminifex" height="96">
+  </picture>
+</p>
 
-A family of Windows apps for people who play, stream and record:
+<h1 align="center">Luminifex</h1>
 
-- **Luminifex** — live viewer, Creator and Studio modes (capture, scenes, recording, replay, streaming).
-- **Capifex** — screenshots (a replacement for the Snipping Tool). Being split out of Luminifex.
-- **Motifex** — video editor. Reserved; not started.
+<p align="center">
+  <b>See your game with no delay. Keep what just happened. Go live.</b><br>
+  A light, open source capture app for Windows, for people who play, record and stream.
+</p>
 
-This repository is a Rust workspace (a monorepo). The plan to split the app into the family is
-[`docs/FEXARIUM_PLAN.md`](docs/FEXARIUM_PLAN.md). The old C#/WPF viewer was removed from this
-branch; it is still in `main`. Until the split is done, the code still uses the old name
-(`luminifex-*` crates, `luminifex.exe`).
+<p align="center">
+  <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0A121A?style=flat-square">
+  <img alt="Written in Rust" src="https://img.shields.io/badge/Rust-stable-0A121A?style=flat-square">
+  <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-00E5A8?style=flat-square">
+  <img alt="Version 0.1.0, in development" src="https://img.shields.io/badge/version-0.1.0%20in%20development-00583F?style=flat-square">
+</p>
 
-## Modes
+<p align="center">
+  <img src="assets/screenshots/recording.png" alt="The Creator recording the console, with Save clip and Back to the game" width="100%">
+</p>
 
-| Mode | For | Recording |
+---
+
+## Why Luminifex
+
+Streaming tools are powerful but heavy. Simple viewers fall short. Luminifex opens and works, and grows with you: from watching your console on a monitor to going live every night.
+
+- **Low latency.** About 1–2 ms of processing inside the app at 1080p60, as measured on the author's PC. Your capture card adds its own delay.
+- **Any source.** A capture card, a screen or a single application window.
+- **Instant replay.** Press `Ctrl+Alt+S` and the last seconds are saved, without compressing them again.
+- **Separate files.** Game, voice and camera arrive unmixed and lined up, ready to edit.
+- **Hardware encoding.** H.264 on your GPU.
+- **Local and private.** No accounts and no telemetry. It only goes online when you go live.
+
+---
+
+## Four modes
+
+| Mode | For | What it records |
 |---|---|---|
-| **Live view** | Playing: the picture, full screen, volume, readouts, a picture of the game (`C`) | Nothing runs in the background; clips and recordings are made in the Creator |
-| **Creator** | Playing while recording: the same, plus *Save clip*, *Record* and the microphone | *Record* makes a take and *Save clip* a folder like it, each thing in its own file (below) |
-| **Studio** | Producing: scenes, layers, transitions, streaming | The composed picture |
+| **Viewer** | Playing | Nothing runs in the background |
+| **Creator** | Playing while recording | Takes and clips, one file per thing |
+| **Studio** | Producing and streaming | The composed picture |
 | **Settings** | Setting the app up | — |
 
-Scenes belong to the Studio: the viewer and the Creator show the main source
-clean, unless something is being streamed, recorded or saved.
+`Tab` opens the Studio and goes back to the mode you were playing in. Whatever is being streamed, recorded or saved goes on when you change mode.
 
-`Tab` opens the Studio and goes back to the mode you were playing in. Whatever is
-being streamed, recorded or saved goes on when you change mode.
+> The screenshots show the app's demo mode: a test pattern and made-up devices.
 
-A **take** is a folder (`2026-12-05 14-30-12 Toma`) with `juego.mp4` (the clean
-game, without sound), `audio-juego.wav`, `audio-mic.wav` (only if the microphone
-was heard) and `toma.json`, which says what the files are and how they line up.
-It goes on while the picture is gone, and the Creator never records the sound of
-the whole PC: capturing a monitor, a take has no game sound, so capture the
-game's window instead.
+### Viewer
 
-**Save clip** in the Creator writes a folder like a take
-(`2026-12-05 14-30-12 Clip`) with the last seconds of everything, from the same
-instant and without compressing again: `juego.mp4`, the camera if there is one,
-each sound that was heard and `toma.json`. It never carries anything from before
-the buffer began to read the clean source, so nothing of a scene or of the sound
-of the whole PC gets in. In the Studio, *Save clip* is one MP4, as before.
-Whatever is saved or recorded, the game is recorded at 60 frames a second at
-most; a 120 Hz source is still shown at 120.
+The picture, full screen, volume and a row of readouts: source, latency, frame rate and cost. Change the source from the first card, and press `C` to take a picture of the game. The controls hide when nothing moves.
 
-The Creator can also record a **camera**: choose it in the list of sources (any
-capture card or webcam other than the main source; its sound is never used). A
-small view of it sits above where the bar is and stays there when the bar hides,
-with two lines marking the 9:16 box, and a
-button shows or hides it without taking it out of the take. In a take it goes to
-`camara.mp4`, from the same instant as the game. If it arrives late compared to
-the game, set the **delay** under its view (it shows with the bar): the file is left as it is and
-`toma.json` carries the adjustment for the editor.
+<p align="center">
+  <img src="assets/screenshots/viewer.png" alt="The Viewer with its readouts, Full screen and volume" width="100%">
+</p>
 
-So that a clip has it too, in the Creator the chosen camera is compressed all the
-time the replay is on, at 20 Mbps: about 75 MB of memory for every 30 seconds,
-counted in the memory shown for the replay, which shortens the longest clip a PC
-allows.
+### Creator
 
-## Layout
+Everything the Viewer does, plus **Record**, **Save clip**, a microphone and a camera.
 
-Five crates under `crates/`, with dependencies going only downward (a test
-guards it):
+<p align="center">
+  <img src="assets/screenshots/light.png" alt="The Creator in the light theme: console, camera and microphone" width="100%">
+</p>
 
-| Crate | What it is |
+<details>
+<summary><b>What is inside a take or a clip</b></summary>
+
+<br>
+
+A **take** is a folder such as `2026-12-05 14-30-12 Toma`:
+
+| File | What it holds |
 |---|---|
-| `luminifex-domain` | Rules and data without Windows, disk or window: scenes, settings, recording, diagnosis, texts, the view model and the ports (traits) |
-| `luminifex-platform` | The Windows side: capture, audio, H.264 encoder, GPU, compositor, recorder, hotkeys, settings on disk. Implements the ports |
-| `luminifex-ui` | The interface: it builds a frame of controls from a `Model` and returns `Action`s |
-| `luminifex-core` | `Core`: the services and what each action does, against ports only. Has a test rig (`src/testing/`) with fakes of every port |
-| `luminifex` | The program: the window, the event loop and the wiring of the real adapters |
+| `juego.mp4` | The clean game, without sound |
+| `audio-juego.wav` | The game's sound |
+| `audio-mic.wav` | Your voice, only if the microphone was heard |
+| `camara.mp4` | The camera, from the same instant as the game |
+| `toma.json` | What each file is and how they line up |
 
-Read `ARCHITECTURE.md` before adding anything: it has the rules and the recipe
-for a new feature. What the product is and what it aims for (under its future name,
-Luminifex) is in `docs/LUMINIFEX.md`. The other documents are plans, each with its own
-status:
-`docs/ROADMAP.md` (what is left, in order, with the decisions that block it),
-`docs/STREAMER_PLAN.md` (what a gaming streamer needs, what we have and what is missing),
-`docs/HARDENING_PLAN.md` (robustness and quality),
-`docs/STUDIO_PLAN.md` (the side panel), `docs/CAPTURE_PLAN.md`, `docs/REPLAY_PLAN.md`,
-`docs/UI_PLAN.md`, `docs/PLUGINS_PLAN.md`; `docs/PLAN.md` is the historical migration plan.
+A take goes on while the picture is gone. The Creator never records the sound of the whole PC, so when you capture a monitor the take has no game sound: capture the game's window instead.
 
-## Build, test and run
+**Save clip** writes a folder like it (`… Clip`) with the last seconds of everything, from the same instant. It never carries anything from before the buffer began to read the clean source.
 
-Windows 10/11 x64 and a recent stable Rust toolchain.
+The game is recorded at 60 frames a second at most. A 120 Hz source is still shown at 120.
+
+**Camera.** Choose any capture card or webcam other than the main source; its sound is never used. A small view of it shows where the 9:16 box falls. If it arrives late, set its **delay**: the file is left as it is and `toma.json` carries the adjustment. While the replay is on, the camera is compressed at 20 Mbps, about 75 MB of memory for every 30 seconds.
+
+</details>
+
+### Studio
+
+Scenes with free layers (capture card, camera, screen, window), smooth or cut transitions, scene hotkeys and streaming.
+
+<p align="center">
+  <img src="assets/screenshots/studio.png" alt="The Studio with scenes, layers, transitions and Go live" width="100%">
+</p>
+
+Recording in the Studio makes one MP4 with the composed picture and three audio tracks: the mix, the game and the microphone.
+
+**Going live:** in the **Stream** section choose Twitch, YouTube, Kick or another service, paste your stream key (`Ctrl+V`, then Enter), pick the frame rate and bitrate, and press **Go live**. The key is kept encrypted for your Windows user and never shown again. If the connection drops, it reconnects by itself.
+
+### Settings
+
+Image quality, video mode, theme (auto, dark, light) and language (English, Spanish).
+
+<p align="center">
+  <img src="assets/screenshots/settings.png" alt="Settings, with the list of shortcuts" width="100%">
+</p>
+
+---
+
+## Shortcuts
+
+| In the app | | Anywhere in Windows | |
+|---|---|---|---|
+| `F` / `F11` | Full screen | `Ctrl+Alt+S` | Save clip |
+| `Esc` | Leave full screen | `Ctrl+Alt+R` | Start or stop recording |
+| `Tab` | Studio | `Ctrl+Alt+F1`–`F9` | Scenes |
+| `C` | Picture of the game | `Ctrl+Alt+F12` | Plain source |
+| `H` | Show or hide the readouts | | |
+| `V` / `A` | Next video / audio source | | |
+| `↑` / `↓` | Volume | | |
+| `←` / `→` | Audio sync | | |
+| `P` | Image quality | | |
+
+---
+
+## Build and run
+
+There are no published releases yet. You need Windows 10 or 11 (x64), a recent stable Rust toolchain and, to record or stream, a GPU with an H.264 encoder.
 
 ```powershell
-cargo build --release -p luminifex      # target\release\luminifex.exe, one file
-cargo run -p luminifex                  # run it (debug build)
+git clone https://github.com/israelazt/dockview.git
+cd dockview
+cargo build --release -p luminifex   # target\release\luminifex.exe, one file
+```
+
+No capture card at hand? `luminifex.exe --test-pattern` shows colour bars.
+
+<details>
+<summary><b>Command line</b></summary>
+
+<br>
+
+| Option | What it does |
+|---|---|
+| `--video NAME` | Opens the card whose name contains `NAME` |
+| `--screen N`, `--window TEXT` | Captures a monitor or a window instead |
+| `--pip KIND:VALUE`, `--pip-size N` | A second source in a corner |
+| `--record`, `--mic` | Starts recording; opens the microphone |
+| `--stats`, `--log-stats FILE.csv` | Shows the statistics; writes them to a file |
+| `--theme auto\|dark\|light`, `--lang auto\|en\|es` | Appearance and language |
+| `--screenshot FILE.png` | Draws a few frames, saves them and exits |
+| `--ui-preview` | Made-up devices and fixed settings, for screenshots |
+| `--version` | Prints the version |
+
+</details>
+
+<details>
+<summary><b>Where your data is</b></summary>
+
+<br>
+
+Settings are in `%APPDATA%\Fexarium\Luminifex\settings.json` (a damaged file is kept as `settings.corrupt.json`). The log is `luminifex.log` in the same folder, and it turns over at 1 MB.
+
+</details>
+
+---
+
+## Development
+
+```powershell
 cargo fmt --all
 cargo clippy --workspace --all-targets
 cargo test --workspace
 ```
 
-### Installing, and developing as before
-
-Developing does not change: `cargo run`, `target/release/luminifex.exe` and the
-tools work exactly as above, with or without the installer. A development run
-and an installed copy share the same settings (`%APPDATA%\Fexarium\Luminifex`).
-
-To make what a user gets, `tools/build_installer.ps1` builds the release and
-packages it into `dist/`: an installer (`Luminifex-Setup-<version>.exe`,
-per user by default, no administrator, Start menu entry, uninstaller that asks
-whether to delete the settings) and a portable zip with just `Luminifex.exe`,
-each with a `.sha256`. It needs [Inno Setup 6](https://jrsoftware.org/isdl.php)
-(`winget install JRSoftware.InnoSetup`). `tools/test_installer.ps1` installs it
-into a scratch folder, checks it and uninstalls; the CI does both whenever the
-installer changes (`installer.yml`) and on each release tag (`release.yml`).
-The version is the one in `Cargo.toml`; `luminifex.exe --version` prints it.
-An unsigned installer makes SmartScreen warn: `build_installer.ps1 -Sign` signs it
-when a certificate is given (`LUMINIFEX_SIGN_PFX`, `LUMINIFEX_SIGN_PASSWORD`).
-
-Some tests use the GPU and the H.264 encoder and take about a quarter of a
-minute. To skip them (a CI runner, or a PC that is busy with a game):
+Some tests use the GPU and the H.264 encoder. To skip them, on a CI runner or a PC busy with a game:
 
 ```powershell
 $env:LUMINIFEX_NO_HARDWARE = "1"; cargo test --workspace
 ```
 
-## Going live
+Dependencies only point downward, and a test guards it:
 
-Studio mode, **Stream** section: choose the service (Twitch, YouTube, Kick or another), paste the stream key (`Ctrl+V`, then Enter; it is kept encrypted for your Windows user and never shown again), pick the frame rate and the bitrate and press **Go live**. What the viewer shows goes out, with the sound of the game and the microphone. The tab row shows *Connecting…* and then *Live*; if the connection drops it reconnects by itself.
+| Crate | What it is |
+|---|---|
+| `luminifex-domain` | Rules and data without Windows, disk or window, and the ports (traits) |
+| `luminifex-stream` | The streaming protocol and its connection |
+| `luminifex-platform` | The Windows side: capture, audio, encoder, GPU, compositor, recorder, hotkeys |
+| `luminifex-ui` | The interface: builds a frame from a `Model` and returns `Action`s |
+| `luminifex-core` | What each action does, against ports only, with a test rig of fakes |
+| `apps/luminifex` | The program: window, event loop and wiring |
 
-## Command line
+Read [`ARCHITECTURE.md`](ARCHITECTURE.md) before adding a feature.
 
-`luminifex.exe [options]`: `--video NAME` (a card, by part of its name),
-`--screen N` or `--window TEXT` (capture a monitor or a window instead),
-`--pip KIND:VALUE` and `--pip-size N` (a second source in a corner),
-`--record`, `--mic`, `--stats`, `--log-stats FILE.csv`, `--theme auto|dark|light`,
-`--lang auto|en|es`, `--test-pattern` (colour bars, no card needed),
-`--screenshot FILE.png` (draw a few frames, save and exit) and `--ui-preview`
-(fake devices and fixed settings, for screenshots).
+<details>
+<summary><b>Installer, tools and fonts</b></summary>
 
-Keys: `F`/`F11` full screen, `Esc` leave it, `V` next card, `A` next audio
-input, `Up`/`Down` volume, `Left`/`Right` audio sync, `P` render preset,
-`I` statistics.
+<br>
 
-Settings are kept in `%APPDATA%\Fexarium\Luminifex\settings.json` (a damaged file is kept
-as `settings.corrupt.json`). The log is `%APPDATA%\Fexarium\Luminifex\luminifex.log` (it turns
-over at 1 MB into `luminifex.log.old`); the release build has no console window,
-but from a terminal it prints there as well.
+`tools/build_installer.ps1` packages a release into `dist/`: a per-user installer and a portable zip, each with a `.sha256`. It needs [Inno Setup 6](https://jrsoftware.org/isdl.php). `tools/test_installer.ps1` installs it into a scratch folder, checks it and uninstalls. An unsigned installer makes SmartScreen warn; `-Sign` signs it when a certificate is given (`LUMINIFEX_SIGN_PFX`, `LUMINIFEX_SIGN_PASSWORD`).
 
-The fonts are cut down to what the interface draws: after adding an icon or a
-new kind of text, run `python tools/subset_fonts.py` (needs `pip install
-fonttools`; the full fonts are in `crates/luminifex-ui/assets/fonts/full/`). Tests
-fail if a text or an icon is missing from the cut fonts.
+- `tools\ui_shots.ps1` takes the same screenshots every time, and `tools\ui_compare.py` compares two sets pixel by pixel.
+- `tools\measure.ps1` takes the performance baseline with the capture card, for about 16 minutes.
+- Fonts are cut down to what the interface draws. After adding an icon or a new kind of text, run `python tools/subset_fonts.py`.
 
-## Checking the interface
+</details>
 
-`tools\measure.ps1` takes the performance baseline (it opens the program with the
-capture card for about 16 minutes; do not run it while playing) and
-`tools\stats_summary.py` summarises a `--log-stats` file or the start-up times in
-the log.
+---
 
-`tools\ui_shots.ps1` takes the same screenshots every time and `tools\ui_compare.py`
-compares two sets pixel by pixel (it needs Python with Pillow and numpy).
+## Fexarium
+
+Luminifex is part of **Fexarium**, a family of Windows apps that share one visual style through [Fexarium Kit](https://github.com/israelazt/fexarium-kit).
+
+## License
+
+[MIT](LICENSE). The bundled fonts keep their own licenses: see [`THIRD_PARTY.md`](THIRD_PARTY.md).
+
+<p align="center">
+  <sub>Fexarium · Free software</sub>
+</p>
