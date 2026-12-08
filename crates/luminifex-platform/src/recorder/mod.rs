@@ -12,6 +12,8 @@ mod clip_take;
 #[cfg(test)]
 mod clip_take_tests;
 mod closing;
+#[cfg(test)]
+mod replay_tests;
 mod runner;
 mod session;
 mod shared;
@@ -184,6 +186,12 @@ impl ReplayRecorder {
             clean_from => clean_from,
         };
         self.with_ring(|r| r.seconds_since(from)).unwrap_or(0.0)
+    }
+
+    /// Whether footage was thrown away because the picture changed, once for
+    /// each time.
+    pub fn take_restarted(&self) -> bool {
+        self.shared.restarted.swap(false, Ordering::Relaxed)
     }
 
     /// Compressed bytes held right now.

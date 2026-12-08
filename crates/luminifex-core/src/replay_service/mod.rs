@@ -275,6 +275,10 @@ impl ReplayService {
 
         self.collect_outcomes();
 
+        if self.recorder.as_ref().is_some_and(|r| r.take_restarted()) {
+            self.emit(AppEvent::ReplayRestarted);
+        }
+
         if let Some(info) = self.recording_info() {
             let idle = info.state == RecordingState::Idle;
             if self.low_disk.should_warn(idle, info.low_disk) {

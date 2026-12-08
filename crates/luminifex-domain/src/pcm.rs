@@ -19,7 +19,10 @@ use crate::audio_sync::{CHANNELS, SAMPLE_RATE};
 const TICKS_PER_SECOND: i64 = 10_000_000;
 /// Gaps or overlaps smaller than this are timing jitter and are ignored.
 pub const DRIFT_LIMIT_TICKS: i64 = 200_000; // 20 ms
-/// A gap bigger than this means the device stopped; the timeline restarts.
+/// A jump back bigger than this means the device stopped and its clock is
+/// another: the timeline restarts. A gap forward restarts it only when it is
+/// also longer than everything kept, so a signal that drops for a while does
+/// not lose what came before it.
 const RESTART_GAP_TICKS: i64 = 5 * TICKS_PER_SECOND;
 /// Extra footage kept beyond the requested window, so trimming never cuts
 /// audio that a clip still needs.
@@ -94,7 +97,8 @@ impl PcmRing {
             None => self.front_ts = start_ts,
             Some(end) => {
                 let drift = start_ts - end;
-                if drift > RESTART_GAP_TICKS || -drift > RESTART_GAP_TICKS {
+                let longest_gap = (self.keep + KEEP_MARGIN_TICKS).max(RESTART_GAP_TICKS);
+                if drift > longest_gap || -drift > RESTART_GAP_TICKS {
                     self.samples.clear();
                     self.front_ts = start_ts;
                 } else if drift > DRIFT_LIMIT_TICKS {
@@ -359,6 +363,18 @@ mod tests {
         ring.push(60 * second(), &tone(4_800, 0.5));
         assert_eq!(ring.frames(), 4_800, "no minute of silence was stored");
         assert_eq!(ring.end_ts(), Some(60 * second() + frames_to_ticks(4_800)));
+    }
+
+    #[test]
+    fn a_signal_gap_inside_the_window_keeps_what_came_before() {
+        let mut ring = PcmRing::new(180.0);
+        ring.push(0, &tone(48_000, 0.5));
+        ring.push(31 * second(), &tone(48_000, 0.5));
+        let all = ring.extract(0, 32 * second());
+        let second_of = |n: usize| &all[n * 48_000 * CHANNELS..(n + 1) * 48_000 * CHANNELS];
+        assert!(second_of(0).iter().all(|&s| s != 0), "what came before");
+        assert!(second_of(15).iter().all(|&s| s == 0), "the gap is silent");
+        assert!(second_of(31).iter().all(|&s| s != 0), "what came back");
     }
 
     #[test]

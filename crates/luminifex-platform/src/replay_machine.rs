@@ -152,6 +152,10 @@ impl ReplayBuffer for ReplayRecorder {
         ReplayRecorder::save(self, seconds, path)
     }
 
+    fn take_restarted(&self) -> bool {
+        ReplayRecorder::take_restarted(self)
+    }
+
     fn save_take(&self, seconds: f64, folder: PathBuf) -> SaveHandle {
         ReplayRecorder::save_take(self, seconds, folder)
     }

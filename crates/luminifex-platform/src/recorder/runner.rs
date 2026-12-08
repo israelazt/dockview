@@ -5,6 +5,9 @@ use super::session::*;
 use super::*;
 use luminifex_domain::render_plan::video_frame_due;
 
+/// A picture this late after the one before means the signal went away.
+const SIGNAL_GAP: Duration = Duration::from_secs(1);
+
 /// Recorder thread body.
 pub(super) fn run(
     tap: &FrameTap,
@@ -74,16 +77,7 @@ pub(super) fn run(
             match H264Encoder::new(&session, &wanted) {
                 Ok(e) => {
                     encoder = Some((e, wanted));
-                    *shared.stream.lock().unwrap_or_else(|e| e.into_inner()) = Some(wanted);
-                    *shared.header.lock().unwrap_or_else(|e| e.into_inner()) = None;
-                    if let Some(ring) = shared
-                        .ring
-                        .lock()
-                        .unwrap_or_else(|e| e.into_inner())
-                        .as_mut()
-                    {
-                        ring.clear();
-                    }
+                    shared.new_stream(wanted);
                 }
                 Err(e) => {
                     shared.set_status(RecorderStatus::Unsupported(e.message()));
@@ -97,6 +91,14 @@ pub(super) fn run(
             tap.recycle(frame);
             continue;
         };
+
+        // The same stream goes on after an outage, from a clean point.
+        if last.is_some_and(|l| frame.arrived.saturating_duration_since(l) >= SIGNAL_GAP) {
+            if let Err(e) = encoder.request_keyframe() {
+                // There is one every second anyway.
+                luminifex_domain::log_warn!("no keyframe after the gap: {}", e.message());
+            }
+        }
 
         let timestamp = (frame
             .arrived

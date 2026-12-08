@@ -86,6 +86,7 @@ strings! {
     QualityHint => "A recording takes about {size} per hour.", "Una grabación ocupa unos {size} por hora.";
     ChangeFolder => "Change…", "Cambiar…";
     ToastFolderNotWritable => "Cannot save to that folder", "No se puede guardar en esa carpeta";
+    ToastReplayRestarted => "The replay started over: the picture changed", "La repetición empezó de nuevo: cambió la imagen";
     ToastQualityChanged => "Quality changed: the replay buffer starts over", "Calidad cambiada: el búfer del replay empieza de nuevo";
     SourceCapture => "Capture card", "Capturadora";
     SourceScreen => "Screen", "Pantalla";

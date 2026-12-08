@@ -40,6 +40,8 @@ pub struct World {
     pub clip_folders: Vec<(f64, PathBuf)>,
     pub save_result: Arc<Mutex<Option<Result<SavedClip, String>>>>,
     pub keep: Vec<f64>,
+    /// The buffer threw its footage away and has not said so yet.
+    pub restarted: bool,
     pub mics_opened: Vec<Option<String>>,
     pub mic_cleared: u32,
     pub mic_level: f32,
@@ -156,6 +158,9 @@ impl ReplayBuffer for FakeBuffer {
     }
     fn buffered_bytes(&self) -> usize {
         3_000_000
+    }
+    fn take_restarted(&self) -> bool {
+        std::mem::take(&mut self.0.lock().unwrap().restarted)
     }
     fn set_keep_seconds(&self, seconds: f64) {
         self.0.lock().unwrap().keep.push(seconds);

@@ -46,6 +46,9 @@ pub(super) struct Shared {
     pub(super) mic_pcm: Mutex<PcmRing>,
     pub(super) audio_offset_ms: AtomicI32,
     pub(super) ring: Mutex<Option<ReplayRing>>,
+    /// Footage was thrown away because the picture changed, and the app has
+    /// not been told yet.
+    pub(super) restarted: AtomicBool,
     pub(super) status: Mutex<Option<RecorderStatus>>,
     /// SPS/PPS of the stream, needed to build the MP4.
     pub(super) header: Mutex<Option<Vec<u8>>>,
@@ -75,6 +78,7 @@ impl Default for Shared {
             mic_pcm: Mutex::new(PcmRing::new(0.0)),
             audio_offset_ms: AtomicI32::new(0),
             ring: Mutex::new(None),
+            restarted: AtomicBool::new(false),
             status: Mutex::new(None),
             header: Mutex::new(None),
             stream: Mutex::new(None),
@@ -101,6 +105,19 @@ impl Shared {
             (Some(FrameFeed::Clean(_)), FrameFeed::Clean(_)) => return,
         };
         self.clean_from.store(from, Ordering::Relaxed);
+    }
+
+    /// A new encoder gives the stream of `wanted`: what was held cannot go in
+    /// the same file as what comes, so it goes.
+    pub(super) fn new_stream(&self, wanted: EncodeSettings) {
+        *self.stream.lock().unwrap_or_else(|e| e.into_inner()) = Some(wanted);
+        *self.header.lock().unwrap_or_else(|e| e.into_inner()) = None;
+        if let Some(ring) = self.ring.lock().unwrap_or_else(|e| e.into_inner()).as_mut() {
+            if !ring.is_empty() {
+                self.restarted.store(true, Ordering::Relaxed);
+            }
+            ring.clear();
+        }
     }
 
     pub(super) fn set_status(&self, status: RecorderStatus) {

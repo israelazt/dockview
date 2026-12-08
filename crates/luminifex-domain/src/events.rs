@@ -31,6 +31,8 @@ pub enum AppEvent {
     MicOff,
     /// The recording quality changed and the buffer was restarted.
     QualityChanged,
+    /// The picture changed and the replay lost what it held.
+    ReplayRestarted,
     /// The chosen folder cannot be written to.
     FolderNotWritable,
     /// A source of the scene could not be started.

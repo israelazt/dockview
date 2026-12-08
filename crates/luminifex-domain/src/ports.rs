@@ -31,6 +31,9 @@ pub trait ReplayBuffer {
     /// Footage held now, in seconds and in bytes.
     fn buffered_seconds(&self) -> f64;
     fn buffered_bytes(&self) -> usize;
+    /// Whether footage was thrown away because the picture changed, once for
+    /// each time.
+    fn take_restarted(&self) -> bool;
     /// How much footage to keep, in seconds.
     fn set_keep_seconds(&self, seconds: f64);
     /// Saves (at least) the last `seconds` to `path` in the background.

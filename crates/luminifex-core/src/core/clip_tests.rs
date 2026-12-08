@@ -170,3 +170,20 @@ fn a_clip_of_the_studio_says_nothing_of_the_camera() {
     assert!(events.contains(&AppEvent::ClipSaved));
     assert!(!events.contains(&AppEvent::ClipWithoutCamera));
 }
+
+#[test]
+fn the_user_is_told_once_when_the_replay_starts_over() {
+    let mut rig = rig_in(AppMode::Creator);
+    rig.advance(A_TICK);
+    rig.core.take_events();
+    rig.replay.lock().unwrap().restarted = true;
+    rig.advance(A_TICK);
+    rig.advance(A_TICK);
+    let told = rig
+        .core
+        .take_events()
+        .into_iter()
+        .filter(|e| *e == AppEvent::ReplayRestarted)
+        .count();
+    assert_eq!(told, 1);
+}
