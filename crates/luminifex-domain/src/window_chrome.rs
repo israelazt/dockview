@@ -9,12 +9,11 @@ use crate::layout::Rect;
 /// Height of the header in logical pixels (4 rem).
 pub const HEADER_HEIGHT: f32 = 64.0;
 /// Height of the right piece of the header, where the window buttons are
-/// (3 rem).
-pub const PIECE_HEIGHT: f32 = 48.0;
-/// Width of each of the three window buttons in logical pixels (3 rem).
+/// (2 rem).
+pub const PIECE_HEIGHT: f32 = 32.0;
+/// Width of each of the three window buttons in logical pixels (3 rem):
+/// wider than high, and they touch each other.
 pub const BUTTON_WIDTH: f32 = 48.0;
-/// Space between the window buttons in logical pixels (1 rem).
-pub const BUTTON_GAP: f32 = 16.0;
 /// Thickness of the strip along each edge that resizes the window, in logical
 /// pixels.
 pub const RESIZE_BAND: f32 = 6.0;
@@ -155,14 +154,14 @@ impl Chrome {
         if self.fullscreen {
             return None;
         }
-        let (width, gap) = (self.px(BUTTON_WIDTH), self.px(BUTTON_GAP));
+        let width = self.px(BUTTON_WIDTH);
         let slot = match button {
             WindowButton::Minimize => 2.0,
             WindowButton::Maximize => 1.0,
             WindowButton::Close => 0.0,
         };
         Some(Rect {
-            x: self.size.0 as f32 - width * (slot + 1.0) - gap * slot,
+            x: self.size.0 as f32 - width * (slot + 1.0),
             y: 0.0,
             w: width,
             h: self.px(PIECE_HEIGHT),
@@ -273,15 +272,15 @@ mod tests {
     }
 
     #[test]
-    fn the_buttons_sit_at_the_right_end_in_order_with_a_rem_between_them() {
+    fn the_buttons_sit_at_the_right_end_in_order_and_touch() {
         let c = chrome();
         let min = c.button(WindowButton::Minimize).unwrap();
         let max = c.button(WindowButton::Maximize).unwrap();
         let close = c.button(WindowButton::Close).unwrap();
         assert_eq!(close.x + close.w, 1280.0);
-        assert_eq!(max.x + max.w + BUTTON_GAP, close.x);
-        assert_eq!(min.x + min.w + BUTTON_GAP, max.x);
-        assert_eq!((close.w, close.h), (48.0, 48.0));
+        assert_eq!(max.x + max.w, close.x);
+        assert_eq!(min.x + min.w, max.x);
+        assert_eq!((close.w, close.h), (48.0, 32.0));
     }
 
     #[test]
@@ -289,8 +288,8 @@ mod tests {
         let c = chrome();
         assert_eq!(c.zone_at(20.0, 30.0), Zone::Header, "before the links");
         assert_eq!(c.zone_at(700.0, 30.0), Zone::Header, "after the links");
-        // Under the right piece, below its 3 rem, the header is free too.
-        assert_eq!(c.zone_at(1250.0, 56.0), Zone::Header);
+        // Under the right piece, below its 2 rem, the header is free too.
+        assert_eq!(c.zone_at(1260.0, 40.0), Zone::Header);
         assert_eq!(c.zone_at(600.0, 300.0), Zone::Content);
     }
 
@@ -299,17 +298,15 @@ mod tests {
         let c = chrome();
         assert_eq!(c.zone_at(150.0, 30.0), Zone::Nav);
         assert_eq!(c.zone_at(450.0, 30.0), Zone::Nav);
-        assert_eq!(c.zone_at(1250.0, 20.0), Zone::Button(WindowButton::Close));
+        assert_eq!(c.zone_at(1260.0, 20.0), Zone::Button(WindowButton::Close));
         assert_eq!(
-            c.zone_at(1190.0, 20.0),
+            c.zone_at(1216.0, 20.0),
             Zone::Button(WindowButton::Maximize)
         );
         assert_eq!(
-            c.zone_at(1130.0, 20.0),
+            c.zone_at(1168.0, 20.0),
             Zone::Button(WindowButton::Minimize)
         );
-        // The gap between two buttons is free.
-        assert_eq!(c.zone_at(1220.0, 20.0), Zone::Header);
     }
 
     #[test]
@@ -329,7 +326,7 @@ mod tests {
         assert_eq!(c.zone_at(20.0, 2.0), Zone::Resize(Edge::Top));
         // Just inside the band, the header answers again.
         assert_eq!(c.zone_at(640.0, 7.0), Zone::Header);
-        assert_eq!(c.zone_at(1250.0, 7.0), Zone::Button(WindowButton::Close));
+        assert_eq!(c.zone_at(1260.0, 7.0), Zone::Button(WindowButton::Close));
     }
 
     #[test]

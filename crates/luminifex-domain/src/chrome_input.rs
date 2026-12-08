@@ -124,8 +124,8 @@ mod tests {
         }
     }
 
-    const CLOSE: (f32, f32) = (1250.0, 17.0);
-    const MAX: (f32, f32) = (1190.0, 17.0);
+    const CLOSE: (f32, f32) = (1260.0, 17.0);
+    const MAX: (f32, f32) = (1216.0, 17.0);
     const BAR: (f32, f32) = (600.0, 17.0);
 
     #[test]
@@ -141,9 +141,9 @@ mod tests {
             input.release(&c, Some(MAX)),
             Some(WindowCommand::ToggleMaximize)
         );
-        input.press(&c, (1130.0, 17.0), 0);
+        input.press(&c, (1168.0, 17.0), 0);
         assert_eq!(
-            input.release(&c, Some((1130.0, 17.0))),
+            input.release(&c, Some((1168.0, 17.0))),
             Some(WindowCommand::Minimize)
         );
     }

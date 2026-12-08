@@ -1,11 +1,12 @@
 //! The header: two pieces that do not touch. At the left, 4 rem high, the logo,
-//! the name and one link per mode; at the right, 3 rem high, a technical
+//! the name and one link per mode; at the right, 2 rem high, a technical
 //! status and the three window buttons. The link of the mode that is on has
 //! the bar of 4 px. If there is no room, the status is shortened, then goes;
 //! the links never do.
 
-use luminifex_domain::design::{rem, CONTROL_COMPACT, ICON};
+use luminifex_domain::design::rem;
 use luminifex_domain::theme::{Color, Theme};
+use luminifex_domain::window_chrome::{BUTTON_WIDTH, PIECE_HEIGHT};
 
 use super::type_scale::{BODY, BODY_ACTIVE, BRAND, DATA};
 use super::{bar, focus_outline};
@@ -16,6 +17,15 @@ use crate::{Rect, Ui};
 /// The lean of the name, 12 degrees: it follows the slanted logo beside it, with
 /// less of an angle so that it still reads well. Only the name leans.
 const NAME_SLANT: f32 = 0.2126;
+
+/// The glyphs of minimize, maximize and close, in rem: smaller than the icons of
+/// the other controls.
+const WINDOW_GLYPH_REM: f32 = 0.85;
+
+/// How much of the ink fills minimize and maximize under the pointer, and while
+/// they are held.
+const HOVER_ALPHA: f32 = 0.16;
+const PRESSED_ALPHA: f32 = 0.28;
 
 /// Height of the left piece.
 pub fn height() -> f32 {
@@ -99,9 +109,11 @@ pub fn layout(ui: &mut Ui, content: &Content<'_>, width: f32) -> Layout {
     }
     let left = Rect::new(0.0, 0.0, x + side, h);
 
-    let piece_h = rem(CONTROL_COMPACT);
-    let (bw, gap) = (rem(CONTROL_COMPACT), rem(1.0));
-    let buttons_w = 3.0 * bw + 2.0 * gap;
+    // The same measures the window uses to know what is under the pointer.
+    let (piece_h, bw) = (PIECE_HEIGHT, BUTTON_WIDTH);
+    let buttons_w = 3.0 * bw;
+    // Between the status and the first button.
+    let gap = rem(1.0);
     let room = (width - left.w - buttons_w - side - gap).max(0.0);
     let status = (!content.status.is_empty() && room > rem(3.0))
         .then(|| fit_text(ui, content.status, DATA.style, room))
@@ -111,7 +123,7 @@ pub fn layout(ui: &mut Ui, content: &Content<'_>, width: f32) -> Layout {
     let right = Rect::new(width - right_w, 0.0, right_w, piece_h);
     let mut buttons = [Rect::new(0.0, 0.0, 0.0, 0.0); 3];
     for (i, rect) in buttons.iter_mut().enumerate() {
-        *rect = Rect::new(width - buttons_w + i as f32 * (bw + gap), 0.0, bw, piece_h);
+        *rect = Rect::new(width - buttons_w + i as f32 * bw, 0.0, bw, piece_h);
     }
     let status = status.map(|s| {
         let text_h = ui.measure(&s, DATA.style).1;
@@ -198,18 +210,15 @@ pub fn draw(
         let close = i == 2;
         let (fill, ink) = match (close, hover, pressed) {
             (true, true, _) => (Some(t.rec), t.on_rec),
-            (false, _, true) => (Some(t.panel2_studio), t.ink),
+            (false, _, true) => (Some(t.ink.with_alpha(PRESSED_ALPHA)), t.ink),
+            (false, true, _) => (Some(t.ink.with_alpha(HOVER_ALPHA)), t.ink),
             _ => (None, t.ink),
         };
         if let Some(fill) = fill {
             ui.rect(*rect, fill);
         }
-        if hover && fill.is_none() {
-            ui.set_opacity(0.75);
-        }
         let (cx, cy) = rect.center();
-        ui.icon(glyph, cx, cy, ICON, ink);
-        ui.set_opacity(1.0);
+        ui.icon(glyph, cx, cy, rem(WINDOW_GLYPH_REM), ink);
         if state.focused {
             focus_outline(ui, *rect, ink);
         }
@@ -238,14 +247,14 @@ mod tests {
     }
 
     #[test]
-    fn the_left_piece_is_four_rem_and_the_right_one_three() {
+    fn the_left_piece_is_four_rem_and_the_right_one_two() {
         let mut ui = ui();
         let l = layout(&mut ui, &content("NVENC listo, 0 pérdidas/s", 0), 1440.0);
         assert_eq!(l.left.h, 64.0);
-        assert_eq!(l.right.h, 48.0);
+        assert_eq!(l.right.h, 32.0);
         assert!(l.left.x + l.left.w < l.right.x, "the pieces do not touch");
         assert_eq!(l.right.x + l.right.w, 1440.0, "glued to the right edge");
-        assert!(l.buttons.iter().all(|b| (b.w, b.h) == (48.0, 48.0)));
+        assert!(l.buttons.iter().all(|b| (b.w, b.h) == (48.0, 32.0)));
     }
 
     #[test]
@@ -334,6 +343,22 @@ mod tests {
         ui.focus.key(crate::arena::focus::FocusKey::Right);
         ui.focus.key(crate::arena::focus::FocusKey::Right);
         assert_eq!(ui.focus.focused_name(), Some("Cerrar"));
+    }
+
+    #[test]
+    fn minimize_and_maximize_have_a_see_through_fill_under_the_pointer() {
+        let t = dark();
+        let c = content("", 0);
+        for button in [0, 1] {
+            let mut ui = ui();
+            let l = layout(&mut ui, &c, 1440.0);
+            let point = Pointing {
+                button: Some(button),
+                ..Pointing::default()
+            };
+            draw(&mut ui, &t, t.panel, &c, &l, point);
+            assert!(uses(&ui, t.ink.with_alpha(HOVER_ALPHA)), "{button}");
+        }
     }
 
     #[test]
