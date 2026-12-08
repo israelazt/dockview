@@ -125,6 +125,8 @@ Se saca de los crates de Luminifex lo que Capifex también va a necesitar, **sin
 
 **Motifex, entrada:** la toma de Luminifex ya tiene contrato: `toma.json`, definido en `crates/luminifex-domain/src/take.rs` (tarea B-1 de `CREATOR_PLAN.md`, con un ejemplo en `crates/luminifex-domain/tests/data/toma.json`). El editor coloca cada archivo en `start_ms + offset_ms`: la cámara que llega tarde trae un `offset_ms` negativo. Un clip guardado en el Creador es una carpeta con el mismo `toma.json` (`closed: true`), así que el editor abre igual una toma y un clip.
 
+**La voz limpia.** Una toma o un clip puede traer además la pista `mic_clean` (`audio-mic-limpio.wav`), con `made_with` (por ejemplo, `dictifex 0.2.0 noise=medio echo=no voice=natural target=video`). Es la misma voz que `mic_audio`, procesada: mismos `start_ms` y `offset_ms` y misma duración. El editor usa **una de las dos, nunca las dos a la vez**; la original sigue ahí. Un lector ignora las pistas de `kind` que no conoce y rechaza una `version` mayor que la que entiende.
+
 **Pausa 5.**
 
 ## Riesgos

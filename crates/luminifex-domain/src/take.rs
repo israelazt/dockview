@@ -25,7 +25,8 @@ pub const MIC_CLEAN_AUDIO: &str = "audio-mic-limpio.wav";
 pub const MANIFEST: &str = "toma.json";
 /// How a manifest says it is one.
 pub const FORMAT: &str = "luminifex-take";
-/// The version of the manifest this program writes.
+/// The version of the manifest this program writes. Adding an optional field
+/// or a track kind does not raise it; changing what something means does.
 pub const VERSION: u32 = 1;
 
 /// How far (1.1 s, in 100 ns units) a video's first picture may be moved back

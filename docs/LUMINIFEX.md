@@ -48,6 +48,7 @@ La idea que sostiene todo: **las herramientas de streaming son potentes pero pes
 | **Repetir** | Un búfer de segundos a minutos; con un atajo global guardas lo que acaba de pasar | ✅ |
 | **Componer** | Escenas con varias fuentes en capas libres (capturadora, cámara, pantalla, ventana), editor sobre la imagen, transiciones suaves o corte, cambio por atajo | ✅ |
 | **Capturar pantallazos** | Equivalente a la Herramienta Recortes: rectángulo, ventana, pantalla completa y forma libre; atajo global, bandeja, aviso | ◐ falta el editor |
+| **Limpiar la voz** | En el Creador, la voz de una toma o un clip se limpia con Dictifex al guardarlo; el original queda intacto | ✅ |
 | **Mezclar audio** | Una mezcla por fuente con medidores, supresión de ruido, puerta, compresor | ⏳ |
 | **Emitir** | Directo a Twitch, YouTube y Kick con salud de red y reconexión | ⏳ |
 | **Extender** | Plugins de la comunidad (fuentes, efectos, salidas, automatización) | ⏳ plan escrito |

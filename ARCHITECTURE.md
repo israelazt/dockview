@@ -85,6 +85,10 @@ Pendiente de este diseño: que `Model` y `Action` también se partan por modo (`
    - Un servicio expone **datos** (`buffer_info()`), no vistas; la vista la compone `Core`.
    - Una función pura que decide algo va en `domain` o en el servicio, con su test; nunca en `Core::apply` ni en el binario.
 
+## El contrato con Dictifex
+
+Luminifex y Dictifex no comparten código. Después de guardar, Luminifex ejecuta `dictifex process <carpeta> --noise … --echo … --voice … --target … --json` y lee una línea de JSON (el ejemplo que ambos prueban está en `tests/data/dictifex-process.json`). Dictifex escribe `audio-mic-limpio.wav` junto a `audio-mic.wav`, que no toca; Luminifex añade la pista a `toma.json`. Hace falta Dictifex 0.2.0 o posterior, instalado por Fexarium; `LUMINIFEX_DICTIFEX` apunta a otro `.exe` para desarrollar y probar.
+
 ## Dónde va cada cosa
 
 | Quiero… | Va en |
@@ -103,6 +107,9 @@ Pendiente de este diseño: que `Model` y `Action` también se partan por modo (`
 | Comprimir la cámara y escribirla en la toma | `platform`: `recorder/camera_feed.rs`, `camera_video.rs`, `take_camera.rs`; `app`: `replay_service/take_camera.rs` |
 | Las reglas del clip (desde dónde se corta) | `domain`: `replay.rs` (`clip_since`, `window`) y `take.rs` (`opening`) |
 | El clip por partes | `platform`: `recorder/clip_take.rs`; `app`: `replay_service/clips.rs` |
+| Las reglas de la limpieza de voz: qué se le pide a Dictifex, qué contesta, qué versión sirve | `domain`: `voice_clean.rs` y `take.rs` (la pista `mic_clean`) |
+| La cola de limpiezas, una cada vez, y cuándo se encola una toma o un clip | `app`: `voice_service.rs`, `replay_service/voice.rs`, `core/voice.rs` |
+| Lanzar `dictifex.exe` (otro programa: sin ventana, prioridad baja, en un *job object*) y escribir `toma.json` después | `platform`: `dictifex.rs`, tras el puerto `VoiceCleaner` |
 | Convertir datos del servicio en lo que muestra la pantalla | una función `*_view` en `app` |
 | Dibujar o reaccionar al ratón | `ui` |
 | Un botón, una fila, un deslizador, el foco del teclado (el diseño Arena) | `ui`: `arena/`, que no sabe nada de pantallas |

@@ -80,6 +80,7 @@ A **take** is a folder such as `2026-12-05 14-30-12 Toma`:
 | `audio-juego.wav` | The game's sound |
 | `audio-mic.wav` | Your voice, only if the microphone was heard |
 | `camara.mp4` | The camera, from the same instant as the game |
+| `audio-mic-limpio.wav` | Your voice cleaned by Dictifex, if you asked for it |
 | `toma.json` | What each file is and how they line up |
 
 A take goes on while the picture is gone. The Creator never records the sound of the whole PC, so when you capture a monitor the take has no game sound: capture the game's window instead.
@@ -87,6 +88,8 @@ A take goes on while the picture is gone. The Creator never records the sound of
 **Save clip** writes a folder like it (`… Clip`) with the last seconds of everything, from the same instant. It also has a `clip.mp4` ready to share: the game's video with the sound inside. It never carries anything from before the buffer began to read the clean source.
 
 The game is recorded at 60 frames a second at most. A 120 Hz source is still shown at 120.
+
+**Cleaning your voice.** With [Dictifex](https://github.com/israelazt/dictifex) 0.2.0 or later installed (`fexarium install israelazt/dictifex`), set **Microphone** to **Dictifex** at the bottom of the Creator. After a take or a clip is saved, `audio-mic-limpio.wav` appears beside `audio-mic.wav`, which is never changed, and `toma.json` lists both. Stay quiet for a second when you start: that is how the noise is learned. How strong the cleaning is can be set in **Settings › Cleaning with Dictifex**. `clip.mp4` and `juego.mp4` do not carry the cleaned voice. Closing Luminifex stops a cleaning that is running; run it, or clean an older take, with `dictifex process "<folder>"` (that way `toma.json` is not changed).
 
 **Hunting with the replay.** For a rare moment that may take hours, such as a shiny:
 
@@ -116,7 +119,7 @@ Recording in the Studio makes one MP4 with the composed picture and three audio 
 
 ### Settings
 
-Image quality, video mode, theme (auto, dark, light) and language (English, Spanish).
+Image quality, video mode, theme (auto, dark, light), language (English, Spanish) and how Dictifex cleans your voice.
 
 <p align="center">
   <img src="assets/screenshots/settings.png" alt="Settings, with the list of shortcuts" width="100%">

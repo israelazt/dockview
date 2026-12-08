@@ -331,3 +331,40 @@ El bloque 2 puede empezar sin esperar al release 0.2.0: lo que necesita del cont
 ## Estado
 
 - 2026-12-07 (planificador): plan escrito. Esperan al autor **L4** (las opciones por defecto) y **L10** (resolver E-3 con la opción a). **Siguiente: 0.1** (en Dictifex), que no depende de esas decisiones.
+
+- 2026-12-08: **plan ejecutado hasta la PAUSA FINAL**, sin las pausas intermedias, por orden del autor. L4 y L10 se toman como se proponían. CI en verde en los dos repos.
+
+| Tareas | Repo | Commit |
+|---|---|---|
+| 0.1 (48 combinaciones: desplazamiento ≤ 1 muestra, misma duración) | dictifex | `51aadec` |
+| 0.2 | dictifex | `dd5c9b9`, `5c82bca` |
+| 1.1, 1.2 | dictifex | `1f802ac` |
+| 1.3 (README, CHANGELOG, 0.2.0; sin etiqueta ni release) | dictifex | `f72ec59` |
+| 2.0 a 4.2 | luminifex | `dc09e0e` |
+| 5.1, 5.2 | luminifex | `f8ddfaa` |
+| 6.1, 6.2 | luminifex | el commit de este apunte |
+
+**Pruebas 🎙:** pasadas el 2026-12-08 con `dictifex.exe` 0.2.0 compilado (7 de 7 del adaptador), solo en carpetas temporales.
+
+**Bloqueos, para que decida el autor** (ninguno impide probar):
+
+1. **0.2, tiempos:** 10 min tardan 5,16–5,25 s (límite 5) y 60 min unos 31 s (límite 30). 1 min, 0,55 s. La memoria máxima de 60 min bajó de 2646 a 1987 MB (10 min: de 449 a 339 MB). Se propone aceptar los tiempos.
+2. **6.2, tamaño:** `luminifex.exe` crece 156 KB (5 102 080 → 5 261 824 bytes), por encima de los 30 KB. Según el mapa del enlazador, lo más grande es lanzar procesos con `std::process` (que antes no se enlazaba), el adaptador y leer los JSON. Se propone aceptarlo (3 %); bajar de ahí pide llamar a `CreateProcessW` a mano.
+
+**En qué se aparta del plan:**
+
+- El puerto gana `readiness_later` (al arrancar no se espera a Dictifex); `finish` y `made_with` reciben el informe, con los valores que Dictifex usó de verdad.
+- Cada limpieza espera 2,6 s antes de empezar, para que se lea el aviso de «guardado» (un aviso sustituye al anterior).
+- Avisos de más: «Instala Dictifex» y «Actualiza Dictifex» al elegirlo sin poder usarlo. Con la preferencia guardada y sin Dictifex se muestra «Directo» y la preferencia se conserva.
+- Con `--json`, una toma sin silencio se limpia sin quitar ruido (`noise: "no"`, `no_silence: true`).
+- El selector va en la primera pieza de la barra, junto al resumen, y la insignia «Dictifex n/m» en su rótulo: en la vista del Creador no se dibuja la insignia de `rec.rs`. Con la ventana estrecha o a 1440 px el resumen pierde su segunda línea.
+- Ajustes no tenía una sección «Audio»: la nueva es «Limpieza con Dictifex».
+- Pruebas que cambian: la de Ajustes cuenta 29 cosas en vez de 15; las de Dictifex, solo el campo y el argumento nuevos.
+
+**Pendiente:**
+
+- `pendiente de ver`: el selector en claro y oscuro, a 960 y 1440 px, y la sección nueva de Ajustes.
+- 0.3 (👤): escuchar una toma real limpia.
+- Etiqueta y release de Dictifex 0.2.0 (👤), e instalarlo con Fexarium. Sin eso, Luminifex dirá «Instala Dictifex».
+- La PAUSA FINAL.
+- Motifex no está en este equipo: un lector suyo anterior a 2.0 rechazaría la pista `mic_clean` (L10).
