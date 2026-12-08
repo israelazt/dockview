@@ -16,9 +16,10 @@ use super::*;
 use crate::take_audio::TakeAudioEnd;
 use crate::wav::WavWriter;
 
-/// What a clip by parts is made of, copied out of the buffer.
+/// What a clip by parts is made of: its pictures, shared with the buffer, and
+/// a copy of its sounds.
 pub(super) struct ClipParts {
-    pub(super) frames: Vec<EncodedFrame>,
+    pub(super) frames: Vec<Arc<EncodedFrame>>,
     /// Each sound over the same span as the video, if it was heard in it.
     pub(super) game: Option<Vec<i16>>,
     pub(super) mic: Option<Vec<i16>>,
@@ -31,14 +32,14 @@ pub(super) struct ClipParts {
 }
 
 /// From the first picture to the end of the last, on the shared timeline.
-fn span(frames: &[EncodedFrame]) -> Option<(i64, i64)> {
+fn span(frames: &[Arc<EncodedFrame>]) -> Option<(i64, i64)> {
     let (first, last) = (frames.first()?, frames.last()?);
     Some((first.timestamp, last.timestamp + last.duration))
 }
 
 /// Writes a video of a clip: its pictures, without sound.
 fn write_video(
-    frames: &[EncodedFrame],
+    frames: &[Arc<EncodedFrame>],
     header: Option<&[u8]>,
     stream: EncodeSettings,
     path: &Path,
@@ -60,12 +61,12 @@ fn write_sound(path: &Path, samples: Option<&[i16]>) -> Result<Option<u64>, Stri
 
 /// What writes a video of a clip.
 pub(super) trait VideoWriter:
-    Fn(&[EncodedFrame], Option<&[u8]>, EncodeSettings, &Path) -> Result<(), String>
+    Fn(&[Arc<EncodedFrame>], Option<&[u8]>, EncodeSettings, &Path) -> Result<(), String>
 {
 }
 
 impl<W> VideoWriter for W where
-    W: Fn(&[EncodedFrame], Option<&[u8]>, EncodeSettings, &Path) -> Result<(), String>
+    W: Fn(&[Arc<EncodedFrame>], Option<&[u8]>, EncodeSettings, &Path) -> Result<(), String>
 {
 }
 
@@ -161,36 +162,25 @@ fn close(
 
 impl ReplayRecorder {
     /// Saves (at least) the last `seconds` by parts into `folder`, on a
-    /// background thread.
+    /// background thread. The caller only waits for the pointers to the
+    /// pictures: the sounds are copied by that thread.
     pub fn save_take(&self, seconds: f64, folder: PathBuf) -> SaveHandle {
-        // Copied now, so the recorder keeps running while the files are
-        // written.
-        let parts = self.clip_parts(seconds);
-        in_background(move || write_parts(&parts, &folder, write_video))
+        let pictures = self.clip_pictures(seconds);
+        let shared = Arc::clone(&self.shared);
+        in_background(move || write_parts(&with_sounds(pictures, &shared), &folder, write_video))
     }
 
-    fn clip_parts(&self, seconds: f64) -> ClipParts {
+    /// The pictures of a clip as it is asked for, still without its sounds.
+    fn clip_pictures(&self, seconds: f64) -> ClipParts {
         let clean_from = self.shared.clean_from.load(Ordering::Relaxed);
-        let frames: Vec<EncodedFrame> = self
-            .with_ring(|r| {
-                r.clip_since(seconds, clean_from)
-                    .into_iter()
-                    .cloned()
-                    .collect()
-            })
+        let frames = self
+            .with_ring(|r| r.clip_since(seconds, clean_from))
             .unwrap_or_default();
         let span = span(&frames);
-        let heard = |ring: &Mutex<PcmRing>| {
-            let (from, to) = span?;
-            let ring = ring.lock().unwrap_or_else(|e| e.into_inner());
-            ring.end_ts()
-                .is_some_and(|end| end > from)
-                .then(|| ring.extract(from, to))
-        };
         ClipParts {
             camera: span.and_then(|(from, to)| self.shared.camera.clip(from, to)),
-            game: heard(&self.shared.pcm),
-            mic: heard(&self.shared.mic_pcm),
+            game: None,
+            mic: None,
             header: self
                 .shared
                 .header
@@ -203,5 +193,22 @@ impl ReplayRecorder {
             }),
             frames,
         }
+    }
+}
+
+/// Adds the sounds heard over the span of the pictures.
+fn with_sounds(parts: ClipParts, shared: &Shared) -> ClipParts {
+    let span = span(&parts.frames);
+    let heard = |ring: &Mutex<PcmRing>| {
+        let (from, to) = span?;
+        let ring = ring.lock().unwrap_or_else(|e| e.into_inner());
+        ring.end_ts()
+            .is_some_and(|end| end > from)
+            .then(|| ring.extract(from, to))
+    };
+    ClipParts {
+        game: heard(&shared.pcm),
+        mic: heard(&shared.mic_pcm),
+        ..parts
     }
 }

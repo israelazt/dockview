@@ -38,7 +38,7 @@ pub(super) fn in_background(
 /// Writes `frames` to an MP4 at `path`, on a thread of its own so Media
 /// Foundation gets the multithreaded apartment it needs.
 pub(super) fn write_clip(
-    frames: &[EncodedFrame],
+    frames: &[Arc<EncodedFrame>],
     tracks: &[Vec<i16>],
     header: Option<&[u8]>,
     stream: Option<EncodeSettings>,

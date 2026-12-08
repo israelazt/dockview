@@ -282,15 +282,15 @@ impl TakeFile {
         origin: i64,
         new: &[EncodedFrame],
     ) -> Result<(), String> {
-        // Copied out, so the footage is not held while the file is written.
+        // Taken out, so the footage is not held while the file is written.
         let (kept, header, settings) = {
             let footage = controls.footage();
             let kept = (self.part == 1).then(|| footage.ring.window(origin, i64::MAX));
             (kept, footage.header.clone(), footage.settings)
         };
-        let frames = match &kept {
-            Some(kept) => &kept[..],
-            None => &new[new.iter().position(|f| f.keyframe).unwrap_or(new.len())..],
+        let frames: Vec<&EncodedFrame> = match &kept {
+            Some(kept) => kept.iter().map(|f| &**f).collect(),
+            None => new.iter().skip_while(|f| !f.keyframe).collect(),
         };
         let (Some((first, rest)), Some(settings)) = (frames.split_first(), settings) else {
             return Ok(());

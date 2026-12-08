@@ -365,11 +365,9 @@ impl ReplayRecorder {
 
     /// Saves (at least) the last `seconds` to `path` on a background thread.
     pub fn save(&self, seconds: f64, path: PathBuf) -> SaveHandle {
-        // Copy what we need now, so the recorder keeps running while the file
-        // is written.
-        let frames: Vec<EncodedFrame> = self
-            .with_ring(|r| r.clip(seconds).into_iter().cloned().collect())
-            .unwrap_or_default();
+        // Only pointers are taken, so the recorder keeps running while the
+        // file is written.
+        let frames = self.with_ring(|r| r.clip(seconds)).unwrap_or_default();
         let (game, mic) = match (frames.first(), frames.last()) {
             (Some(first), Some(last)) => {
                 let (from, to) = (first.timestamp, last.timestamp + last.duration);

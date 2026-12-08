@@ -131,14 +131,23 @@ impl PcmRing {
         let total = ticks_to_frames((to_ts - from_ts).max(0)) as usize;
         let mut out = vec![0i16; total * CHANNELS];
         let offset = ticks_to_frames(from_ts - self.front_ts); // may be negative
-        for frame in 0..total as i64 {
-            let source = offset + frame;
-            if source < 0 || source as usize >= self.frames() {
-                continue;
+        let source = offset.max(0) as usize * CHANNELS;
+        let target = (-offset).max(0) as usize * CHANNELS;
+        let length = out
+            .len()
+            .saturating_sub(target)
+            .min(self.samples.len().saturating_sub(source));
+        if length > 0 {
+            // Copied in one or two blocks: a clip asks for minutes at once.
+            let (head, tail) = self.samples.as_slices();
+            let split = head.len().saturating_sub(source).min(length);
+            let out = &mut out[target..target + length];
+            if split > 0 {
+                out[..split].copy_from_slice(&head[source..source + split]);
             }
-            let (s, d) = (source as usize * CHANNELS, frame as usize * CHANNELS);
-            for c in 0..CHANNELS {
-                out[d + c] = self.samples[s + c];
+            if split < length {
+                let from = source.max(head.len()) - head.len();
+                out[split..].copy_from_slice(&tail[from..from + length - split]);
             }
         }
         out

@@ -30,9 +30,9 @@ pub(super) struct Footage {
     pub(super) settings: Option<EncodeSettings>,
 }
 
-/// The camera's part of a clip, copied out of its footage.
+/// The camera's part of a clip, shared with its footage.
 pub(super) struct CameraParts {
-    pub(super) frames: Vec<EncodedFrame>,
+    pub(super) frames: Vec<Arc<EncodedFrame>>,
     pub(super) header: Option<Vec<u8>>,
     pub(super) settings: EncodeSettings,
     /// How late the camera arrives compared to the game.

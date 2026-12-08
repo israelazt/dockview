@@ -15,12 +15,12 @@ use luminifex_domain::take::{
 /// One second of footage with the game's sound and no microphone.
 fn parts() -> ClipParts {
     ClipParts {
-        frames: vec![EncodedFrame {
+        frames: vec![Arc::new(EncodedFrame {
             data: vec![0u8; 100],
             timestamp: 0,
             duration: 10_000_000,
             keyframe: true,
-        }],
+        })],
         game: Some(vec![7i16; 48_000 * CHANNELS]),
         mic: None,
         camera: None,
@@ -37,7 +37,7 @@ fn parts() -> ClipParts {
 
 /// A video file that only says it was written.
 fn fake_video(
-    _: &[EncodedFrame],
+    _: &[Arc<EncodedFrame>],
     _: Option<&[u8]>,
     _: EncodeSettings,
     path: &Path,
@@ -46,7 +46,7 @@ fn fake_video(
 }
 
 fn no_video(
-    _: &[EncodedFrame],
+    _: &[Arc<EncodedFrame>],
     _: Option<&[u8]>,
     _: EncodeSettings,
     _: &Path,

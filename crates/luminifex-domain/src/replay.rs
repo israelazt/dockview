@@ -5,6 +5,7 @@
 //! begin where decoding can begin.
 
 use std::collections::VecDeque;
+use std::sync::Arc;
 
 use crate::encoded::EncodedFrame;
 use crate::take::opening;
@@ -15,7 +16,9 @@ const TICKS_PER_SECOND: f64 = 10_000_000.0;
 /// Compressed frames of the most recent footage.
 #[derive(Debug)]
 pub struct ReplayRing {
-    frames: VecDeque<EncodedFrame>,
+    /// Shared, so taking a clip out costs pointers and not the pictures: the
+    /// recorder never waits for a save and memory does not grow with it.
+    frames: VecDeque<Arc<EncodedFrame>>,
     /// How much footage to keep, in 100 ns units.
     keep: i64,
     bytes: usize,
@@ -68,7 +71,7 @@ impl ReplayRing {
             return;
         }
         self.bytes += frame.data.len();
-        self.frames.push_back(frame);
+        self.frames.push_back(Arc::new(frame));
         self.trim();
     }
 
@@ -106,7 +109,7 @@ impl ReplayRing {
     /// It starts at the latest keyframe at or before that moment, so it can be
     /// a little longer than requested (up to one keyframe interval) but never
     /// shorter, unless the buffer simply holds less. Empty when the buffer is.
-    pub fn clip(&self, seconds: f64) -> Vec<&EncodedFrame> {
+    pub fn clip(&self, seconds: f64) -> Vec<Arc<EncodedFrame>> {
         let Some(newest_end) = self.frames.back().map(|f| f.timestamp + f.duration) else {
             return Vec::new();
         };
@@ -116,13 +119,13 @@ impl ReplayRing {
             .iter()
             .rposition(|f| f.keyframe && f.timestamp <= wanted_start)
             .unwrap_or(0);
-        self.frames.iter().skip(start).collect()
+        self.frames.iter().skip(start).cloned().collect()
     }
 
     /// Like [`Self::clip`], with nothing from before `not_before`: a clip that
     /// would start earlier starts at the first keyframe from then on. Empty if
     /// there is none.
-    pub fn clip_since(&self, seconds: f64, not_before: i64) -> Vec<&EncodedFrame> {
+    pub fn clip_since(&self, seconds: f64, not_before: i64) -> Vec<Arc<EncodedFrame>> {
         let mut frames = self.clip(seconds);
         if frames.first().is_some_and(|f| f.timestamp < not_before) {
             let start = frames
@@ -137,8 +140,8 @@ impl ReplayRing {
     /// `from` to the last picture before `to`. A keyframe close to `from` is
     /// moved there (see [`opening`]), so the footage begins at that instant and
     /// its first picture lasts a little longer.
-    pub fn window(&self, from: i64, to: i64) -> Vec<EncodedFrame> {
-        let mut frames: Vec<EncodedFrame> = self
+    pub fn window(&self, from: i64, to: i64) -> Vec<Arc<EncodedFrame>> {
+        let mut frames: Vec<Arc<EncodedFrame>> = self
             .frames
             .iter()
             .skip_while(|f| !(f.keyframe && f.timestamp >= from))
@@ -146,7 +149,11 @@ impl ReplayRing {
             .cloned()
             .collect();
         if let Some(first) = frames.first_mut() {
-            first.timestamp = opening(from, first.timestamp);
+            let moved = opening(from, first.timestamp);
+            if moved != first.timestamp {
+                // Only this one is copied: the buffer keeps its own time.
+                Arc::make_mut(first).timestamp = moved;
+            }
         }
         frames
     }
@@ -183,8 +190,8 @@ mod tests {
         ring
     }
 
-    fn seconds(frames: &[&EncodedFrame]) -> f64 {
-        let (first, last) = (frames[0], frames[frames.len() - 1]);
+    fn seconds(frames: &[Arc<EncodedFrame>]) -> f64 {
+        let (first, last) = (&frames[0], &frames[frames.len() - 1]);
         (last.timestamp + last.duration - first.timestamp) as f64 / TICKS_PER_SECOND
     }
 
@@ -355,6 +362,36 @@ mod tests {
         assert!(ring.window(20 * FPS * FRAME, 30 * FPS * FRAME).is_empty());
         let window = ring.window(8 * FPS * FRAME, i64::MAX);
         assert!(window.iter().all(|f| f.timestamp >= 8 * FPS * FRAME));
+    }
+
+    #[test]
+    fn a_window_shares_the_pictures_instead_of_copying_them() {
+        let ring = filled(20.0, 10);
+        let (whole, again) = (ring.clip(100.0), ring.clip(100.0));
+        assert!(whole.iter().zip(&again).all(|(a, b)| Arc::ptr_eq(a, b)));
+        // From exactly a keyframe, nothing has to change.
+        let window = ring.window(0, i64::MAX);
+        assert!(window.iter().zip(&whole).all(|(a, b)| Arc::ptr_eq(a, b)));
+    }
+
+    #[test]
+    fn only_the_first_picture_of_a_window_is_copied() {
+        let ring = filled(20.0, 10);
+        let from = 3 * FPS * FRAME - 100;
+        let window = ring.window(from, i64::MAX);
+        let held = ring.clip(100.0);
+        let held = &held[3 * FPS as usize..];
+        assert_eq!(window[0].timestamp, from);
+        assert!(!Arc::ptr_eq(&window[0], &held[0]));
+        assert_eq!(
+            held[0].timestamp,
+            3 * FPS * FRAME,
+            "the buffer is untouched"
+        );
+        assert!(window[1..]
+            .iter()
+            .zip(&held[1..])
+            .all(|(a, b)| Arc::ptr_eq(a, b)));
     }
 
     #[test]
