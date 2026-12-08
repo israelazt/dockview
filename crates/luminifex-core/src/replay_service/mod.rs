@@ -28,6 +28,7 @@ mod take;
 mod take_camera;
 #[cfg(test)]
 mod tests;
+mod voice;
 
 #[cfg(test)]
 use luminifex_domain::audio_status::AudioStatus;
@@ -36,6 +37,7 @@ use luminifex_domain::recording::RecordingInfo;
 use mic::{smooth_level, MIC_RETRY_EVERY};
 use take::TakeWatch;
 use take_camera::CameraAsk;
+use voice::VoiceAsk;
 
 /// What pressing "record" means right now.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -113,6 +115,8 @@ pub struct ReplayService {
     low_disk: LowDiskWarning,
     /// The camera of the buffer and of the next take (see `take_camera`).
     camera: CameraAsk,
+    /// Which takes and clips have their voice cleaned (see `voice`).
+    voice: VoiceAsk,
     /// The game's meter and the room left.
     watch: TakeWatch,
     /// Smoothed loudness for the meter.
@@ -143,6 +147,7 @@ impl ReplayService {
             last_saved: None,
             low_disk: LowDiskWarning::default(),
             camera: CameraAsk::default(),
+            voice: VoiceAsk::default(),
             watch: TakeWatch::default(),
             mic_level: 0.0,
             mic_level_at: Instant::now(),

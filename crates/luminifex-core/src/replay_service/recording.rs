@@ -68,6 +68,7 @@ impl ReplayService {
     pub fn wait_for_buffer(&mut self, kind: RecordKind) {
         self.record_when_ready = true;
         self.record_kind = kind;
+        self.voice.record_pressed();
     }
 
     /// Opens the file once the recorder is running.
@@ -95,6 +96,9 @@ impl ReplayService {
             return;
         }
         let target = self.new_target(folder);
+        if let RecordTarget::Take(take) = &target {
+            self.voice.take_began(take);
+        }
         self.hand_over_camera();
         let started = self.recorder.as_ref().map(|r| r.start_recording(target));
         match started {
@@ -134,6 +138,9 @@ impl ReplayService {
                 luminifex_domain::log_warn!("recording ended with an error: {e}");
             }
             if let Ok(clip) = &outcome.result {
+                if !outcome.continues {
+                    self.voice.take_saved(clip);
+                }
                 self.last_saved = Some(clip.path.clone());
             }
             if let Some(event) = outcome_event(outcome.reason, outcome.result.is_ok()) {

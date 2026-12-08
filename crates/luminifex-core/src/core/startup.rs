@@ -91,6 +91,7 @@ impl Core {
             resident: ResidentService::new(ports.capture_hotkeys, ports.tray),
             stream: StreamService::new(ports.stream, ports.secrets),
             stills: StillService::new(ports.stills),
+            voice: VoiceService::new(ports.voice),
             take_watching: Default::default(),
             stream_health: HealthMonitor::default(),
             mic_auto: None,
@@ -154,6 +155,7 @@ impl Core {
     /// microphone and the recording if the command line asked for them.
     fn finish_startup(&mut self) {
         self.start_replay_services();
+        self.start_voice();
         self.follow_mode();
         self.maintain_resident();
         if self.cli.mic {

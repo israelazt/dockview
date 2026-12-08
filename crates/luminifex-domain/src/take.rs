@@ -9,6 +9,7 @@ use std::path::PathBuf;
 use serde::{Deserialize, Serialize};
 
 use crate::recording::DISK_STOP_BYTES;
+use crate::voice_clean::{made_with, CleanReport};
 
 /// The video of the game, without sound.
 pub const GAME_VIDEO: &str = "juego.mp4";
@@ -18,6 +19,8 @@ pub const GAME_AUDIO: &str = "audio-juego.wav";
 pub const CAMERA_VIDEO: &str = "camara.mp4";
 /// The microphone.
 pub const MIC_AUDIO: &str = "audio-mic.wav";
+/// The microphone cleaned by Dictifex, beside the original (never over it).
+pub const MIC_CLEAN_AUDIO: &str = "audio-mic-limpio.wav";
 /// What the files are and how they line up.
 pub const MANIFEST: &str = "toma.json";
 /// How a manifest says it is one.
@@ -88,6 +91,11 @@ pub enum TrackKind {
     CameraVideo,
     GameAudio,
     MicAudio,
+    /// The microphone again, cleaned: the same time, another sound.
+    MicClean,
+    /// A kind a newer program added; such tracks are dropped on reading.
+    #[serde(other)]
+    Unknown,
 }
 
 /// One file of a take. Times are milliseconds from the start of the take.
@@ -113,6 +121,9 @@ pub struct TakeTrack {
     pub sample_rate: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub channels: Option<u16>,
+    /// What made a track that was not recorded (the clean microphone).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub made_with: Option<String>,
 }
 
 /// The manifest of a take.
@@ -134,8 +145,44 @@ impl TakeManifest {
         serde_json::to_string_pretty(self).map_err(|e| e.to_string())
     }
 
+    /// Reads a manifest of this version or an earlier one. Tracks of a kind
+    /// that is not known are left out; the rest of the take is still there.
     pub fn from_json(text: &str) -> Result<Self, String> {
-        serde_json::from_str(text).map_err(|e| e.to_string())
+        #[derive(Deserialize)]
+        struct Header {
+            version: u32,
+        }
+        let header: Header = serde_json::from_str(text).map_err(|e| e.to_string())?;
+        if header.version > VERSION {
+            return Err(format!(
+                "toma.json versión {}: este programa entiende hasta la {VERSION}",
+                header.version
+            ));
+        }
+        let mut manifest: Self = serde_json::from_str(text).map_err(|e| e.to_string())?;
+        manifest.tracks.retain(|t| t.kind != TrackKind::Unknown);
+        Ok(manifest)
+    }
+
+    /// The manifest with the microphone Dictifex cleaned, placed as the
+    /// microphone it comes from. A clean track that was there is replaced.
+    pub fn with_clean_mic(mut self, report: &CleanReport) -> Result<Self, String> {
+        let original = self
+            .tracks
+            .iter()
+            .find(|t| t.kind == TrackKind::MicAudio)
+            .ok_or("the take has no microphone")?;
+        let clean = TakeTrack {
+            kind: TrackKind::MicClean,
+            file: MIC_CLEAN_AUDIO.into(),
+            sample_rate: Some(report.sample_rate),
+            channels: Some(report.channels),
+            made_with: Some(made_with(report)),
+            ..original.clone()
+        };
+        self.tracks.retain(|t| t.kind != TrackKind::MicClean);
+        self.tracks.push(clean);
+        Ok(self)
     }
 }
 
@@ -195,6 +242,7 @@ mod tests {
             bitrate_mbps: None,
             sample_rate: None,
             channels: None,
+            made_with: None,
         }
     }
 
@@ -274,6 +322,75 @@ mod tests {
             .replace("\"offset_ms\": 0,", "\"offset_ms\": 0, \"loudness\": -14,");
         assert_ne!(newer, CONTRACT);
         assert_eq!(TakeManifest::from_json(&newer).unwrap(), manifest());
+    }
+
+    #[test]
+    fn an_unknown_kind_is_skipped_and_the_rest_is_read() {
+        let newer = CONTRACT.replace("\"mic_audio\"", "\"mic_whisper\"");
+        assert_ne!(newer, CONTRACT);
+        let mut expected = manifest();
+        expected.tracks.pop();
+        assert_eq!(TakeManifest::from_json(&newer).unwrap(), expected);
+    }
+
+    #[test]
+    fn a_newer_version_is_refused_with_its_number() {
+        let newer = CONTRACT.replace("\"version\": 1,", "\"version\": 7,");
+        assert_ne!(newer, CONTRACT);
+        assert_eq!(
+            TakeManifest::from_json(&newer),
+            Err("toma.json versión 7: este programa entiende hasta la 1".to_string())
+        );
+    }
+
+    fn report() -> CleanReport {
+        crate::voice_clean::parse_report(include_str!("../tests/data/dictifex-process.json"))
+            .unwrap()
+    }
+
+    #[test]
+    fn the_clean_microphone_lines_up_with_the_microphone() {
+        let mut take = manifest();
+        let mic = take.tracks.last_mut().unwrap();
+        (mic.start_ms, mic.offset_ms, mic.duration_ms) = (40, -5, 61_000);
+        let clean = take.with_clean_mic(&report()).unwrap();
+        let track = clean.tracks.last().unwrap();
+        assert_eq!(track.kind, TrackKind::MicClean);
+        assert_eq!(track.file, "audio-mic-limpio.wav");
+        assert_eq!(
+            (track.start_ms, track.offset_ms, track.duration_ms),
+            (40, -5, 61_000)
+        );
+        assert_eq!((track.sample_rate, track.channels), (Some(48_000), Some(1)));
+        assert!(track
+            .made_with
+            .as_deref()
+            .unwrap()
+            .starts_with("dictifex 0.2.0 "));
+        assert!(clean.to_json().unwrap().contains("\"mic_clean\""));
+        assert_eq!(clean.version, VERSION);
+    }
+
+    #[test]
+    fn without_a_microphone_there_is_nothing_to_clean() {
+        let mut take = manifest();
+        take.tracks.retain(|t| t.kind != TrackKind::MicAudio);
+        assert!(take.with_clean_mic(&report()).is_err());
+    }
+
+    #[test]
+    fn cleaning_twice_leaves_one_clean_track() {
+        let once = manifest().with_clean_mic(&report()).unwrap();
+        let twice = once.clone().with_clean_mic(&report()).unwrap();
+        assert_eq!(once, twice);
+    }
+
+    #[test]
+    fn an_old_manifest_without_made_with_still_reads() {
+        assert!(!CONTRACT.contains("made_with"));
+        let read = TakeManifest::from_json(CONTRACT).unwrap();
+        assert!(read.tracks.iter().all(|t| t.made_with.is_none()));
+        assert!(!read.to_json().unwrap().contains("made_with"));
     }
 
     #[test]

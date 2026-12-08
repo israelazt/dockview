@@ -36,6 +36,8 @@ windows = { workspace = true, features = [
     "Win32_System_LibraryLoader",
     "Win32_Graphics_Imaging",
     "Win32_System_DataExchange",
+    # Dictifex never outlives the program (dictifex.rs)
+    "Win32_System_JobObjects",
     "Win32_System_Memory",
     "Win32_Storage_FileSystem",
     "Win32_System_ProcessStatus",

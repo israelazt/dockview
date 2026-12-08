@@ -13,3 +13,4 @@ pub mod sources;
 pub mod stills;
 pub mod stream;
 pub mod system;
+pub mod voice;

@@ -313,6 +313,9 @@ pub struct AppSettings {
     pub creator_ready_mp4: bool,
     /// Whether a take of the Creator begins with what the replay holds.
     pub record_from_replay: bool,
+    /// Which microphone a take keeps, and how Dictifex cleans it.
+    #[serde(default)]
+    pub voice: crate::settings_voice::VoiceSettings,
     /// The scenes the user made.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub scenes: Vec<Scene>,
@@ -357,6 +360,7 @@ impl Default for AppSettings {
             replay_folder: None,
             creator_ready_mp4: true,
             record_from_replay: false,
+            voice: Default::default(),
             scenes: Vec::new(),
             active_scene: None,
             device_aliases: BTreeMap::new(),
@@ -513,6 +517,10 @@ mod tests {
             replay_folder: Some(r"D:\\Clips".into()),
             creator_ready_mp4: false,
             record_from_replay: true,
+            voice: crate::settings_voice::VoiceSettings {
+                mic: crate::voice_clean::MicChoice::Dictifex,
+                ..Default::default()
+            },
             scenes: vec![Scene::with_base(
                 "Juego",
                 SourceRef::Capture {

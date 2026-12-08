@@ -20,6 +20,8 @@ pub mod data_dir;
 #[cfg(windows)]
 pub mod device_watch;
 #[cfg(windows)]
+pub mod dictifex;
+#[cfg(windows)]
 pub mod encode;
 #[cfg(windows)]
 pub mod gpu;

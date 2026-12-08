@@ -51,6 +51,7 @@ pub(super) fn video_track(file: &Path, start_ms: u64, settings: &EncodeSettings)
         bitrate_mbps: Some(settings.bitrate_bps / 1_000_000),
         sample_rate: None,
         channels: None,
+        made_with: None,
     }
 }
 
@@ -67,6 +68,7 @@ pub(super) fn sound_track(kind: TrackKind, file: &str, duration_ms: u64) -> Take
         bitrate_mbps: None,
         sample_rate: Some(SAMPLE_RATE),
         channels: Some(CHANNELS as u16),
+        made_with: None,
     }
 }
 
@@ -100,7 +102,7 @@ pub(super) fn compose(
 }
 
 /// Replaces the manifest in one step, so there is never half of one.
-pub(super) fn write_manifest(folder: &Path, manifest: &TakeManifest) -> Result<(), String> {
+pub(crate) fn write_manifest(folder: &Path, manifest: &TakeManifest) -> Result<(), String> {
     let new = folder.join(format!("{MANIFEST}.tmp"));
     std::fs::write(&new, manifest.to_json()?)
         .and_then(|()| std::fs::rename(&new, folder.join(MANIFEST)))
@@ -257,6 +259,10 @@ impl ActiveTake {
             frames: self.frames,
             seconds: duration as f64 / 1000.0,
             bytes,
+            mic: manifest
+                .tracks
+                .iter()
+                .any(|t| t.kind == TrackKind::MicAudio),
             ..SavedClip::default()
         })
     }

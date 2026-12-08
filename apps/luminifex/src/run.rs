@@ -12,6 +12,7 @@ use luminifex_domain::frame::FrameSlot;
 use luminifex_domain::ports::StatsSink;
 use luminifex_domain::settings::{AppSettings, SettingsStore};
 use luminifex_platform::capture_hotkey::PlatformCaptureHotkeys;
+use luminifex_platform::dictifex::Dictifex;
 use luminifex_platform::live_stream::PlatformStream;
 use luminifex_platform::perf::PlatformSystem;
 use luminifex_platform::replay_machine::PlatformReplay;
@@ -107,6 +108,7 @@ pub fn run() {
         secrets: Box::new(DpapiSecrets::new(
             secrets_dir().unwrap_or_else(|| std::path::PathBuf::from("secrets")),
         )),
+        voice: Box::new(Dictifex::new()),
     };
     let core = Core::new(slot, saved, ports, cli, detect_system_lang());
     luminifex_domain::log_info!("application ready");

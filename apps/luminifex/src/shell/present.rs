@@ -113,6 +113,12 @@ pub fn toast_for(event: AppEvent) -> (Key, ToastKind) {
         AppEvent::TakeCameraBack => (Key::ToastTakeCameraBack, ToastKind::Success),
         AppEvent::FinishTakeFirst => (Key::ToastFinishTakeFirst, ToastKind::Info),
         AppEvent::TakeWithoutGameSound => (Key::ToastTakeWithoutGameSound, ToastKind::Info),
+        AppEvent::VoiceCleaning => (Key::ToastVoiceCleaning, ToastKind::Info),
+        AppEvent::VoiceCleaned => (Key::ToastVoiceCleaned, ToastKind::Success),
+        AppEvent::VoiceCleanedLow => (Key::ToastVoiceCleanedLow, ToastKind::Info),
+        AppEvent::VoiceCleanFailed => (Key::ToastVoiceCleanFailed, ToastKind::Error),
+        AppEvent::DictifexMissing => (Key::VoiceDictifexMissing, ToastKind::Info),
+        AppEvent::DictifexOld => (Key::VoiceDictifexOld, ToastKind::Info),
     }
 }
 
@@ -195,6 +201,12 @@ mod tests {
             TakeGameBack,
             TakeCameraLost,
             TakeCameraBack,
+            VoiceCleaning,
+            VoiceCleaned,
+            VoiceCleanedLow,
+            VoiceCleanFailed,
+            DictifexMissing,
+            DictifexOld,
         ] {
             let (key, _) = toast_for(event);
             assert!(!i18n::tr(i18n::Lang::En, key).is_empty(), "{event:?}");

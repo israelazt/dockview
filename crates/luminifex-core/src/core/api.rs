@@ -40,6 +40,7 @@ impl Core {
         }
         self.update_stats(now);
         self.poll_replay();
+        self.poll_voice(now);
         self.watch_take(now);
         self.poll_still(now);
         self.follow_default_mic(now);

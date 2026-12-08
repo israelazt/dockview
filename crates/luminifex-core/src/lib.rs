@@ -23,5 +23,6 @@ pub mod stream_service;
 pub mod telemetry;
 #[cfg(test)]
 mod testing;
+pub mod voice_service;
 
 pub use crate::core::{Core, Demo, Ports};

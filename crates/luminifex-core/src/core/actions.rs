@@ -119,6 +119,7 @@ impl Core {
             rec: self.rec_view(),
             take: self.take_view(),
             camera: self.camera_view(),
+            voice: self.voice_view(),
             sources: self
                 .sources
                 .view(self.lang_mode().resolve(self.view.system_lang)),
@@ -272,6 +273,7 @@ impl Core {
                     settings::step_replay_seconds(self.settings.replay_seconds, delta);
                 self.apply_replay_length();
             }
+            Action::SetMicChoice(choice) => self.set_mic_choice(choice),
             Action::SaveReplay => {
                 self.save_replay();
                 return;

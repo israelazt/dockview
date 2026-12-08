@@ -19,6 +19,7 @@ mod runner;
 mod session;
 mod shared;
 mod take;
+pub(crate) use take::write_manifest;
 mod take_camera;
 #[cfg(test)]
 mod take_camera_tests;

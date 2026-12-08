@@ -15,6 +15,7 @@ use crate::device::{AudioDevice, DeviceLists};
 use crate::frame::FrameSlot;
 use crate::frame_feed::FrameFeed;
 use crate::pcm::AudioTap;
+pub use crate::ports_voice::{CleanJob, ReadinessCheck, VoiceCleaner};
 use crate::recording::{
     RecorderStatus, RecordingInfo, RecordingOutcome, ReplaySettings, SaveHandle,
 };

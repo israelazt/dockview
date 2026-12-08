@@ -17,6 +17,7 @@ use super::sources::{FakeSources, SharedSources};
 use super::stills::FakeStills;
 use super::stream::{self, FakeStream, SharedSecrets};
 use super::system::{FakeStats, FakeSystem, RecordingHost, SharedHost};
+use super::voice::{FakeVoice, SharedVoice};
 use crate::cli::Cli;
 use crate::{Core, Ports};
 
@@ -67,6 +68,8 @@ pub struct Rig {
     pub stream: stream::Shared,
     /// Where the pictures of the game went.
     pub stills: Arc<FakeStills>,
+    /// What the fake Dictifex was asked, and what it answers.
+    pub voice: SharedVoice,
     /// The secrets (the stream key).
     pub secrets: Arc<luminifex_domain::broadcast::MemorySecrets>,
     /// The time the rig says it is, moved by [`Rig::advance`].
@@ -142,6 +145,7 @@ impl RigBuilder {
         let system = Arc::new(FakeSystem::default());
         let stream = stream::world();
         let stills = Arc::new(FakeStills::default());
+        let voice = SharedVoice::default();
         let secrets = Arc::new(luminifex_domain::broadcast::MemorySecrets::default());
         let ports = Ports {
             settings: Box::new(SharedStore {
@@ -159,6 +163,7 @@ impl RigBuilder {
             stream: Box::new(FakeStream(Arc::clone(&stream))),
             secrets: Box::new(SharedSecrets(Arc::clone(&secrets))),
             stills: Arc::clone(&stills) as Arc<_>,
+            voice: Box::new(FakeVoice(Arc::clone(&voice))),
         };
         let core = Core::new(
             Arc::new(FrameSlot::new()),
@@ -180,6 +185,7 @@ impl RigBuilder {
             system,
             stream,
             stills,
+            voice,
             secrets,
             now: Instant::now(),
         }

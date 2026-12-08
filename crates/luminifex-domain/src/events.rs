@@ -112,6 +112,17 @@ pub enum AppEvent {
     /// The camera of a take has been without picture for a moment.
     TakeCameraLost,
     TakeCameraBack,
+    /// Dictifex started cleaning the voice of a take.
+    VoiceCleaning,
+    VoiceCleaned,
+    /// Cleaned, but the voice did not reach the volume asked for.
+    VoiceCleanedLow,
+    /// The voice could not be cleaned; the original is untouched.
+    VoiceCleanFailed,
+    /// Dictifex was chosen and there is none.
+    DictifexMissing,
+    /// Dictifex was chosen and the one there is cannot be used.
+    DictifexOld,
 }
 
 /// What to tell the user when a recording (or one of its files) ends, if

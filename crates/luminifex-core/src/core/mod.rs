@@ -65,6 +65,9 @@ mod take_watch;
 mod take_watch_tests;
 #[cfg(test)]
 mod tests;
+mod voice;
+#[cfg(test)]
+mod voice_tests;
 
 pub use preview::Demo;
 
@@ -83,6 +86,7 @@ use luminifex_domain::i18n::{self, Lang, LangModeExt};
 use luminifex_domain::navigation::AppMode;
 use luminifex_domain::ports::{
     CaptureHotkeys, Host, ReplayMachine, SourceMachine, StatsSink, StillOutput, SystemProbe,
+    VoiceCleaner,
 };
 use luminifex_domain::recording::{RecorderStatus, RecordingInfo, RecordingState, ReplaySettings};
 use luminifex_domain::settings::{
@@ -112,6 +116,7 @@ use crate::sources_service::{Maintained, Source, SourcesService};
 use crate::still_service::StillService;
 use crate::stream_service::StreamService;
 use crate::telemetry::{Rates, Telemetry};
+use crate::voice_service::VoiceService;
 
 /// How often the lists of monitors and windows are refreshed while shown.
 pub const SOURCES_REFRESH: Duration = Duration::from_millis(1500);
@@ -145,6 +150,8 @@ pub struct Ports {
     pub secrets: Box<dyn SecretStore>,
     /// Where the pictures of the game go.
     pub stills: Arc<dyn StillOutput>,
+    /// The program that cleans voices (Dictifex).
+    pub voice: Box<dyn VoiceCleaner>,
 }
 
 /// The state and the services of the application. The binary creates one,
@@ -176,6 +183,8 @@ pub struct Core {
     stream: StreamService,
     /// The picture of the game being taken (see `still_service`).
     stills: StillService,
+    /// The voices waiting to be cleaned (see `voice_service`).
+    voice: VoiceService,
     /// What the take being recorded is missing (see `take_watch`).
     take_watching: take_watch::TakeWatching,
     /// Judges how the stream's connection is doing.

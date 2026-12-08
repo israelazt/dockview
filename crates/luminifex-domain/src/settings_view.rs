@@ -3,6 +3,7 @@
 //! from there, and the other modes do not touch these.
 
 use crate::settings::{LangMode, RenderPreset, ThemeMode, VideoModePref};
+use crate::voice_clean::{CleanOptions, Readiness};
 
 /// What the Settings mode displays.
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -20,6 +21,10 @@ pub struct SettingsView {
     pub ready_clip: bool,
     /// A take of the Creator begins with what the replay holds.
     pub record_from_replay: bool,
+    /// How Dictifex cleans the voice.
+    pub clean: CleanOptions,
+    /// The Dictifex there is, once it has been looked for.
+    pub dictifex: Option<Readiness>,
 }
 
 /// A change asked for in the Settings mode.
@@ -32,4 +37,5 @@ pub enum SettingsAction {
     SetKeepInTray(bool),
     SetReadyClip(bool),
     SetRecordFromReplay(bool),
+    SetCleanOptions(CleanOptions),
 }

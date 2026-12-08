@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use windows::core::{w, HSTRING, PCWSTR};
+use windows::core::{w, GUID, HSTRING, PCWSTR};
 use windows::Win32::Foundation::{FILETIME, HWND, SYSTEMTIME};
 use windows::Win32::System::Com::{CoCreateInstance, CoTaskMemFree, CLSCTX_INPROC_SERVER};
 use windows::Win32::System::SystemInformation::GetLocalTime;
@@ -150,10 +150,15 @@ pub fn default_folder() -> PathBuf {
 }
 
 fn known_videos_folder() -> Option<PathBuf> {
+    known_folder(&FOLDERID_Videos)
+}
+
+/// A folder Windows knows by id.
+pub(crate) fn known_folder(id: &GUID) -> Option<PathBuf> {
     // SAFETY: the returned string is CoTaskMem memory that is copied and then
     // freed exactly once.
     unsafe {
-        let path = SHGetKnownFolderPath(&FOLDERID_Videos, KF_FLAG_DEFAULT, None).ok()?;
+        let path = SHGetKnownFolderPath(id, KF_FLAG_DEFAULT, None).ok()?;
         let text = path.to_string().ok();
         CoTaskMemFree(Some(path.0 as *const _));
         text.map(PathBuf::from)

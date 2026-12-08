@@ -25,6 +25,7 @@ impl ReplayService {
             self.emit(AppEvent::ClipFailed);
             return;
         }
+        self.voice.clip_asked(kind == RecordKind::Take);
         let machine = &self.machine;
         self.saving = self.recorder.as_ref().map(|r| match kind {
             RecordKind::Movie => r.save(seconds, machine.new_clip_path(folder)),
@@ -61,6 +62,7 @@ impl ReplayService {
             }
             match result {
                 Ok(clip) => {
+                    self.voice.clip_saved(&clip);
                     self.last_saved = Some(clip.path);
                     self.emit(if clip.ready_failed {
                         AppEvent::ReadyClipFailed

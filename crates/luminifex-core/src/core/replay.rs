@@ -108,6 +108,7 @@ impl Core {
             self.set_clean_feed(true);
         }
         self.hand_camera_to_take();
+        self.hand_voice_to_replay();
         self.replay
             .set_take_from_replay(self.settings.record_from_replay);
         self.start_recording(RecordKind::Take);
@@ -310,6 +311,7 @@ impl Core {
             RecordKind::Movie
         };
         self.replay.set_ready_clip(self.settings.creator_ready_mp4);
+        self.hand_voice_to_replay();
         self.replay
             .save_clip(&folder, f64::from(self.settings.replay_seconds), kind);
         if kind == RecordKind::Take && self.camera_without_picture() {

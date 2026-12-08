@@ -160,5 +160,6 @@ pub(super) fn camera_track(file: &Path, start_ms: u64, settings: &EncodeSettings
         bitrate_mbps: Some(settings.bitrate_bps / 1_000_000),
         sample_rate: None,
         channels: None,
+        made_with: None,
     }
 }

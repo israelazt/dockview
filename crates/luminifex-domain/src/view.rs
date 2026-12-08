@@ -207,6 +207,7 @@ pub struct Model {
     pub rec: RecView,
     pub take: crate::take::TakeView,
     pub camera: crate::camera::CameraView,
+    pub voice: crate::voice_clean::VoiceView,
     pub sources: SourcesView,
     pub scenes: ScenesView,
     pub stream: StreamView,
@@ -282,6 +283,8 @@ pub enum Action {
     SetStreamKbps(u32),
     /// Move the clip length one step longer (+1) or shorter (-1).
     ReplayLength(i32),
+    /// Which microphone the next takes and clips of the Creator keep.
+    SetMicChoice(crate::voice_clean::MicChoice),
     SaveReplay,
     OpenReplayFolder,
     /// Choose another folder for clips and recordings.
@@ -420,6 +423,7 @@ mod tests {
             rec: RecView::idle(),
             take: Default::default(),
             camera: Default::default(),
+            voice: Default::default(),
             sources: SourcesView::default(),
             scenes: ScenesView::default(),
             stream: StreamView::default(),
