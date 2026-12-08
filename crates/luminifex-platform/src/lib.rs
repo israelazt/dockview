@@ -16,7 +16,6 @@ pub mod clips;
 pub mod compose;
 #[cfg(windows)]
 pub mod console;
-#[cfg(windows)]
 pub mod data_dir;
 #[cfg(windows)]
 pub mod device_watch;
