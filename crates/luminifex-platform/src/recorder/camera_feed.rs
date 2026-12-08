@@ -113,7 +113,7 @@ impl CameraControls {
 pub(super) struct CameraWorker {
     feed: CameraFeed,
     /// Dropped after `Drop::drop` has detached the tap: stops the thread.
-    _worker: Worker,
+    worker: Option<Worker>,
 }
 
 impl CameraWorker {
@@ -143,13 +143,19 @@ impl CameraWorker {
         }
         Some(Self {
             feed,
-            _worker: worker,
+            worker: Some(worker),
         })
     }
 
     /// No more pictures for the thread.
     pub(super) fn detach(&self) {
         self.feed.slot.set_tap(None);
+    }
+
+    /// Detaches now and hands over the thread, to be waited for elsewhere. It
+    /// never touches the camera again, which by then may feed another buffer.
+    pub(super) fn retire(mut self) -> Option<Worker> {
+        self.worker.take()
     }
 }
 

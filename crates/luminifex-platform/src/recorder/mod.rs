@@ -11,6 +11,7 @@ mod clip;
 mod clip_take;
 #[cfg(test)]
 mod clip_take_tests;
+mod closing;
 mod runner;
 mod session;
 mod shared;
@@ -82,7 +83,8 @@ impl SaveHandleExt for SaveHandle {
     }
 }
 
-/// Records the newest footage while it is alive. Dropping it stops recording.
+/// Records the newest footage while it is alive. Dropping it stops recording;
+/// the drop only waits if there is a file to finish.
 pub struct ReplayRecorder {
     /// Where the pictures come from.
     feed: Mutex<FrameFeed>,
@@ -90,10 +92,9 @@ pub struct ReplayRecorder {
     audio_tap: Arc<AudioTap>,
     mic_tap: Arc<AudioTap>,
     shared: Arc<Shared>,
-    /// Dropped after `Drop::drop` has detached the tap: stops the thread.
-    _worker: Worker,
-    /// The camera's thread, while there is a camera. After `_worker`, so a
-    /// take is closed before the camera stops.
+    /// Taken by `Drop`, which stops the thread (see [`closing`]).
+    worker: Option<Worker>,
+    /// The camera's thread, while there is a camera.
     camera: Mutex<Option<CameraWorker>>,
 }
 
@@ -152,7 +153,7 @@ impl ReplayRecorder {
             audio_tap,
             mic_tap,
             shared,
-            _worker: worker,
+            worker: Some(worker),
             camera: Mutex::new(None),
         }
     }
@@ -401,16 +402,5 @@ impl ReplayRecorder {
         let stream = *self.shared.stream.lock().unwrap_or_else(|e| e.into_inner());
 
         in_background(move || write_clip(&frames, &tracks, header.as_deref(), stream, &path))
-    }
-}
-
-impl Drop for ReplayRecorder {
-    fn drop(&mut self) {
-        // No more frames for the thread; then the worker (dropped right after)
-        // raises the stop flag and waits for it.
-        self.feed.lock().unwrap_or_else(|e| e.into_inner()).detach();
-        if let Some(camera) = &*self.camera.lock().unwrap_or_else(|e| e.into_inner()) {
-            camera.detach();
-        }
     }
 }
