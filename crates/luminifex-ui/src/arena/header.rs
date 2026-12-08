@@ -14,9 +14,9 @@ use crate::fit::fit_text;
 use crate::icons;
 use crate::{Rect, Ui};
 
-/// The lean of the name, 12 degrees: it follows the slanted logo beside it, with
+/// The lean of the name, 20 degrees: it follows the slanted logo beside it, with
 /// less of an angle so that it still reads well. Only the name leans.
-const NAME_SLANT: f32 = 0.2126;
+const NAME_SLANT: f32 = 0.3640;
 
 /// The glyphs of minimize, maximize and close, in rem: smaller than the icons of
 /// the other controls.
