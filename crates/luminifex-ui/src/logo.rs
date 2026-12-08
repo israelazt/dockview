@@ -8,7 +8,9 @@ use crate::{Rect, Ui};
 
 /// The size of the box of the logo, in logical pixels.
 const HEIGHT: f32 = 32.0;
-const WIDTH: f32 = HEIGHT * 116.8 / 100.0;
+/// What the mark covers of the family's 176.6 x 100 box: the "L" leaves the rest
+/// empty, and the name goes next to what is seen.
+const WIDTH: f32 = HEIGHT * 146.8 / 100.0;
 
 pub const LOGO: Logo = Logo {
     width: WIDTH,
@@ -40,27 +42,27 @@ const LETTER: [Band; 2] = [
         top: 64.0,
         bottom: 100.0,
         left: 0.0,
-        right: 52.0,
+        right: 85.0,
     },
 ];
 const STRIPES: [Band; 3] = [
     Band {
         top: 64.0,
         bottom: 100.0,
-        left: 58.0,
-        right: 68.0,
-    },
-    Band {
-        top: 64.0,
-        bottom: 100.0,
-        left: 74.0,
-        right: 84.0,
-    },
-    Band {
-        top: 64.0,
-        bottom: 100.0,
         left: 90.0,
         right: 100.0,
+    },
+    Band {
+        top: 64.0,
+        bottom: 100.0,
+        left: 105.0,
+        right: 115.0,
+    },
+    Band {
+        top: 64.0,
+        bottom: 100.0,
+        left: 120.0,
+        right: 130.0,
     },
 ];
 
