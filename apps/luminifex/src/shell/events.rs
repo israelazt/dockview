@@ -115,6 +115,8 @@ impl ApplicationHandler for Shell {
                 self.cursor_phys = Some((position.x as f32, position.y as f32));
                 let chrome = self.chrome();
                 self.chrome_input.moved(&chrome, self.cursor_phys);
+                self.viewer
+                    .set_on_header((position.y as f32) < chrome.header_height());
                 self.needs_redraw = true;
             }
             WindowEvent::ModifiersChanged(modifiers) => {
@@ -131,6 +133,7 @@ impl ApplicationHandler for Shell {
                 self.pointer.pos = None;
                 self.cursor_phys = None;
                 self.chrome_input.cancel();
+                self.viewer.set_on_header(false);
                 self.needs_redraw = true;
             }
             WindowEvent::MouseInput {

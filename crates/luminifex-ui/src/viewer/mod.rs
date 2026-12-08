@@ -56,6 +56,8 @@ pub fn connected_name(m: &Model) -> Option<&str> {
 pub struct Viewer {
     /// The pieces never hide (the preview and the screenshots).
     always: bool,
+    /// The pointer rests on the header, which hides with the pieces.
+    on_header: bool,
     actions: Vec<Action>,
     hide: Autohide,
     dragging: bool,
@@ -75,6 +77,12 @@ impl Viewer {
             always,
             ..Self::default()
         }
+    }
+
+    /// Says whether the pointer is on the header. The content does not get
+    /// the pointer there, so without this the header would leave from under it.
+    pub fn set_on_header(&mut self, on_header: bool) {
+        self.on_header = on_header;
     }
 
     pub fn take_actions(&mut self) -> Vec<Action> {
@@ -123,7 +131,7 @@ impl Viewer {
         let keep = Keep {
             dragging: self.dragging,
             focus_inside: ui.focus.is_active(),
-            always: self.always || !has_signal(m),
+            always: self.always || self.on_header || !has_signal(m),
         };
         self.hide.update(dt, moved, keep, animations);
         let input = self.hide.takes_input();

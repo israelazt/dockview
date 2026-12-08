@@ -76,6 +76,27 @@ fn the_volume_follows_the_drag_and_the_wheel() {
 }
 
 #[test]
+fn the_pointer_on_the_header_keeps_it_and_brings_it_back() {
+    let m = model();
+    let mut v = Viewer::new();
+    v.set_on_header(true);
+    for _ in 0..400 {
+        frame(&mut v, &m, &Pointer::default(), 0.01);
+    }
+    assert!(!v.is_hidden(), "it stays under the pointer");
+    v.set_on_header(false);
+    for _ in 0..400 {
+        frame(&mut v, &m, &Pointer::default(), 0.01);
+    }
+    assert!(v.is_hidden());
+    v.set_on_header(true);
+    for _ in 0..40 {
+        frame(&mut v, &m, &Pointer::default(), 0.01);
+    }
+    assert!(!v.is_hidden(), "and comes back");
+}
+
+#[test]
 fn a_drag_keeps_the_pieces_and_without_it_they_go_after_3_s() {
     let m = model();
     let mut v = Viewer::new();
