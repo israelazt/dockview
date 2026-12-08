@@ -12,7 +12,7 @@ use windows::Win32::Security::Cryptography::{
     CryptProtectData, CryptUnprotectData, CRYPTPROTECT_UI_FORBIDDEN, CRYPT_INTEGER_BLOB,
 };
 
-/// Where the secrets are kept: `%APPDATA%\Fexarium\Luminifex\secrets`.
+/// Where the secrets are kept: `%LOCALAPPDATA%\Fexarium\Luminifex\secrets`.
 pub fn secrets_dir() -> Option<PathBuf> {
     crate::data_dir::data_dir().map(|dir| dir.join("secrets"))
 }

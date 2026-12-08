@@ -1,10 +1,8 @@
 name: Release
 
-# Pushing a tag like v0.1.0 builds the installer and the portable download,
-# tries the installer (installs it to a scratch folder and uninstalls it) and
-# publishes them as a GitHub release. Running the workflow by hand (Actions >
-# Release > Run workflow) does the same but keeps the files as a downloadable
-# artifact only, to try them out.
+# A tag v<version> publishes that version: the zip of the install contract
+# (fexarium.json) and its .sha256. Running the workflow by hand keeps the files
+# as a downloadable artifact only, to try them out.
 on:
   push:
     tags: ["v*"]
@@ -17,27 +15,28 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  build:
+  release:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - name: Build the installer and the portable download
+      # Fails when the tag is not "v" + the version of the project.
+      - name: Package
         shell: pwsh
-        run: ./tools/build_installer.ps1
-      - name: Try the installer (install, check, uninstall)
-        shell: pwsh
-        run: ./tools/test_installer.ps1
+        run: |
+          $version = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME.Substring(1) }
+          ./tools/package.ps1 -Version $version
       - uses: actions/upload-artifact@v4
         with:
           name: Luminifex
           path: dist/*
       - name: Publish the release
         if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: >
-          gh release create "${{ github.ref_name }}"
-          (Get-ChildItem dist/Luminifex-*).FullName
-          --title "Luminifex ${{ github.ref_name }}" --generate-notes --verify-tag
+          gh release create $env:GITHUB_REF_NAME
+          (Get-ChildItem dist/luminifex-*).FullName
+          --title "Luminifex $env:GITHUB_REF_NAME" --generate-notes --verify-tag

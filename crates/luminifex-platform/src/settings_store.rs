@@ -1,4 +1,4 @@
-//! Settings kept in a file: `%APPDATA%\Fexarium\Luminifex\settings.json`. This is the
+//! Settings kept in a file: `%LOCALAPPDATA%\Fexarium\Luminifex\settings.json`. This is the
 //! real implementation of the domain's [`SettingsStore`] port.
 
 use std::fs;
@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use luminifex_domain::settings::{AppSettings, SettingsStore};
 
-/// Location of the settings file: `%APPDATA%\Fexarium\Luminifex\settings.json`.
+/// Location of the settings file: `%LOCALAPPDATA%\Fexarium\Luminifex\settings.json`.
 pub fn settings_path() -> Option<PathBuf> {
     crate::data_dir::data_dir().map(|dir| dir.join("settings.json"))
 }
@@ -69,7 +69,7 @@ pub struct FileSettingsStore {
 }
 
 impl FileSettingsStore {
-    /// The default location (`%APPDATA%\Fexarium\Luminifex\settings.json`).
+    /// The default location (`%LOCALAPPDATA%\Fexarium\Luminifex\settings.json`).
     pub fn at_default_location() -> Self {
         Self {
             path: settings_path(),

@@ -6,11 +6,21 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use luminifex_domain::i18n::Lang;
 use luminifex_domain::presenter::{PresentError, Presenter};
 use luminifex_domain::snap::SnapJob;
+use winit::error::EventLoopError;
+use winit::event_loop::EventLoop;
 use winit::window::{Window, WindowAttributes};
 
 use super::NativeWindow;
 
 const UNSUPPORTED: &str = "this system is not supported yet";
+
+pub fn new_event_loop() -> Result<EventLoop<()>, EventLoopError> {
+    EventLoop::new()
+}
+
+pub fn take_outside_close(_: NativeWindow) -> bool {
+    false
+}
 
 pub fn native_window(_: &Window) -> Option<NativeWindow> {
     None

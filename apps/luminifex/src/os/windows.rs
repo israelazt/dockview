@@ -2,6 +2,7 @@
 
 use std::ffi::c_void;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicIsize, Ordering};
 
 use luminifex_domain::i18n::Lang;
 use luminifex_domain::presenter::{PresentError, Presenter};
@@ -13,10 +14,13 @@ use windows::core::{BOOL, HSTRING};
 use windows::Win32::Foundation::HWND;
 use windows::Win32::UI::WindowsAndMessaging::{
     MessageBoxW, SetWindowDisplayAffinity, SetWindowPos, SystemParametersInfoW, HWND_TOPMOST,
-    MB_ICONERROR, MB_OK, SPI_GETCLIENTAREAANIMATION, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOOWNERZORDER,
-    SWP_NOSIZE, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, WDA_EXCLUDEFROMCAPTURE, WDA_NONE,
+    MB_ICONERROR, MB_OK, MSG, SPI_GETCLIENTAREAANIMATION, SWP_NOACTIVATE, SWP_NOMOVE,
+    SWP_NOOWNERZORDER, SWP_NOSIZE, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, WDA_EXCLUDEFROMCAPTURE,
+    WDA_NONE, WM_CLOSE,
 };
 use winit::dpi::PhysicalSize;
+use winit::error::EventLoopError;
+use winit::event_loop::EventLoop;
 use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use winit::window::{Icon, Window, WindowAttributes, WindowLevel};
 
@@ -24,6 +28,35 @@ use super::NativeWindow;
 
 fn hwnd_of(window: NativeWindow) -> HWND {
     HWND(window.0 as *mut c_void)
+}
+
+/// The window another program asked to close, or 0.
+static OUTSIDE_CLOSE: AtomicIsize = AtomicIsize::new(0);
+
+/// The event loop, which notes the requests to close that come from outside.
+///
+/// Another program (the Fexarium installer, before an update) posts `WM_CLOSE`,
+/// so it passes through the queue. Alt+F4, the taskbar and the system menu make
+/// Windows send it directly to the window, past the queue.
+pub fn new_event_loop() -> Result<EventLoop<()>, EventLoopError> {
+    use winit::platform::windows::EventLoopBuilderExtWindows;
+    let mut builder = EventLoop::builder();
+    builder.with_msg_hook(|message| {
+        // SAFETY: winit passes the `MSG` it just took from the queue.
+        let message = unsafe { &*message.cast::<MSG>() };
+        if message.message == WM_CLOSE {
+            OUTSIDE_CLOSE.store(message.hwnd.0 as isize, Ordering::SeqCst);
+        }
+        false
+    });
+    builder.build()
+}
+
+/// Whether the pending close of `window` was asked by another program.
+pub fn take_outside_close(window: NativeWindow) -> bool {
+    OUTSIDE_CLOSE
+        .compare_exchange(window.0, 0, Ordering::SeqCst, Ordering::SeqCst)
+        .is_ok()
 }
 
 /// The native handle of `window`.

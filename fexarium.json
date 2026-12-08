@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "luminifex",
+  "name": "Luminifex",
+  "description": "Mira tu capturadora sin retraso, graba, guarda clips y transmite",
+  "descriptions": { "en": "Watch your capture card with no delay, record, save clips and go live" },
+  "version": "0.1.0",
+  "repository": "israelazt/luminifex",
+  "license": "MIT",
+  "targets": {
+    "windows-x86_64": {
+      "asset": "luminifex-{version}-windows-x86_64.zip",
+      "entry": "luminifex.exe",
+      "min_os_build": 19041
+    }
+  },
+  "commands": [ { "name": "luminifex", "path": "luminifex.exe" } ],
+  "shortcuts": [ { "name": "Luminifex", "target": "luminifex.exe" } ],
+  "data_dirs": [ "%LOCALAPPDATA%\\Fexarium\\Luminifex" ],
+  "check": { "args": ["--version"], "expect_prefix": "luminifex " }
+}

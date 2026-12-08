@@ -2,6 +2,7 @@
 //! real adapters, gives them to the application core and runs the event loop.
 
 use std::cell::RefCell;
+use std::io::Write;
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -20,7 +21,7 @@ use luminifex_platform::source_machine::PlatformSources;
 use luminifex_platform::stats_log::StatsLog;
 use luminifex_platform::system_lang::detect_system_lang;
 use luminifex_platform::tray::PlatformTrayHost;
-use winit::event_loop::{ControlFlow, EventLoop};
+use winit::event_loop::ControlFlow;
 
 use crate::shell::host::{HostShared, ShellHost};
 use crate::shell::present::{report_startup_failure, StartupFailure};
@@ -37,11 +38,18 @@ fn devices_listed() -> PlatformSources {
 pub fn run() {
     // A window program has no console; from a terminal, use that terminal's.
     luminifex_platform::console::attach_parent_console();
-    // The log comes first, so whatever goes wrong afterwards is written down.
+    let parsed = Cli::parse(std::env::args().skip(1));
+    // Answered before anything else: the installer reads this one line, and
+    // asking for it must leave nothing behind.
+    if parsed.as_ref().is_ok_and(|cli| cli.version) {
+        let _ = writeln!(std::io::stdout(), "luminifex {}", env!("CARGO_PKG_VERSION"));
+        return;
+    }
+    // The log comes next, so whatever goes wrong afterwards is written down.
     luminifex_platform::log_file::install_default(true);
     luminifex_domain::log_info!("Luminifex {} starting", env!("CARGO_PKG_VERSION"));
     let slot = Arc::new(FrameSlot::new());
-    let cli = match Cli::parse(std::env::args().skip(1)) {
+    let cli = match parsed {
         Ok(cli) => cli,
         Err(e) => {
             luminifex_domain::log_error!("luminifex: {e}");
@@ -49,11 +57,6 @@ pub fn run() {
         }
     };
 
-    if cli.version {
-        // The version line above is the answer (it is in the log, and on the
-        // console if there is one).
-        return;
-    }
     // A screenshot from the command line: take it and leave, with no window.
     if let Some(job) = &cli.snap {
         if !luminifex_domain::snap::ENABLED {
@@ -63,7 +66,7 @@ pub fn run() {
         std::process::exit(crate::snap::run(job));
     }
 
-    let event_loop = match EventLoop::new() {
+    let event_loop = match crate::os::new_event_loop() {
         Ok(l) => l,
         Err(e) => {
             luminifex_domain::log_error!("could not create event loop: {e}");

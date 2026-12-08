@@ -1,4 +1,4 @@
-//! The log on disk: `%APPDATA%\Fexarium\Luminifex\luminifex.log`. It is the real
+//! The log on disk: `%LOCALAPPDATA%\Fexarium\Luminifex\luminifex.log`. It is the real
 //! implementation of the domain's [`LogSink`]; it also mirrors every line to
 //! the console, which is there only when the program was started from one.
 //!
@@ -122,7 +122,7 @@ pub fn old_path(path: &Path) -> PathBuf {
     PathBuf::from(name)
 }
 
-/// The log file: `%APPDATA%\Fexarium\Luminifex\luminifex.log`.
+/// The log file: `%LOCALAPPDATA%\Fexarium\Luminifex\luminifex.log`.
 pub fn default_log_path() -> Option<PathBuf> {
     crate::data_dir::data_dir().map(|dir| dir.join("luminifex.log"))
 }
@@ -158,7 +158,7 @@ impl LogSink for FileSink {
 }
 
 /// Installs the file sink as the program's log. Returns whether it was
-/// installed (it is not when there is no `%APPDATA%` or a sink was already set).
+/// installed (it is not when there is no `%LOCALAPPDATA%` or a sink was already set).
 pub fn install_default(console: bool) -> bool {
     default_log_path().is_some_and(|path| set_sink(Box::new(FileSink::new(&path, console))))
 }

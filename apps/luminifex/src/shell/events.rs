@@ -86,7 +86,16 @@ impl ApplicationHandler for Shell {
 
     fn window_event(&mut self, event_loop: &ActiveEventLoop, _id: WindowId, event: WindowEvent) {
         match event {
-            WindowEvent::CloseRequested => self.request_close(event_loop),
+            WindowEvent::CloseRequested => {
+                let window = self.window.as_ref().and_then(crate::os::native_window);
+                if window.is_some_and(crate::os::take_outside_close) {
+                    // Asked by another program: leave, not just to the tray.
+                    self.core.save_settings();
+                    event_loop.exit();
+                } else {
+                    self.request_close(event_loop);
+                }
+            }
             WindowEvent::Resized(size) => {
                 self.needs_redraw = true;
                 if let Some(presenter) = self.presenter.as_mut() {

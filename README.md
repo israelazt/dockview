@@ -130,13 +130,24 @@ Image quality, video mode, theme (auto, dark, light) and language (English, Span
 
 ---
 
-## Build and run
+## Install
 
-There are no published releases yet. You need Windows 10 or 11 (x64), a recent stable Rust toolchain and, to record or stream, a GPU with an H.264 encoder.
+Luminifex is installed with [Fexarium](https://github.com/israelazt/fexarium), the family's installer: no administrator, checked downloads, and updates you can take back.
+
+> **Not published yet.** The first release is still to come. Until then, [build it from source](#build-from-source).
 
 ```powershell
-git clone https://github.com/israelazt/dockview.git
-cd dockview
+irm https://raw.githubusercontent.com/israelazt/fexarium/main/install.ps1 | iex
+fexarium install luminifex
+```
+
+## Build from source
+
+You need Windows 10 version 2004 or later (x64), a recent stable Rust toolchain and, to record or stream, a GPU with an H.264 encoder.
+
+```powershell
+git clone https://github.com/israelazt/luminifex.git
+cd luminifex
 cargo build --release -p luminifex   # target\release\luminifex.exe, one file
 ```
 
@@ -166,7 +177,7 @@ No capture card at hand? `luminifex.exe --test-pattern` shows colour bars.
 
 <br>
 
-Settings are in `%APPDATA%\Fexarium\Luminifex\settings.json` (a damaged file is kept as `settings.corrupt.json`). The log is `luminifex.log` in the same folder, and it turns over at 1 MB.
+Settings are in `%LOCALAPPDATA%\Fexarium\Luminifex\settings.json` (a damaged file is kept as `settings.corrupt.json`). The log is `luminifex.log` in the same folder, and it turns over at 1 MB.
 
 </details>
 
@@ -200,11 +211,11 @@ Dependencies only point downward, and a test guards it:
 Read [`ARCHITECTURE.md`](ARCHITECTURE.md) before adding a feature.
 
 <details>
-<summary><b>Installer, tools and fonts</b></summary>
+<summary><b>Packaging, tools and fonts</b></summary>
 
 <br>
 
-`tools/build_installer.ps1` packages a release into `dist/`: a per-user installer and a portable zip, each with a `.sha256`. It needs [Inno Setup 6](https://jrsoftware.org/isdl.php). `tools/test_installer.ps1` installs it into a scratch folder, checks it and uninstalls. An unsigned installer makes SmartScreen warn; `-Sign` signs it when a certificate is given (`LUMINIFEX_SIGN_PFX`, `LUMINIFEX_SIGN_PASSWORD`).
+`tools/package.ps1` makes what Fexarium installs: `dist/luminifex-<version>-windows-x86_64.zip`, with the program and [`fexarium.json`](fexarium.json), and its `.sha256`. A tag `v<version>` publishes both.
 
 - `tools\ui_shots.ps1` takes the same screenshots every time, and `tools\ui_compare.py` compares two sets pixel by pixel.
 - `tools\measure.ps1` takes the performance baseline with the capture card, for about 16 minutes.
@@ -215,6 +226,13 @@ Read [`ARCHITECTURE.md`](ARCHITECTURE.md) before adding a feature.
 ---
 
 ## Fexarium
+
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/fexarium-logo-dark.svg">
+    <img src="assets/brand/fexarium-logo-light.svg" alt="Fexarium" height="48">
+  </picture>
+</p>
 
 Luminifex is part of **Fexarium**, a family of Windows apps that share one visual style through [Fexarium Kit](https://github.com/israelazt/fexarium-kit).
 

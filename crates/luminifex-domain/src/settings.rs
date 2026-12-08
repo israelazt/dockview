@@ -1,6 +1,6 @@
 //! User preferences: the model, its defaults and the rules that keep it in
 //! range. Reading and writing the file is the platform's job (see the
-//! [`SettingsStore`] port); the file lives at `%APPDATA%\Fexarium\Luminifex\settings.json`.
+//! [`SettingsStore`] port); the file lives at `%LOCALAPPDATA%\Fexarium\Luminifex\settings.json`.
 //!
 //! The on-disk format is compatible with the original C# app (camelCase keys,
 //! `renderPreset` stored as a number) so both versions can share one file
