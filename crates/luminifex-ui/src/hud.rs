@@ -1,9 +1,10 @@
 //! The row of readouts over the picture in the viewer and the Creator: where
 //! it comes from, how long it takes, what it costs and (not in the viewer)
-//! whether the replay is armed. It draws in the content's coordinates and has one button, the one
-//! that opens the pipeline health.
+//! whether the replay is armed. It draws in the content's coordinates. Outside
+//! the viewer it has a button that opens the pipeline health, in the Studio.
 
 use luminifex_domain::i18n::{tr, Key, Lang};
+use luminifex_domain::navigation::AppMode;
 use luminifex_domain::stats::Stats;
 use luminifex_domain::theme::Theme;
 use luminifex_domain::view::{Action, Model};
@@ -150,9 +151,14 @@ impl Hud {
         let theme = &model.theme;
         let (width, _) = ui.logical_size();
 
-        // The health button, at the right end.
-        let button = Rect::new(width - MARGIN - BUTTON, TOP, BUTTON, CARD_H);
-        self.hover = pointer.pos.is_some_and(|(x, y)| button.contains(x, y));
+        // The health button, at the right end. Not in the viewer: it would take
+        // the player out of the game.
+        let button = (model.mode != AppMode::Viewer)
+            .then(|| Rect::new(width - MARGIN - BUTTON, TOP, BUTTON, CARD_H));
+        self.hover = pointer
+            .pos
+            .zip(button)
+            .is_some_and(|((x, y), r)| r.contains(x, y));
         if show {
             if pointer.just_pressed {
                 self.pressed = self.hover;
@@ -169,7 +175,7 @@ impl Hud {
         ui.set_offset(0.0, -(1.0 - eased) * SLIDE);
         let all = cards(model, stats);
         let widths: Vec<f32> = all.iter().map(|c| card_width(ui, c, model.lang)).collect();
-        let room = button.x - GAP - MARGIN;
+        let room = button.map_or(width - MARGIN, |b| b.x - GAP) - MARGIN;
         let shown = how_many_fit(&widths, room).max(1);
         let mut x = MARGIN;
         self.source = None;
@@ -198,7 +204,9 @@ impl Hud {
                 self.source_pressed = false;
             }
         }
-        self.draw_button(ui, theme, button, false);
+        if let Some(button) = button {
+            self.draw_button(ui, theme, button, false);
+        }
         if show {
             self.keyboard(ui, model, button);
         }
@@ -207,8 +215,8 @@ impl Hud {
         HEIGHT
     }
 
-    /// The two things of the row that can be pressed, for the keyboard.
-    fn keyboard(&mut self, ui: &mut Ui, m: &Model, button: Rect) {
+    /// The things of the row that can be pressed, for the keyboard.
+    fn keyboard(&mut self, ui: &mut Ui, m: &Model, button: Option<Rect>) {
         if let Some(card) = self.source {
             let name = tr(m.lang, Key::SourceCapture);
             let state = ui
@@ -221,6 +229,9 @@ impl Hud {
                 self.source_clicked = true;
             }
         }
+        let Some(button) = button else {
+            return;
+        };
         let name = tr(m.lang, Key::StudioData);
         let state = ui.focus.state(ID_HEALTH, button, name, self.hover, true);
         if state.focused {
@@ -402,7 +413,6 @@ mod tests {
 
     #[test]
     fn the_viewers_readouts_say_nothing_of_the_replay() {
-        use luminifex_domain::navigation::AppMode;
         let mut m = model();
         m.lang = Lang::En;
         m.replay.state = ReplayState::Recording;
@@ -456,7 +466,8 @@ mod tests {
 
     #[test]
     fn the_health_button_asks_for_the_statistics() {
-        let m = model();
+        let mut m = model();
+        m.mode = AppMode::Creator;
         let mut hud = Hud::new();
         let at = (1280.0 - MARGIN - BUTTON / 2.0, TOP + CARD_H / 2.0);
         let mut p = Pointer {
@@ -485,8 +496,26 @@ mod tests {
     }
 
     #[test]
+    fn the_viewer_has_no_health_button() {
+        let mut m = model();
+        m.mode = AppMode::Viewer;
+        let mut hud = Hud::new();
+        let mut p = Pointer {
+            pos: Some((1280.0 - MARGIN - BUTTON / 2.0, TOP + CARD_H / 2.0)),
+            ..Pointer::default()
+        };
+        p.press();
+        frame(&mut hud, &m, &measured(), 1280, &p, true);
+        p.end_frame();
+        p.release();
+        frame(&mut hud, &m, &measured(), 1280, &p, true);
+        assert!(hud.take_actions().is_empty());
+    }
+
+    #[test]
     fn a_hidden_row_takes_no_clicks() {
-        let m = model();
+        let mut m = model();
+        m.mode = AppMode::Creator;
         let mut hud = Hud::new();
         let at = (1280.0 - MARGIN - BUTTON / 2.0, TOP + CARD_H / 2.0);
         let mut p = Pointer {
