@@ -1,108 +1,67 @@
 //! The layer that hides: after 3 s without movement it slides out of the
-//! window, towards its nearest edge, in 220 ms with the curve of the design
-//! (no transparency). While hidden it takes no clicks and no focus. It stays
-//! while a slider is dragged, while the keyboard focus is inside it, and
-//! whenever the caller says so (the viewer with no signal).
+//! window. The behaviour is Fexarium Kit's `Autohide`; this gives it the
+//! seconds and the logical pixels the screens work in.
 
-use crate::motion::arena_curve;
+use std::time::Duration;
+
+use fx_ui::arena::autohide::Autohide as Kit;
+pub use fx_ui::arena::autohide::Keep;
+use fx_ui::draw::Rect as KitRect;
+
 use crate::Rect;
 
-/// Seconds without movement before the layer goes.
-pub const IDLE_SECS: f32 = 3.0;
-/// How long it takes to go or to come back, in seconds.
-pub const SLIDE_SECS: f32 = 0.22;
+/// The kit places layers in whole units: hundredths of a pixel keep the slide
+/// as fine as it was.
+const UNITS: f32 = 100.0;
 
-/// What keeps the layer on screen this frame, besides movement.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub struct Keep {
-    pub dragging: bool,
-    pub focus_inside: bool,
-    /// For example, the viewer with no signal.
-    pub always: bool,
-}
-
-impl Keep {
-    fn any(self) -> bool {
-        self.dragging || self.focus_inside || self.always
-    }
-}
-
-/// The state of one hiding layer. `away` is 0 when it is in place and 1 when
-/// it is out of the window.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Autohide {
-    idle: f32,
-    away: f32,
-}
-
-impl Default for Autohide {
-    fn default() -> Self {
-        Self::new()
-    }
-}
+/// The state of one hiding layer.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct Autohide(Kit);
 
 impl Autohide {
     pub fn new() -> Self {
-        Self {
-            idle: 0.0,
-            away: 0.0,
-        }
+        Self::default()
     }
 
     /// Advances `dt` seconds. `moved` is whether the pointer moved or a key
     /// was pressed since the last frame.
     pub fn update(&mut self, dt: f32, moved: bool, keep: Keep, animations: bool) {
-        if moved || keep.any() {
-            self.idle = 0.0;
-        } else {
-            self.idle += dt;
-        }
-        let hide = self.idle >= IDLE_SECS;
-        let target = if hide { 1.0 } else { 0.0 };
-        if !animations {
-            self.away = target;
-            return;
-        }
-        let step = dt / SLIDE_SECS;
-        self.away = if target > self.away {
-            (self.away + step).min(1.0)
-        } else {
-            (self.away - step).max(0.0)
-        };
+        let passed = Duration::try_from_secs_f32(dt).unwrap_or_default();
+        self.0.update(passed, moved, keep, animations);
     }
 
     /// Whether it takes clicks and focus: not once it has begun to leave.
     pub fn takes_input(&self) -> bool {
-        self.away <= 0.0
+        self.0.takes_input()
     }
 
     /// Whether anything of it is still inside the window.
     pub fn is_visible(&self) -> bool {
-        self.away < 1.0
+        self.0.is_visible()
     }
 
     /// Whether it is moving, so the window keeps drawing frames.
     pub fn is_moving(&self) -> bool {
-        self.away > 0.0 && self.away < 1.0
+        self.0.is_visible() && !self.0.takes_input()
     }
 
-    /// How far, in logical pixels, to displace `layer` now: it moves in a
-    /// straight line towards the nearest edge of a window `window` big.
+    /// How far, in logical pixels, to displace `layer` now in a window
+    /// `window` big.
     pub fn offset(&self, layer: Rect, window: (f32, f32)) -> (f32, f32) {
-        let eased = arena_curve(self.away);
-        let (left, right) = (layer.x, window.0 - (layer.x + layer.w));
-        let (top, bottom) = (layer.y, window.1 - (layer.y + layer.h));
-        let nearest = left.min(right).min(top).min(bottom);
-        let (dx, dy) = if nearest == top {
-            (0.0, -(layer.y + layer.h))
-        } else if nearest == bottom {
-            (0.0, window.1 - layer.y)
-        } else if nearest == left {
-            (-(layer.x + layer.w), 0.0)
-        } else {
-            (window.0 - layer.x, 0.0)
-        };
-        (dx * eased, dy * eased)
+        let units = |v: f32| (v * UNITS).round() as i32;
+        let from = KitRect::new(
+            units(layer.x),
+            units(layer.y),
+            units(layer.w),
+            units(layer.h),
+        );
+        let to = self
+            .0
+            .place(from, KitRect::new(0, 0, units(window.0), units(window.1)));
+        (
+            (to.x - from.x) as f32 / UNITS,
+            (to.y - from.y) as f32 / UNITS,
+        )
     }
 }
 
@@ -206,6 +165,16 @@ mod tests {
         let right = Rect::new(1180.0, 300.0, 100.0, 64.0);
         let (dx, _) = h.offset(right, WINDOW);
         assert!(right.x + dx >= WINDOW.0);
+    }
+
+    #[test]
+    fn once_gone_they_stay_gone() {
+        let mut h = Autohide::new();
+        run(&mut h, 4.0, false, Keep::default(), true);
+        for _ in 0..10 {
+            h.update(0.016, false, Keep::default(), true);
+            assert!(!h.is_visible() && !h.is_moving());
+        }
     }
 
     #[test]

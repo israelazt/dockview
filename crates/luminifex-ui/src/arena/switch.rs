@@ -1,13 +1,14 @@
-//! A switch with its text: one button 3 rem high. On: `accent` with the ink of
-//! the accent in 800. Off: the second panel of the mode with the text in 600.
-//! The texts come from the caller ("Sí/No", "Activo/Apagado"…).
+//! A switch with its text: one button 3 rem high, drawn by Fexarium Kit's
+//! `Switch` in the colours of the theme. The texts come from the caller ("Sí/No",
+//! "Activo/Apagado"…).
 
+use fx_ui::arena::{State as KitState, Switch};
 use luminifex_domain::design::{rem, CONTROL_COMPACT};
 use luminifex_domain::navigation::AppMode;
 use luminifex_domain::theme::Theme;
 
-use super::type_scale::{BODY, BODY_ACTIVE};
-use super::{centered, focus_outline, State};
+use super::State;
+use crate::kit::kit_theme;
 use crate::{Rect, Ui};
 
 /// The height of a switch.
@@ -16,21 +17,23 @@ pub fn height() -> f32 {
 }
 
 pub fn draw(ui: &mut Ui, t: &Theme, mode: AppMode, r: Rect, label: &str, on: bool, state: State) {
-    let state = state.effective();
-    let (fill, ink, ty) = match (on, state.enabled) {
-        (_, false) => (t.panel2(mode), t.ink_dim, BODY),
-        (true, true) => (t.accent, t.on_accent, BODY_ACTIVE),
-        (false, true) => (t.panel2(mode), t.ink, BODY),
+    let theme = kit_theme(t, mode, ui.scale(), true);
+    let area = ui.kit_rect(r);
+    let state = KitState {
+        hover: state.hover,
+        focused: state.focused,
+        enabled: state.enabled,
+        ..KitState::IDLE
     };
-    ui.rect(r, fill);
-    if state.hover && !on {
-        ui.set_opacity(0.75);
-    }
-    centered(ui, r, label, ty, ink, (r.w - rem(2.0)).max(0.0));
-    ui.set_opacity(1.0);
-    if state.focused {
-        focus_outline(ui, r, ink);
-    }
+    // The screens decide what a press does: the kit's target is not used here.
+    let switch = Switch {
+        name: label,
+        label,
+        on,
+        recording: false,
+        target: (),
+    };
+    ui.kit(&theme, |f, m, theme| switch.draw(f, m, theme, area, state));
 }
 
 #[cfg(test)]

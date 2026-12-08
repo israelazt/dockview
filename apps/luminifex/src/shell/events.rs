@@ -193,7 +193,7 @@ impl ApplicationHandler for Shell {
                     }
                 } else if !self.ctrl
                     && super::keys::focus_key_for(&event.logical_key)
-                        .is_some_and(|key| self.ui.focus.key(key).taken)
+                        .is_some_and(|key| self.ui.focus.key(key))
                 {
                     // The keyboard focus is inside the interface (or F6 just
                     // took it there): the key was for it.
