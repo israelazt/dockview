@@ -452,3 +452,15 @@ fn a_section_opened_from_the_pill_is_shown_once_the_panel_is_on_screen() {
     // Unlike `unfold`, it still has to animate open.
     assert!(panel.is_animating());
 }
+
+#[test]
+fn the_studio_has_no_microphone_choice() {
+    let mut rig = Rig::new();
+    rig.frame(0.016);
+    let plain = rig.ui.vertices().to_vec();
+    // Whatever Dictifex is doing, the Studio draws the same.
+    rig.model.voice.mic = luminifex_domain::voice_clean::MicChoice::Dictifex;
+    rig.model.voice.progress = Some((1, 3));
+    rig.frame(0.016);
+    assert_eq!(rig.ui.vertices(), plain.as_slice());
+}

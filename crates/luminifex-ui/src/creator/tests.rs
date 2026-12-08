@@ -1,9 +1,11 @@
 use super::*;
-use crate::arena::type_scale::DATA;
+use crate::arena::focus::FocusKey;
+use crate::arena::type_scale::{BODY_ACTIVE, DATA};
 use crate::test_model::model;
 use luminifex_domain::design::{rem, MIN_WINDOW};
-use luminifex_domain::i18n::Lang;
+use luminifex_domain::i18n::{tr, Lang};
 use luminifex_domain::view::{RecState, ReplayState};
+use luminifex_domain::voice_clean::{MicChoice, Readiness};
 
 fn creator_model() -> Model {
     let mut m = model();
@@ -302,4 +304,131 @@ fn the_clip_length_stops_at_both_ends() {
     m.replay.at_limit = true;
     click(&mut c, &m, longer.center());
     assert!(c.take_actions().is_empty());
+}
+
+// -- the microphone choice -------------------------------------------------
+
+/// Everything drawn for the footer of a window `w` by `h`.
+fn drawn(m: &Model, w: f32, h: f32) -> Ui {
+    let mut ui = Ui::new();
+    ui.begin((w as u32, h as u32), 1.0);
+    Creator::new().frame(&mut ui, m, &Pointer::default(), 0.016);
+    ui
+}
+
+#[test]
+fn the_microphone_choice_fits_the_smallest_window_in_both_languages() {
+    let (w, h) = MIN_WINDOW;
+    let mut ui = Ui::new();
+    ui.begin((w as u32, h as u32), 1.0);
+    // The smallest window and the narrowest wide one, where the piece is least.
+    for piece in [
+        layout::layout(w, h - 64.0).footer[0],
+        layout::layout(1440.0, 746.0).footer[0],
+        layout::layout(1920.0, 960.0).footer[0],
+    ] {
+        let p = mic_choice::parts(piece);
+        for r in [p.label, p.direct, p.dictifex] {
+            assert!(
+                r.x >= piece.x && r.x + r.w <= piece.x + piece.w + 0.5,
+                "{piece:?}: {r:?}"
+            );
+            assert!(
+                r.y >= piece.y && r.y + r.h <= piece.y + piece.h + 0.5,
+                "{piece:?}: {r:?}"
+            );
+        }
+        assert!(p.summary.y + p.summary.h <= p.direct.y + 0.5 || p.roomy);
+        for lang in [Lang::En, Lang::Es] {
+            for word in [tr(lang, Key::VoiceDirect), "Dictifex"] {
+                let (need, _) = BODY_ACTIVE.measure(&mut ui, word);
+                assert!(need <= p.direct.w - rem(0.5), "{lang:?} {word}: {need}");
+            }
+            let badge = mic_choice::badge(Some((10, 12))).unwrap();
+            let label = DATA.measure(&mut ui, tr(lang, Key::VoiceMicLabel)).0;
+            let badge = DATA.measure(&mut ui, &badge).0;
+            assert!(label + badge + rem(0.5) <= p.label.w, "{lang:?}");
+        }
+    }
+}
+
+#[test]
+fn the_choice_asks_for_each_microphone() {
+    let m = creator_model();
+    let p = mic_choice::parts(footer(1440.0)[0]);
+    let mut c = Creator::new();
+    click(&mut c, &m, p.dictifex.center());
+    assert_eq!(
+        c.take_actions(),
+        vec![Action::SetMicChoice(MicChoice::Dictifex)]
+    );
+    click(&mut c, &m, p.direct.center());
+    assert_eq!(
+        c.take_actions(),
+        vec![Action::SetMicChoice(MicChoice::Direct)]
+    );
+}
+
+#[test]
+fn dictifex_is_shown_disabled_when_it_is_missing() {
+    let mut m = creator_model();
+    let ready = drawn(&m, 1440.0, 810.0);
+    m.voice.readiness = Some(Readiness::Missing);
+    let missing = drawn(&m, 1440.0, 810.0);
+    assert_ne!(ready.vertices(), missing.vertices());
+    assert_eq!(
+        mic_choice::label_key(m.voice.readiness),
+        Key::VoiceInstallShort
+    );
+    // It still answers: pressing it looks again and says how to get it.
+    let p = mic_choice::parts(footer(1440.0)[0]);
+    let mut c = Creator::new();
+    click(&mut c, &m, p.dictifex.center());
+    assert_eq!(
+        c.take_actions(),
+        vec![Action::SetMicChoice(MicChoice::Dictifex)]
+    );
+}
+
+#[test]
+fn the_badge_counts_the_cleanings() {
+    assert_eq!(mic_choice::badge(None), None);
+    assert_eq!(
+        mic_choice::badge(Some((1, 3))).as_deref(),
+        Some("Dictifex 1/3")
+    );
+    let mut m = creator_model();
+    let quiet = drawn(&m, 1440.0, 810.0);
+    m.voice.progress = Some((1, 3));
+    assert_ne!(quiet.vertices(), drawn(&m, 1440.0, 810.0).vertices());
+}
+
+#[test]
+fn the_choice_answers_the_keyboard() {
+    let m = creator_model();
+    let mut c = Creator::new();
+    let mut ui = Ui::new();
+    let frame = |ui: &mut Ui, c: &mut Creator| {
+        ui.begin((1440, 810), 1.0);
+        c.frame(ui, &m, &Pointer::default(), 0.016);
+    };
+    frame(&mut ui, &mut c);
+    // Into the keyboard focus and along it to the Dictifex option.
+    ui.focus.key(FocusKey::Toggle);
+    let wanted = "Microphone: Dictifex";
+    for _ in 0..20 {
+        ui.focus.key(FocusKey::Right);
+        frame(&mut ui, &mut c);
+        if ui.focus.focused_name() == Some(wanted) {
+            break;
+        }
+    }
+    assert_eq!(ui.focus.focused_name(), Some(wanted));
+    c.take_actions();
+    ui.focus.key(FocusKey::Press);
+    frame(&mut ui, &mut c);
+    assert_eq!(
+        c.take_actions(),
+        vec![Action::SetMicChoice(MicChoice::Dictifex)]
+    );
 }

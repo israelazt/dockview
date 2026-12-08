@@ -6,6 +6,7 @@
 mod footer;
 mod fullscreen;
 pub mod layout;
+pub mod mic_choice;
 mod tiles;
 
 use std::collections::VecDeque;

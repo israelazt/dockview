@@ -229,6 +229,8 @@ strings! {
     FooterLast => "Last {t}, {key}", "Últimos {t}, {key}";
     VoiceMicLabel => "Microphone", "Micrófono";
     VoiceDirect => "Direct", "Directo";
+    VoiceInstallShort => "Install Dictifex", "Instala Dictifex";
+    VoiceUpdateShort => "Update Dictifex", "Actualiza Dictifex";
     VoiceDictifexMissing => "Install Dictifex: fexarium install israelazt/dictifex", "Instala Dictifex: fexarium install israelazt/dictifex";
     VoiceDictifexOld => "Update Dictifex: fexarium update dictifex", "Actualiza Dictifex: fexarium update dictifex";
     VoiceDictifexReady => "Dictifex {v} ready", "Dictifex {v} listo";

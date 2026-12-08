@@ -7,6 +7,7 @@ use luminifex_domain::take::media_files;
 use luminifex_domain::view::{Action, MicState, Model, RecState, ReplayState};
 
 use super::layout::{save_parts, Layout};
+use super::mic_choice;
 use super::Creator;
 use crate::arena::type_scale::{BODY, DATA, ROW_STRONG};
 use crate::arena::{button, centered, record_icon};
@@ -89,6 +90,25 @@ fn key_or(m: &Model, hotkey: &str, key: Key, t: &str) -> String {
     }
 }
 
+/// How many files the take writes and, with room, how they line up.
+fn summary_text(ui: &mut Ui, m: &Model, parts: &mic_choice::Parts) {
+    let (t, at) = (&m.theme, parts.summary);
+    let files = files_text(m);
+    let (fh, dh) = (ROW_STRONG.measure(ui, &files).1, DATA.measure(ui, "Ag").1);
+    let pad = rem(if parts.roomy { 2.0 } else { 1.0 });
+    let inner = (at.w - 2.0 * pad).max(0.0);
+    let files = crate::fit::fit_text(ui, &files, ROW_STRONG.style, inner);
+    if !parts.roomy {
+        ROW_STRONG.draw(ui, &files, at.x + pad, at.y + (at.h - fh) / 2.0, t.ink);
+        return;
+    }
+    let top = at.y + (at.h - fh - dh) / 2.0;
+    ROW_STRONG.draw(ui, &files, at.x + pad, top, t.ink);
+    let sub = tr(m.lang, Key::FilesUnmixed);
+    let sub = crate::fit::fit_text(ui, sub, DATA.style, inner);
+    DATA.draw(ui, &sub, at.x + pad, top + fh, t.ink_dim);
+}
+
 pub(super) fn footer(c: &mut Creator, ui: &mut Ui, m: &Model, p: &Pointer, l: &Layout) {
     let t = &m.theme;
     let lang = m.lang;
@@ -96,17 +116,11 @@ pub(super) fn footer(c: &mut Creator, ui: &mut Ui, m: &Model, p: &Pointer, l: &L
     let [summary, save, record, play] = l.footer;
     let recording = m.rec.state != RecState::Idle;
 
-    // Summary.
+    // What the take writes, and which microphone it keeps.
     ui.rect(summary, t.panel);
-    let files = files_text(m);
-    let (fh, dh) = (ROW_STRONG.measure(ui, &files).1, DATA.measure(ui, "Ag").1);
-    let top = summary.y + (summary.h - fh - dh) / 2.0;
-    let inner = (summary.w - 2.0 * rem(2.0)).max(0.0);
-    let files = crate::fit::fit_text(ui, &files, ROW_STRONG.style, inner);
-    ROW_STRONG.draw(ui, &files, summary.x + rem(2.0), top, t.ink);
-    let sub = tr(lang, Key::FilesUnmixed);
-    let sub = crate::fit::fit_text(ui, sub, DATA.style, inner);
-    DATA.draw(ui, &sub, summary.x + rem(2.0), top + fh, t.ink_dim);
+    let parts = mic_choice::parts(summary);
+    summary_text(ui, m, &parts);
+    mic_choice::draw(c, ui, m, p, &parts);
 
     // Save clip, and beside it how long the clip is.
     let [save, shorter, length, longer] = save_parts(save);

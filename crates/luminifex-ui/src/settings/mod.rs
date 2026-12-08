@@ -6,6 +6,7 @@
 
 mod shortcuts;
 mod toggle;
+mod voice;
 
 use luminifex_domain::brand::version_label;
 use luminifex_domain::design::rem;
@@ -278,7 +279,8 @@ impl SettingsPage {
             on: m.settings.record_from_replay,
             change: SettingsAction::SetRecordFromReplay(!m.settings.record_from_replay),
         };
-        self.toggle(ui, m, (x, y), from_replay, over)
+        y = self.toggle(ui, m, (x, y), from_replay, over);
+        self.voice_group(ui, m, (x, y + rem(2.0)), over)
     }
 
     /// Contiguous options over `rect_at`, in the control column.

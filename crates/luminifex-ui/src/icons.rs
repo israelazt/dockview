@@ -73,6 +73,9 @@ pub const PLUS: char = '\u{e13d}';
 /// `save`
 pub const SAVE: char = '\u{e14d}';
 
+/// `sparkles`
+pub const SPARKLES: char = '\u{e412}';
+
 /// `square`
 pub const SQUARE: char = '\u{e167}';
 
