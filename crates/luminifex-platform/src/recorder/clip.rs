@@ -15,16 +15,25 @@ pub(super) fn audio_tracks(game: Option<Vec<i16>>, mic: Option<Vec<i16>>) -> Vec
     }
 }
 
-/// Runs a save on a thread of its own; the handle gives its result.
+/// Runs a save on a thread of its own; the handle gives its result. `asked`
+/// is when the save was asked for: the time from then to this call is what the
+/// caller waited, and what follows is the writing.
 pub(super) fn in_background(
+    asked: Instant,
     save: impl FnOnce() -> Result<SavedClip, String> + Send + 'static,
 ) -> SaveHandle {
+    let snapshot_us = asked.elapsed().as_micros() as u64;
     let result = Arc::new(Mutex::new(None));
     let handle = SaveHandle::new(Arc::clone(&result));
     let spawned = thread::Builder::new().name("replay-save".into()).spawn({
         let result = Arc::clone(&result);
         move || {
-            let outcome = save();
+            let writing = Instant::now();
+            let outcome = save().map(|clip| SavedClip {
+                snapshot_us,
+                write_ms: writing.elapsed().as_millis() as u64,
+                ..clip
+            });
             *result.lock().unwrap_or_else(|e| e.into_inner()) = Some(outcome);
         }
     });
@@ -90,5 +99,6 @@ pub(super) fn write_clip(
         frames: frames.len(),
         seconds: (last.timestamp + last.duration - first.timestamp) as f64 / 1e7,
         bytes: std::fs::metadata(path).map_or(0, |m| m.len()),
+        ..SavedClip::default()
     })
 }

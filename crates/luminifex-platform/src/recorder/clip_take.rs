@@ -110,6 +110,7 @@ pub(super) fn write_parts(
         return Err("the recorder has not started a stream".into());
     };
     let ours = !folder.exists();
+    let (mut camera_in, mut mic_in) = (false, false);
     let written = std::fs::create_dir_all(folder)
         .map_err(|e| format!("could not create the folder: {e}"))
         .and_then(|()| {
@@ -125,6 +126,7 @@ pub(super) fn write_parts(
                 mic_ms: write_sound(&folder.join(MIC_AUDIO), parts.mic.as_deref())?,
             };
             let camera = write_camera(parts.camera.as_ref(), folder, from, &video);
+            (camera_in, mic_in) = (!camera.0.is_empty(), sounds.mic_ms.is_some());
             close(folder, &manifest, duration, sounds, camera)
         })
         .map(|bytes| SavedClip {
@@ -132,6 +134,9 @@ pub(super) fn write_parts(
             frames: parts.frames.len(),
             seconds: (to - from) as f64 / 1e7,
             bytes,
+            camera: camera_in,
+            mic: mic_in,
+            ..SavedClip::default()
         });
     if written.is_err() && ours {
         let _ = std::fs::remove_dir_all(folder);
@@ -165,9 +170,12 @@ impl ReplayRecorder {
     /// background thread. The caller only waits for the pointers to the
     /// pictures: the sounds are copied by that thread.
     pub fn save_take(&self, seconds: f64, folder: PathBuf) -> SaveHandle {
+        let asked = Instant::now();
         let pictures = self.clip_pictures(seconds);
         let shared = Arc::clone(&self.shared);
-        in_background(move || write_parts(&with_sounds(pictures, &shared), &folder, write_video))
+        in_background(asked, move || {
+            write_parts(&with_sounds(pictures, &shared), &folder, write_video)
+        })
     }
 
     /// The pictures of a clip as it is asked for, still without its sounds.

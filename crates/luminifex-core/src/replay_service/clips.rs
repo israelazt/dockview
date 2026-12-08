@@ -4,7 +4,8 @@
 use std::path::Path;
 
 use luminifex_domain::events::AppEvent;
-use luminifex_domain::recording::SaveHandle;
+use luminifex_domain::log::Level;
+use luminifex_domain::recording::{clip_report, SaveHandle};
 use luminifex_domain::take::RecordKind;
 
 use super::ReplayService;
@@ -47,15 +48,16 @@ impl ReplayService {
     pub(super) fn collect_clip(&mut self) {
         if let Some(result) = self.saving.as_ref().and_then(SaveHandle::poll) {
             self.saving = None;
+            match clip_report(&result) {
+                (Level::Info, line) => luminifex_domain::log_info!("{line}"),
+                (_, line) => luminifex_domain::log_warn!("{line}"),
+            }
             match result {
                 Ok(clip) => {
                     self.last_saved = Some(clip.path);
                     self.emit(AppEvent::ClipSaved);
                 }
-                Err(e) => {
-                    luminifex_domain::log_warn!("clip not saved: {e}");
-                    self.emit(AppEvent::ClipFailed);
-                }
+                Err(_) => self.emit(AppEvent::ClipFailed),
             }
         }
     }

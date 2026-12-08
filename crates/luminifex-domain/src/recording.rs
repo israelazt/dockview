@@ -6,6 +6,8 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
+use crate::log::Level;
+
 /// Where a recording is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RecordingState {
@@ -113,12 +115,42 @@ pub enum RecorderStatus {
 }
 
 /// A finished clip.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct SavedClip {
     pub path: PathBuf,
     pub frames: usize,
     pub seconds: f64,
     pub bytes: u64,
+    /// How long whoever asked for the save waited for it to take the footage.
+    pub snapshot_us: u64,
+    /// How long writing the files took.
+    pub write_ms: u64,
+    /// Whether the camera and the microphone are in it.
+    pub camera: bool,
+    pub mic: bool,
+}
+
+/// The line a saved clip leaves in the log: what it holds and what it cost.
+/// Never where it is.
+pub fn clip_log_line(clip: &SavedClip) -> String {
+    let yes = |on: bool| if on { "yes" } else { "no" };
+    format!(
+        "clip saved: {:.1} s, {:.0} MB, snapshot {:.1} ms, written {:.1} s, camera {}, mic {}",
+        clip.seconds,
+        clip.bytes as f64 / 1e6,
+        clip.snapshot_us as f64 / 1e3,
+        clip.write_ms as f64 / 1e3,
+        yes(clip.camera),
+        yes(clip.mic),
+    )
+}
+
+/// What a finished save writes to the log, and how serious it is.
+pub fn clip_report(result: &Result<SavedClip, String>) -> (Level, String) {
+    match result {
+        Ok(clip) => (Level::Info, clip_log_line(clip)),
+        Err(why) => (Level::Warn, format!("clip not saved: {why}")),
+    }
 }
 
 /// Result of a save running in the background.
@@ -210,6 +242,33 @@ mod tests {
                 DISK_START_MIN_BYTES > DISK_STOP_BYTES && DISK_WARN_BYTES > DISK_START_MIN_BYTES
             );
         }
+    }
+
+    #[test]
+    fn a_saved_clip_says_how_long_and_how_big() {
+        let clip = SavedClip {
+            path: PathBuf::from(r"C:\Users\someone\Videos\clip"),
+            seconds: 180.4,
+            bytes: 912_000_000,
+            snapshot_us: 300,
+            write_ms: 2_100,
+            camera: true,
+            mic: false,
+            ..SavedClip::default()
+        };
+        let (level, line) = clip_report(&Ok(clip));
+        assert_eq!(level, Level::Info);
+        assert_eq!(
+            line,
+            "clip saved: 180.4 s, 912 MB, snapshot 0.3 ms, written 2.1 s, camera yes, mic no"
+        );
+    }
+
+    #[test]
+    fn a_failed_clip_says_why() {
+        let (level, line) = clip_report(&Err("nothing has been recorded yet".into()));
+        assert_eq!(level, Level::Warn);
+        assert_eq!(line, "clip not saved: nothing has been recorded yet");
     }
 
     #[test]

@@ -257,6 +257,7 @@ impl ActiveTake {
             frames: self.frames,
             seconds: duration as f64 / 1000.0,
             bytes,
+            ..SavedClip::default()
         })
     }
 }

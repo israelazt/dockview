@@ -28,6 +28,7 @@ fn clip(path: &str) -> SavedClip {
         frames: 10,
         seconds: 1.0,
         bytes: 100,
+        ..SavedClip::default()
     }
 }
 

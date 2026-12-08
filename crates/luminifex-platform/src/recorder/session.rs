@@ -123,12 +123,7 @@ pub(super) fn rec_stop(rec: &mut RecCtx, shared: &Shared, reason: EndReason) {
         rec_finish(rec, active, shared, reason, false);
     } else if rec.take.is_some() {
         // Between two videos: the take itself is whole, and says what it is.
-        let whole = SavedClip {
-            path: PathBuf::new(),
-            frames: 0,
-            seconds: 0.0,
-            bytes: 0,
-        };
+        let whole = SavedClip::default();
         rec_end(rec, shared, Ok(whole), reason, false);
     } else if waiting {
         rec_end(

@@ -365,6 +365,7 @@ impl ReplayRecorder {
 
     /// Saves (at least) the last `seconds` to `path` on a background thread.
     pub fn save(&self, seconds: f64, path: PathBuf) -> SaveHandle {
+        let asked = Instant::now();
         // Only pointers are taken, so the recorder keeps running while the
         // file is written.
         let frames = self.with_ring(|r| r.clip(seconds)).unwrap_or_default();
@@ -390,6 +391,7 @@ impl ReplayRecorder {
             }
             _ => (None, None),
         };
+        let with_mic = mic.is_some();
         let tracks = audio_tracks(game, mic);
         let header = self
             .shared
@@ -399,6 +401,12 @@ impl ReplayRecorder {
             .clone();
         let stream = *self.shared.stream.lock().unwrap_or_else(|e| e.into_inner());
 
-        in_background(move || write_clip(&frames, &tracks, header.as_deref(), stream, &path))
+        in_background(asked, move || {
+            let saved = write_clip(&frames, &tracks, header.as_deref(), stream, &path)?;
+            Ok(SavedClip {
+                mic: with_mic,
+                ..saved
+            })
+        })
     }
 }

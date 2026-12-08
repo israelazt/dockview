@@ -38,6 +38,7 @@ fn clip(rig: &mut Rig) -> (usize, usize) {
         frames: 1,
         seconds: 1.0,
         bytes: 1,
+        ..SavedClip::default()
     };
     *rig.replay.lock().unwrap().save_result.lock().unwrap() = Some(Ok(saved));
     rig.advance(A_TICK);

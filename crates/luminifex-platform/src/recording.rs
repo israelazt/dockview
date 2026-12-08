@@ -145,6 +145,7 @@ impl ActiveRecording {
             path,
             frames,
             seconds,
+            ..SavedClip::default()
         })
     }
 }
