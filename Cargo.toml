@@ -13,8 +13,8 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 winit = "0.30"
 wasapi = "0.27"
-# Fexarium Kit, from the folder next to this one until it is published.
-fx-ui = { path = "../fexarium-kit/crates/fx-ui" }
+# Fexarium Kit, by release tag until it is on crates.io.
+fx-ui = { git = "https://github.com/israelazt/fexarium-kit", tag = "v0.1.0" }
 
 [profile.release]
 opt-level = 3

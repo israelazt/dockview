@@ -4,7 +4,7 @@ Rama `fx-kit`, sacada de `migration/rust`. Es la tarea 7.3 del plan del kit.
 
 ## Cómo está montado
 
-- `luminifex-ui` depende de `fx-ui` por ruta (`../fexarium-kit`). **El kit aún no está publicado**: esta rama no compila sin esa carpeta al lado, y la CI tampoco podrá.
+- `luminifex-ui` depende de `fx-ui` por la etiqueta `v0.1.0` del repositorio público, así que la rama compila en cualquier equipo. Para probar un cambio del kit sin publicarlo, se pone `path` en `Cargo.toml` y no se sube. Cuando esté en crates.io, `fx-ui = "0.1"`.
 - Luminifex sigue pintando con su propio renderizador sobre el vídeo. `crates/luminifex-ui/src/kit/` traduce la lista de dibujo del kit a sus vértices y mide el texto con cosmic-text, con las reglas del pintor del kit (línea base, centrado de mayúsculas, corte con «…»).
 - Los colores siguen siendo los de Luminifex: `kit::kit_theme` los pone en el tema del kit.
 - Pasar a `fx-paint-win` no entra aquí (depende de comparar DirectWrite con cosmic-text).
