@@ -10,6 +10,7 @@ pub mod hud;
 mod hud_cards;
 pub mod icons;
 pub mod input;
+pub mod kit;
 mod logo;
 pub mod motion;
 mod options;
@@ -112,6 +113,8 @@ pub struct Ui {
     pub text: TextSystem,
     /// The keyboard focus: who can take it in this frame, and who has it.
     pub focus: arena::focus::FocusRing,
+    /// The buffers the kit's components draw into, kept between frames.
+    kit_frame: fx_ui::draw::Frame<()>,
     vertices: Vec<Vertex>,
     scale: f32,
     viewport: (u32, u32),
@@ -136,6 +139,7 @@ impl Ui {
         Self {
             text: TextSystem::new(),
             focus: arena::focus::FocusRing::default(),
+            kit_frame: fx_ui::draw::Frame::default(),
             vertices: Vec::new(),
             scale: 1.0,
             viewport: (1, 1),

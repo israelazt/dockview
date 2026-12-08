@@ -69,6 +69,16 @@ pub struct Shaped {
     pub glyphs: Vec<ShapedGlyph>,
     pub width: f32,
     pub height: f32,
+    /// From the top of the line to its baseline.
+    pub baseline: f32,
+}
+
+/// What a face of the text font measures at a size, in physical pixels.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct FaceMetrics {
+    pub ascent: f32,
+    pub descent: f32,
+    pub cap_height: f32,
 }
 
 #[derive(Clone, PartialEq, Eq, Hash)]
@@ -201,6 +211,7 @@ impl TextSystem {
             glyphs: Vec::new(),
             width: 0.0,
             height: size_px * LINE_HEIGHT,
+            baseline: 0.0,
         };
         for run in buffer.layout_runs() {
             let mut shift = 0.0f32;
@@ -227,9 +238,45 @@ impl TextSystem {
                 });
             }
             shaped.width = shaped.width.max(run.line_w + shift);
+            shaped.baseline = run.line_y;
         }
         self.shaped.insert(key, shaped.clone());
         shaped
+    }
+
+    /// Ascent, descent and height of the capitals of a weight, from the font.
+    pub fn face_metrics(&mut self, size_px: f32, weight: Weight) -> FaceMetrics {
+        let weight = match weight {
+            Weight::Medium => FontWeight::MEDIUM,
+            Weight::SemiBold => FontWeight::SEMIBOLD,
+            Weight::Bold => FontWeight::BOLD,
+            Weight::ExtraBold => FontWeight::EXTRA_BOLD,
+        };
+        let query = fontdb::Query {
+            families: &[fontdb::Family::Name(TEXT_FAMILY)],
+            weight,
+            ..fontdb::Query::default()
+        };
+        let font = self
+            .fonts
+            .db()
+            .query(&query)
+            .and_then(|id| self.fonts.get_font(id, weight));
+        let Some(font) = font else {
+            // The bundled font is always there; round numbers if it were not.
+            return FaceMetrics {
+                ascent: size_px * 0.8,
+                descent: size_px * 0.2,
+                cap_height: size_px * 0.7,
+            };
+        };
+        let m = font.metrics();
+        let scale = size_px / f32::from(m.units_per_em);
+        FaceMetrics {
+            ascent: m.ascent * scale,
+            descent: m.descent.abs() * scale,
+            cap_height: m.cap_height.unwrap_or(m.ascent * 0.7) * scale,
+        }
     }
 
     /// The width of the widest digit at `size_px`: the cell of a tabular one.

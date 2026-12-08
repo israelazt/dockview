@@ -81,7 +81,11 @@ fn each_crate_depends_only_on_what_the_layers_allow() {
                 "windows",
             ],
         ),
-        ("luminifex-ui", &["luminifex-domain", "cosmic-text"]),
+        (
+            "luminifex-ui",
+            // The shared kit: portable, draws nothing by itself.
+            &["luminifex-domain", "cosmic-text", "fx-ui"],
+        ),
         ("luminifex-core", &["luminifex-domain"]),
         (
             "luminifex",
@@ -453,7 +457,14 @@ fn only_the_record_icon_draws_a_disc() {
             } else if path.extension().is_some_and(|e| e == "rs") {
                 let name = path.file_name().unwrap().to_string_lossy().into_owned();
                 let text = std::fs::read_to_string(&path).unwrap();
-                if name != "record_icon.rs" && name != "lib.rs" && text.contains(".disc(") {
+                // The kit's bridge paints the discs the kit sends, and the kit has
+                // its own guard: only its record icon makes one.
+                let bridge = path.ends_with("kit/mod.rs");
+                if name != "record_icon.rs"
+                    && name != "lib.rs"
+                    && !bridge
+                    && text.contains(".disc(")
+                {
                     found.push(name);
                 }
             }

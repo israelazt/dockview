@@ -81,3 +81,27 @@ pub const CIRCLE: char = '\u{e076}';
 
 /// `sliders-horizontal`
 pub const SLIDERS: char = '\u{e29a}';
+
+/// `panel-right`
+pub const PANEL_RIGHT: char = '\u{e431}';
+
+/// `chevrons-right`
+pub const CHEVRONS_RIGHT: char = '\u{e073}';
+
+/// `search`
+pub const SEARCH: char = '\u{e151}';
+
+/// `download`
+pub const DOWNLOAD: char = '\u{e0b2}';
+
+/// `trash-2`
+pub const TRASH_2: char = '\u{e18e}';
+
+/// `hourglass`
+pub const HOURGLASS: char = '\u{e296}';
+
+/// `archive`
+pub const ARCHIVE: char = '\u{e041}';
+
+/// `info`
+pub const INFO: char = '\u{e0f9}';

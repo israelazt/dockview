@@ -9,3 +9,4 @@ license.workspace = true
 [dependencies]
 luminifex-domain = { path = "../luminifex-domain" }
 cosmic-text = "0.19"
+fx-ui.workspace = true
