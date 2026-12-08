@@ -84,9 +84,19 @@ A **take** is a folder such as `2026-12-05 14-30-12 Toma`:
 
 A take goes on while the picture is gone. The Creator never records the sound of the whole PC, so when you capture a monitor the take has no game sound: capture the game's window instead.
 
-**Save clip** writes a folder like it (`… Clip`) with the last seconds of everything, from the same instant. It never carries anything from before the buffer began to read the clean source.
+**Save clip** writes a folder like it (`… Clip`) with the last seconds of everything, from the same instant. It also has a `clip.mp4` ready to share: the game's video with the sound inside. It never carries anything from before the buffer began to read the clean source.
 
 The game is recorded at 60 frames a second at most. A 120 Hz source is still shown at 120.
+
+**Hunting with the replay.** For a rare moment that may take hours, such as a shiny:
+
+1. In the Studio's **Recording** section, set the replay to **3 min** and the quality to **High**. Choose a camera only if the video will use it.
+2. Play in the Creator. You do not need to record. The line under **Save clip** counts the replay up, then says `3:00 ready`.
+3. When it happens, press `Ctrl+Alt+S`.
+
+The clip is a folder with each part and `clip.mp4`, which opens on a phone or in any editor. A 3 minute clip takes about 1.8 GB (2.3 GB with a camera); turn `clip.mp4` off in **Settings › Replay** to halve it. If the moment is going to last longer than the replay, turn on **Record from the replay** and press **Record**: the take begins with what the replay already holds.
+
+A signal that drops for a while does not empty the replay. A picture of another size does, and Luminifex says so.
 
 **Camera.** Choose any capture card or webcam other than the main source; its sound is never used. A small view of it shows where the 9:16 box falls. If it arrives late, set its **delay**: the file is left as it is and `toma.json` carries the adjustment. While the replay is on, the camera is compressed at 20 Mbps, about 75 MB of memory for every 30 seconds.
 

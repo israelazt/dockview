@@ -54,7 +54,7 @@ Cada fase es útil por sí sola.
 - **R-1.5 ✅** Micrófono opcional en su pista, con selección de dispositivo e indicador visible.
 - **R-1.6 ✅** Interfaz: interruptor, duración personalizable, botón «Guardar» y atajo global; aviso al guardar.
 - **R-1.7 ✅** Ajustes persistentes, carpeta de destino y estimación de tamaño antes de activar.
-- **R-1.8** Estadísticas: estado del búfer, coste del codificador y avisos de espacio.
+- **R-1.8** Estadísticas: estado del búfer, coste del codificador y avisos de espacio. **En parte** (2026-12-08, `CAZA_PLAN.md`): cada clip deja una línea en el log y el Creador dice cuánta repetición hay.
 
 ### R-2 · Recorte y exportación horizontal
 - Marcas de entrada/salida, exportación original (sin recodificar) o recodificada en alta calidad.
