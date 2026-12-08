@@ -16,6 +16,24 @@ const PIECE_GAP: f32 = 0.5;
 pub const WIDE: f32 = 90.0;
 /// Least height of a view, in rem, however short the window is.
 const MIN_VIEW: f32 = 4.0;
+/// The two buttons and the value of the clip's length, in rem.
+const STEP: f32 = 2.5;
+const STEP_VALUE: f32 = 3.0;
+const STEP_HEIGHT: f32 = 3.0;
+
+/// The «Save clip» piece: the button, then shorter, the length and longer.
+pub fn save_parts(piece: Rect) -> [Rect; 4] {
+    let (step, value, h) = (rem(STEP), rem(STEP_VALUE), rem(STEP_HEIGHT));
+    let width = (2.0 * step + value).min(piece.w);
+    let x = piece.x + piece.w - width;
+    let y = piece.y + (piece.h - h) / 2.0;
+    [
+        Rect::new(piece.x, piece.y, piece.w - width, piece.h),
+        Rect::new(x, y, step, h),
+        Rect::new(x + step, y, value, h),
+        Rect::new(x + step + value, y, step, h),
+    ]
+}
 
 /// A tile: its picture (or list) and the bar under it.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -39,7 +57,7 @@ fn footer(w: f32, h: f32) -> ([Rect; 4], f32) {
     let (bar, gap) = (rem(BAR), rem(PIECE_GAP));
     // It touches both sides of the window.
     let inner = w;
-    let widths = [rem(16.0), rem(18.0), rem(22.0), rem(28.0)];
+    let widths = [rem(12.5), rem(26.0), rem(22.0), rem(28.0)];
     if w >= rem(WIDE) {
         let fixed = widths[1] + widths[2] + widths[3] + 3.0 * gap;
         let summary = (inner - fixed).max(widths[0]);
@@ -204,7 +222,7 @@ mod tests {
         assert!(wide.iter().all(|r| r.y == wide[0].y));
         assert_eq!(wide[3].w, 448.0);
         assert_eq!(wide[2].w, 352.0);
-        assert_eq!(wide[1].w, 288.0);
+        assert_eq!(wide[1].w, 416.0);
         let narrow = layout(960.0, 560.0).footer;
         assert_eq!(narrow[0].y, narrow[1].y);
         assert_eq!(narrow[2].y, narrow[3].y);

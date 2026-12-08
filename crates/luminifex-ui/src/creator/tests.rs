@@ -260,7 +260,7 @@ fn a_full_replay_says_it_is_ready() {
 #[test]
 fn the_replay_line_fits_the_smallest_window_in_both_languages() {
     let (w, h) = MIN_WINDOW;
-    let save = layout::layout(w, h - 64.0).footer[1];
+    let [save, ..] = layout::save_parts(layout::layout(w, h - 64.0).footer[1]);
     let room = save.w - 2.0 * rem(2.0);
     let mut ui = Ui::new();
     ui.begin((w as u32, h as u32), 1.0);
@@ -276,4 +276,30 @@ fn the_replay_line_fits_the_smallest_window_in_both_languages() {
             assert!(width <= room, "{text}: {width} in {room}");
         }
     }
+}
+
+#[test]
+fn the_clip_length_changes_without_leaving_the_creator() {
+    let mut m = creator_model();
+    m.replay.keep_seconds = 120;
+    let mut c = Creator::new();
+    let [_, shorter, _, longer] = layout::save_parts(footer(1440.0)[1]);
+    click(&mut c, &m, shorter.center());
+    assert_eq!(c.take_actions(), vec![Action::ReplayLength(-1)]);
+    click(&mut c, &m, longer.center());
+    assert_eq!(c.take_actions(), vec![Action::ReplayLength(1)]);
+}
+
+#[test]
+fn the_clip_length_stops_at_both_ends() {
+    let mut m = creator_model();
+    let [_, shorter, _, longer] = layout::save_parts(footer(1440.0)[1]);
+    let mut c = Creator::new();
+    m.replay.keep_seconds = 5;
+    click(&mut c, &m, shorter.center());
+    assert!(c.take_actions().is_empty());
+    m.replay.keep_seconds = 900;
+    m.replay.at_limit = true;
+    click(&mut c, &m, longer.center());
+    assert!(c.take_actions().is_empty());
 }

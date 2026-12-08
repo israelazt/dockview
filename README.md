@@ -90,7 +90,7 @@ The game is recorded at 60 frames a second at most. A 120 Hz source is still sho
 
 **Hunting with the replay.** For a rare moment that may take hours, such as a shiny:
 
-1. In the Studio's **Recording** section, set the replay to **3 min** and the quality to **High**. Choose a camera only if the video will use it.
+1. In the Studio's **Recording** section, set the replay to **3 min** (the Creator also changes it, with **−** and **+** beside **Save clip**) and the quality to **High**. Choose a camera only if the video will use it.
 2. Play in the Creator. You do not need to record. The line under **Save clip** counts the replay up, then says `3:00 ready`.
 3. When it happens, press `Ctrl+Alt+S`.
 

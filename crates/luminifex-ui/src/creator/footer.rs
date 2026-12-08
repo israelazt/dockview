@@ -2,20 +2,23 @@
 
 use luminifex_domain::design::rem;
 use luminifex_domain::i18n::{tr, Key};
+use luminifex_domain::settings::REPLAY_STEPS;
 use luminifex_domain::take::media_files;
 use luminifex_domain::view::{Action, MicState, Model, RecState, ReplayState};
 
-use super::layout::Layout;
+use super::layout::{save_parts, Layout};
 use super::Creator;
-use crate::arena::type_scale::{DATA, ROW_STRONG};
-use crate::arena::{button, record_icon};
+use crate::arena::type_scale::{BODY, DATA, ROW_STRONG};
+use crate::arena::{button, centered, record_icon};
 use crate::input::Pointer;
 use crate::rec::clock_label;
-use crate::{Rect, Ui};
+use crate::{icons, Rect, Ui};
 
 const ID_SAVE: u32 = 330;
 const ID_RECORD: u32 = 331;
 const ID_PLAY: u32 = 332;
+const ID_SHORTER: u32 = 333;
+const ID_LONGER: u32 = 334;
 
 /// «30 s», «2 min», «1 min 30 s».
 pub fn keep_label(seconds: u32) -> String {
@@ -27,7 +30,7 @@ pub fn keep_label(seconds: u32) -> String {
 }
 
 /// «1:12», «15:00».
-fn minutes_seconds(seconds: u32) -> String {
+pub(super) fn minutes_seconds(seconds: u32) -> String {
     format!("{}:{:02}", seconds / 60, seconds % 60)
 }
 
@@ -105,7 +108,43 @@ pub(super) fn footer(c: &mut Creator, ui: &mut Ui, m: &Model, p: &Pointer, l: &L
     let sub = crate::fit::fit_text(ui, sub, DATA.style, inner);
     DATA.draw(ui, &sub, summary.x + rem(2.0), top + fh, t.ink_dim);
 
-    // Save clip.
+    // Save clip, and beside it how long the clip is.
+    let [save, shorter, length, longer] = save_parts(save);
+    let keep = m.replay.keep_seconds;
+    let beside = Rect::new(
+        save.x + save.w,
+        save.y,
+        longer.x + longer.w - shorter.x,
+        save.h,
+    );
+    ui.rect(beside, t.panel);
+    centered(ui, length, &minutes_seconds(keep), BODY, t.ink, length.w);
+    for (id, r, glyph, name, delta, enabled) in [
+        (
+            ID_SHORTER,
+            shorter,
+            icons::MINUS,
+            Key::FooterShorterClip,
+            -1,
+            keep > REPLAY_STEPS[0],
+        ),
+        (
+            ID_LONGER,
+            longer,
+            icons::PLUS,
+            Key::FooterLongerClip,
+            1,
+            !m.replay.at_limit,
+        ),
+    ] {
+        let st = ui.focus.state(id, r, tr(lang, name), hover(r), enabled);
+        button::icon(ui, t, r, glyph, st);
+        c.areas.push(r);
+        let pressed = c.clicked(id, r, p) || ui.focus.take_press(id);
+        if pressed && enabled {
+            c.actions.push(Action::ReplayLength(delta));
+        }
+    }
     let last = save_help(m);
     let title = tr(lang, Key::FooterSaveClip).to_uppercase();
     let st = ui.focus.state(ID_SAVE, save, &title, hover(save), true);
