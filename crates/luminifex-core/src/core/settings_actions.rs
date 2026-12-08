@@ -14,6 +14,7 @@ impl Core {
             theme_mode: self.theme_mode(),
             lang_mode: self.lang_mode(),
             keep_in_tray: self.settings.capture.keep_in_tray,
+            ready_clip: self.settings.creator_ready_mp4,
         }
     }
 
@@ -39,6 +40,7 @@ impl Core {
                 self.settings.language = mode;
                 self.cli.lang = None;
             }
+            SettingsAction::SetReadyClip(on) => self.settings.creator_ready_mp4 = on,
             SettingsAction::SetKeepInTray(on) => {
                 self.settings.capture.keep_in_tray = on;
             }

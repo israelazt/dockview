@@ -12,6 +12,8 @@ pub enum AppEvent {
     ClipSaving,
     ClipSaved,
     ClipFailed,
+    /// A clip by parts was saved, but not its movie ready to share.
+    ReadyClipFailed,
     RecordingStarted,
     RecordingFailed,
     /// There is not enough free disk to start a recording.

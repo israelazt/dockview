@@ -4,7 +4,8 @@
 //! real time, then the clip is saved three times and its files are removed.
 //!
 //! Run with: `cargo run --release -p luminifex-platform --example save_probe
-//! -- <folder> [seconds]`
+//! -- <folder> [seconds] [ready]` (with `ready`, each clip also gets its
+//! `clip.mp4`).
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -130,7 +131,7 @@ fn measure(recorder: &ReplayRecorder, seconds: f64, folder: PathBuf) -> Result<C
     })
 }
 
-fn run(folder: PathBuf, seconds: u32) -> Result<(), String> {
+fn run(folder: PathBuf, seconds: u32, ready: bool) -> Result<(), String> {
     let (game, camera) = (
         Arc::new(FrameSlot::default()),
         Arc::new(FrameSlot::default()),
@@ -143,6 +144,7 @@ fn run(folder: PathBuf, seconds: u32) -> Result<(), String> {
             fps: GAME_FPS,
         },
     );
+    recorder.set_ready_clip(ready);
     recorder.set_camera(Some(CameraFeed {
         slot: Arc::clone(&camera),
         fps: CAMERA_FPS,
@@ -196,11 +198,12 @@ fn run(folder: PathBuf, seconds: u32) -> Result<(), String> {
 fn main() {
     let mut args = std::env::args().skip(1);
     let Some(folder) = args.next().map(PathBuf::from) else {
-        eprintln!("usage: save_probe <folder> [seconds]");
+        eprintln!("usage: save_probe <folder> [seconds] [ready]");
         std::process::exit(2);
     };
     let seconds = args.next().and_then(|s| s.parse().ok()).unwrap_or(180);
-    if let Err(e) = run(folder, seconds) {
+    let ready = args.next().is_some_and(|a| a == "ready");
+    if let Err(e) = run(folder, seconds, ready) {
         eprintln!("{e}");
         std::process::exit(1);
     }

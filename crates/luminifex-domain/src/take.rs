@@ -40,6 +40,11 @@ pub fn opening(from: i64, first: i64) -> i64 {
     }
 }
 
+/// The movie ready to share that a clip by parts may also have: the game's
+/// video with the sounds in it. The manifest does not name it: it is not a
+/// track, only a convenience.
+pub const READY_VIDEO: &str = "clip.mp4";
+
 /// Each sound of a take: 48 kHz, stereo, 16 bits.
 const WAV_BYTES_PER_SECOND: u64 = 48_000 * 4;
 /// The sounds a take may write: the game's and the microphone's.

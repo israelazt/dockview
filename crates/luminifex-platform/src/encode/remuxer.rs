@@ -39,8 +39,11 @@ impl Mp4Remuxer {
             let mut attrs: Option<IMFAttributes> = None;
             MFCreateAttributes(&mut attrs, 2)?;
             let attrs = attrs.ok_or_else(|| Error::new(E_FAIL, "no attribute store"))?;
-            attrs.SetUINT32(&MF_SINK_WRITER_DISABLE_THROTTLING, 1)?;
             if fragmented {
+                // A recording is fed live: writing must never hold it up. A
+                // clip is all there already, and the writer holds back whoever
+                // feeds it instead of piling the clip up in memory.
+                attrs.SetUINT32(&MF_SINK_WRITER_DISABLE_THROTTLING, 1)?;
                 attrs.SetGUID(
                     &MF_TRANSCODE_CONTAINERTYPE,
                     &MFTranscodeContainerType_FMPEG4,

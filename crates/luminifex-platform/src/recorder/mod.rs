@@ -12,6 +12,7 @@ mod clip_take;
 #[cfg(test)]
 mod clip_take_tests;
 mod closing;
+mod ready_clip;
 #[cfg(test)]
 mod replay_tests;
 mod runner;
@@ -186,6 +187,12 @@ impl ReplayRecorder {
             clean_from => clean_from,
         };
         self.with_ring(|r| r.seconds_since(from)).unwrap_or(0.0)
+    }
+
+    /// Whether the clips by parts saved from now on also get a movie ready to
+    /// share.
+    pub fn set_ready_clip(&self, on: bool) {
+        self.shared.ready_clip.store(on, Ordering::Relaxed);
     }
 
     /// Whether footage was thrown away because the picture changed, once for

@@ -16,6 +16,8 @@ pub struct SettingsView {
     /// Closing the window leaves the app in the tray (so the replay and the
     /// hotkeys keep working) instead of quitting.
     pub keep_in_tray: bool,
+    /// The Creator's clips also get a movie ready to share.
+    pub ready_clip: bool,
 }
 
 /// A change asked for in the Settings mode.
@@ -26,4 +28,5 @@ pub enum SettingsAction {
     SetTheme(ThemeMode),
     SetLang(LangMode),
     SetKeepInTray(bool),
+    SetReadyClip(bool),
 }

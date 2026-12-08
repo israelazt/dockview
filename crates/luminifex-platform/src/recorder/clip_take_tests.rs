@@ -2,6 +2,7 @@
 //! clips recorded for real.
 
 use super::clip_take::{write_parts, ClipParts};
+use super::ready_clip::add_ready;
 use super::take_tests::{manifest, tracks, wav_ms, Sounds};
 use super::tests::{recorder_with_slot, video_samples};
 use super::*;
@@ -9,7 +10,7 @@ use crate::scratch::Scratch;
 use luminifex_domain::audio_sync::CHANNELS;
 use luminifex_domain::camera::CameraFeed;
 use luminifex_domain::take::{
-    TrackKind, CAMERA_VIDEO, GAME_AUDIO, GAME_VIDEO, MANIFEST, MIC_AUDIO,
+    TrackKind, CAMERA_VIDEO, GAME_AUDIO, GAME_VIDEO, MANIFEST, MIC_AUDIO, READY_VIDEO,
 };
 
 /// One second of footage with the game's sound and no microphone.
@@ -282,4 +283,56 @@ fn the_clip_carries_the_delay_turned_around() {
     let folder = clip.clip(2.0);
     let manifest = manifest(&folder);
     assert_eq!(tracks(&manifest, TrackKind::CameraVideo)[0].offset_ms, -120);
+}
+
+#[test]
+fn a_failed_ready_mp4_keeps_the_parts() {
+    let dir = Scratch::new("clip-ready-fail");
+    let folder = dir.path().join("clip");
+    let saved = write_parts(&parts(), &folder, fake_video).expect("saved");
+    let bytes = saved.bytes;
+    let after = add_ready(parts(), &folder, saved, |_, _, _, _, path: &Path| {
+        std::fs::write(path, b"half").map_err(|e| e.to_string())?;
+        Err("no room".into())
+    });
+    assert!(after.ready_failed);
+    assert_eq!(after.bytes, bytes);
+    assert!(!folder.join(READY_VIDEO).exists());
+    assert!(folder.join(GAME_VIDEO).exists());
+    assert!(folder.join(MANIFEST).exists());
+}
+
+#[test]
+fn turning_it_off_leaves_only_the_parts() {
+    let Some((recorder, _slot, _source)) = clean_recorder() else {
+        return;
+    };
+    let dir = Scratch::new("clip-ready-off");
+    let folder = dir.path().join("clip");
+    thread::sleep(Duration::from_secs(3));
+    recorder.set_ready_clip(false);
+    saved_by_parts(&recorder, 2.0, &folder);
+    assert!(folder.join(GAME_VIDEO).exists());
+    assert!(!folder.join(READY_VIDEO).exists());
+}
+
+#[test]
+fn a_creator_clip_also_leaves_a_ready_mp4() {
+    let Some((recorder, _slot, _source)) = clean_recorder() else {
+        return;
+    };
+    let dir = Scratch::new("clip-ready-on");
+    let folder = dir.path().join("clip");
+    let _sounds = Sounds::start(&recorder);
+    thread::sleep(Duration::from_secs(4));
+    recorder.set_ready_clip(true);
+    let saved = saved_by_parts(&recorder, 3.0, &folder);
+    assert!(!saved.ready_failed);
+    let (parts, _) = video_samples(&folder.join(GAME_VIDEO)).expect("the video opens");
+    let (ready, _) = video_samples(&folder.join(READY_VIDEO)).expect("the movie opens");
+    assert_eq!(parts, ready, "the same pictures");
+    assert!(manifest(&folder)
+        .tracks
+        .iter()
+        .all(|t| t.file != READY_VIDEO));
 }

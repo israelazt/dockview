@@ -33,6 +33,13 @@ impl ReplayService {
         self.emit(AppEvent::ClipSaving);
     }
 
+    /// Whether the next clips by parts also get a movie ready to share.
+    pub fn set_ready_clip(&self, on: bool) {
+        if let Some(recorder) = &self.recorder {
+            recorder.set_ready_clip(on);
+        }
+    }
+
     /// Whether a clip is being written.
     pub fn saving(&self) -> bool {
         self.saving.is_some()
@@ -55,7 +62,11 @@ impl ReplayService {
             match result {
                 Ok(clip) => {
                     self.last_saved = Some(clip.path);
-                    self.emit(AppEvent::ClipSaved);
+                    self.emit(if clip.ready_failed {
+                        AppEvent::ReadyClipFailed
+                    } else {
+                        AppEvent::ClipSaved
+                    });
                 }
                 Err(_) => self.emit(AppEvent::ClipFailed),
             }

@@ -40,6 +40,8 @@ pub struct World {
     pub clip_folders: Vec<(f64, PathBuf)>,
     pub save_result: Arc<Mutex<Option<Result<SavedClip, String>>>>,
     pub keep: Vec<f64>,
+    /// Whether clips were last asked to also get a movie ready to share.
+    pub ready_clip: Option<bool>,
     /// The buffer threw its footage away and has not said so yet.
     pub restarted: bool,
     pub mics_opened: Vec<Option<String>>,
@@ -174,6 +176,9 @@ impl ReplayBuffer for FakeBuffer {
         let mut w = self.0.lock().unwrap();
         w.clip_folders.push((seconds, folder));
         SaveHandle::new(Arc::clone(&w.save_result))
+    }
+    fn set_ready_clip(&self, on: bool) {
+        self.0.lock().unwrap().ready_clip = Some(on);
     }
     fn recording(&self) -> RecordingInfo {
         self.0.lock().unwrap().info.unwrap()

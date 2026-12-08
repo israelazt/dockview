@@ -41,6 +41,9 @@ pub trait ReplayBuffer {
     /// The same by parts into `folder`: the video, each sound and the manifest,
     /// with nothing from before the buffer began to read the clean source.
     fn save_take(&self, seconds: f64, folder: PathBuf) -> SaveHandle;
+    /// Whether the clips by parts saved from now on also get a movie ready to
+    /// share.
+    fn set_ready_clip(&self, on: bool);
 
     fn recording(&self) -> RecordingInfo;
     fn start_recording(&self, target: RecordTarget) -> Result<(), String>;

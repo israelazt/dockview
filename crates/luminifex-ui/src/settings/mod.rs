@@ -5,6 +5,7 @@
 //! under the options when the window is narrow).
 
 mod shortcuts;
+mod toggle;
 
 use luminifex_domain::brand::version_label;
 use luminifex_domain::design::rem;
@@ -13,13 +14,14 @@ use luminifex_domain::navigation::AppMode;
 use luminifex_domain::settings_view::SettingsAction;
 use luminifex_domain::view::{Action, Model};
 
-use crate::arena::type_scale::{BODY, DATA, DISPLAY, ROW, SECTION};
-use crate::arena::{button, segmented, switch, State};
+use crate::arena::type_scale::{BODY, DISPLAY, ROW, SECTION};
+use crate::arena::{button, segmented, State};
 use crate::input::Pointer;
 use crate::options::{LANGS, PRESETS, THEMES, VIDEO_MODES};
 use crate::{Rect, Ui};
 
 pub use shortcuts::{shortcuts, Shortcut};
+use toggle::Toggle;
 
 /// The widest the content gets, in rem.
 const MAX_W: f32 = 80.0;
@@ -246,34 +248,13 @@ impl SettingsPage {
         y += drop + row_h + rem(4.0);
 
         group(ui, Key::SettingsGroupApp, &mut y);
-        label(ui, Key::SettingsKeepInTray, y);
-        let on = m.settings.keep_in_tray;
-        let sw = Rect::new(control_x + cw - rem(7.0), y + drop, rem(7.0), row_h);
-        let st = self.register(
-            ui,
-            sw,
-            tr(lang, Key::SettingsKeepInTray),
-            over,
-            Click::Do(Action::Settings(SettingsAction::SetKeepInTray(!on))),
-        );
-        let word = tr(
-            lang,
-            if on {
-                Key::SettingsYes
-            } else {
-                Key::SettingsNo
-            },
-        );
-        switch::draw(ui, t, AppMode::Settings, sw, word, on, st);
-        let hint_y = y + drop + row_h + rem(0.5);
-        let hint = crate::fit::fit_text(
-            ui,
-            tr(lang, Key::SettingsKeepInTrayHint),
-            DATA.style,
-            rem(LABEL_W + CONTROL_W),
-        );
-        DATA.draw(ui, &hint, x, hint_y, t.ink_dim);
-        y = hint_y + DATA.measure(ui, "A").1 + rem(2.0);
+        let tray = Toggle {
+            label: Key::SettingsKeepInTray,
+            hint: Key::SettingsKeepInTrayHint,
+            on: m.settings.keep_in_tray,
+            change: SettingsAction::SetKeepInTray(!m.settings.keep_in_tray),
+        };
+        y = self.toggle(ui, m, (x, y), tray, over);
 
         label(ui, Key::AppLog, y);
         let open = tr(lang, Key::AppLogOpen);
@@ -281,7 +262,16 @@ impl SettingsPage {
         let btn = Rect::new(control_x + cw - bw, y + drop, bw, row_h);
         let st = self.register(ui, btn, tr(lang, Key::AppLog), over, Click::OpenLog);
         button::text(ui, t, btn, open, true, st);
-        y + drop + row_h
+        y += drop + row_h + rem(4.0);
+
+        group(ui, Key::SettingsGroupReplay, &mut y);
+        let ready = Toggle {
+            label: Key::SettingsReadyClip,
+            hint: Key::SettingsReadyClipHint,
+            on: m.settings.ready_clip,
+            change: SettingsAction::SetReadyClip(!m.settings.ready_clip),
+        };
+        self.toggle(ui, m, (x, y), ready, over)
     }
 
     /// Contiguous options over `rect_at`, in the control column.

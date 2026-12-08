@@ -10,6 +10,7 @@ use luminifex_domain::take::{
 
 use super::camera_feed::CameraParts;
 use super::clip::in_background;
+use super::ready_clip::{add_ready, write_ready};
 use super::take::{compose, empty_manifest, millis, video_track, write_manifest};
 use super::take_camera::camera_track;
 use super::*;
@@ -173,8 +174,15 @@ impl ReplayRecorder {
         let asked = Instant::now();
         let pictures = self.clip_pictures(seconds);
         let shared = Arc::clone(&self.shared);
+        let ready = shared.ready_clip.load(Ordering::Relaxed);
         in_background(asked, move || {
-            write_parts(&with_sounds(pictures, &shared), &folder, write_video)
+            let parts = with_sounds(pictures, &shared);
+            let saved = write_parts(&parts, &folder, write_video)?;
+            Ok(if ready {
+                add_ready(parts, &folder, saved, write_ready)
+            } else {
+                saved
+            })
         })
     }
 

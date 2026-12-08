@@ -128,6 +128,9 @@ pub struct SavedClip {
     /// Whether the camera and the microphone are in it.
     pub camera: bool,
     pub mic: bool,
+    /// The movie ready to share was wanted and could not be made; the parts
+    /// are there.
+    pub ready_failed: bool,
 }
 
 /// The line a saved clip leaves in the log: what it holds and what it cost.

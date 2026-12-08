@@ -49,6 +49,8 @@ pub(super) struct Shared {
     /// Footage was thrown away because the picture changed, and the app has
     /// not been told yet.
     pub(super) restarted: AtomicBool,
+    /// Clips by parts also get a movie ready to share.
+    pub(super) ready_clip: AtomicBool,
     pub(super) status: Mutex<Option<RecorderStatus>>,
     /// SPS/PPS of the stream, needed to build the MP4.
     pub(super) header: Mutex<Option<Vec<u8>>>,
@@ -79,6 +81,7 @@ impl Default for Shared {
             audio_offset_ms: AtomicI32::new(0),
             ring: Mutex::new(None),
             restarted: AtomicBool::new(false),
+            ready_clip: AtomicBool::new(false),
             status: Mutex::new(None),
             header: Mutex::new(None),
             stream: Mutex::new(None),

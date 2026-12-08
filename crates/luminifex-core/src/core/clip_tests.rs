@@ -9,6 +9,7 @@ use luminifex_domain::navigation::AppMode;
 use luminifex_domain::ports::Loopback;
 use luminifex_domain::recording::{RecordingInfo, RecordingState, SavedClip};
 use luminifex_domain::settings::AppSettings;
+use luminifex_domain::settings_view::SettingsAction;
 use luminifex_domain::sources::{CaptureStatus, MonitorInfo};
 use luminifex_domain::view::Action;
 
@@ -186,4 +187,16 @@ fn the_user_is_told_once_when_the_replay_starts_over() {
         .filter(|e| *e == AppEvent::ReplayRestarted)
         .count();
     assert_eq!(told, 1);
+}
+
+#[test]
+fn the_ready_clip_follows_the_setting() {
+    let mut rig = rig_in(AppMode::Creator);
+    rig.advance(A_TICK);
+    clip(&mut rig);
+    assert_eq!(rig.replay.lock().unwrap().ready_clip, Some(true));
+    rig.core
+        .apply(Action::Settings(SettingsAction::SetReadyClip(false)));
+    clip(&mut rig);
+    assert_eq!(rig.replay.lock().unwrap().ready_clip, Some(false));
 }

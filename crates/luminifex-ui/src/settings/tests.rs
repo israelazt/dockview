@@ -45,9 +45,10 @@ fn settings(a: SettingsAction) -> Action {
 }
 
 #[test]
-fn the_page_offers_thirteen_things_in_the_order_it_draws_them() {
-    // quality 3, video mode 2, theme 3, language 3, the tray switch and the log.
-    assert_eq!(ready(&model()).before.len(), 13);
+fn the_page_offers_fourteen_things_in_the_order_it_draws_them() {
+    // quality 3, video mode 2, theme 3, language 3, the tray switch, the log
+    // and the replay's ready clip.
+    assert_eq!(ready(&model()).before.len(), 14);
 }
 
 #[test]

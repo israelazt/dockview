@@ -152,6 +152,10 @@ impl ReplayBuffer for ReplayRecorder {
         ReplayRecorder::save(self, seconds, path)
     }
 
+    fn set_ready_clip(&self, on: bool) {
+        ReplayRecorder::set_ready_clip(self, on);
+    }
+
     fn take_restarted(&self) -> bool {
         ReplayRecorder::take_restarted(self)
     }

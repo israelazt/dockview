@@ -87,6 +87,7 @@ strings! {
     ChangeFolder => "Change…", "Cambiar…";
     ToastFolderNotWritable => "Cannot save to that folder", "No se puede guardar en esa carpeta";
     ToastReplayRestarted => "The replay started over: the picture changed", "La repetición empezó de nuevo: cambió la imagen";
+    ToastReadyClipFailed => "Clip saved, but clip.mp4 could not be made", "Clip guardado, pero no se pudo crear clip.mp4";
     ToastQualityChanged => "Quality changed: the replay buffer starts over", "Calidad cambiada: el búfer del replay empieza de nuevo";
     SourceCapture => "Capture card", "Capturadora";
     SourceScreen => "Screen", "Pantalla";
@@ -256,6 +257,9 @@ strings! {
     SettingsGroupApp => "App", "Aplicación";
     SettingsYes => "Yes", "Sí";
     SettingsNo => "No", "No";
+    SettingsGroupReplay => "Replay", "Repetición";
+    SettingsReadyClip => "Ready-to-share clip.mp4", "clip.mp4 listo para compartir";
+    SettingsReadyClipHint => "The Creator's clips also get one video with the sound in it.", "Los clips del Creador traen además un vídeo con el sonido dentro.";
     SettingsKeepInTray => "Keep running in the tray", "Seguir en la bandeja";
     SettingsKeepInTrayHint => "The window closes, but the replay and the hotkeys stay on.", "La ventana se cierra, pero el replay y los atajos siguen activos.";
     NavSettings => "Settings", "Ajustes";

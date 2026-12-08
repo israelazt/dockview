@@ -307,6 +307,7 @@ impl Core {
         } else {
             RecordKind::Movie
         };
+        self.replay.set_ready_clip(self.settings.creator_ready_mp4);
         self.replay
             .save_clip(&folder, f64::from(self.settings.replay_seconds), kind);
         if kind == RecordKind::Take && self.camera_without_picture() {

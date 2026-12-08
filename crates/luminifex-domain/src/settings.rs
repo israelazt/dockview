@@ -309,6 +309,8 @@ pub struct AppSettings {
     /// Where clips are saved; `None` means the Videos\\Luminifex folder.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub replay_folder: Option<String>,
+    /// Whether the Creator's clips also get a movie ready to share.
+    pub creator_ready_mp4: bool,
     /// The scenes the user made.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub scenes: Vec<Scene>,
@@ -351,6 +353,7 @@ impl Default for AppSettings {
             replay_seconds: DEFAULT_REPLAY_SECONDS,
             replay_bitrate_mbps: DEFAULT_REPLAY_MBPS,
             replay_folder: None,
+            creator_ready_mp4: true,
             scenes: Vec::new(),
             active_scene: None,
             device_aliases: BTreeMap::new(),
@@ -505,6 +508,7 @@ mod tests {
             replay_seconds: 120,
             replay_bitrate_mbps: 25,
             replay_folder: Some(r"D:\\Clips".into()),
+            creator_ready_mp4: false,
             scenes: vec![Scene::with_base(
                 "Juego",
                 SourceRef::Capture {
