@@ -4,8 +4,9 @@
 //! real time, then the clip is saved three times and its files are removed.
 //!
 //! Run with: `cargo run --release -p luminifex-platform --example save_probe
-//! -- <folder> [seconds] [ready]` (with `ready`, each clip also gets its
-//! `clip.mp4`).
+//! -- <folder> [seconds] [ready|take]` (with `ready`, each clip also gets its
+//! `clip.mp4`; with `take`, it measures instead a take that begins with the
+//! whole buffer, and with `take-now` an ordinary one to compare).
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -131,7 +132,56 @@ fn measure(recorder: &ReplayRecorder, seconds: f64, folder: PathBuf) -> Result<C
     })
 }
 
-fn run(folder: PathBuf, seconds: u32, ready: bool) -> Result<(), String> {
+/// Starts a take with everything held, lets it run half a minute and stops it.
+fn measure_take(
+    recorder: &ReplayRecorder,
+    folder: PathBuf,
+    from_replay: bool,
+) -> Result<(), String> {
+    let before = private_mb();
+    let dropped = recorder.dropped_frames();
+    recorder.set_take_from_replay(from_replay);
+    recorder.start_take(folder.clone())?;
+    let mut peak = before;
+    let began = Instant::now();
+    let mut seen = dropped;
+    while began.elapsed() < Duration::from_secs(30) {
+        if recorder.dropped_frames() != seen {
+            seen = recorder.dropped_frames();
+            println!(
+                "  {:.2} s: {} dropped so far",
+                began.elapsed().as_secs_f64(),
+                seen - dropped
+            );
+        }
+        peak = peak.max(private_mb());
+        thread::sleep(Duration::from_millis(5));
+    }
+    let running = recorder.dropped_frames() - dropped;
+    let seconds = recorder.recording().seconds;
+    let stopping = Instant::now();
+    recorder.stop_recording();
+    let outcome = loop {
+        if let Some(outcome) = recorder.take_recording_result() {
+            break outcome;
+        }
+        if stopping.elapsed() > Duration::from_secs(60) {
+            return Err("the take did not end".into());
+        }
+        thread::sleep(Duration::from_millis(5));
+    };
+    let saved = outcome.result?;
+    println!(
+        "take (from the replay: {from_replay}): {seconds:.1} s after 30 s, peak +{:.0} MB, dropped {running} while running, closed in {:.1} s, {:.0} MB on disk",
+        peak - before,
+        stopping.elapsed().as_secs_f64(),
+        saved.bytes as f64 / 1e6
+    );
+    let _ = std::fs::remove_dir_all(&folder);
+    Ok(())
+}
+
+fn run(folder: PathBuf, seconds: u32, mode: &str) -> Result<(), String> {
     let (game, camera) = (
         Arc::new(FrameSlot::default()),
         Arc::new(FrameSlot::default()),
@@ -144,7 +194,7 @@ fn run(folder: PathBuf, seconds: u32, ready: bool) -> Result<(), String> {
             fps: GAME_FPS,
         },
     );
-    recorder.set_ready_clip(ready);
+    recorder.set_ready_clip(mode == "ready");
     recorder.set_camera(Some(CameraFeed {
         slot: Arc::clone(&camera),
         fps: CAMERA_FPS,
@@ -174,6 +224,11 @@ fn run(folder: PathBuf, seconds: u32, ready: bool) -> Result<(), String> {
             private_mb(),
             recorder.dropped_frames()
         );
+        if mode.starts_with("take") {
+            let result = measure_take(&recorder, folder.join("take"), mode == "take");
+            stop.store(true, Ordering::Relaxed);
+            return result;
+        }
         let result = (1..=3).try_for_each(|n| {
             let cost = measure(&recorder, f64::from(seconds), folder.join(format!("{n}")))?;
             println!(
@@ -198,12 +253,12 @@ fn run(folder: PathBuf, seconds: u32, ready: bool) -> Result<(), String> {
 fn main() {
     let mut args = std::env::args().skip(1);
     let Some(folder) = args.next().map(PathBuf::from) else {
-        eprintln!("usage: save_probe <folder> [seconds] [ready]");
+        eprintln!("usage: save_probe <folder> [seconds] [ready|take]");
         std::process::exit(2);
     };
     let seconds = args.next().and_then(|s| s.parse().ok()).unwrap_or(180);
-    let ready = args.next().is_some_and(|a| a == "ready");
-    if let Err(e) = run(folder, seconds, ready) {
+    let mode = args.next().unwrap_or_default();
+    if let Err(e) = run(folder, seconds, &mode) {
         eprintln!("{e}");
         std::process::exit(1);
     }

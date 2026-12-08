@@ -9,6 +9,7 @@ use std::time::Instant;
 
 use super::camera_feed::CameraControls;
 use crate::encode::EncodeSettings;
+use luminifex_domain::encoded::EncodedFrame;
 use luminifex_domain::frame_feed::FrameFeed;
 use luminifex_domain::pcm::PcmRing;
 use luminifex_domain::recording::{
@@ -51,6 +52,8 @@ pub(super) struct Shared {
     pub(super) restarted: AtomicBool,
     /// Clips by parts also get a movie ready to share.
     pub(super) ready_clip: AtomicBool,
+    /// A take begins with what the buffer holds.
+    pub(super) take_from_replay: AtomicBool,
     pub(super) status: Mutex<Option<RecorderStatus>>,
     /// SPS/PPS of the stream, needed to build the MP4.
     pub(super) header: Mutex<Option<Vec<u8>>>,
@@ -82,6 +85,7 @@ impl Default for Shared {
             ring: Mutex::new(None),
             restarted: AtomicBool::new(false),
             ready_clip: AtomicBool::new(false),
+            take_from_replay: AtomicBool::new(false),
             status: Mutex::new(None),
             header: Mutex::new(None),
             stream: Mutex::new(None),
@@ -121,6 +125,17 @@ impl Shared {
             }
             ring.clear();
         }
+    }
+
+    /// Everything the buffer holds of the clean source, as pointers.
+    pub(super) fn clean_footage(&self) -> Vec<Arc<EncodedFrame>> {
+        let from = self.clean_from.load(Ordering::Relaxed);
+        self.ring
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .as_ref()
+            .map(|ring| ring.clip_since(f64::MAX, from))
+            .unwrap_or_default()
     }
 
     pub(super) fn set_status(&self, status: RecorderStatus) {

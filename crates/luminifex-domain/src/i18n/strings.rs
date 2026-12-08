@@ -260,6 +260,8 @@ strings! {
     SettingsGroupReplay => "Replay", "Repetición";
     SettingsReadyClip => "Ready-to-share clip.mp4", "clip.mp4 listo para compartir";
     SettingsReadyClipHint => "The Creator's clips also get one video with the sound in it.", "Los clips del Creador traen además un vídeo con el sonido dentro.";
+    SettingsRecordFromReplay => "Record from the replay", "Grabar desde la repetición";
+    SettingsRecordFromReplayHint => "A take of the Creator begins with what the replay already holds.", "Una toma del Creador empieza con lo que la repetición ya tiene.";
     SettingsKeepInTray => "Keep running in the tray", "Seguir en la bandeja";
     SettingsKeepInTrayHint => "The window closes, but the replay and the hotkeys stay on.", "La ventana se cierra, pero el replay y los atajos siguen activos.";
     NavSettings => "Settings", "Ajustes";

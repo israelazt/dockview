@@ -28,7 +28,9 @@ mod take_tests;
 mod tests;
 
 use camera_feed::CameraWorker;
-use clip::{audio_tracks, in_background, write_clip};
+#[cfg(test)]
+use clip::audio_tracks;
+use clip::write_clip;
 use runner::run;
 use shared::{RecCommand, Shared};
 
@@ -187,6 +189,12 @@ impl ReplayRecorder {
             clean_from => clean_from,
         };
         self.with_ring(|r| r.seconds_since(from)).unwrap_or(0.0)
+    }
+
+    /// Whether the takes started from now on begin with what the buffer holds
+    /// of the clean source, instead of with the next picture.
+    pub fn set_take_from_replay(&self, on: bool) {
+        self.shared.take_from_replay.store(on, Ordering::Relaxed);
     }
 
     /// Whether the clips by parts saved from now on also get a movie ready to
@@ -381,52 +389,5 @@ impl ReplayRecorder {
             .unwrap_or_else(|e| e.into_inner())
             .as_ref()
             .map(f)
-    }
-
-    /// Saves (at least) the last `seconds` to `path` on a background thread.
-    pub fn save(&self, seconds: f64, path: PathBuf) -> SaveHandle {
-        let asked = Instant::now();
-        // Only pointers are taken, so the recorder keeps running while the
-        // file is written.
-        let frames = self.with_ring(|r| r.clip(seconds)).unwrap_or_default();
-        let (game, mic) = match (frames.first(), frames.last()) {
-            (Some(first), Some(last)) => {
-                let (from, to) = (first.timestamp, last.timestamp + last.duration);
-                let game = {
-                    let pcm = self.shared.pcm.lock().unwrap_or_else(|e| e.into_inner());
-                    (!pcm.is_empty()).then(|| pcm.extract(from, to))
-                };
-                // The microphone only counts if it was heard during this clip.
-                let mic = {
-                    let pcm = self
-                        .shared
-                        .mic_pcm
-                        .lock()
-                        .unwrap_or_else(|e| e.into_inner());
-                    pcm.end_ts()
-                        .is_some_and(|end| end > from)
-                        .then(|| pcm.extract(from, to))
-                };
-                (game, mic)
-            }
-            _ => (None, None),
-        };
-        let with_mic = mic.is_some();
-        let tracks = audio_tracks(game, mic);
-        let header = self
-            .shared
-            .header
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-            .clone();
-        let stream = *self.shared.stream.lock().unwrap_or_else(|e| e.into_inner());
-
-        in_background(asked, move || {
-            let saved = write_clip(&frames, &tracks, header.as_deref(), stream, &path)?;
-            Ok(SavedClip {
-                mic: with_mic,
-                ..saved
-            })
-        })
     }
 }

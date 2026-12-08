@@ -7,6 +7,7 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::time::Duration;
 
 use crate::audio_status::AudioStatus;
 use crate::camera::CameraFeed;
@@ -44,6 +45,9 @@ pub trait ReplayBuffer {
     /// Whether the clips by parts saved from now on also get a movie ready to
     /// share.
     fn set_ready_clip(&self, on: bool);
+    /// Whether the takes started from now on begin with what the buffer holds,
+    /// instead of with the next picture.
+    fn set_take_from_replay(&self, on: bool);
 
     fn recording(&self) -> RecordingInfo;
     fn start_recording(&self, target: RecordTarget) -> Result<(), String>;
@@ -103,8 +107,9 @@ pub trait ReplayMachine {
     fn new_clip_path(&self, folder: &Path) -> PathBuf;
     /// A name for a new recording in `folder` that no existing file has.
     fn new_recording_path(&self, folder: &Path) -> PathBuf;
-    /// A name for the folder of a new take in `folder` that nothing has.
-    fn new_take_folder(&self, folder: &Path) -> PathBuf;
+    /// A name for the folder of a new take in `folder` that nothing has, of a
+    /// take whose footage began `ago`.
+    fn new_take_folder(&self, folder: &Path, ago: Duration) -> PathBuf;
     /// A name for the folder of a clip by parts in `folder` that nothing has.
     fn new_clip_folder(&self, folder: &Path) -> PathBuf;
     /// Makes sure `folder` exists; whether it does.

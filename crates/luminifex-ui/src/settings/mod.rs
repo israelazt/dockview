@@ -271,7 +271,14 @@ impl SettingsPage {
             on: m.settings.ready_clip,
             change: SettingsAction::SetReadyClip(!m.settings.ready_clip),
         };
-        self.toggle(ui, m, (x, y), ready, over)
+        y = self.toggle(ui, m, (x, y), ready, over);
+        let from_replay = Toggle {
+            label: Key::SettingsRecordFromReplay,
+            hint: Key::SettingsRecordFromReplayHint,
+            on: m.settings.record_from_replay,
+            change: SettingsAction::SetRecordFromReplay(!m.settings.record_from_replay),
+        };
+        self.toggle(ui, m, (x, y), from_replay, over)
     }
 
     /// Contiguous options over `rect_at`, in the control column.

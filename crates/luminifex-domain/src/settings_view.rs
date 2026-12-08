@@ -18,6 +18,8 @@ pub struct SettingsView {
     pub keep_in_tray: bool,
     /// The Creator's clips also get a movie ready to share.
     pub ready_clip: bool,
+    /// A take of the Creator begins with what the replay holds.
+    pub record_from_replay: bool,
 }
 
 /// A change asked for in the Settings mode.
@@ -29,4 +31,5 @@ pub enum SettingsAction {
     SetLang(LangMode),
     SetKeepInTray(bool),
     SetReadyClip(bool),
+    SetRecordFromReplay(bool),
 }

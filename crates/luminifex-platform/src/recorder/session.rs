@@ -5,6 +5,7 @@
 use super::take::ActiveTake;
 use super::take_camera::TakeCamera;
 use super::*;
+use crate::recording::CATCH_UP;
 
 /// How often the free disk space is checked while recording.
 pub(super) const DISK_CHECK_EVERY: Duration = Duration::from_secs(2);
@@ -174,6 +175,9 @@ pub(super) fn rec_commands(rec: &mut RecCtx, shared: &Shared) {
 /// and the video signal.
 pub(super) fn rec_pump(rec: &mut RecCtx, shared: &Shared) {
     give_up_without_video(rec, shared);
+    if let Some(Err(e)) = rec.active.as_mut().map(|a| a.catch_up(CATCH_UP)) {
+        return rec_fail(rec, shared, e);
+    }
     if let Err(e) = write_sound(rec, shared) {
         // The files stay valid up to what was written; just stop writing.
         return rec_fail(rec, shared, e);
@@ -251,8 +255,18 @@ pub(super) fn rec_on_frame(
         let Some(path) = rec.pending.take() else {
             return;
         };
-        match begin_video(rec, shared, session, &path, settings, encoded) {
-            Ok(active) => {
+        // The footage the take begins with, if it begins in the past.
+        let before = footage_before(rec, shared);
+        let first = before.first().map_or(encoded, |first| first);
+        match begin_video(rec, shared, session, &path, settings, first) {
+            Ok(mut active) => {
+                if let Some((_, rest)) = before.split_first() {
+                    active.write_later(rest.iter().cloned());
+                    active.write_later([Arc::new(encoded.clone())]);
+                    if let Some(take) = rec.take.as_mut() {
+                        take.video_wrote(active.video_end());
+                    }
+                }
                 *shared.rec_path.lock().unwrap_or_else(|e| e.into_inner()) =
                     Some(active.path().to_owned());
                 *shared.rec_state.lock().unwrap_or_else(|e| e.into_inner()) =
@@ -285,6 +299,17 @@ fn write_video(rec: &mut RecCtx, shared: &Shared, encoded: &EncodedFrame) {
         .store(seconds.to_bits(), Ordering::Relaxed);
 }
 
+/// What a take about to open takes from the buffer: nothing unless it was
+/// asked to begin with it. `encoded`, the newest picture, is not there yet.
+fn footage_before(rec: &RecCtx, shared: &Shared) -> Vec<Arc<EncodedFrame>> {
+    let opening = matches!(rec.target, Some(RecordTarget::Take(_))) && rec.take.is_none();
+    if opening && shared.take_from_replay.load(Ordering::Relaxed) {
+        shared.clean_footage()
+    } else {
+        Vec::new()
+    }
+}
+
 /// Starts the video file at `first`. A take's has no sound of its own, and
 /// its first one opens the take.
 fn begin_video(
@@ -313,7 +338,10 @@ fn begin_video(
         let take = match rec.take.take() {
             Some(take) => take,
             None => {
-                let mut take = ActiveTake::begin(&folder, first.timestamp, clips::now_stamp())?;
+                // The time of its first picture, which may be minutes ago.
+                let ago = (shared.now() - first.timestamp).max(0) as u64;
+                let started = clips::stamp_ago(Duration::from_nanos(ago * 100));
+                let mut take = ActiveTake::begin(&folder, first.timestamp, started)?;
                 if let Some(camera) = &rec.camera {
                     take.attach_camera(camera.link());
                 }

@@ -10,7 +10,10 @@
 //! (what players play), the game and the microphone. They are always all
 //! present, so turning the microphone on halfway through still records it.
 
+use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use windows::core::HSTRING;
 use windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
@@ -22,6 +25,9 @@ use luminifex_domain::encoded::EncodedFrame;
 use luminifex_domain::pcm::{frames_to_ticks, mix_tracks, PcmRing};
 use luminifex_domain::recording::audio_limit;
 use luminifex_domain::recording::SavedClip;
+
+/// How long at a time writing what is behind may hold up whoever records.
+pub const CATCH_UP: Duration = Duration::from_millis(4);
 
 /// Audio is written in blocks of this many frames (about 21 ms).
 const AUDIO_BLOCK_FRAMES: i64 = 1024;
@@ -50,8 +56,10 @@ pub struct ActiveRecording {
     origin: i64,
     /// Next instant of audio to write.
     audio_cursor: i64,
-    /// End of the newest video frame written.
+    /// End of the newest video frame given.
     video_end: i64,
+    /// Frames given and not written yet, oldest first.
+    backlog: VecDeque<Arc<EncodedFrame>>,
     frames: usize,
     audio_tracks: usize,
 }
@@ -78,6 +86,7 @@ impl ActiveRecording {
             origin: first.timestamp,
             audio_cursor: first.timestamp,
             video_end: first.timestamp,
+            backlog: VecDeque::new(),
             frames: 0,
             audio_tracks,
         };
@@ -86,8 +95,39 @@ impl ActiveRecording {
     }
 
     pub fn write_frame(&mut self, frame: &EncodedFrame) -> Result<(), String> {
-        self.remux.write(frame).map_err(|e| e.message())?;
+        if self.backlog.is_empty() {
+            self.write_now(frame)?;
+        } else {
+            // It waits its turn behind what is not written yet.
+            self.backlog.push_back(Arc::new(frame.clone()));
+        }
         self.video_end = frame.timestamp + frame.duration;
+        Ok(())
+    }
+
+    /// Takes frames to write later, a few at a time (see [`Self::catch_up`]):
+    /// minutes of footage written at once would stop whoever records.
+    pub fn write_later(&mut self, frames: impl IntoIterator<Item = Arc<EncodedFrame>>) {
+        self.backlog.extend(frames);
+        if let Some(last) = self.backlog.back() {
+            self.video_end = last.timestamp + last.duration;
+        }
+    }
+
+    /// Writes what is waiting, for about `budget`.
+    pub fn catch_up(&mut self, budget: Duration) -> Result<(), String> {
+        let began = Instant::now();
+        while let Some(frame) = self.backlog.pop_front() {
+            self.write_now(&frame)?;
+            if began.elapsed() >= budget {
+                break;
+            }
+        }
+        Ok(())
+    }
+
+    fn write_now(&mut self, frame: &EncodedFrame) -> Result<(), String> {
+        self.remux.write(frame).map_err(|e| e.message())?;
         self.frames += 1;
         Ok(())
     }
@@ -97,7 +137,7 @@ impl ActiveRecording {
         (self.video_end - self.origin) as f64 / 1e7
     }
 
-    /// End of the newest video frame written, on the shared timeline.
+    /// End of the newest video frame given, on the shared timeline.
     pub fn video_end(&self) -> i64 {
         self.video_end
     }
@@ -137,6 +177,7 @@ impl ActiveRecording {
 
     /// Writes the last audio, closes the file and reports it.
     pub fn finish(mut self, game: &PcmRing, mic: &PcmRing) -> Result<SavedClip, String> {
+        self.catch_up(Duration::MAX)?;
         self.pump_audio(game, mic, true)?;
         let (path, frames, seconds) = (self.path.clone(), self.frames, self.seconds());
         self.remux.finish().map_err(|e| e.message())?;

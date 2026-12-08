@@ -17,7 +17,7 @@ use super::camera_feed::CameraControls;
 use super::take_camera::{camera_track, CameraLink};
 use crate::encode::{sequence_header, tight_nv12, EncodeSettings, H264Encoder};
 use crate::mf::MfSession;
-use crate::recording::ActiveRecording;
+use crate::recording::{ActiveRecording, CATCH_UP};
 
 /// 100 ns units per millisecond.
 const MILLISECOND: i64 = 10_000;
@@ -266,7 +266,8 @@ impl TakeFile {
             Some(file) => new.iter().try_for_each(|f| file.write_frame(f))?,
             None => self.begin(session, controls, origin, new)?,
         }
-        if let Some(file) = &self.file {
+        if let Some(file) = self.file.as_mut() {
+            file.catch_up(CATCH_UP)?;
             self.link.lasts_until(millis(file.video_end() - origin));
         }
         Ok(())
@@ -288,10 +289,10 @@ impl TakeFile {
             let kept = (self.part == 1).then(|| footage.ring.window(origin, i64::MAX));
             (kept, footage.header.clone(), footage.settings)
         };
-        let frames: Vec<&EncodedFrame> = match &kept {
-            Some(kept) => kept.iter().map(|f| &**f).collect(),
-            None => new.iter().skip_while(|f| !f.keyframe).collect(),
-        };
+        let frames = kept.unwrap_or_else(|| {
+            let from_a_keyframe = new.iter().skip_while(|f| !f.keyframe);
+            from_a_keyframe.cloned().map(Arc::new).collect()
+        });
         let (Some((first, rest)), Some(settings)) = (frames.split_first(), settings) else {
             return Ok(());
         };
@@ -300,7 +301,7 @@ impl TakeFile {
             ActiveRecording::begin(session, &path, &settings, header.as_deref(), 0, first)?;
         let start = millis(first.timestamp - origin);
         self.link.add(camera_track(&path, start, &settings));
-        rest.iter().try_for_each(|f| file.write_frame(f))?;
+        file.write_later(rest.iter().cloned());
         self.file = Some(file);
         Ok(())
     }

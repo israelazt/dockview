@@ -2,6 +2,7 @@
 //! file and collecting how it ended.
 
 use std::path::Path;
+use std::time::Duration;
 
 use luminifex_domain::events::{outcome_event, AppEvent};
 use luminifex_domain::recording::{
@@ -55,6 +56,14 @@ impl ReplayService {
         decision
     }
 
+    /// Whether the takes started from now on begin with what the buffer holds.
+    pub fn set_take_from_replay(&mut self, on: bool) {
+        self.take_from_replay = on;
+        if let Some(recorder) = &self.recorder {
+            recorder.set_take_from_replay(on);
+        }
+    }
+
     /// Recording starts as soon as the buffer is running.
     pub fn wait_for_buffer(&mut self, kind: RecordKind) {
         self.record_when_ready = true;
@@ -102,7 +111,13 @@ impl ReplayService {
     fn new_target(&self, folder: &Path) -> RecordTarget {
         match self.record_kind {
             RecordKind::Movie => RecordTarget::Movie(self.machine.new_recording_path(folder)),
-            RecordKind::Take => RecordTarget::Take(self.machine.new_take_folder(folder)),
+            RecordKind::Take => {
+                // Named for when its footage begins, not for when it was asked.
+                let held = self.recorder.as_ref().filter(|_| self.take_from_replay);
+                let ago = held.map_or(0.0, |r| r.buffered_seconds());
+                let ago = Duration::from_secs_f64(ago.max(0.0));
+                RecordTarget::Take(self.machine.new_take_folder(folder, ago))
+            }
         }
     }
 

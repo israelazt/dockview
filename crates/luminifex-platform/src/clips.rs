@@ -70,9 +70,14 @@ fn earlier(t: SYSTEMTIME, ago: Duration) -> SYSTEMTIME {
     }
 }
 
+/// The local time `ago` before now.
+pub fn local_time_ago(ago: Duration) -> LocalTime {
+    earlier(system_time_now(), ago).into()
+}
+
 /// The local time `ago` before now, as a manifest writes it.
 pub fn stamp_ago(ago: Duration) -> String {
-    stamp(earlier(system_time_now(), ago).into())
+    stamp(local_time_ago(ago))
 }
 
 /// `Luminifex 2026-11-11 21-04-33.mp4`: sorts by date, and uses no character

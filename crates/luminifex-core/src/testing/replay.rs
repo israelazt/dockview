@@ -5,6 +5,7 @@
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use luminifex_domain::audio_status::AudioStatus;
 use luminifex_domain::camera::CameraFeed;
@@ -40,6 +41,10 @@ pub struct World {
     pub clip_folders: Vec<(f64, PathBuf)>,
     pub save_result: Arc<Mutex<Option<Result<SavedClip, String>>>>,
     pub keep: Vec<f64>,
+    /// Whether takes were last asked to begin with the buffer.
+    pub take_from_replay: bool,
+    /// How long ago each take folder was named for.
+    pub take_folders_ago: Vec<Duration>,
     /// Whether clips were last asked to also get a movie ready to share.
     pub ready_clip: Option<bool>,
     /// The buffer threw its footage away and has not said so yet.
@@ -121,7 +126,8 @@ impl ReplayMachine for FakeMachine {
     fn new_recording_path(&self, folder: &Path) -> PathBuf {
         folder.join("recording.mp4")
     }
-    fn new_take_folder(&self, folder: &Path) -> PathBuf {
+    fn new_take_folder(&self, folder: &Path, ago: Duration) -> PathBuf {
+        self.0.lock().unwrap().take_folders_ago.push(ago);
         folder.join("take")
     }
     fn new_clip_folder(&self, folder: &Path) -> PathBuf {
@@ -176,6 +182,9 @@ impl ReplayBuffer for FakeBuffer {
         let mut w = self.0.lock().unwrap();
         w.clip_folders.push((seconds, folder));
         SaveHandle::new(Arc::clone(&w.save_result))
+    }
+    fn set_take_from_replay(&self, on: bool) {
+        self.0.lock().unwrap().take_from_replay = on;
     }
     fn set_ready_clip(&self, on: bool) {
         self.0.lock().unwrap().ready_clip = Some(on);

@@ -15,6 +15,7 @@ impl Core {
             lang_mode: self.lang_mode(),
             keep_in_tray: self.settings.capture.keep_in_tray,
             ready_clip: self.settings.creator_ready_mp4,
+            record_from_replay: self.settings.record_from_replay,
         }
     }
 
@@ -41,6 +42,7 @@ impl Core {
                 self.cli.lang = None;
             }
             SettingsAction::SetReadyClip(on) => self.settings.creator_ready_mp4 = on,
+            SettingsAction::SetRecordFromReplay(on) => self.settings.record_from_replay = on,
             SettingsAction::SetKeepInTray(on) => {
                 self.settings.capture.keep_in_tray = on;
             }

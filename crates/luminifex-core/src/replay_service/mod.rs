@@ -106,6 +106,8 @@ pub struct ReplayService {
     record_when_ready: bool,
     /// What the recording asked for last is: it is kept until the next one.
     record_kind: RecordKind,
+    /// Takes begin with what the buffer holds.
+    take_from_replay: bool,
     /// The newest clip or recording saved this session, to show in Explorer.
     last_saved: Option<PathBuf>,
     low_disk: LowDiskWarning,
@@ -137,6 +139,7 @@ impl ReplayService {
             mic: None,
             record_when_ready: false,
             record_kind: RecordKind::Movie,
+            take_from_replay: false,
             last_saved: None,
             low_disk: LowDiskWarning::default(),
             camera: CameraAsk::default(),

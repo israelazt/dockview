@@ -4,6 +4,7 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::time::Duration;
 
 use luminifex_domain::audio_status::AudioStatus;
 use luminifex_domain::camera::CameraFeed;
@@ -85,8 +86,8 @@ impl ReplayMachine for PlatformReplay {
         clips::unique_path(folder, &name)
     }
 
-    fn new_take_folder(&self, folder: &Path) -> PathBuf {
-        let name = clips::take_folder_name(clips::local_time_now());
+    fn new_take_folder(&self, folder: &Path, ago: Duration) -> PathBuf {
+        let name = clips::take_folder_name(clips::local_time_ago(ago));
         clips::unique_path(folder, &name)
     }
 
@@ -150,6 +151,10 @@ impl ReplayBuffer for ReplayRecorder {
 
     fn save(&self, seconds: f64, path: PathBuf) -> SaveHandle {
         ReplayRecorder::save(self, seconds, path)
+    }
+
+    fn set_take_from_replay(&self, on: bool) {
+        ReplayRecorder::set_take_from_replay(self, on);
     }
 
     fn set_ready_clip(&self, on: bool) {

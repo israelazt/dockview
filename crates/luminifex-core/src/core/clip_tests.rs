@@ -200,3 +200,27 @@ fn the_ready_clip_follows_the_setting() {
     clip(&mut rig);
     assert_eq!(rig.replay.lock().unwrap().ready_clip, Some(false));
 }
+
+#[test]
+fn a_take_is_named_for_when_its_footage_begins() {
+    let mut rig = rig_in(AppMode::Creator);
+    rig.advance(A_TICK);
+    rig.core.apply(Action::ToggleRecord);
+    rig.advance(A_TICK);
+    {
+        let world = rig.replay.lock().unwrap();
+        assert!(!world.take_from_replay);
+        assert_eq!(world.take_folders_ago, [Duration::ZERO]);
+    }
+
+    let mut rig = rig_in(AppMode::Creator);
+    rig.advance(A_TICK);
+    rig.core
+        .apply(Action::Settings(SettingsAction::SetRecordFromReplay(true)));
+    rig.core.apply(Action::ToggleRecord);
+    rig.advance(A_TICK);
+    let world = rig.replay.lock().unwrap();
+    assert!(world.take_from_replay);
+    // The fake buffer holds 12.5 s.
+    assert_eq!(world.take_folders_ago, [Duration::from_millis(12_500)]);
+}

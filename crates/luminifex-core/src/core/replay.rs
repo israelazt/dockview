@@ -108,6 +108,8 @@ impl Core {
             self.set_clean_feed(true);
         }
         self.hand_camera_to_take();
+        self.replay
+            .set_take_from_replay(self.settings.record_from_replay);
         self.start_recording(RecordKind::Take);
         if !self.replay.mic_on() {
             self.emit(AppEvent::TakeWithoutMic);

@@ -12,6 +12,10 @@ use crate::wav::{WavWriter, WAV_MAX_FRAMES};
 
 /// Frames written at a time while the take runs.
 const BLOCK_FRAMES: u64 = 1024;
+/// The most blocks written in one go (about 5 s), so a take that begins in the
+/// past catches up without holding up the recorder. Far faster than the sound
+/// arrives, so it is soon level with it.
+const BLOCKS_PER_PUMP: u32 = 256;
 /// 100 ns units per second.
 const TICKS_PER_SECOND: i64 = 10_000_000;
 
@@ -74,7 +78,10 @@ impl Track {
             return Ok(());
         };
         let arrived = frames_between(origin, end);
-        while arrived >= self.wav.frames() + BLOCK_FRAMES && !self.wav.is_full() {
+        for _ in 0..BLOCKS_PER_PUMP {
+            if arrived < self.wav.frames() + BLOCK_FRAMES || self.wav.is_full() {
+                break;
+            }
             self.append(ring, origin, BLOCK_FRAMES)?;
         }
         Ok(())
