@@ -3,7 +3,7 @@
 use luminifex_domain::design::rem;
 use luminifex_domain::i18n::{tr, Key};
 use luminifex_domain::take::media_files;
-use luminifex_domain::view::{Action, MicState, Model, RecState};
+use luminifex_domain::view::{Action, MicState, Model, RecState, ReplayState};
 
 use super::layout::Layout;
 use super::Creator;
@@ -24,6 +24,34 @@ pub fn keep_label(seconds: u32) -> String {
         (m, 0) => format!("{m} min"),
         (m, s) => format!("{m} min {s} s"),
     }
+}
+
+/// «1:12», «15:00».
+fn minutes_seconds(seconds: u32) -> String {
+    format!("{}:{:02}", seconds / 60, seconds % 60)
+}
+
+/// The line under «Save clip»: how much of the replay there is already, so it
+/// is known from when a clip has the whole length. Without a replay running,
+/// or during a take, what the button saves.
+pub fn save_help(m: &Model) -> String {
+    let keep = m.replay.keep_seconds;
+    let counts = m.replay.state == ReplayState::Recording && m.rec.state == RecState::Idle;
+    if !counts {
+        return key_or(m, &m.replay.hotkey, Key::FooterLast, &keep_label(keep));
+    }
+    let held = m.replay.buffered_seconds.max(0.0);
+    if held < keep.saturating_sub(1) as f32 {
+        return tr(m.lang, Key::FooterReplayFilling)
+            .replace("{t}", &minutes_seconds(held as u32))
+            .replace("{total}", &minutes_seconds(keep));
+    }
+    key_or(
+        m,
+        &m.replay.hotkey,
+        Key::FooterReplayReady,
+        &minutes_seconds(keep),
+    )
 }
 
 /// «45 min», «2 h 10 min».
@@ -49,7 +77,9 @@ pub fn files_text(m: &Model) -> String {
 }
 
 fn key_or(m: &Model, hotkey: &str, key: Key, t: &str) -> String {
-    if hotkey.is_empty() {
+    if hotkey.is_empty() && key == Key::FooterReplayReady {
+        tr(m.lang, key).replace(", {key}", "").replace("{t}", t)
+    } else if hotkey.is_empty() {
         t.to_owned()
     } else {
         tr(m.lang, key).replace("{t}", t).replace("{key}", hotkey)
@@ -76,12 +106,7 @@ pub(super) fn footer(c: &mut Creator, ui: &mut Ui, m: &Model, p: &Pointer, l: &L
     DATA.draw(ui, &sub, summary.x + rem(2.0), top + fh, t.ink_dim);
 
     // Save clip.
-    let last = key_or(
-        m,
-        &m.replay.hotkey,
-        Key::FooterLast,
-        &keep_label(m.replay.keep_seconds),
-    );
+    let last = save_help(m);
     let title = tr(lang, Key::FooterSaveClip).to_uppercase();
     let st = ui.focus.state(ID_SAVE, save, &title, hover(save), true);
     button::secondary(ui, t, save, &title, Some(&last), st, 0.0);

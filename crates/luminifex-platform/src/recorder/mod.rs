@@ -176,9 +176,14 @@ impl ReplayRecorder {
             .unwrap_or(RecorderStatus::Starting)
     }
 
-    /// Seconds of footage held right now.
+    /// Seconds of footage held right now. From the clean source, only what a
+    /// clip by parts would have (R14).
     pub fn buffered_seconds(&self) -> f64 {
-        self.with_ring(|r| r.duration_seconds()).unwrap_or(0.0)
+        let from = match self.shared.clean_from.load(Ordering::Relaxed) {
+            i64::MAX => 0,
+            clean_from => clean_from,
+        };
+        self.with_ring(|r| r.seconds_since(from)).unwrap_or(0.0)
     }
 
     /// Compressed bytes held right now.

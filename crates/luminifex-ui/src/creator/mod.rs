@@ -19,6 +19,8 @@ use crate::arena::autohide::Autohide;
 use crate::input::Pointer;
 use crate::{Rect, Ui};
 
+#[cfg(test)]
+use footer::save_help;
 pub use layout::{layout as place, Layout};
 
 /// Levels of the microphone kept for its bars.

@@ -1,6 +1,9 @@
 use super::*;
+use crate::arena::type_scale::DATA;
 use crate::test_model::model;
-use luminifex_domain::view::RecState;
+use luminifex_domain::design::{rem, MIN_WINDOW};
+use luminifex_domain::i18n::Lang;
+use luminifex_domain::view::{RecState, ReplayState};
 
 fn creator_model() -> Model {
     let mut m = model();
@@ -220,4 +223,57 @@ fn the_layer_slides_away_and_takes_no_clicks() {
     }
     assert!(!c.is_visible());
     assert!(c.areas.is_empty(), "nothing to click while hidden");
+}
+
+#[test]
+fn the_strip_counts_the_replay_until_it_is_full() {
+    let mut m = creator_model();
+    m.replay.state = ReplayState::Recording;
+    m.replay.keep_seconds = 180;
+    m.replay.buffered_seconds = 72.9;
+    m.lang = Lang::En;
+    assert_eq!(save_help(&m), "Replay 1:12 of 3:00");
+    m.lang = Lang::Es;
+    assert_eq!(save_help(&m), "Repetición 1:12 de 3:00");
+    // Off, or during a take, it says what the button saves.
+    m.rec.state = RecState::Recording;
+    assert_eq!(save_help(&m), "Últimos 3 min, Ctrl+Alt+S");
+    m.rec.state = RecState::Idle;
+    m.replay.state = ReplayState::Off;
+    assert_eq!(save_help(&m), "Últimos 3 min, Ctrl+Alt+S");
+}
+
+#[test]
+fn a_full_replay_says_it_is_ready() {
+    let mut m = creator_model();
+    m.replay.state = ReplayState::Recording;
+    m.replay.keep_seconds = 180;
+    m.replay.buffered_seconds = 179.2;
+    m.lang = Lang::En;
+    assert_eq!(save_help(&m), "3:00 ready, Ctrl+Alt+S");
+    m.lang = Lang::Es;
+    assert_eq!(save_help(&m), "3:00 listos, Ctrl+Alt+S");
+    m.replay.hotkey.clear();
+    assert_eq!(save_help(&m), "3:00 listos");
+}
+
+#[test]
+fn the_replay_line_fits_the_smallest_window_in_both_languages() {
+    let (w, h) = MIN_WINDOW;
+    let save = layout::layout(w, h - 64.0).footer[1];
+    let room = save.w - 2.0 * rem(2.0);
+    let mut ui = Ui::new();
+    ui.begin((w as u32, h as u32), 1.0);
+    let mut m = creator_model();
+    m.replay.state = ReplayState::Recording;
+    m.replay.keep_seconds = 900;
+    for lang in [Lang::En, Lang::Es] {
+        m.lang = lang;
+        for held in [899.0 - 2.0, 900.0] {
+            m.replay.buffered_seconds = held;
+            let text = save_help(&m);
+            let width = DATA.measure(&mut ui, &text).0;
+            assert!(width <= room, "{text}: {width} in {room}");
+        }
+    }
 }

@@ -225,6 +225,8 @@ strings! {
     FilesUnmixed => "Unmixed, all starting together", "Sin mezclar y con el mismo inicio";
     FooterSaveClip => "Save clip", "Guardar clip";
     FooterLast => "Last {t}, {key}", "Últimos {t}, {key}";
+    FooterReplayFilling => "Replay {t} of {total}", "Repetición {t} de {total}";
+    FooterReplayReady => "{t} ready, {key}", "{t} listos, {key}";
     FooterJustRecord => "Just record", "Solo grabar";
     FooterLeft => "{t} left, {key}", "Quedan {t}, {key}";
     FooterStop => "Stop, {key}", "Detener, {key}";

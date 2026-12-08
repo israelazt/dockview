@@ -62,6 +62,21 @@ impl ReplayRing {
         }
     }
 
+    /// Like [`Self::duration_seconds`], counting only what is from
+    /// `not_before` on: what a clip cut there would have.
+    pub fn seconds_since(&self, not_before: i64) -> f64 {
+        let first = self
+            .frames
+            .iter()
+            .find(|f| f.keyframe && f.timestamp >= not_before);
+        match (first, self.frames.back()) {
+            (Some(first), Some(last)) => {
+                (last.timestamp + last.duration - first.timestamp) as f64 / TICKS_PER_SECOND
+            }
+            _ => 0.0,
+        }
+    }
+
     /// Adds the newest frame and discards footage that is no longer needed.
     ///
     /// Frames before the very first keyframe are ignored, so the buffer never
@@ -362,6 +377,15 @@ mod tests {
         assert!(ring.window(20 * FPS * FRAME, 30 * FPS * FRAME).is_empty());
         let window = ring.window(8 * FPS * FRAME, i64::MAX);
         assert!(window.iter().all(|f| f.timestamp >= 8 * FPS * FRAME));
+    }
+
+    #[test]
+    fn what_is_held_can_be_counted_from_a_moment_on() {
+        let ring = filled(20.0, 10);
+        assert_eq!(ring.seconds_since(0), ring.duration_seconds());
+        let since = ring.seconds_since(6 * FPS * FRAME);
+        assert!((since - 4.0).abs() < 0.01, "{since}");
+        assert_eq!(ring.seconds_since(i64::MAX), 0.0);
     }
 
     #[test]
