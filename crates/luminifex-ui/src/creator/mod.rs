@@ -3,6 +3,7 @@
 //! interface, in the rectangles of the views; this only leaves them free and
 //! draws the bars, lists and bands around them.
 
+mod devices;
 mod footer;
 mod fullscreen;
 pub mod layout;

@@ -20,6 +20,13 @@ const MIN_VIEW: f32 = 4.0;
 const STEP: f32 = 2.5;
 const STEP_VALUE: f32 = 3.0;
 const STEP_HEIGHT: f32 = 3.0;
+/// Half a screen: the margin at the sides, the bar under the game, the least
+/// height of the row of camera and microphone, and the microphone's bar, in rem.
+const HALF_MARGIN: f32 = 1.0;
+const HALF_GAP: f32 = 0.75;
+const HALF_CONSOLE_BAR: f32 = 3.0;
+const HALF_ROW: f32 = 7.0;
+const HALF_MIC_BAR: f32 = 4.25;
 
 /// The «Save clip» piece: the button, then shorter, the length and longer.
 pub fn save_parts(piece: Rect) -> [Rect; 4] {
@@ -87,8 +94,55 @@ fn footer(w: f32, h: f32) -> ([Rect; 4], f32) {
     }
 }
 
+/// Whether the room has the shape of half a screen: nearly as tall as wide, or
+/// more, as when the window shares the screen with another program.
+pub fn is_half(w: f32, h: f32) -> bool {
+    w > 0.0 && h >= 0.9 * w
+}
+
+/// Half a screen: the game on top at its own shape and the full width, and the
+/// camera and the microphone side by side under it.
+fn half(w: f32, h: f32) -> Layout {
+    let (m, gap) = (rem(HALF_MARGIN), rem(HALF_GAP));
+    let (footer, footer_top) = footer(w, h);
+    let (top, bottom) = (rem(GAP), footer_top - gap);
+    let wide = w - 2.0 * m;
+    let bar = rem(HALF_CONSOLE_BAR);
+    let game_h = (wide * 9.0 / 16.0)
+        .min(bottom - top - bar - gap - rem(HALF_ROW))
+        .max(rem(MIN_VIEW));
+    let console = Tile {
+        view: Rect::new(m, top, wide, game_h),
+        info: Rect::new(m, top + game_h, wide, bar),
+    };
+    let y = top + game_h + bar + gap;
+    let row = (bottom - y).max(rem(MIN_VIEW));
+    let each = (wide - gap) / 2.0;
+    // The camera's picture beside its words, so it is large enough to frame.
+    let picture = (row * 16.0 / 9.0).min(each / 2.0);
+    let camera = Tile {
+        view: Rect::new(m, y, picture, row),
+        info: Rect::new(m + picture, y, each - picture, row),
+    };
+    let words = rem(HALF_MIC_BAR).min(row);
+    let x = m + each + gap;
+    let mic = Tile {
+        info: Rect::new(x, y, each, words),
+        view: Rect::new(x, y + words, each, row - words),
+    };
+    Layout {
+        console,
+        camera,
+        mic,
+        footer,
+    }
+}
+
 /// The room is `w` by `h`; the footer sits at the bottom.
 pub fn layout(w: f32, h: f32) -> Layout {
+    if is_half(w, h) {
+        return half(w, h);
+    }
     let m = rem(MARGIN);
     let gap = rem(GAP);
     let (footer, footer_top) = footer(w, h);
@@ -227,6 +281,28 @@ mod tests {
         assert_eq!(narrow[0].y, narrow[1].y);
         assert_eq!(narrow[2].y, narrow[3].y);
         assert!(narrow[2].y > narrow[0].y);
+    }
+
+    #[test]
+    fn half_a_screen_shows_the_game_whole_over_camera_and_microphone() {
+        for (w, h) in [(960.0, 966.0), (960.0, 880.0), (1280.0, 1326.0)] {
+            assert!(is_half(w, h));
+            let l = layout(w, h);
+            let r = all(&l);
+            for i in 0..r.len() {
+                assert!(inside(r[i], w, h), "{w}x{h}: {:?}", r[i]);
+                for j in i + 1..r.len() {
+                    assert!(apart(r[i], r[j]), "{w}x{h}: {i} and {j}");
+                }
+            }
+            assert_eq!(l.console.view.w, w - 32.0);
+            assert!(l.console.view.h <= l.console.view.w * 9.0 / 16.0 + 0.5);
+            assert_eq!(l.camera.view.y, l.mic.info.y);
+            assert!(l.camera.view.h >= 111.0, "{w}x{h}: {:?}", l.camera.view);
+        }
+        let l = layout(960.0, 966.0);
+        assert!((l.console.view.h - 522.0).abs() < 0.5);
+        assert!(!is_half(1440.0, 746.0) && !is_half(960.0, 560.0));
     }
 
     #[test]
