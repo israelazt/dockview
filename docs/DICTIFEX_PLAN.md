@@ -368,3 +368,5 @@ El bloque 2 puede empezar sin esperar al release 0.2.0: lo que necesita del cont
 - Etiqueta y release de Dictifex 0.2.0 (👤), e instalarlo con Fexarium. Sin eso, Luminifex dirá «Instala Dictifex».
 - La PAUSA FINAL.
 - Motifex no está en este equipo: un lector suyo anterior a 2.0 rechazaría la pista `mic_clean` (L10).
+
+- 2026-12-08: por orden del autor se publican **Dictifex 0.2.0** y **Luminifex 0.1.0** (etiquetas y releases), y los dos entran en el catálogo de Fexarium. Quedan la PAUSA FINAL y lo `pendiente de ver`, ya con las versiones instaladas.
